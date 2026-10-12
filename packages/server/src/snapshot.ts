@@ -4,6 +4,7 @@ import {
   latestReaderReport,
   mechanicalContinuity,
   obligationIssues,
+  openIssues,
   readStyleStatus,
   Ripple,
   sceneOrder,
@@ -28,8 +29,10 @@ export async function projectSnapshot(engine: Engine) {
   const p = store.project;
   const order = sceneOrder(p);
   const places = scenePlaces(p);
-  const mech = mechanicalContinuity(p);
-  const latestContinuity = readJson<{ ran_at: string; model: ContinuityIssue[] }>(store, 'continuity-latest.json');
+  // Issues the author dismissed as not a problem stay out of every count.
+  const mech = openIssues(store, mechanicalContinuity(p));
+  const latest = readJson<{ ran_at: string; model: ContinuityIssue[] }>(store, 'continuity-latest.json');
+  const latestContinuity = latest ? { ...latest, model: openIssues(store, latest.model ?? []) } : null;
   const issuesByScene = new Map<string, ContinuityIssue[]>();
   for (const i of [...mech, ...(latestContinuity?.model ?? [])]) issuesByScene.set(i.scene, [...(issuesByScene.get(i.scene) ?? []), i]);
   const reader = latestReaderReport(store);

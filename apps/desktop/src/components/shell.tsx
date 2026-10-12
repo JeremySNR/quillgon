@@ -335,8 +335,9 @@ function elapsed(ms: number): string {
 
 /** Every open continuity issue and out-of-sync scene, each linking to its scene. */
 function IssuesDrawer({ onClose }: { onClose: () => void }) {
-  const { project: p, go, job: run, toast } = useApp();
+  const { project: p, go, job: run, toast, refresh, fail } = useApp();
   const [checking, setChecking] = useState(false);
+  const [acting, setActing] = useState<string | null>(null);
   if (!p) return null;
   const title = (id: string) => p.scenes.find((s) => s.id === id)?.card.title ?? '';
   const statement = new Map(p.facts.map((f) => [f.id, f.statement]));
@@ -345,6 +346,36 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
   const issues = [...p.continuity.mechanical, ...p.continuity.model];
   const unsynced = p.scenes.filter((s) => s.sync === 'conflict' || s.sync === 'card_ahead' || s.sync === 'prose_ahead');
   const open = (id: string) => (onClose(), go('scene', id));
+  type Issue = (typeof issues)[number];
+  const act = async (i: Issue, what: 'keep-prose' | 'rewrite' | 'dismiss') => {
+    const body = { scene: i.scene, message: i.message };
+    setActing(`${i.scene}|${i.message}`);
+    try {
+      if (what === 'rewrite') {
+        const r = await run<{ fixed: boolean }>('/issues/rewrite', body, `Rewriting ${i.scene}`);
+        toast(r.fixed ? { kind: 'success', message: `Rewrote ${i.scene}`, detail: 'The issue is fixed.' } : { kind: 'warning', message: `Rewrote ${i.scene}`, detail: 'The issue is still there. Open the scene to look at it.' });
+      } else {
+        await post(`/issues/${what}`, body);
+        toast({ kind: 'success', message: what === 'dismiss' ? 'Marked as not a problem' : `The plan now matches ${i.scene}` });
+      }
+      await refresh();
+    } catch (e) {
+      fail(what === 'rewrite' ? 'Could not rewrite the scene' : 'Could not change the plan')(e);
+    } finally {
+      setActing(null);
+    }
+  };
+  /** What each choice does, in the issue's own terms. */
+  const choices = (i: Issue) => {
+    if (i.kind === 'unknown-fact' && i.character && i.fact) {
+      const who = p.characters.find((c) => c.id === i.character)?.bio.name.split(' ')[0] ?? i.character;
+      return {
+        prose: `Keep the prose: ${who} learns it in ${i.scene}${i.planned ? `, not ${i.planned}` : ''}.`,
+        plan: `Keep the plan: rewrite ${i.scene} so ${who} does not know it yet.`,
+      };
+    }
+    return { prose: null, plan: `Rewrite ${i.scene} to fix this.` };
+  };
   const check = async () => {
     setChecking(true);
     try {
@@ -369,17 +400,37 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
           <h3 className="issues-head">Continuity</h3>
           {issues.length ? (
             <div className="list">
-              {issues.map((i, n) => (
-                <button key={n} className="list-item issue-row" onClick={() => i.scene && open(i.scene)}>
-                  <CircleAlert size={14} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)', flex: 'none' }} />
-                  <span className="grow">
-                    <div className="primary-text">{i.message}</div>
-                    {about(i.message).map((a, k) => <div key={k} className="secondary-text">{a}</div>)}
-                    <div className="secondary-text">{i.scene} {title(i.scene)}</div>
-                  </span>
-                  <ChevronRight size={14} className="faint" />
-                </button>
-              ))}
+              {issues.map((i, n) => {
+                const c = choices(i);
+                const busy = acting === `${i.scene}|${i.message}`;
+                return (
+                  <div key={n} className="issue">
+                    <button className="list-item issue-row" onClick={() => i.scene && open(i.scene)}>
+                      <CircleAlert size={14} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)', flex: 'none' }} />
+                      <span className="grow">
+                        <div className="primary-text">{i.message}</div>
+                        {about(i.message).map((a, k) => <div key={k} className="secondary-text">{a}</div>)}
+                        <div className="secondary-text">{i.scene} {title(i.scene)}</div>
+                      </span>
+                      <ChevronRight size={14} className="faint" />
+                    </button>
+                    <div className="issue-actions">
+                      {c.prose && (
+                        <Button size="sm" disabled={!!acting} onClick={() => act(i, 'keep-prose')} title={c.prose}>
+                          Keep the prose
+                        </Button>
+                      )}
+                      <Button size="sm" disabled={!!acting} onClick={() => act(i, 'rewrite')} title={c.plan}>
+                        {busy ? 'Working…' : c.prose ? 'Keep the plan' : 'Rewrite the scene'}
+                      </Button>
+                      <Button size="sm" variant="ghost" disabled={!!acting} onClick={() => act(i, 'dismiss')} title="Hide this issue; it is not a problem">
+                        Not a problem
+                      </Button>
+                    </div>
+                    <p className="issue-help">{[c.prose, c.plan].filter(Boolean).join(' ')}</p>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <p className="muted">No continuity issues.</p>

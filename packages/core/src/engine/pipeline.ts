@@ -19,6 +19,8 @@ import { runStylePasses, type Progress, type StylePassReport } from './style-pas
 import { resolveObligationScenes } from '../obligations.js';
 import { recordStyleReport } from '../style-report.js';
 import { applyExtraction, runExtraction, type ExtractionResult } from './extraction.js';
+import { mechanicalContinuity } from '../quality/continuity.js';
+import { draftProblems, fixScene, issueKey } from './issues.js';
 
 /** Transient planner output awaiting the author's choice. Lives in .engine/ (not committed). */
 export class Proposals {
@@ -58,6 +60,8 @@ export interface WriteResult {
   style: StylePassReport | null;
   extraction: ExtractionResult;
   needs_decision: string[];
+  /** Problems the first draft had that the writer was sent back to fix. */
+  fixed: string[];
 }
 
 const STAGES: PipelineStage[] = ['idea', 'intent', 'plot-points', 'structure', 'cards', 'prose', 'complete'];
@@ -373,11 +377,12 @@ export class Pipeline {
 
   // ---------------------------------------------------------------- 5. prose
 
-  async writeScene(sceneId: string, opts: { style?: boolean; progress?: Progress; commit?: boolean } = {}): Promise<WriteResult> {
+  async writeScene(sceneId: string, opts: { style?: boolean; progress?: Progress; commit?: boolean; fix?: boolean } = {}): Promise<WriteResult> {
     const progress = opts.progress ?? (() => undefined);
     const scene = this.store.scene(sceneId);
     const ok = canGenerate(scene);
     if (!ok.ok) throw new Error(`cannot write ${sceneId}: ${ok.reason}`);
+    const openBefore = new Set(mechanicalContinuity(this.p).filter((i) => i.scene === sceneId).map(issueKey));
     progress('write', `Writing ${scene.card.title || sceneId}`);
     const out = await this.agents.write(writerContext(this.p, sceneId, this.store.index));
     let prose = out.prose;
@@ -390,10 +395,14 @@ export class Pipeline {
     }
     this.store.saveProse(sceneId, prose, 'generated', { status: 'draft' });
     progress('extract', 'Reading the prose back into the graph');
-    const extraction = await runExtraction(this.store, this.agents, sceneId);
+    let extraction = await runExtraction(this.store, this.agents, sceneId);
     applyExtraction(this.store, extraction);
+    // The writer fixes what its draft got wrong before the author sees it: one pass, so a
+    // problem it cannot fix is reported, not looped on.
+    const fixed = opts.fix === false ? [] : draftProblems(this.p, sceneId, openBefore, mechanicalContinuity(this.p), extraction);
+    if (fixed.length) extraction = await fixScene(this.store, this.agents, sceneId, fixed, progress);
     if (opts.commit !== false) await this.store.commit(`Write ${sceneId} "${scene.card.title}"`);
-    return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style, extraction, needs_decision: out.needs_decision };
+    return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style, extraction, needs_decision: out.needs_decision, fixed };
   }
 
   async writeChapter(chapterId: string, opts: { progress?: Progress } = {}): Promise<WriteResult[]> {

@@ -27,7 +27,14 @@ import {
   RevertConflictError,
   assertRef,
   sceneOrder,
+  dismissIssue,
+  fixInstruction,
+  fixScene,
+  issueKey,
+  keepProse,
+  mechanicalContinuity,
   type Change,
+  type ContinuityIssue,
   type ReaderReport,
   type StructureAlternative,
 } from '@quillgon/core';
@@ -563,7 +570,7 @@ export class NovelServer {
       return sceneDetail(engine.store, params.id);
     });
     r('POST', '/api/scenes/:id/mark-in-sync', ({ engine, params }) => (engine.store.markInSync(params.id), sceneDetail(engine.store, params.id)));
-    r('POST', '/api/scenes/:id/write', ({ engine, params, server }) => server.job('write', (progress) => engine.pipeline.writeScene(params.id, { progress }).then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style }))));
+    r('POST', '/api/scenes/:id/write', ({ engine, params, server }) => server.job('write', (progress) => engine.pipeline.writeScene(params.id, { progress }).then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style, fixed: r.fixed }))));
     r('POST', '/api/scenes/:id/regenerate', ({ engine, params, body, server }) => server.job('regenerate', () => engine.pipeline.regenerate(params.id, body.mode === 'fresh' ? 'fresh' : 'minimal', body.change)));
     r('POST', '/api/scenes/:id/accept-prose', ({ engine, params, body, server }) => server.job('accept-prose', () => engine.pipeline.acceptProse(params.id, String(body.body)).then((ex) => ({ contradictions: ex.contradictions }))));
     r('POST', '/api/scenes/:id/reconcile', ({ engine, params, server }) =>
@@ -724,7 +731,7 @@ export class NovelServer {
     r('POST', '/api/pipeline/propose-cards', ({ engine, body, server }) => server.job('cards', () => pl(engine).proposeCards(body.chapter)));
     r('POST', '/api/pipeline/pick-cards', async ({ engine, body }) => ({ scenes: await pl(engine).pickCards(body.chapter, Number(body.index)) }));
     r('POST', '/api/pipeline/default-cards', ({ engine, server }) => server.job('cards', (progress) => pl(engine).defaultCards(progress)));
-    r('POST', '/api/pipeline/write-chapter', ({ engine, body, server }) => server.job('write', (progress) => pl(engine).writeChapter(body.chapter, { progress }).then((r) => r.map((x) => ({ scene: x.scene, words: x.words, contradictions: x.extraction.contradictions.length })))));
+    r('POST', '/api/pipeline/write-chapter', ({ engine, body, server }) => server.job('write', (progress) => pl(engine).writeChapter(body.chapter, { progress }).then((r) => r.map((x) => ({ scene: x.scene, words: x.words, contradictions: x.extraction.contradictions.length, fixed: x.fixed.length })))));
     r('POST', '/api/pipeline/write-all', ({ engine, server }) =>
       server.job('write', async (progress) => {
         const out: { scene: string; words: number }[] = [];
@@ -830,6 +837,34 @@ export class NovelServer {
     r('POST', '/api/quality/reader', ({ engine, body, server }) => server.job('reader', (progress) => engine.reader({ act: body.act, mode: body.mode === 'outline' ? 'outline' : 'prose', progress })));
     r('POST', '/api/quality/continuity', ({ engine, body, server }) => server.job('continuity', (progress) => engine.continuity({ model: body.model !== false, progress })));
     r('POST', '/api/quality/voice', async ({ engine }) => engine.voice());
+
+    // --- issues: dismiss, keep the prose (the plan changes), or keep the plan (rewrite the scene)
+    const findIssue = (engine: Engine, body: { scene?: unknown; message?: unknown }): ContinuityIssue => {
+      const key = issueKey({ scene: String(body.scene ?? ''), message: String(body.message ?? '') });
+      const model = (JSON.parse(engine.store.readReport('continuity-latest.json') ?? '{}').model ?? []) as ContinuityIssue[];
+      const issue = [...mechanicalContinuity(engine.store.project), ...model].find((i) => issueKey(i) === key);
+      if (!issue) throw new HttpError(404, 'That issue is no longer open.');
+      return issue;
+    };
+    r('POST', '/api/issues/dismiss', async ({ engine, body }) => {
+      dismissIssue(engine.store, findIssue(engine, body));
+      return { ok: true };
+    });
+    r('POST', '/api/issues/keep-prose', async ({ engine, body }) => {
+      const issue = findIssue(engine, body);
+      keepProse(engine.store, issue);
+      await engine.store.commit(`${issue.scene}: keep the prose; ${issue.character} learns ${issue.fact} here`);
+      return { ok: true };
+    });
+    r('POST', '/api/issues/rewrite', ({ engine, body, server }) => {
+      const issue = findIssue(engine, body);
+      return server.job('fix', async (progress) => {
+        await fixScene(engine.store, engine.agents, issue.scene, [fixInstruction(engine.store.project, issue)], progress);
+        await engine.store.commit(`${issue.scene}: rewrite to fix "${issue.message}"`);
+        const still = mechanicalContinuity(engine.store.project).some((i) => issueKey(i) === issueKey(issue));
+        return { fixed: !still };
+      });
+    });
     r('GET', '/api/reports/reader', ({ engine }) =>
       engine.store
         .listReports('reader-')

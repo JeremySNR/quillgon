@@ -10,6 +10,10 @@ export interface ContinuityIssue {
   scene: string;
   severity: 'low' | 'medium' | 'high';
   message: string;
+  /** For unknown-fact: who, what, and the later scene whose card has them learn it. */
+  character?: string;
+  fact?: string;
+  planned?: string;
 }
 
 const SLOTS = ['dawn', 'morning', 'midday', 'noon', 'afternoon', 'dusk', 'evening', 'night', 'midnight'];
@@ -63,7 +67,7 @@ export function mechanicalContinuity(p: Project): ContinuityIssue[] {
         const message = planned
           ? `${name(m.character)} speaks about "${m.fact}" in ${sid}, but the cards have them learn it later, in ${planned}`
           : `${name(m.character)} speaks about "${m.fact}" in ${sid} without knowing it`;
-        issues.push({ kind: 'unknown-fact', scene: sid, severity: 'high', message });
+        issues.push({ kind: 'unknown-fact', scene: sid, severity: 'high', message, character: m.character, fact: m.fact, ...(planned ? { planned } : {}) });
       }
     }
 

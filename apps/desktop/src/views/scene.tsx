@@ -210,8 +210,9 @@ export function SceneEditor({ id }: { id: string }) {
   const write = () =>
     withBusy('Writing', async () => {
       await saveProseFirst();
-      const r = await runJob<{ words: number; contradictions: unknown[] }>(`/scenes/${id}/write`);
-      toast({ kind: r.contradictions.length ? 'warning' : 'success', message: `Wrote ${r.words} words`, detail: r.contradictions.length ? 'The prose disagrees with the card in places; see the flags.' : 'Style passes and extraction done.' });
+      const r = await runJob<{ words: number; contradictions: unknown[]; fixed?: string[] }>(`/scenes/${id}/write`);
+      const fixedNote = r.fixed?.length ? ` The writer fixed ${r.fixed.length === 1 ? 'a problem' : `${r.fixed.length} problems`} in its first draft.` : '';
+      toast({ kind: r.contradictions.length ? 'warning' : 'success', message: `Wrote ${r.words} words`, detail: (r.contradictions.length ? 'The prose disagrees with the card in places; see the flags.' : 'Style passes and extraction done.') + fixedNote });
     });
 
   const regenerate = (mode: 'minimal' | 'fresh') =>

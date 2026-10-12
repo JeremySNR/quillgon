@@ -136,6 +136,9 @@ p { margin: 0; }
 .issues-head { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: var(--s-2); }
 .issue-row { align-items: flex-start; text-align: left; }
 .issue-row .primary-text { white-space: normal; }
+.issue + .issue { border-top: 1px solid var(--border); padding-top: var(--s-2); margin-top: var(--s-2); }
+.issue-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-2) 0 calc(var(--s-2) + 22px); }
+.issue-help { font-size: var(--fs-caption); color: var(--text-3); padding: var(--s-1) var(--s-2) 0 calc(var(--s-2) + 22px); line-height: 1.45; }
 .statusbar .job { color: var(--text-2); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
 .pulse { animation: pulse 1.4s var(--ease-in-out) infinite; }
