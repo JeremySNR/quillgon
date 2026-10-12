@@ -148,6 +148,8 @@ export class NovelServer {
       this.broadcast('store', e);
     });
     this.watch(abs);
+    // Books written before a rule existed are repaired when they open.
+    void engine.repair().catch((e) => console.error('repair failed:', (e as Error).message));
     rememberRecent(abs, store.book.title, store.book.kind);
     this.broadcast('reloaded', { opened: abs });
     return engine;

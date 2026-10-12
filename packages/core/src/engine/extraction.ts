@@ -6,6 +6,7 @@ import { sceneOrder, stateBefore } from '../project.js';
 import { factsDiff } from '../impact.js';
 import { uniq } from '../util.js';
 import { obligationStatusAfter } from '../obligations.js';
+import { repairBook } from '../invariants.js';
 
 export function extractInput(store: GraphStore, sceneId: string, prose?: string): ExtractInput {
   const p = store.project;
@@ -88,10 +89,14 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
     // A character the prose brings in who is not on the card still has a past.
     const before = input.states_before.find((b) => b.character === st.character)?.snapshot ?? stateBefore(store.project, st.character, sceneId)?.snapshot;
     const planned = s.card.deltas.find((d) => d.character === st.character)?.learns ?? [];
+    // In their first scene there is no earlier snapshot: what they knew before the story
+    // began is what this scene's existing snapshot has beyond what the card teaches here.
+    const current = store.project.characters.get(st.character)?.state[sceneId];
+    const prior = before ? [] : (current?.knows ?? []).filter((f) => !planned.includes(f));
     const shown = facts
       .filter((f) => f.subject === st.character && (f.predicate === 'knows' || (f.predicate === 'mentions' && planned.includes(f.object))))
       .map((f) => f.object);
-    const knows = uniq([...(before?.knows ?? []), ...st.learns, ...shown]).filter((f) => !st.forgets.includes(f));
+    const knows = uniq([...(before?.knows ?? []), ...prior, ...st.learns, ...shown]).filter((f) => !st.forgets.includes(f));
     states[st.character] = {
       knows,
       wants: st.wants ?? before?.wants ?? '',
@@ -158,6 +163,8 @@ export function applyExtraction(store: GraphStore, r: ExtractionResult, opts: { 
     if (status !== o.status) store.saveObligation({ ...o, status });
   }
   if (opts.adoptCard) store.saveCard(r.proposedCard, { adoptIntoProse: true });
+  // The rules hold whatever the extractor said.
+  repairBook(store);
   store.markExtracted(r.scene, { facts: r.facts, contradictions: opts.adoptCard ? [] : r.contradictions, obligations: r.output.obligations ?? [] });
 }
 
