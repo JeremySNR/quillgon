@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { Book, CODEX_MODELS } from '@quillgon/core';
-import { CodexBackend, ModelAdapter, OpenAIBackend, RefusalError, type RawRequest, type UsageRecord } from '../src/index.js';
+import { CodexBackend, idleLimitMs, ModelAdapter, OpenAIBackend, OutputLimitError, RefusalError, type RawRequest, type UsageRecord } from '../src/index.js';
 
 const mocks = vi.hoisted(() => ({ create: vi.fn(), openai: vi.fn(), codex: vi.fn(), startThread: vi.fn(), run: vi.fn() }));
 vi.mock('openai', () => ({ default: class { responses = { create: mocks.create }; constructor(options: unknown) { mocks.openai(options); } } }));
@@ -38,6 +38,30 @@ describe('OpenAI Responses', () => {
     vi.stubEnv('OPENAI_API_KEY', 'test-key');
     respond({ ...completed, status: 'incomplete' }, 'response.incomplete');
     await expect(new OpenAIBackend().call(request)).rejects.toThrow('incomplete');
+  });
+  it('tells reasoning that used the whole output limit apart from a long answer', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'test-key');
+    respond({ ...completed, status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' }, output: [] } as any, 'response.incomplete');
+    const err = await new OpenAIBackend().call(request).catch((e) => e);
+    expect(err).toBeInstanceOf(OutputLimitError);
+    expect(err).toMatchObject({ visible: false, usage: { inputTokens: 800, cacheReadTokens: 200, outputTokens: 50 } });
+  });
+  it('aborts and retries a stream that goes silent', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('OPENAI_API_KEY', 'test-key');
+    const controller = new AbortController();
+    mocks.create.mockImplementation(async () => {
+      const gen = (async function* () {
+        yield { type: 'response.created' };
+        await new Promise((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('aborted'))));
+      })();
+      return Object.assign(gen, { controller });
+    });
+    const call = new OpenAIBackend().call(request).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(idleLimitMs(request.maxTokens) + 1);
+    const err = await call;
+    vi.useRealTimers();
+    expect(err).toMatchObject({ transient: true, message: expect.stringContaining('stalled') });
   });
   it('propagates a refusal without schema retries', async () => {
     vi.stubEnv('OPENAI_API_KEY', 'test-key');

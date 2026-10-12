@@ -39,7 +39,10 @@ export const plannerCards = defineAgent({
   task: 'cards',
   input: CardsInput,
   output: CardsOutput,
-  maxTokens: 48000,
+  // Medium effort: high took three to eight minutes a chapter and sometimes thought through
+  // the whole limit without answering. A runaway now fails sooner and retries at low.
+  effort: 'medium',
+  maxTokens: 24000,
   render: (i) =>
     [
       `# Task: scene cards for chapter ${i.chapter.id}, two alternatives (obvious, unexpected)`,

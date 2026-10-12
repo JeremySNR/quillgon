@@ -73,3 +73,15 @@ export class BackendError extends Error {
     this.name = 'BackendError';
   }
 }
+
+/**
+ * The response hit the output-token limit. Not transient: the same request fails the same
+ * way. `visible` is false when hidden reasoning used up the whole budget before any answer
+ * was written; the adapter then retries at a lower effort. The tokens were still billed.
+ */
+export class OutputLimitError extends BackendError {
+  constructor(message: string, public visible: boolean, public usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; model: string }) {
+    super(message, false);
+    this.name = 'OutputLimitError';
+  }
+}

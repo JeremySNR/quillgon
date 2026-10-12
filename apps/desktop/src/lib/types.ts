@@ -206,6 +206,8 @@ export interface Job {
   state: 'running' | 'done' | 'error' | 'gone';
   stage: string;
   detail: string;
+  /** When the server started it (ms since the epoch). */
+  started?: number;
   result?: unknown;
   error?: string;
 }

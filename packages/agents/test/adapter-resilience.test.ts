@@ -2,7 +2,7 @@ import http from 'node:http';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { Book } from '@quillgon/core';
-import { BackendError, codexEnv, isTransient, ModelAdapter, OpenAICompatibleBackend, RefusalError, strictify, stripInventedNulls, type Backend, type RawResponse, type UsageRecord } from '../src/index.js';
+import { BackendError, codexEnv, isTransient, ModelAdapter, OpenAICompatibleBackend, OutputLimitError, RefusalError, strictify, stripInventedNulls, type Backend, type RawResponse, type UsageRecord } from '../src/index.js';
 
 const book = Book.parse({ title: 'T' });
 const Out = z.object({ answer: z.string() });
@@ -30,6 +30,25 @@ function adapter(b: Backend, usage: UsageRecord[] = [], sleeps: number[] = [], b
 const ask = { agent: 'writer', tier: 'frontier' as const, system: 'S', messages: [], schema: Out, schemaName: 'writer' };
 
 describe('model adapter resilience', () => {
+  it('retries at a lower effort when reasoning uses up the output limit, and bills the failed call', async () => {
+    const usage: UsageRecord[] = [];
+    const efforts: unknown[] = [];
+    const steps: (RawResponse | Error)[] = [new OutputLimitError('thought too long', false, { inputTokens: 900, outputTokens: 24000, cacheReadTokens: 100, model: 'm' }), ok()];
+    const b: Backend = { provider: 'openai', async call(req) { efforts.push(req.config.effort); const s = steps.shift()!; if (s instanceof Error) throw s; return s; } };
+    expect(await adapter(b, usage).complete(ask)).toEqual({ answer: 'yes' });
+    expect(efforts).toEqual(['high', 'medium']);
+    expect(usage[0]).toMatchObject({ ok: true, attempts: 1, input_tokens: 1900, output_tokens: 24200 });
+  });
+
+  it('gives up on the output limit once there is no lower effort', async () => {
+    const usage: UsageRecord[] = [];
+    const limit = () => new OutputLimitError('thought too long', false, { inputTokens: 0, outputTokens: 100, cacheReadTokens: 0, model: 'm' });
+    const b = scripted([limit(), limit()]);
+    await expect(adapter(b, usage).complete({ ...ask, effort: 'medium' })).rejects.toBeInstanceOf(OutputLimitError);
+    expect(b.calls).toBe(2);
+    expect(usage[0]).toMatchObject({ ok: false, output_tokens: 200 });
+  });
+
   it('retries a transient failure with backoff, then succeeds', async () => {
     const usage: UsageRecord[] = [];
     const sleeps: number[] = [];

@@ -1,7 +1,7 @@
 import { z, type ZodType } from 'zod';
 import { DEFAULT_MODELS, type Book, type ModelConfig, type ModelTier } from '@quillgon/core';
 import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
-import { BackendError, RefusalError, SchemaFailure } from './types.js';
+import { BackendError, OutputLimitError, RefusalError, SchemaFailure } from './types.js';
 import { stripInventedNulls } from './schema.js';
 import { undashAll } from './dashes.js';
 
@@ -52,6 +52,9 @@ export function formatZodError(e: z.ZodError): string {
     .map((i) => `- ${i.path.map(String).join('.') || '(root)'}: ${i.message}`)
     .join('\n');
 }
+
+/** One step down, for a call whose reasoning used up its output limit. */
+const LOWER_EFFORT: Partial<Record<NonNullable<ModelConfig['effort']>, ModelConfig['effort']>> = { max: 'xhigh', xhigh: 'high', high: 'medium', medium: 'low' };
 
 const TRANSIENT_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504, 529]);
 const TRANSIENT_CODES = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE', 'EAI_AGAIN', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT']);
@@ -127,7 +130,7 @@ export class ModelAdapter {
   async complete<T>(opts: CompleteOptions<T>): Promise<T> {
     const base = this.configFor(opts.tier);
     // Only models that already take an effort get a different one.
-    const config = { ...base, ...(opts.effort && base.effort ? { effort: opts.effort } : {}) };
+    let config = { ...base, ...(opts.effort && base.effort ? { effort: opts.effort } : {}) };
     const backend = this.backends[config.provider];
     if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
     const jsonSchema = z.toJSONSchema(opts.schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>;
@@ -143,7 +146,23 @@ export class ModelAdapter {
     let attempt = 0;
     try {
       for (attempt = 1; attempt <= 3; attempt++) {
-        const res = await this.call(backend, { config, system, messages, jsonSchema, schemaName: opts.schemaName, maxTokens: opts.maxTokens ?? 32000 });
+        let res: RawResponse;
+        try {
+          res = await this.call(backend, { config, system, messages, jsonSchema, schemaName: opts.schemaName, maxTokens: opts.maxTokens ?? 32000 });
+        } catch (e) {
+          if (!(e instanceof OutputLimitError)) throw e;
+          // Billed even though it failed. Reasoning shares the output limit, so the same
+          // request at a lower effort leaves more room for the answer.
+          inTok += e.usage.inputTokens;
+          outTok += e.usage.outputTokens;
+          cacheR += e.usage.cacheReadTokens;
+          model = e.usage.model || model;
+          const lower = config.effort && LOWER_EFFORT[config.effort];
+          if (!lower) throw e;
+          config = { ...config, effort: lower };
+          attempt--;
+          continue;
+        }
         inTok += res.inputTokens;
         outTok += res.outputTokens;
         cacheW += res.cacheWriteTokens ?? 0;

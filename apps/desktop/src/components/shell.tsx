@@ -327,13 +327,21 @@ export function ThemeToggle() {
   }} />;
 }
 
+/** "45s", "3m 05s". */
+function elapsed(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+}
+
 export function StatusBar() {
   const { project, jobs, savedAt, saveProblem } = useApp();
   const [, tick] = useState(0);
+  const running = jobs.length > 0;
   useEffect(() => {
-    const t = setInterval(() => tick((x) => x + 1), 5000);
+    // Every second while a job runs, so its elapsed time counts up.
+    const t = setInterval(() => tick((x) => x + 1), running ? 1000 : 5000);
     return () => clearInterval(t);
-  }, []);
+  }, [running]);
   if (!project) return null;
   const sync = project.totals.bySync;
   const out = (sync.card_ahead ?? 0) + (sync.prose_ahead ?? 0) + (sync.conflict ?? 0);
@@ -345,7 +353,8 @@ export function StatusBar() {
         <span className="item job">
           <span className="dot pulse" style={{ color: 'var(--accent)' }} />
           {stageName(job.stage, job.name)}
-          {job.detail && <span className="faint">— {job.detail}</span>}
+          {job.detail && <span className="faint">· {job.detail}</span>}
+          {job.started && Date.now() - job.started >= 5000 && <span className="faint">· {elapsed(Date.now() - job.started)}</span>}
         </span>
       ) : saveProblem ? (
         <span className="item" role="status" title={saveProblem}>
