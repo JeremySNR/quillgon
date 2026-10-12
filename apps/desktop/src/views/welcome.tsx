@@ -4,6 +4,7 @@ import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
 import { ago } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
+import { ThemeToggle } from '../components/shell';
 
 type Kind = 'novel' | 'life-story' | 'memoir';
 const KINDS: { value: Kind; label: string; desc: string }[] = [
@@ -85,6 +86,7 @@ export function Welcome() {
 
   return (
     <div className="welcome">
+      <div className="welcome-theme"><ThemeToggle /></div>
       <div className="welcome-inner">
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: 20 }}>
           <span className="brand-mark" style={{ width: 52, height: 52, borderRadius: 14 }}>

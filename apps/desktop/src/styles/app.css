@@ -622,6 +622,7 @@ del, .del { background: var(--danger-bg); color: inherit; opacity: .8; text-deco
 
 .welcome { height: 100%; overflow-y: auto; display: grid; place-items: center; padding: var(--s-8) var(--s-5); background: radial-gradient(1200px 600px at 50% -10%, var(--accent-subtle), transparent 60%), var(--bg); -webkit-app-region: drag; }
 .welcome > * { -webkit-app-region: no-drag; }
+.welcome-theme { position: fixed; top: var(--s-4); right: var(--s-4); }
 .welcome-inner { width: min(860px, 100%); }
 .welcome h1 { font-family: var(--font-prose); font-size: 48px; letter-spacing: -0.025em; font-weight: 600; text-align: center; }
 .welcome .tag { text-align: center; color: var(--text-2); font-size: 17px; margin: var(--s-3) auto var(--s-8); max-width: 52ch; font-family: var(--font-prose); line-height: 1.5; }

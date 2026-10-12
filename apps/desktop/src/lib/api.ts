@@ -30,6 +30,8 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     keepalive: init?.keepalive,
   });
   const json = await res.json().catch(() => ({}));
+  // Each server launch mints a new token, so a page left open across a restart is refused.
+  if (res.status === 401) throw new ApiError(401, 'Quillgon was restarted. Reload the page to reconnect.', json);
   if (!res.ok) throw new ApiError(res.status, json.error ?? res.statusText, json);
   return json as T;
 }
