@@ -50,10 +50,19 @@ export function healKnowledge(p: Project, order = sceneOrder(p)): { states: Map<
 export function repairBook(store: GraphStore): Repair[] {
   const { states, repairs } = healKnowledge(store.project);
   for (const [id, state] of states) store.saveCharacterState(id, state);
+  // One line per character and set of facts, however many scenes it spans.
   const ts = new Date().toISOString();
-  for (const r of repairs) {
-    const name = store.project.characters.get(r.character)?.bio.name ?? r.character;
-    store.appendReport(HEALTH_LOG, JSON.stringify({ ts, kind: 'repair', scene: r.scene, message: `${name} had lost ${r.restored.join(', ')} at ${r.scene} with no card saying they forget it; restored.` }));
+  const groups = new Map<string, Repair[]>();
+  for (const r of repairs) groups.set(`${r.character}|${r.restored.join(',')}`, [...(groups.get(`${r.character}|${r.restored.join(',')}`) ?? []), r]);
+  for (const group of groups.values()) {
+    const { character, restored } = group[0];
+    const name = store.project.characters.get(character)?.bio.name.split(' ')[0] ?? character;
+    const what = restored.map((f) => store.project.factGlossary.facts.find((x) => x.id === f)?.statement ?? f);
+    const scenes = group.length === 1 ? group[0].scene : `${group[0].scene} to ${group[group.length - 1].scene} (${group.length} scenes)`;
+    store.appendReport(
+      HEALTH_LOG,
+      JSON.stringify({ ts, kind: 'repair', scene: group[0].scene, message: `${name} had lost what they knew at ${scenes}, with no card saying they forget it. Restored: ${what.join(' / ')}` }),
+    );
   }
   return repairs;
 }

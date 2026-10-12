@@ -37,7 +37,8 @@ describe('model adapter resilience', () => {
     const b: Backend = { provider: 'openai', async call(req) { efforts.push(req.config.effort); const s = steps.shift()!; if (s instanceof Error) throw s; return s; } };
     expect(await adapter(b, usage).complete(ask)).toEqual({ answer: 'yes' });
     expect(efforts).toEqual(['high', 'medium']);
-    expect(usage[0]).toMatchObject({ ok: true, attempts: 1, input_tokens: 1900, output_tokens: 24200 });
+    expect(usage[0]).toMatchObject({ ok: true, attempts: 1, input_tokens: 1900, output_tokens: 24200, effort: 'medium', lowered_from: 'high' });
+    expect(usage[0].ms).toBeGreaterThanOrEqual(0);
   });
 
   it('gives up on the output limit once there is no lower effort', async () => {

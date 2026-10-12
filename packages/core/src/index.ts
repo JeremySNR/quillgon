@@ -16,6 +16,7 @@ export * from './eval.js';
 export * from './engine/style-passes.js';
 export * from './engine/extraction.js';
 export * from './invariants.js';
+export * from './health.js';
 export * from './engine/issues.js';
 export * from './engine/pipeline.js';
 export * from './engine/ripple.js';

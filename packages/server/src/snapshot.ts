@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {
   costSummary,
   latestReaderReport,
+  bookHealth,
   mechanicalContinuity,
   obligationIssues,
   openIssues,
@@ -21,6 +22,13 @@ import { voiceStatus } from './dictation.js';
 export function excerpt(text: string, n = 220): string {
   const t = text.replace(/\s+/g, ' ').trim();
   return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)) + '…';
+}
+
+/** The last week of the system's own health, newest first, a few of each. */
+function health(store: GraphStore) {
+  const h = bookHealth(store);
+  const recent = <T extends { ts: string }>(xs: T[]) => [...xs].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 8);
+  return { calls: h.calls, failed: recent(h.failed), lowered: recent(h.lowered), slow: recent(h.slow), repairs: recent(h.repairs), fixes: recent(h.fixes), counts: { failed: h.failed.length, lowered: h.lowered.length, slow: h.slow.length, repairs: h.repairs.length, fixes: h.fixes.length } };
 }
 
 /** Everything the UI needs to render the shell and the overview screens, in one payload. */
@@ -96,6 +104,7 @@ export async function projectSnapshot(engine: Engine) {
     critique: critique ? { ran_at: critique.ran_at, findings: critique.findings.length + critique.mechanical.length } : null,
     issues: store.issues,
     continuity: { mechanical: mech, model: latestContinuity?.model ?? [], ran_at: latestContinuity?.ran_at ?? null },
+    health: health(store),
     voice: voice ? { ran_at: voice.ran_at, warnings: voice.warnings } : null,
     reader: reader
       ? { id: reader.id, ran_at: reader.ran_at, mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }

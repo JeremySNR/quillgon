@@ -177,6 +177,16 @@ export interface Snapshot {
   critique: { ran_at: string; findings: number } | null;
   issues: { severity: 'error' | 'warning'; file: string; path: string; message: string }[];
   continuity: { mechanical: ContinuityIssue[]; model: ContinuityIssue[]; ran_at: string | null };
+  /** The system's own last week: failed, lowered and slow model calls, and what it repaired or fixed itself. */
+  health: {
+    calls: number;
+    failed: HealthEvent[];
+    lowered: HealthEvent[];
+    slow: HealthEvent[];
+    repairs: HealthEvent[];
+    fixes: HealthEvent[];
+    counts: { failed: number; lowered: number; slow: number; repairs: number; fixes: number };
+  };
   voice: { ran_at: string; warnings: number } | null;
   reader: { id: string; ran_at: string; mean: number; predictions: number; confusions: number; boredom: { from: string; to: string; scenes: string[] }[] } | null;
   ripple: { id: string; description: string; state: string; round: number; cap: number; counts: Record<string, number> } | null;
@@ -198,6 +208,13 @@ export interface SceneDetail {
   states: { character: string; before: StateSnapshot | null; after: StateSnapshot | null }[];
   /** The ghostwriter's margin notes (life stories). */
   notes: MarginNote[];
+}
+
+export interface HealthEvent {
+  ts: string;
+  agent?: string;
+  scene?: string;
+  message: string;
 }
 
 export interface Job {

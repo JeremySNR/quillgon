@@ -47,6 +47,11 @@ export interface UsageRecord {
   ok: boolean;
   /** Why the call failed, when ok is false. */
   error?: string;
+  /** Wall-clock time for the whole call, retries included. */
+  ms?: number;
+  /** The reasoning effort the call ended at, and the one it started at when lowered. */
+  effort?: string;
+  lowered_from?: string;
 }
 
 export class RefusalError extends Error {

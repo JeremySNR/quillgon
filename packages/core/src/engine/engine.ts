@@ -96,7 +96,8 @@ export class Engine {
   /** Apply the book's hard rules (see invariants.ts) and commit any repairs. */
   async repair(): Promise<Repair[]> {
     const repairs = repairBook(this.store);
-    if (repairs.length) await this.store.commit(`Repair: restored knowledge lost in ${[...new Set(repairs.map((r) => r.scene))].join(', ')}`);
+    const scenes = [...new Set(repairs.map((r) => r.scene))];
+    if (repairs.length) await this.store.commit(`Repair: restored knowledge lost in ${scenes.length > 3 ? `${scenes.length} scenes (${scenes[0]} to ${scenes[scenes.length - 1]})` : scenes.join(', ')}`);
     return repairs;
   }
 

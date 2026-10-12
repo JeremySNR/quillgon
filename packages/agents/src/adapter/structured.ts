@@ -144,6 +144,9 @@ export class ModelAdapter {
     let cacheR = 0;
     let model = config.model;
     let attempt = 0;
+    const started = Date.now();
+    const startEffort = config.effort;
+    const timing = () => ({ ms: Date.now() - started, ...(config.effort ? { effort: config.effort } : {}), ...(config.effort !== startEffort && startEffort ? { lowered_from: startEffort } : {}) });
     try {
       for (attempt = 1; attempt <= 3; attempt++) {
         let res: RawResponse;
@@ -179,7 +182,7 @@ export class ModelAdapter {
         }
         const r = opts.schema.safeParse(parsed);
         if (r.success) {
-          this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR);
+          this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR, undefined, timing());
           return undashAll(r.data);
         }
         lastError = formatZodError(r.error);
@@ -190,14 +193,14 @@ export class ModelAdapter {
       }
     } catch (e) {
       // A backend failure part-way (after earlier attempts were billed) is still logged.
-      this.log(opts, config, model, inTok, outTok, Math.max(attempt, 1), false, cacheW, cacheR, (e as Error).message);
+      this.log(opts, config, model, inTok, outTok, Math.max(attempt, 1), false, cacheW, cacheR, (e as Error).message, timing());
       throw e;
     }
-    this.log(opts, config, model, inTok, outTok, 3, false, cacheW, cacheR, lastError);
+    this.log(opts, config, model, inTok, outTok, 3, false, cacheW, cacheR, lastError, timing());
     throw new SchemaFailure(opts.agent, 3, lastError, lastText);
   }
 
-  private log(opts: CompleteOptions<unknown>, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string) {
+  private log(opts: CompleteOptions<unknown>, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string, timing: Pick<UsageRecord, 'ms' | 'effort' | 'lowered_from'> = {}) {
     const pin = config.price_in ?? 0;
     // Cache prices differ by model (reads are 0.025x to 0.1x input): configurable per tier,
     // with the common 1.25x write / 0.1x read as the fallback.
@@ -219,6 +222,7 @@ export class ModelAdapter {
       attempts,
       ok,
       ...(error ? { error: error.slice(0, 500) } : {}),
+      ...timing,
     });
   }
 }

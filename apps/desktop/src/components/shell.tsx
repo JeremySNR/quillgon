@@ -333,6 +333,67 @@ function elapsed(ms: number): string {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
 }
 
+const AGENT_LABEL: Record<string, string> = {
+  'planner.cards': 'Scene cards',
+  'planner.structures': 'Structure',
+  'planner.plot-points': 'Plot points',
+  'writer.write': 'Writing',
+  'extractor.extract': 'Reading prose back',
+  'reviser.revise-lines': 'Line fixes',
+  'reviser.revise-prose': 'Rewriting',
+  'reviser.revise-card': 'Revising a card',
+  'humaniser.line-edit': 'Line edit',
+  'judge.pairwise': 'Judging',
+  'voice.voice': 'Voice check',
+  'muse.talk': 'Thinking partner',
+  'muse.expand': 'Thinking partner',
+};
+const agentLabel = (a?: string) => (a ? (AGENT_LABEL[a] ?? a) : '');
+
+/** What the system did on its own and where it struggled, from its own logs. */
+function HealthSection() {
+  const { project: p } = useApp();
+  if (!p) return null;
+  const h = p.health;
+  const rows = [
+    ...h.failed.map((e) => ({ e, tone: 'var(--danger)', label: 'Failed' })),
+    ...h.lowered.map((e) => ({ e, tone: 'var(--warning)', label: 'Lowered effort' })),
+    ...h.slow.map((e) => ({ e, tone: 'var(--warning)', label: 'Slow' })),
+    ...h.fixes.map((e) => ({ e, tone: 'var(--accent)', label: 'Fixed its draft' })),
+    ...h.repairs.map((e) => ({ e, tone: 'var(--success)', label: 'Repaired' })),
+  ]
+    .sort((a, b) => b.e.ts.localeCompare(a.e.ts))
+    // Older logs have one line per scene for the same repair: show it once.
+    .filter((r, n, all) => n === 0 || !(all[n - 1].label === r.label && all[n - 1].e.message.replace(/\bs\d+\b/g, '') === r.e.message.replace(/\bs\d+\b/g, '')));
+  return (
+    <section>
+      <h3 className="issues-head">How the system is doing (last 7 days)</h3>
+      <p className="secondary-text" style={{ marginBottom: 8 }}>
+        {plural(h.calls, 'model call')}: {h.counts.failed} failed, {h.counts.lowered} lowered, {h.counts.slow} slow. On its own it fixed {plural(h.counts.fixes, 'draft')} and made {plural(h.counts.repairs, 'repair')}.
+      </p>
+      {rows.length ? (
+        <div className="list">
+          {rows.slice(0, 12).map(({ e, tone, label }, n) => (
+            <div key={n} className="list-item issue-row" style={{ cursor: 'default' }}>
+              <span className="dot" style={{ color: tone, marginTop: 6 }} />
+              <span className="grow">
+                <div className="primary-text">{e.message}</div>
+                <div className="secondary-text">
+                  {label}
+                  {e.agent ? ` · ${agentLabel(e.agent)}` : ''}
+                  {e.scene ? ` · ${e.scene}` : ''} · {ago(e.ts)}
+                </div>
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="muted">Nothing went wrong, and nothing needed repairing.</p>
+      )}
+    </section>
+  );
+}
+
 /** Every open continuity issue and out-of-sync scene, each linking to its scene. */
 function IssuesDrawer({ onClose }: { onClose: () => void }) {
   const { project: p, go, job: run, toast, refresh, fail } = useApp();
@@ -436,6 +497,7 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
             <p className="muted">No continuity issues.</p>
           )}
         </section>
+        <HealthSection />
         <section>
           <h3 className="issues-head">Card and prose out of sync</h3>
           {unsynced.length ? (
@@ -474,6 +536,7 @@ export function StatusBar() {
   const sync = project.totals.bySync;
   const out = (sync.card_ahead ?? 0) + (sync.prose_ahead ?? 0) + (sync.conflict ?? 0);
   const issues = project.continuity.mechanical.length + project.continuity.model.length;
+  const recentFailures = project.health.failed.filter((e) => Date.now() - Date.parse(e.ts) < 86_400_000).length;
   const job = jobs[jobs.length - 1];
   return (
     <footer className="statusbar">
@@ -502,6 +565,11 @@ export function StatusBar() {
         <CircleAlert style={{ color: issues ? 'var(--danger)' : undefined }} />
         {plural(issues, 'issue')}
       </button>
+      {recentFailures > 0 && (
+        <button type="button" className="item" title="Model calls that failed in the last day" onClick={() => setShowIssues(true)} style={{ color: 'var(--danger)' }}>
+          <CircleAlert /> {plural(recentFailures, 'failed call')}
+        </button>
+      )}
       {showIssues && <IssuesDrawer onClose={() => setShowIssues(false)} />}
       <span className="item">{project.totals.words.toLocaleString('en')} / {project.book.target_words.toLocaleString('en')} words</span>
       <span className="item">${project.costs.total_usd.toFixed(2)} spent</span>
