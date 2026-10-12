@@ -53,6 +53,19 @@ export interface RippleData {
   handled: string[];
   /** When the cap stops the cascade: what is still inconsistent. */
   remaining: Impact[];
+  /** The author's own words on what to do ("call him Jordan from the scene where she finds him"). */
+  instruction?: string;
+  /**
+   * Revise prose even where the card needs no change: a change of wording (a new name, a
+   * change described in words) lives in the prose, not the plan.
+   */
+  proseAlways?: boolean;
+}
+
+/** Changes whose effect is mostly in the wording, so the prose is revised whatever the card says. */
+export function changesWording(change: Change): boolean {
+  if (change.kind === 'note') return true;
+  return change.kind === 'character' && !!change.before && !!change.after && (change.before.name !== change.after.name || JSON.stringify(change.before.aliases) !== JSON.stringify(change.after.aliases));
 }
 
 /**
@@ -107,7 +120,7 @@ export class Ripple {
    * The originating edit is committed first, so the whole ripple can be reverted. Any other
    * uncommitted work is checkpointed separately beforehand, so a revert cannot undo it.
    */
-  static async start(store: GraphStore, agents: AgentSuite, change: Change, opts: { hopLimit?: number; roundCap?: number } = {}): Promise<Ripple> {
+  static async start(store: GraphStore, agents: AgentSuite, change: Change, opts: { hopLimit?: number; roundCap?: number; instruction?: string } = {}): Promise<Ripple> {
     const existing = Ripple.current(store, agents);
     if (existing) existing.abandon();
     const impact = analyseImpact(store.project, change, store.index);
@@ -127,6 +140,8 @@ export class Ripple {
       state: 'reviewing',
       handled: [],
       remaining: [],
+      ...(opts.instruction?.trim() ? { instruction: opts.instruction.trim() } : {}),
+      proseAlways: changesWording(change) || !!opts.instruction?.trim(),
     });
     r.addRound(impact.impacts, change);
     r.save();
@@ -187,6 +202,20 @@ export class Ripple {
     this.data.rounds.push({ n, items, listed: listed.filter((l) => !this.data.handled.includes(l.scene)), applied: false, commit: null });
   }
 
+  /** What the revisers are told: the change, and the author's instruction for it. */
+  brief(): string {
+    return this.data.instruction ? `${this.data.description}\n\nThe author's instruction for this change: ${this.data.instruction}` : this.data.description;
+  }
+
+  /** Set or change the instruction before proposals are made (it shapes every one of them). */
+  setInstruction(text: string) {
+    const t = text.trim();
+    if (t) this.data.instruction = t;
+    else delete this.data.instruction;
+    if (t) this.data.proseAlways = true;
+    this.save();
+  }
+
   get round(): RippleRound {
     return this.data.rounds[this.data.rounds.length - 1];
   }
@@ -209,19 +238,16 @@ export class Ripple {
       it.error = null;
       const card = this.store.scene(it.scene).card;
       try {
-        const out = await this.agents.reviseCard(reviseCardInput(p, it.scene, this.data.description, it.reasons));
-        if (out.action === 'no_change' || !out.card) {
+        const out = await this.agents.reviseCard(reviseCardInput(p, it.scene, this.brief(), it.reasons));
+        const after = out.action === 'no_change' || !out.card ? null : SceneCard.parse({ ...out.card, id: it.scene, status: card.status, lock: card.lock });
+        if (!after || cardHash(after) === cardHash(card)) {
           it.status = 'no_change';
           it.card = { before: card, after: null, justification: out.justification, needs_decision: out.needs_decision };
+          // The plan is fine, but a change of wording still has to reach the prose.
+          if (this.data.proseAlways) it.prose = this.proseFor(it.scene);
         } else {
-          const after = SceneCard.parse({ ...out.card, id: it.scene, status: card.status, lock: card.lock });
-          if (cardHash(after) === cardHash(card)) {
-            it.status = 'no_change';
-            it.card = { before: card, after: null, justification: out.justification, needs_decision: out.needs_decision };
-          } else {
-            it.status = 'proposed';
-            it.card = { before: card, after, justification: out.justification, needs_decision: out.needs_decision };
-          }
+          it.status = 'proposed';
+          it.card = { before: card, after, justification: out.justification, needs_decision: out.needs_decision };
         }
       } catch (e) {
         it.status = 'error';
@@ -239,10 +265,15 @@ export class Ripple {
     if (edited) it.card.after = SceneCard.parse({ ...(edited as object), id: scene, status: it.card.before.status, lock: it.card.before.lock });
     if (!it.card.after) throw new Error(`${scene}: nothing to accept (no_change)`);
     it.status = 'accepted';
+    it.prose = this.proseFor(scene);
+    this.save();
+  }
+
+  /** A scene's prose, ready for revision (or locked, or absent). */
+  private proseFor(scene: string): RippleItem['prose'] {
     const s = this.store.scene(scene);
     const proseLocked = s.card.lock === 'prose' || s.card.lock === 'both';
-    it.prose = { status: s.prose ? (proseLocked ? 'locked' : 'pending') : 'none', before: s.prose?.body ?? '', after: null, summary: '' };
-    this.save();
+    return { status: s.prose ? (proseLocked ? 'locked' : 'pending') : 'none', before: s.prose?.body ?? '', after: null, summary: '' };
   }
 
   reject(scene: string) {
@@ -265,13 +296,14 @@ export class Ripple {
 
   async proposeProse(scene?: string, progress: Progress = () => undefined) {
     const p = this.store.project;
-    const targets = this.round.items.filter((i) => i.prose.status === 'pending' && i.card?.after && (!scene || i.scene === scene));
+    // With no card change (a change of wording), the prose is revised against the card as it is.
+    const targets = this.round.items.filter((i) => i.prose.status === 'pending' && i.card && (!scene || i.scene === scene));
     for (const it of targets) {
       progress('prose', `Revising prose of ${it.scene} "${it.title}"`);
-      const nc = it.card!.after!;
+      const nc = it.card!.after ?? it.card!.before;
       const voices = nc.characters.filter((c) => p.characters.has(c)).map((c) => ({ character: c, name: p.characters.get(c)!.bio.name, voice: p.characters.get(c)!.voice }));
       try {
-        const out = await this.agents.reviseProse({ intent: p.intent, change: this.data.description, old_card: it.card!.before, new_card: nc, old_prose: it.prose.before, voices });
+        const out = await this.agents.reviseProse({ intent: p.intent, change: this.brief(), old_card: it.card!.before, new_card: nc, old_prose: it.prose.before, voices });
         it.prose.after = out.prose;
         it.prose.summary = out.summary;
         it.prose.status = 'proposed';

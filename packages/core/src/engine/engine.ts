@@ -105,7 +105,7 @@ export class Engine {
     return analyseImpact(this.store.project, change, this.store.index);
   }
 
-  startRipple(change: Change, opts?: { hopLimit?: number; roundCap?: number }) {
+  startRipple(change: Change, opts?: { hopLimit?: number; roundCap?: number; instruction?: string }) {
     return Ripple.start(this.store, this.agents, change, opts);
   }
 

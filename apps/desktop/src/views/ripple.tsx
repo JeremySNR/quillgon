@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, CircleSlash, Eye, Lock, LockOpen, PenLine, RotateCcw, Undo2, Waves, X, Wand2, Play, Plus, AlertTriangle, CheckCircle2, Hourglass } from 'lucide-react';
-import { get, post } from '../lib/api';
+import { get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
 import { useResumable } from '../lib/jobs';
 import type { RippleData, RippleItem, SceneCard } from '../lib/types';
@@ -170,8 +170,9 @@ export function RippleReview() {
       <div className="page">
         <div className="page-inner">
           <Empty icon={<Waves />} title="No ripple in progress" actions={<Button icon={<Eye />} onClick={() => go('outline')}>Open the outline</Button>}>
-            A ripple starts when you change something the rest of the book depends on: a scene card, what a character knows, a thread, a plot point, or the order of scenes. You’ll review every proposed change here before anything is rewritten.
+            A ripple starts when you change something the rest of the book depends on: a scene card, what a character knows, a thread, a plot point, or the order of scenes. Or describe a change below. You’ll review every proposed change here before anything is rewritten.
           </Empty>
+          <ChangeAcrossBook onStarted={(d) => setData(d)} />
           {past.length > 0 && (
             <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
               <div className="card-head">
@@ -213,6 +214,7 @@ export function RippleReview() {
         <div>
           <div className="section-title">The change</div>
           <p style={{ fontSize: 15, lineHeight: 1.5 }} className="serif">{data.description}</p>
+          <InstructionBox key={data.id} value={data.instruction ?? ''} reviewed={items.some((i) => i.status !== 'pending' && i.kind === 'card')} onSaved={setData} />
         </div>
         <div className="blast-wrap">
           <BlastRadius
@@ -621,5 +623,107 @@ function EditCardDialog({ card, onClose, onSave }: { card: SceneCard; onClose: (
         </Field>
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * The author's instruction for this change. Every proposal is made from it, so it is asked for
+ * before reviewing: "Della calls him Jordan from the scene where she finds him."
+ */
+function InstructionBox({ value, reviewed, onSaved }: { value: string; reviewed: boolean; onSaved: (d: RippleData) => void }) {
+  const { fail } = useApp();
+  const [text, setText] = useState(value);
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    try {
+      onSaved(await put<RippleData>('/ripple/instruction', { text }));
+    } catch (e) {
+      fail('Could not save the instruction')(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="stack" style={{ gap: 6, marginTop: 10 }}>
+      <Field label="How should the book change?" hint={reviewed ? 'Scenes already reviewed keep their proposals; review them again to use a new instruction.' : 'Optional, and best said before you review. Every scene is revised from it, prose included.'}>
+        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Della names him Jordan when she finds him, then uses his name in the lines she addresses to him. Elsewhere he stays “her brother-in-law”." />
+      </Field>
+      {text.trim() !== value.trim() && (
+        <div>
+          <Button size="sm" onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : 'Save instruction'}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Describe a change in words and find every scene it touches, with nothing edited first. */
+function ChangeAcrossBook({ onStarted }: { onStarted: (d: RippleData) => void }) {
+  const { project: p, fail, toast } = useApp();
+  const [text, setText] = useState('');
+  const [character, setCharacter] = useState('');
+  const [terms, setTerms] = useState('');
+  const [found, setFound] = useState<{ terms: string[]; scenes: { scene: string; title: string; term: string | null }[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const body = useMemo(() => ({ character: character || undefined, terms: terms.split(',').map((t) => t.trim()).filter(Boolean) }), [character, terms]);
+  // Show which scenes it reaches as the character or words change.
+  useEffect(() => {
+    if (!body.character && !body.terms.length) return setFound(null);
+    const t = setTimeout(() => post<NonNullable<typeof found>>('/ripple/scan', body).then(setFound, () => setFound(null)), 300);
+    return () => clearTimeout(t);
+  }, [body]);
+  const pick = (id: string) => {
+    setCharacter(id);
+    setTerms('');
+  };
+  const start = async () => {
+    setBusy(true);
+    try {
+      const d = await post<RippleData>('/ripple/change', { text, ...body });
+      toast({ kind: 'success', message: `Ripple started: ${plural(d.rounds[0]?.items.length ?? 0, 'scene')} to review` });
+      onStarted(d);
+    } catch (e) {
+      fail('Could not start the change')(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!p) return null;
+  return (
+    <div className="card stack" style={{ maxWidth: 720, margin: '0 auto 24px' }}>
+      <div className="card-head">
+        <h3>Change something across the book</h3>
+        <span className="muted">Say what should change. Every scene that mentions it is reviewed, card and prose, and you accept or reject each one.</span>
+      </div>
+      <Field label="What should change?">
+        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Her brother-in-law is called Jordan. Della names him when she finds him and uses the name when she speaks to him." />
+      </Field>
+      <Field label="Who is it about?" hint="Finds every scene that mentions them by name, alias or relationship.">
+        <select className="input" value={character} onChange={(e) => pick(e.target.value)}>
+          <option value="">Nobody in particular</option>
+          {p.characters.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.bio.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Words to look for" hint={found?.terms.length && !terms.trim() ? `Looking for: ${found.terms.join(', ')}. Type your own to replace them (comma separated).` : 'Comma separated.'}>
+        <input className="input" value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={found?.terms.join(', ') || 'e.g. brother-in-law, Jordan'} />
+      </Field>
+      {found && (
+        <p className="muted" style={{ fontSize: 'var(--fs-caption)' }}>
+          {found.scenes.length ? `Reaches ${plural(found.scenes.length, 'scene')}: ${found.scenes.map((x) => x.scene).join(', ')}` : 'No scene mentions that.'}
+        </p>
+      )}
+      <div>
+        <Button variant="primary" icon={<Waves />} onClick={start} disabled={busy || !text.trim() || !found?.scenes.length}>
+          {busy ? 'Starting…' : 'Start the ripple'}
+        </Button>
+      </div>
+    </div>
   );
 }

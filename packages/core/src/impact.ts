@@ -1,4 +1,4 @@
-import type { Fact, Obligation, PlotPoint, SceneCard, StateSnapshot, Thread } from './schemas/index.js';
+import type { CharacterBio, Fact, Obligation, PlotPoint, SceneCard, StateSnapshot, Thread } from './schemas/index.js';
 import { paths, sceneOrder, type Project } from './project.js';
 import type { ProjectIndex } from './index-db.js';
 import { uniq } from './util.js';
@@ -16,7 +16,14 @@ import { uniq } from './util.js';
 export type Change =
   | { kind: 'card'; scene: string; before: SceneCard; after: SceneCard; description?: string }
   | { kind: 'state'; character: string; scene: string; before: StateSnapshot | null; after: StateSnapshot | null; description?: string }
-  | { kind: 'character'; character: string; field: 'bio' | 'voice'; description?: string }
+  /** `before`/`after` say what changed (a new name reaches every scene that mentions them). */
+  | { kind: 'character'; character: string; field: 'bio' | 'voice'; before?: CharacterBio; after?: CharacterBio; description?: string }
+  /**
+   * A change the author describes in words, with nothing edited first ("Della calls him Jordan
+   * from the scene where she finds him"). It reaches every scene whose card or prose mentions
+   * one of `terms`, or that `character` is in.
+   */
+  | { kind: 'note'; text: string; character?: string; terms: string[]; description?: string }
   | { kind: 'thread'; before: Thread | null; after: Thread | null; description?: string }
   | { kind: 'plot'; before: PlotPoint | null; after: PlotPoint | null; description?: string }
   | { kind: 'obligation'; before: Obligation | null; after: Obligation | null; description?: string }
@@ -56,6 +63,8 @@ export function changeFiles(change: Change): string[] {
     }
     case 'reorder':
       return [paths.structure];
+    case 'note':
+      return [];
     case 'delete-scene': {
       // Deleting a scene also drops it from the structure and from the state file of every
       // character with an entry for it, cast or not (recorded when the scene was deleted).
@@ -207,8 +216,19 @@ export function describeChange(p: Project, c: Change): string {
       if ((c.before?.wants ?? '') !== (c.after?.wants ?? '')) bits.push(`now wants ${c.after?.wants}`);
       return `${name(p, c.character)} at the end of ${sceneLabel(p, c.scene)} ${bits.join('; ') || 'changed'}`;
     }
-    case 'character':
+    case 'character': {
+      if (c.field === 'bio' && c.before && c.after) {
+        const was = c.before.name;
+        const now = c.after.name;
+        const fields = (Object.keys(c.after) as (keyof CharacterBio)[]).filter((k) => k !== 'name' && k !== 'id' && JSON.stringify(c.before![k]) !== JSON.stringify(c.after![k]));
+        const named = was !== now ? `"${was}" is now named "${now}"` : '';
+        const rest = fields.length ? `${now}'s ${fields.join(', ')} changed` : '';
+        if (named || rest) return [named, rest].filter(Boolean).join('. ');
+      }
       return `${name(p, c.character)}'s ${c.field === 'bio' ? 'biography' : 'voice sheet'} changed`;
+    }
+    case 'note':
+      return c.text;
     case 'thread':
       return `Thread "${(c.after ?? c.before)?.title || (c.after ?? c.before)?.id}" ${c.after ? (c.before ? 'changed' : 'added') : 'removed'}`;
     case 'plot':
@@ -377,7 +397,20 @@ export function analyseImpact(p: Project, change: Change, index: ProjectIndex | 
       break;
     }
 
+    case 'note': {
+      for (const [sid, term] of scenesMentioning(p, change.terms)) out.add(sid, 1, `mentions "${term}"`, 0.8);
+      if (change.character)
+        for (const sid of order) if (p.scenes.get(sid)!.card.characters.includes(change.character)) out.add(sid, 1, `${name(p, change.character)} is in this scene`, 0.7);
+      break;
+    }
+
     case 'character': {
+      // A new name or new aliases change wording: every scene that mentions them, however the
+      // card lists its cast.
+      const b = change.before;
+      const a = change.after;
+      if (b && a && (b.name !== a.name || JSON.stringify(b.aliases) !== JSON.stringify(a.aliases)))
+        for (const [sid, term] of scenesMentioning(p, uniq([...mentionTerms(b), ...mentionTerms(a)]))) out.add(sid, 1, `mentions ${a.name} ("${term}")`, 0.8);
       for (const sid of order) {
         const c = p.scenes.get(sid)!.card;
         if (change.field === 'voice') {
@@ -502,6 +535,30 @@ export function analyseImpact(p: Project, change: Change, index: ProjectIndex | 
 
   const impacts = out.values().sort((x, y) => pos(x.scene) - pos(y.scene));
   return { change, description, origin, impacts };
+}
+
+/**
+ * How the book may refer to a character: their name and first name, aliases, and the short
+ * relationship they are known by ("Della's brother-in-law, her sister's husband" gives
+ * "brother-in-law").
+ */
+export function mentionTerms(bio: Pick<CharacterBio, 'name' | 'aliases' | 'relationship'>): string[] {
+  const rel = (bio.relationship ?? '').split(/[,;.]/)[0].replace(/^\S+['’]s\s+/, '').replace(/^(her|his|their|my|the)\s+/i, '').trim();
+  const first = bio.name.split(' ')[0];
+  return uniq([bio.name, first.length > 2 ? first : '', ...(bio.aliases ?? []), rel.split(/\s+/).length <= 3 ? rel : ''].map((t) => t.trim()).filter((t) => t.length > 2));
+}
+
+/** Scenes whose prose or card mentions any of the terms (whole words, any case), with the term found. */
+export function scenesMentioning(p: Project, terms: string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const patterns = terms.filter(Boolean).map((t) => ({ t, re: new RegExp(`(^|[^\\p{L}])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu') }));
+  for (const sid of sceneOrder(p)) {
+    const s = p.scenes.get(sid)!;
+    const text = `${s.prose?.body ?? ''}\n${JSON.stringify(s.card)}`;
+    const hit = patterns.find((x) => x.re.test(text));
+    if (hit) out.set(sid, hit.t);
+  }
+  return out;
 }
 
 /** Split impacts into what the ripple should propose, list only, or raise as conflicts. */

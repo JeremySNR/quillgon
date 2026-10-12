@@ -28,6 +28,8 @@ import {
   RevertConflictError,
   assertRef,
   sceneOrder,
+  mentionTerms,
+  scenesMentioning,
   dismissIssue,
   fixInstruction,
   fixScene,
@@ -699,7 +701,9 @@ export class NovelServer {
       const prev = engine.store.project.characters.get(params.id);
       engine.store.saveCharacter({ bio: { ...(prev?.bio ?? {}), ...body.bio, id: params.id }, voice: body.voice ?? prev?.voice });
       const field = body.voice && prev && JSON.stringify(body.voice) !== JSON.stringify(prev.voice) ? 'voice' : 'bio';
-      const change: Change = { kind: 'character', character: params.id, field };
+      // Say what changed, so a ripple can tell the revisers ("now named Jordan") and find every mention.
+      const now = engine.store.project.characters.get(params.id)?.bio;
+      const change: Change = { kind: 'character', character: params.id, field, ...(field === 'bio' && prev && now ? { before: prev.bio, after: now } : {}) };
       return { change, impact: prev ? analyseImpact(engine.store.project, change, engine.store.index) : null };
     });
     r('PUT', '/api/characters/:id/state/:scene', ({ engine, params, body }) => {
@@ -713,7 +717,30 @@ export class NovelServer {
 
     // --- impact & ripples
     r('POST', '/api/impact', ({ engine, body }) => analyseImpact(engine.store.project, body.change, engine.store.index));
-    r('POST', '/api/ripple/start', async ({ engine, body }) => (await engine.startRipple(body.change, body.options)).data);
+    r('POST', '/api/ripple/start', async ({ engine, body }) => (await engine.startRipple(body.change, { ...body.options, instruction: body.instruction })).data);
+    // A change described in words, reaching every scene that mentions the terms (or the character).
+    const noteTerms = (engine: Engine, body: { character?: unknown; terms?: unknown }) => {
+      const character = typeof body.character === 'string' && body.character ? body.character : undefined;
+      const bio = character ? engine.store.project.characters.get(character)?.bio : undefined;
+      if (character && !bio) throw new HttpError(404, `no character "${character}"`);
+      const given = Array.isArray(body.terms) ? body.terms.map(String).map((t) => t.trim()).filter(Boolean) : [];
+      return { character, terms: given.length ? given : bio ? mentionTerms(bio) : [] };
+    };
+    r('POST', '/api/ripple/scan', ({ engine, body }) => {
+      const { character, terms } = noteTerms(engine, body);
+      const p = engine.store.project;
+      const hits = scenesMentioning(p, terms);
+      const scenes = sceneOrder(p).filter((s) => hits.has(s) || (character && p.scenes.get(s)!.card.characters.includes(character)));
+      return { terms, scenes: scenes.map((s) => ({ scene: s, title: p.scenes.get(s)!.card.title, term: hits.get(s) ?? null })) };
+    });
+    r('POST', '/api/ripple/change', async ({ engine, body }) => {
+      const text = String(body.text ?? '').trim();
+      if (!text) throw new HttpError(400, 'Say what should change.');
+      const { character, terms } = noteTerms(engine, body);
+      if (!terms.length && !character) throw new HttpError(400, 'Say which character, or which words, the change is about.');
+      return (await engine.startRipple({ kind: 'note', text, terms, ...(character ? { character } : {}) })).data;
+    });
+    r('PUT', '/api/ripple/instruction', ({ engine, body }) => (rip(engine).setInstruction(String(body.text ?? '')), rip(engine).data));
     r('GET', '/api/ripple', ({ engine }) => Ripple.current(engine.store, engine.agents)?.data ?? null);
     r('GET', '/api/ripples', ({ engine }) => Ripple.list(engine.store).map((d) => ({ id: d.id, created: d.created, description: d.description, state: d.state, rounds: d.rounds.length })));
     r('GET', '/api/ripples/:id', ({ engine, params }) => Ripple.load(engine.store, engine.agents, params.id).data);

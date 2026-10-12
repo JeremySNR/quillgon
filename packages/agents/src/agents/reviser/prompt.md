@@ -13,3 +13,5 @@ Change only what the upstream change forces: a character who no longer knows a f
 
 ## Revise prose to a new card
 You get the old card, the new card and the old prose. Change the minimum needed so the prose matches the new card: rewrite only the passages the card change touches, keep every other sentence exactly as it was. Return the full prose and a one-line `summary` of what changed.
+
+When the two cards are the same, the change is in the wording (a character's new name, problems to fix, or something the author described). Apply it everywhere it belongs in this scene and nowhere else. The author's instruction, when there is one, decides how: follow it over your own taste. Where it leaves a choice to you, make the smallest change that reads naturally.

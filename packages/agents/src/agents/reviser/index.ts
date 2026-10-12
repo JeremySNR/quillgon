@@ -31,6 +31,8 @@ export const reviseProse = defineAgent({
   task: 'revise-prose',
   input: ReviseProseInput,
   output: ProseOutput,
+  // Minimal edits to existing prose: at high effort a scene took about four minutes.
+  effort: 'medium',
   maxTokens: 32000,
   render: (i) =>
     [
