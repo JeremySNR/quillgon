@@ -2,6 +2,7 @@ export * from './adapter/types.js';
 export * from './adapter/structured.js';
 export { AnthropicBackend } from './adapter/anthropic.js';
 export { nativeSchema, strictify, stripInventedNulls, type SchemaDialect } from './adapter/schema.js';
+export { undash, undashAll } from './adapter/dashes.js';
 export { OpenAICompatibleBackend } from './adapter/openai.js';
 export { OpenAIBackend } from './adapter/responses.js';
 export { CodexBackend, codexEnv } from './adapter/codex.js';

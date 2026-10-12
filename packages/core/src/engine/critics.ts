@@ -22,7 +22,7 @@ export function planText(p: Project): string {
   for (const a of p.structure.acts) {
     lines.push(`## ${a.title || a.id}`);
     for (const ch of a.chapters) {
-      lines.push(`### ${ch.title || ch.id}${ch.summary ? ` — ${ch.summary}` : ''}`);
+      lines.push(`### ${ch.title || ch.id}${ch.summary ? `: ${ch.summary}` : ''}`);
       for (const s of ch.scenes) if (p.scenes.has(s)) lines.push(`- ${s}: ${synopsis(p, s)}`);
     }
   }

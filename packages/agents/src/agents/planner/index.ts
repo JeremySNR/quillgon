@@ -24,7 +24,7 @@ export const plannerStructures = defineAgent({
   maxTokens: 64000,
   render: (i) =>
     [
-      '# Task: act and chapter structure — three alternatives (obvious, unexpected, wildcard)',
+      '# Task: act and chapter structure, three alternatives (obvious, unexpected, wildcard)',
       `Target length: about ${i.target_words.toLocaleString('en')} words.`,
       json('Plot points', i.plot_points),
       json('Cast', i.cast),
@@ -42,7 +42,7 @@ export const plannerCards = defineAgent({
   maxTokens: 48000,
   render: (i) =>
     [
-      `# Task: scene cards for chapter ${i.chapter.id} — two alternatives (obvious, unexpected)`,
+      `# Task: scene cards for chapter ${i.chapter.id}, two alternatives (obvious, unexpected)`,
       `## Chapter\n**${i.chapter.title}** (${i.chapter.scene_count} scenes, about ${i.words_per_scene} words each)\n\n${i.chapter.summary}`,
       `First scene id: s${String(i.first_scene_number).padStart(3, '0')}`,
       json('Plot points', i.plot_points),

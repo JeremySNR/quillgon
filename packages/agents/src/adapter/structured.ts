@@ -3,6 +3,7 @@ import { DEFAULT_MODELS, type Book, type ModelConfig, type ModelTier } from '@qu
 import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
 import { BackendError, RefusalError, SchemaFailure } from './types.js';
 import { stripInventedNulls } from './schema.js';
+import { undashAll } from './dashes.js';
 
 export interface CompleteOptions<T> {
   agent: string;
@@ -156,7 +157,7 @@ export class ModelAdapter {
         const r = opts.schema.safeParse(parsed);
         if (r.success) {
           this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR);
-          return r.data;
+          return undashAll(r.data);
         }
         lastError = formatZodError(r.error);
         messages.push(

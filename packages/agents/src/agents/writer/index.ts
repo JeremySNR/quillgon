@@ -21,7 +21,7 @@ export const writer = defineAgent({
         `- Purpose: ${c.purpose}`,
         `- Characters present: ${c.characters.join(', ')}`,
         `- Reveals (exactly these): ${c.reveals.join(', ') || 'nothing new'}`,
-        `- Who speaks of what: ${c.mentions.map((m) => `${m.character} → ${m.fact}`).join('; ') || '—'}`,
+        `- Who speaks of what: ${c.mentions.map((m) => `${m.character} → ${m.fact}`).join('; ') || 'none'}`,
         `- Outcome: ${c.outcome}`,
         '',
         'Beats, in order:',
@@ -33,7 +33,7 @@ export const writer = defineAgent({
       `## Where everyone stands as the scene opens\n${i.states
         .map((s) =>
           s.snapshot
-            ? `- **${s.name}** knows: ${s.snapshot.knows.join(', ') || 'nothing yet'}; wants: ${s.snapshot.wants || '—'}; feels: ${Object.entries(s.snapshot.feels).map(([k, v]) => `${v} toward ${k}`).join(', ') || '—'}; at: ${s.snapshot.location ?? '—'}`
+            ? `- **${s.name}** knows: ${s.snapshot.knows.join(', ') || 'nothing yet'}; wants: ${s.snapshot.wants || 'none'}; feels: ${Object.entries(s.snapshot.feels).map(([k, v]) => `${v} toward ${k}`).join(', ') || 'none'}; at: ${s.snapshot.location ?? 'unknown'}`
             : `- **${s.name}**: first appearance`,
         )
         .join('\n')}`,
