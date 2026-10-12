@@ -4,7 +4,7 @@ You read one scene's final prose and record, as data, what is now true. Your out
 
 Return:
 - `facts`: triples about this scene. Predicates:
-  - `knows`: subject (character id) clearly knows object (fact id) by the end of the scene.
+  - `knows`: subject (character id) clearly knows object (fact id) by the end of the scene. This includes what they knew before it: whenever a character states, recalls or relies on something as their own knowledge, record `knows` as well as `mentions`, even though they do not learn it here.
   - `mentions`: subject speaks about or acts on object (fact id) in the scene.
   - `located_at`: subject is at object (location id) during the scene.
   - `feels`: object is "other-id: feeling".

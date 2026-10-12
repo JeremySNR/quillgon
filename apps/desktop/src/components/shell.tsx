@@ -41,7 +41,7 @@ import {
 import { useApp, type View } from '../lib/app';
 import { get, post } from '../lib/api';
 import { ago, cx, isMac, keys, loadPref, mod, plural, savePref } from '../lib/util';
-import { Button, Kbd, stageName } from './ui';
+import { Button, Drawer, Kbd, SyncBadge, stageName } from './ui';
 import { usePrompt } from './confirm';
 import { menuKeyDown, useEscape } from '../lib/layers';
 
@@ -333,8 +333,85 @@ function elapsed(ms: number): string {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
 }
 
+/** Every open continuity issue and out-of-sync scene, each linking to its scene. */
+function IssuesDrawer({ onClose }: { onClose: () => void }) {
+  const { project: p, go, job: run, toast } = useApp();
+  const [checking, setChecking] = useState(false);
+  if (!p) return null;
+  const title = (id: string) => p.scenes.find((s) => s.id === id)?.card.title ?? '';
+  const statement = new Map(p.facts.map((f) => [f.id, f.statement]));
+  // Ids in quotes ("eleven-thousand-years-elapsed") read better as what they stand for.
+  const about = (message: string) => [...message.matchAll(/"([^"]+)"/g)].map((m) => statement.get(m[1])).filter(Boolean) as string[];
+  const issues = [...p.continuity.mechanical, ...p.continuity.model];
+  const unsynced = p.scenes.filter((s) => s.sync === 'conflict' || s.sync === 'card_ahead' || s.sync === 'prose_ahead');
+  const open = (id: string) => (onClose(), go('scene', id));
+  const check = async () => {
+    setChecking(true);
+    try {
+      await run('/quality/continuity', {}, 'Continuity');
+      toast({ kind: 'success', message: 'Continuity checked' });
+    } finally {
+      setChecking(false);
+    }
+  };
+  return (
+    <Drawer
+      title="Issues"
+      onClose={onClose}
+      footer={
+        <Button icon={<ShieldCheck />} onClick={check} disabled={checking}>
+          {checking ? 'Checking…' : 'Check continuity again'}
+        </Button>
+      }
+    >
+      <div className="stack lg">
+        <section>
+          <h3 className="issues-head">Continuity</h3>
+          {issues.length ? (
+            <div className="list">
+              {issues.map((i, n) => (
+                <button key={n} className="list-item issue-row" onClick={() => i.scene && open(i.scene)}>
+                  <CircleAlert size={14} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)', flex: 'none' }} />
+                  <span className="grow">
+                    <div className="primary-text">{i.message}</div>
+                    {about(i.message).map((a, k) => <div key={k} className="secondary-text">{a}</div>)}
+                    <div className="secondary-text">{i.scene} {title(i.scene)}</div>
+                  </span>
+                  <ChevronRight size={14} className="faint" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">No continuity issues.</p>
+          )}
+        </section>
+        <section>
+          <h3 className="issues-head">Card and prose out of sync</h3>
+          {unsynced.length ? (
+            <div className="list">
+              {unsynced.map((s) => (
+                <button key={s.id} className="list-item issue-row" onClick={() => open(s.id)}>
+                  <SyncBadge state={s.sync} compact />
+                  <span className="grow">
+                    <div className="primary-text">{s.id} {s.card.title}</div>
+                    <div className="secondary-text">{s.sync === 'prose_ahead' ? 'Your edits have not been read back into the story' : s.sync === 'card_ahead' ? 'The card changed after the prose was written' : 'Card and prose both changed'}</div>
+                  </span>
+                  <ChevronRight size={14} className="faint" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">Every written scene matches its card.</p>
+          )}
+        </section>
+      </div>
+    </Drawer>
+  );
+}
+
 export function StatusBar() {
   const { project, jobs, savedAt, saveProblem } = useApp();
+  const [showIssues, setShowIssues] = useState(false);
   const [, tick] = useState(0);
   const running = jobs.length > 0;
   useEffect(() => {
@@ -366,14 +443,15 @@ export function StatusBar() {
         </span>
       )}
       <span className="grow" />
-      <span className="item" title="Scenes whose card and prose disagree">
+      <button type="button" className="item" title="Scenes whose card and prose disagree" onClick={() => setShowIssues(true)}>
         {out ? <AlertTriangle style={{ color: 'var(--warning)' }} /> : <ShieldCheck style={{ color: 'var(--success)' }} />}
         {out ? `${out} out of sync` : 'All in sync'}
-      </span>
-      <span className="item" title="Open continuity issues">
+      </button>
+      <button type="button" className="item" title="Open continuity issues" onClick={() => setShowIssues(true)}>
         <CircleAlert style={{ color: issues ? 'var(--danger)' : undefined }} />
         {plural(issues, 'issue')}
-      </span>
+      </button>
+      {showIssues && <IssuesDrawer onClose={() => setShowIssues(false)} />}
       <span className="item">{project.totals.words.toLocaleString('en')} / {project.book.target_words.toLocaleString('en')} words</span>
       <span className="item">${project.costs.total_usd.toFixed(2)} spent</span>
     </footer>

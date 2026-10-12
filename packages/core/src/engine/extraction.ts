@@ -78,11 +78,20 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   const diff = factsDiff(s.facts?.facts ?? [], facts);
   const contradictions = compareWithCard(s.card, output);
 
-  // Snapshots at the end of this scene: state before + what the prose says changed.
+  // Snapshots at the end of this scene: state before + what the prose says changed. A
+  // character often knows something all along and only says it, which the extractor may not
+  // call learning. So what the prose shows they know counts, and so does what the card plans
+  // them to know here when the prose has them speak about it; otherwise the continuity check
+  // flags them for speaking about their own knowledge.
   const states: Record<string, StateSnapshot> = {};
   for (const st of output.states) {
-    const before = input.states_before.find((b) => b.character === st.character)?.snapshot;
-    const knows = uniq([...(before?.knows ?? []), ...st.learns]).filter((f) => !st.forgets.includes(f));
+    // A character the prose brings in who is not on the card still has a past.
+    const before = input.states_before.find((b) => b.character === st.character)?.snapshot ?? stateBefore(store.project, st.character, sceneId)?.snapshot;
+    const planned = s.card.deltas.find((d) => d.character === st.character)?.learns ?? [];
+    const shown = facts
+      .filter((f) => f.subject === st.character && (f.predicate === 'knows' || (f.predicate === 'mentions' && planned.includes(f.object))))
+      .map((f) => f.object);
+    const knows = uniq([...(before?.knows ?? []), ...st.learns, ...shown]).filter((f) => !st.forgets.includes(f));
     states[st.character] = {
       knows,
       wants: st.wants ?? before?.wants ?? '',

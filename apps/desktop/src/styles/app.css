@@ -131,6 +131,11 @@ p { margin: 0; }
 .statusbar .item { display: inline-flex; align-items: center; gap: 6px; }
 .statusbar .item svg { width: 12px; height: 12px; }
 .statusbar .grow { flex: 1; }
+.statusbar button.item { font: inherit; color: inherit; background: none; border: 0; padding: 2px 4px; margin: 0 -4px; border-radius: var(--r-s); cursor: pointer; }
+.statusbar button.item:hover { background: var(--surface-hover); color: var(--text-2); }
+.issues-head { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: var(--s-2); }
+.issue-row { align-items: flex-start; text-align: left; }
+.issue-row .primary-text { white-space: normal; }
 .statusbar .job { color: var(--text-2); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
 .pulse { animation: pulse 1.4s var(--ease-in-out) infinite; }

@@ -57,8 +57,14 @@ export function mechanicalContinuity(p: Project): ContinuityIssue[] {
     for (const m of mentions) {
       const at = stateAt(p, m.character, sid, order);
       if (!p.characters.has(m.character)) continue;
-      if (!at || !at.snapshot.knows.includes(m.fact))
-        issues.push({ kind: 'unknown-fact', scene: sid, severity: 'high', message: `${name(m.character)} speaks about "${m.fact}" in ${sid} without knowing it` });
+      if (!at || !at.snapshot.knows.includes(m.fact)) {
+        // Often the prose has brought a planned reveal forward: say where the cards place it.
+        const planned = order.slice(idx + 1).find((s) => p.scenes.get(s)!.card.deltas.some((d) => d.character === m.character && d.learns.includes(m.fact)));
+        const message = planned
+          ? `${name(m.character)} speaks about "${m.fact}" in ${sid}, but the cards have them learn it later, in ${planned}`
+          : `${name(m.character)} speaks about "${m.fact}" in ${sid} without knowing it`;
+        issues.push({ kind: 'unknown-fact', scene: sid, severity: 'high', message });
+      }
     }
 
     // Location jump with no travel time between consecutive scenes.
