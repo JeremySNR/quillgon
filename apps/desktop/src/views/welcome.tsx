@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, FolderOpen, Feather, ArrowRight, Clock } from 'lucide-react';
+import { ArrowLeft, BookOpen, FolderOpen, Feather, ArrowRight, Clock } from 'lucide-react';
 import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
 import { ago } from '../lib/util';
@@ -14,7 +14,7 @@ const KINDS: { value: Kind; label: string; desc: string }[] = [
 ];
 
 export function Welcome() {
-  const { refresh, toast, go, fail } = useApp();
+  const { project, refresh, toast, go, fail } = useApp();
   const [recent, setRecent] = useState<{ dir: string; title: string; opened: string; kind?: Kind }[]>([]);
   const [kind, setKind] = useState<Kind>('novel');
   const [subject, setSubject] = useState<'self' | 'other'>('self');
@@ -86,7 +86,14 @@ export function Welcome() {
 
   return (
     <div className="welcome">
-      <div className="welcome-theme"><ThemeToggle /></div>
+      <div className="welcome-theme">
+        {project && (
+          <Button variant="ghost" size="sm" icon={<ArrowLeft />} onClick={() => go('dashboard')}>
+            Back to {project.book.title}
+          </Button>
+        )}
+        <ThemeToggle />
+      </div>
       <div className="welcome-inner">
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: 20 }}>
           <span className="brand-mark" style={{ width: 52, height: 52, borderRadius: 14 }}>

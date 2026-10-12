@@ -35,7 +35,8 @@ function Shell() {
   }, [project?.book.title]);
 
   if (loading) return <div className="welcome" />;
-  if (!project)
+  // The home screen: with no book open, or when you ask for your books from inside one.
+  if (!project || route.view === 'books')
     return (
       <>
         <Welcome />

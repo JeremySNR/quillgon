@@ -14,6 +14,7 @@ import {
   GitMerge,
   Hammer,
   History,
+  Library,
   Info,
   LayoutDashboard,
   ListTree,
@@ -128,6 +129,7 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
         ))}
       </nav>
       <div className="sidebar-foot">
+        <NavItem view="books" label="Your books" icon={Library} current={false} onClick={() => go('books')} />
         <NavItem view="history" label="History" icon={History} current={route.view === 'history'} onClick={() => go('history')} />
         <NavItem view="settings" label="Settings" icon={Settings} current={route.view === 'settings'} onClick={() => go('settings')} />
         <button className="nav-item" onClick={onToggle} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} title={`${rail ? 'Expand' : 'Collapse'} sidebar (${mod}\\)`}>
@@ -152,6 +154,7 @@ function NavItem({ label, icon: Icon, current, count, onClick }: { view: View; l
 const LIFE_TITLES: Partial<Record<View, string>> = { build: 'Shaping the book', characters: 'People', threads: 'Themes' };
 
 const TITLES: Record<View, string> = {
+  books: 'Your books',
   dashboard: 'Writing desk',
   build: 'Story planning',
   outline: 'Manuscript',
