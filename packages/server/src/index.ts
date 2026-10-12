@@ -94,7 +94,8 @@ export class HttpError extends Error {
   }
 }
 
-const RECENT = path.join(os.homedir(), '.quillgon', 'recent.json');
+/** Recently opened books. QUILLGON_HOME moves it (the tests do, so they never touch the author's list). */
+const recentFile = () => path.join(process.env.QUILLGON_HOME || path.join(os.homedir(), '.quillgon'), 'recent.json');
 const MAX_BODY = 20 * 1024 * 1024;
 const TOKEN_HEADER = 'x-quillgon-token';
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -1050,7 +1051,7 @@ function expandHome(p: string) {
 
 function recent(): { dir: string; title: string; opened: string; kind?: string }[] {
   try {
-    return (JSON.parse(fs.readFileSync(RECENT, 'utf8')) as { dir: string; title: string; opened: string; kind?: string }[]).filter((r) => fs.existsSync(path.join(r.dir, 'book.yaml')));
+    return (JSON.parse(fs.readFileSync(recentFile(), 'utf8')) as { dir: string; title: string; opened: string; kind?: string }[]).filter((r) => fs.existsSync(path.join(r.dir, 'book.yaml')));
   } catch {
     return [];
   }
@@ -1059,8 +1060,8 @@ function recent(): { dir: string; title: string; opened: string; kind?: string }
 function rememberRecent(dir: string, title: string, kind: string) {
   const list = [{ dir, title, kind, opened: new Date().toISOString() }, ...recent().filter((r) => r.dir !== dir)].slice(0, 12);
   try {
-    fs.mkdirSync(path.dirname(RECENT), { recursive: true });
-    fs.writeFileSync(RECENT, JSON.stringify(list, null, 2));
+    fs.mkdirSync(path.dirname(recentFile()), { recursive: true });
+    fs.writeFileSync(recentFile(), JSON.stringify(list, null, 2));
   } catch {
     // not fatal
   }
