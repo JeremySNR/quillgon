@@ -28,11 +28,12 @@ import {
 import { del, post, put, runJob } from '../lib/api';
 import { errorMessage, useApp } from '../lib/app';
 import { useUnsavedChanges } from '../lib/unsaved';
+import { useResumable } from '../lib/jobs';
 import { useConfirm } from '../components/confirm';
 import { useProseAutosave } from '../hooks/use-prose-autosave';
 import { useSceneDetail } from '../hooks/use-scene-detail';
 import { useStyleCheck } from '../hooks/use-style-check';
-import type { ExtractionResult, Fact, ImpactResult, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
+import type { ExtractionResult, Fact, ImpactResult, Job, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
 import { factLabel, firstName, keys, loadPref, plural, savePref } from '../lib/util';
 import { Avatar, Badge, Button, Chip, Dialog, Empty, Field, ListEditor, StatusBadge, SyncBadge, TagSelect, Working } from '../components/ui';
 import { ProseEditor, bannedRegexes, type EditorApi, type StyleMark } from '../components/prose-editor';
@@ -47,7 +48,7 @@ type ProseReview = { title: string; before: string; after: string; summary?: str
 export function SceneEditor({ id }: { id: string }) {
   const { project: p, go, toast, refresh, markSaved, markSaveFailed, fail, focus, setFocus, jobs } = useApp();
   const confirm = useConfirm();
-  const [busy, setBusy] = useState<string | null>(null);
+  const [localBusy, setBusy] = useState<string | null>(null);
   const [impact, setImpact] = useState<{ result: ImpactResult; change: any } | null>(null);
   const [review, setReview] = useState<ProseReview | null>(null);
   const [facts, setFacts] = useState<ExtractionResult['diff'] | null>(null);
@@ -97,6 +98,60 @@ export function SceneEditor({ id }: { id: string }) {
   // Typing not yet confirmed by the server (waiting, in flight or failed) blocks closing the
   // window; in-app navigation saves it on unmount instead of asking.
   useUnsavedChanges(prose.hasUnsaved, 'scene prose', { inApp: false, flush: prose.flush });
+
+  type StyleResult = { before: string; after: string; report: { voiceFlags: unknown[]; autoFixes: number; enforcedBefore: number; enforcedAfter: number; rounds: { kept: boolean; applied: number; why: string }[] } };
+  const reviewRevision = (r: { before: string; after: string }) =>
+    setReview({
+      title: 'Revise prose to match the card',
+      before: r.before,
+      after: r.after,
+      apply: async (text) => {
+        await runJob(`/scenes/${id}/accept-prose`, { body: text });
+        toast({ kind: 'success', message: 'Prose updated and read back into the story' });
+      },
+    });
+  const reviewStyle = (r: StyleResult) => {
+    const kept = r.report.rounds.filter((x) => x.kept);
+    setReview({
+      title: 'Style passes',
+      before: r.before,
+      after: r.after,
+      summary: [
+        r.report.voiceFlags.length && plural(r.report.voiceFlags.length, 'voice fix', 'voice fixes'),
+        r.report.autoFixes && `${plural(r.report.autoFixes, 'automatic fix', 'automatic fixes')}`,
+        `${plural(kept.reduce((n, x) => n + x.applied, 0), 'line edit')} kept${r.report.rounds.some((x) => !x.kept) ? ` (${r.report.rounds.find((x) => !x.kept)!.why})` : ''}`,
+        `style rules broken: ${r.report.enforcedBefore} → ${r.report.enforcedAfter}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      apply: async (text) => {
+        await runJob(`/scenes/${id}/accept-prose`, { body: text });
+      },
+    });
+  };
+  // Work on this scene carries on if you leave it. Coming back shows it still running, and a result
+  // that finished while you were away is picked up here (when this page is awaiting it, it does that itself).
+  const reloadScene = () => (void load(), refresh());
+  const done = (j: Job) => j.state === 'done' && !localBusy;
+  const writing = useResumable(`/scenes/${id}/write`, undefined, reloadScene);
+  const revising = useResumable(`/scenes/${id}/regenerate`, undefined, (j) => {
+    if (done(j) && j.about?.mode !== 'fresh') reviewRevision(j.result as { before: string; after: string });
+    reloadScene();
+  });
+  const styling = useResumable(`/scenes/${id}/style`, undefined, (j) => {
+    if (done(j)) reviewStyle(j.result as StyleResult);
+    reloadScene();
+  });
+  const reading = useResumable(`/scenes/${id}/reconcile`, undefined, (j) => {
+    const r = j.result as { presentationOnly: boolean; diff: ExtractionResult['diff'] } | undefined;
+    if (done(j) && r && !r.presentationOnly) setFacts(r.diff);
+    reloadScene();
+  });
+  const accepting = useResumable(`/scenes/${id}/accept-prose`, undefined, reloadScene);
+  const running = writing ?? revising ?? styling ?? reading ?? accepting;
+  const busy =
+    localBusy ??
+    (writing ? 'Writing' : revising ? (revising.about?.mode === 'fresh' ? 'Rewriting' : 'Revising') : styling ? 'Style passes' : reading ? 'Reading back' : accepting ? 'Reading the new prose back into the story' : null);
 
   const styleReport = useStyleCheck(prose.text, p?.style.sheet);
   const styleMarks = useMemo<StyleMark[]>(() => (styleReport?.violations ?? []).filter((v) => v.end > v.start).map((v) => ({ from: v.start, to: v.end, kind: v.kind, message: v.message })), [styleReport]);
@@ -220,38 +275,13 @@ export function SceneEditor({ id }: { id: string }) {
       await saveProseFirst();
       const r = await runJob<{ before: string; after: string }>(`/scenes/${id}/regenerate`, { mode });
       if (mode === 'fresh') return void toast({ kind: 'success', message: 'Scene rewritten from its card' });
-      setReview({
-        title: 'Revise prose to match the card',
-        before: r.before,
-        after: r.after,
-        apply: async (text) => {
-          await runJob(`/scenes/${id}/accept-prose`, { body: text });
-          toast({ kind: 'success', message: 'Prose updated and read back into the story' });
-        },
-      });
+      reviewRevision(r);
     });
 
   const style = () =>
     withBusy('Style passes', async () => {
       await saveProseFirst();
-      const r = await runJob<{ before: string; after: string; report: { voiceFlags: unknown[]; autoFixes: number; enforcedBefore: number; enforcedAfter: number; rounds: { kept: boolean; applied: number; why: string }[] } }>(`/scenes/${id}/style`);
-      const kept = r.report.rounds.filter((x) => x.kept);
-      setReview({
-        title: 'Style passes',
-        before: r.before,
-        after: r.after,
-        summary: [
-          r.report.voiceFlags.length && plural(r.report.voiceFlags.length, 'voice fix', 'voice fixes'),
-          r.report.autoFixes && `${plural(r.report.autoFixes, 'automatic fix', 'automatic fixes')}`,
-          `${plural(kept.reduce((n, x) => n + x.applied, 0), 'line edit')} kept${r.report.rounds.some((x) => !x.kept) ? ` (${r.report.rounds.find((x) => !x.kept)!.why})` : ''}`,
-          `style rules broken: ${r.report.enforcedBefore} → ${r.report.enforcedAfter}`,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        apply: async (text) => {
-          await runJob(`/scenes/${id}/accept-prose`, { body: text });
-        },
-      });
+      reviewStyle(await runJob<StyleResult>(`/scenes/${id}/style`));
     });
 
   const readBack = () =>
@@ -500,7 +530,7 @@ export function SceneEditor({ id }: { id: string }) {
               ))}
             </div>
 
-            {busy && <div style={{ marginBottom: 20 }}><Working job={job} fallback={busy} /></div>}
+            {busy && <div style={{ marginBottom: 20 }}><Working job={running ?? job} fallback={busy} /></div>}
             {!p.life && <SyncBanner state={sync} busy={!!busy} onReadBack={readBack} onRevise={() => regenerate('minimal')} onFresh={() => regenerate('fresh')} onKeep={() => withBusy('Marking', async () => void (await post(`/scenes/${id}/mark-in-sync`)))} cardDirty={cardDirty} />}
             {detail.facts?.contradictions.length ? (
               <div className="banner warning">

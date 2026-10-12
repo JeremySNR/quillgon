@@ -3,6 +3,7 @@ import { diffWords } from 'diff';
 import { AlertTriangle, Check, CornerDownLeft, MessageCircleQuestion, Ruler, ShieldAlert, Undo2, X } from 'lucide-react';
 import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import { cx, plural } from '../lib/util';
 import { Badge, Button, Empty, Kbd, Working } from '../components/ui';
 
@@ -47,14 +48,19 @@ export function RevisionReview({ chapter }: { chapter: string }) {
   const load = useCallback(() => get<Revision | null>(`/life/chapters/${chapter}/revision`).then(setR, fail('Could not load the revision')), [chapter, fail]);
   useEffect(() => void load(), [load]);
   const decide = useCallback((item: string, decision: Item['status']) => post<Revision>(`/life/chapters/${chapter}/revision/decide`, { item, decision }).then(setR, fail('Not saved')), [chapter, fail]);
-  const apply = useCallback(async () => {
-    const out = await job<{ applied: number; rules: number; questions: number }>(`/life/chapters/${chapter}/revision/apply`, {}, 'Applying the revision');
-    await refresh();
+  const opened = useCallback(() => {
     const ch = p?.structure.acts.flatMap((a) => a.chapters).find((c) => c.id === chapter);
     if (ch?.scenes[0]) go('scene', ch.scenes[0]);
     else go('build');
+  }, [chapter, go, p]);
+  // Applying carries on if you leave; coming back shows it, and opens the chapter when it is done.
+  const applying = useResumable(`/life/chapters/${chapter}/revision/apply`, { id: chapter }, (j) => (j.state === 'done' ? void refresh().then(opened) : void load()));
+  const apply = useCallback(async () => {
+    const out = await job<{ applied: number; rules: number; questions: number }>(`/life/chapters/${chapter}/revision/apply`, {}, 'Applying the revision');
+    await refresh();
+    opened();
     return out;
-  }, [chapter, job, refresh, go, p]);
+  }, [chapter, job, refresh, opened]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -63,13 +69,13 @@ export function RevisionReview({ chapter }: { chapter: string }) {
       else if (e.key === 'k') setAt((n) => Math.max(n - 1, 0));
       else if (e.key === 'a' && r.items[at]) decide(r.items[at].id, 'accepted');
       else if (e.key === 'r' && r.items[at]) decide(r.items[at].id, 'rejected');
-      else if (e.key === 'Enter' && e.shiftKey) void apply();
+      else if (e.key === 'Enter' && e.shiftKey && !applying) void apply();
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [r, at, decide, apply]);
+  }, [r, at, decide, apply, applying]);
 
   if (!p) return null;
   const ch = p.structure.acts.flatMap((a) => a.chapters).find((c) => c.id === chapter);
@@ -99,8 +105,8 @@ export function RevisionReview({ chapter }: { chapter: string }) {
             <Button variant="ghost" icon={<X />} onClick={() => post(`/life/chapters/${chapter}/revision/discard`).then(() => (refresh(), go('build')))}>
               Discard
             </Button>
-            <Button variant="primary" icon={<CornerDownLeft />} kbd="⇧↵" onClick={() => void apply()}>
-              Apply the round
+            <Button variant="primary" icon={<CornerDownLeft />} kbd="⇧↵" onClick={() => void apply()} disabled={!!applying}>
+              {applying ? 'Applying…' : 'Apply the round'}
             </Button>
           </div>
         </div>

@@ -301,6 +301,32 @@ describe('server jobs', () => {
     expect((await api('GET', `/api/jobs/${a.job}`)).state).toBe('done');
   });
 
+  it('remember the request they came from, list what is running, and attach a repeat request', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    server.job('hold', () => gate);
+    const first = await api('POST', '/api/quality/reader', { mode: 'outline' });
+    const again = await api('POST', '/api/quality/reader', { mode: 'outline' });
+    const other = await api('POST', '/api/quality/reader', { mode: 'prose', act: 1 });
+    expect(again.job).toBe(first.job);
+    expect(other.job).not.toBe(first.job);
+    const running = await api('GET', '/api/jobs');
+    expect(running).toEqual(expect.arrayContaining([expect.objectContaining({ id: first.job, path: '/quality/reader', about: { mode: 'outline' } })]));
+    release();
+    for (const id of [first.job, other.job])
+      for (;;) {
+        const j = await api('GET', `/api/jobs/${id}`);
+        if (j.state !== 'running') break;
+        await new Promise((r) => setTimeout(r, 10));
+      }
+    expect((await api('GET', '/api/jobs')).filter((j: { id: string }) => j.id === first.job)).toEqual([]);
+    // Nobody collected the result yet: a page that comes back finds it, once.
+    const unseen = await api('GET', '/api/jobs?finished=1');
+    expect(unseen).toEqual(expect.arrayContaining([expect.objectContaining({ id: first.job, state: 'done', path: '/quality/reader' })]));
+    await api('POST', `/api/jobs/${first.job}/seen`);
+    expect((await api('GET', '/api/jobs?finished=1')).some((j: { id: string }) => j.id === first.job)).toBe(false);
+  });
+
   it('a failed job does not block the queue', async () => {
     await expect(job('/api/scenes/nope/write')).rejects.toThrow();
     expect((await job('/api/quality/reader', { mode: 'outline' })).mode).toBe('outline');

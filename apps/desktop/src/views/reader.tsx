@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, CircleHelp, Eye, Moon, Telescope, Target, Scale, ScrollText } from 'lucide-react';
 import { get } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { ReaderReport as Report } from '../lib/types';
 import { ago, plural } from '../lib/util';
 import { Badge, Button, Empty, Segmented, Working } from '../components/ui';
@@ -26,6 +27,9 @@ export function ReaderReport() {
   useEffect(() => {
     load();
   }, []);
+  // A reader run carries on if you leave; coming back shows it running and opens its report when it ends.
+  const running = useResumable('/quality/reader', undefined, (j) => void load(j.state === 'done' ? (j.result as Report).id : undefined));
+  const working = busy || !!running;
   if (!p) return null;
   const runReader = async () => {
     setBusy(true);
@@ -76,12 +80,12 @@ export function ReaderReport() {
                 { value: 'outline', label: 'Outline' },
               ]}
             />
-            <Button variant="primary" icon={mode === 'outline' ? <ScrollText /> : <Telescope />} onClick={runReader} disabled={busy || !canRead}>
+            <Button variant="primary" icon={mode === 'outline' ? <ScrollText /> : <Telescope />} onClick={runReader} disabled={working || !canRead}>
               {mode === 'outline' ? 'Read the outline' : 'Run reader'}
             </Button>
           </div>
         </div>
-        {busy && <div style={{ marginBottom: 20 }}><Working job={job} fallback="Reading" /></div>}
+        {working && <div style={{ marginBottom: 20 }}><Working job={running ?? job} fallback="Reading" /></div>}
         {!report ? (
           <div className="stack lg">
             <Empty icon={<Activity />} title={written ? 'No reader runs yet' : 'Read the outline first'}>

@@ -106,6 +106,8 @@ export async function runJob<T = any>(path: string, body: unknown = {}, onProgre
     let done = false;
     const finish = (j: Job) => {
       if (done) return;
+      // This page has the result: a page that comes back later need not collect it.
+      if (j.state !== 'running') void post(`/jobs/${job}/seen`).catch(() => undefined);
       if (j.state === 'done') (done = true), off(), clearInterval(poll), resolve(j.result as T);
       else if (j.state === 'error') (done = true), off(), clearInterval(poll), reject(new ApiError(400, j.error ?? 'failed'));
       else onProgress?.(j);

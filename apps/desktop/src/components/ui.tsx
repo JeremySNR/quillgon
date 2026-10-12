@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useId, useRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
 import { Check, CircleDashed, Lock, Plus, X } from 'lucide-react';
 import { cx, hue } from '../lib/util';
 import type { Job, SyncState } from '../lib/types';
@@ -121,12 +121,20 @@ export function Empty({ icon, title, children, actions }: { icon: ReactNode; tit
 }
 
 export function Working({ job, fallback }: { job?: Job | null; fallback?: string }) {
+  // Counts up, so coming back to a long job shows it is still going and for how long.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const secs = job?.started ? Math.floor((Date.now() - job.started) / 1000) : 0;
+  const elapsed = secs >= 5 ? (secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, '0')}s`) : '';
   return (
     <div className="working" role="status" aria-live="polite">
       <span className="spinner" />
       <div>
         <div className="stage">{job ? stageName(job.stage, job.name) : fallback ?? 'Working…'}</div>
-        {job?.detail && <div className="detail">{job.detail}</div>}
+        {(job?.detail || elapsed) && <div className="detail">{[job?.detail, elapsed && `running for ${elapsed}`].filter(Boolean).join(' · ')}</div>}
       </div>
     </div>
   );

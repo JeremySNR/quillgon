@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Circle, CircleDot, Clock, EyeOff, HeartHandshake, MessageCircleQuestion, Mic, Play, SendHorizontal, SkipForward, Square, Undo2, UserRound, X } from 'lucide-react';
 import { audioUrl, get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { Question, Session, Story } from '../lib/types';
 import { cx, plural } from '../lib/util';
 import { Badge, Button, Field, Segmented, Working } from '../components/ui';
@@ -65,7 +66,10 @@ function StartCard({ start, onStarted }: { start: (body: unknown) => Promise<Ses
   const [minutes, setMinutes] = useState(p!.book.life.session_minutes);
   const [who, setWho] = useState<'narrator' | 'other'>('narrator');
   const [speaker, setSpeaker] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [localBusy, setBusy] = useState(false);
+  // Planning carries on if you leave; coming back shows it, and opens the session when it is ready.
+  const running = useResumable('/sessions/start', undefined, (j) => j.result && onStarted(j.result as Session));
+  const busy = localBusy || !!running;
   const narrator = p!.characters.find((c) => c.id === p!.book.life.narrator)?.bio.name ?? 'you';
   return (
     <div className="card stack">
@@ -172,7 +176,7 @@ function SessionView({ id }: { id: string }) {
   const { project: p, go, job, refresh, fail } = useApp();
   const [s, setS] = useState<Session | null>(null);
   const [text, setText] = useState('');
-  const [pending, setPending] = useState<string | null>(null);
+  const [sentNow, setPending] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const textRef = useRef(text);
   textRef.current = text;
@@ -185,6 +189,14 @@ function SessionView({ id }: { id: string }) {
     setText(v);
   }, []);
   const log = useRef<HTMLDivElement>(null);
+  // A reply still being written when you left is shown again, with your answer, and lands when done.
+  const replying = useResumable(`/sessions/${id}/answer`, { id }, (j) => {
+    if (j.state === 'done' && j.result) setS(j.result as Session);
+    else if (j.state === 'error' && !textRef.current) putText(String(j.about?.text ?? '')); // nothing said is lost
+    refresh();
+  });
+  const ending = useResumable(`/sessions/${id}/end`, { id }, (j) => (j.result && setS(j.result as Session), refresh()));
+  const pending = sentNow ?? (replying ? String(replying.about?.text || SIGNALS.find((x) => x.signal === replying.about?.signal)?.label || '…') : null);
 
   const load = useCallback(() => get<Session>(`/sessions/${id}`).then(setS, fail('Could not load the session')), [id, fail]);
   useEffect(() => void load(), [load]);
@@ -200,7 +212,7 @@ function SessionView({ id }: { id: string }) {
 
   const send = async (signal: string | null = null) => {
     // A ref, not `pending`: a second Enter while the last words are still landing must not send twice.
-    if (sending.current || !s) return;
+    if (sending.current || !s || replying || ending) return;
     sending.current = true;
     try {
       // Everything said before pressing send is part of the answer: wait for the last piece to land.
@@ -338,8 +350,8 @@ function SessionView({ id }: { id: string }) {
             </div>
             <div className="row">
               <span className="faint small grow">Enter to send. Your words are filed as you said them; anything off the record is never used.</span>
-              <Button size="sm" icon={<Square />} onClick={end} disabled={!!pending}>
-                End session
+              <Button size="sm" icon={<Square />} onClick={end} disabled={!!pending || !!ending}>
+                {ending ? 'Ending…' : 'End session'}
               </Button>
             </div>
           </div>

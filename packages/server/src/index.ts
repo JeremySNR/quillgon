@@ -3,6 +3,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
@@ -53,9 +54,27 @@ interface Ctx {
   server: NovelServer;
 }
 
+/** The request a job was started from, so a page that comes back can find its job again. */
+const jobOrigin = new AsyncLocalStorage<{ path: string; body: Record<string, unknown>; params: Record<string, string> }>();
+
+/** Short scalar fields of the request (chapter, scene, message...), for matching a job to a page. */
+function aboutRequest(body: Record<string, unknown>, params: Record<string, string>): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = { ...params };
+  for (const [k, v] of Object.entries(body)) {
+    if (typeof v === 'number' || typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string' && v.length <= 4000) out[k] = v;
+  }
+  return out;
+}
+
 interface Job {
   id: string;
   name: string;
+  /** The API path that started it ("/pipeline/propose-cards") and its request's short fields. */
+  path?: string;
+  about?: Record<string, string | number | boolean>;
+  /** A page has received its result. Until then a page that comes back can still collect it. */
+  seen?: boolean;
   state: 'running' | 'done' | 'error';
   stage: string;
   detail: string;
@@ -104,6 +123,8 @@ export class NovelServer {
   private routes: { method: string; pattern: RegExp; keys: string[]; handler: Handler; open: boolean }[] = [];
   private clients = new Set<http.ServerResponse>();
   private jobs = new Map<string, Job>();
+  /** Each running job's request (path and body), to attach a repeat request to it. */
+  private jobKeys = new Map<string, string>();
   private watcher: fs.FSWatcher | null = null;
   private quietUntil = 0;
   private reloadTimer: NodeJS.Timeout | null = null;
@@ -199,11 +220,25 @@ export class NovelServer {
 
   /** Run a long operation in the background; progress and completion go out over SSE. */
   job(name: string, fn: (progress: (stage: string, detail?: string) => void) => Promise<unknown>, opts: { queue?: boolean } = {}): { job: string } {
+    const origin = jobOrigin.getStore();
+    const key = origin ? `${origin.path}|${JSON.stringify(origin.body)}` : null;
+    // The same request again while it is still running (a page that came back, a second
+    // click) attaches to the running job instead of starting another.
+    if (key) for (const j of this.jobs.values()) if (j.state === 'running' && this.jobKeys.get(j.id) === key) return { job: j.id };
     const id = `${name}-${randomUUID().slice(0, 8)}`;
+    if (key) this.jobKeys.set(id, key);
     // Store jobs share one store, index and repo, so they queue; independent ones (queue: false) don't.
     const inQueue = opts.queue !== false;
     const queued = inQueue && this.active > 0;
-    const job: Job = { id, name, state: 'running', stage: queued ? 'queued' : 'starting', detail: queued ? 'Waiting for the current job to finish' : '', started: Date.now() };
+    const job: Job = {
+      id,
+      name,
+      ...(origin ? { path: origin.path, about: aboutRequest(origin.body, origin.params) } : {}),
+      state: 'running',
+      stage: queued ? 'queued' : 'starting',
+      detail: queued ? 'Waiting for the current job to finish' : '',
+      started: Date.now(),
+    };
     this.jobs.set(id, job);
     if (inQueue) this.active++;
     this.broadcast('job', job);
@@ -236,8 +271,11 @@ export class NovelServer {
           this.pendingReload = null;
           this.externalReload(file);
         }
-        // Keep finished jobs a while for late pollers.
-        setTimeout(() => this.jobs.delete(id), 10 * 60_000).unref();
+        this.jobKeys.delete(id);
+        // Keep finished jobs a while for late pollers, and a result no page has collected
+        // yet for longer: someone who left mid-job may come back hours later.
+        setTimeout(() => job.seen && this.jobs.delete(id), 10 * 60_000).unref();
+        setTimeout(() => this.jobs.delete(id), 6 * 3_600_000).unref();
       });
     return { job: id };
   }
@@ -311,7 +349,7 @@ export class NovelServer {
         if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'request body must be a JSON object');
         if (!r.open && !this.engine) throw new HttpError(409, 'no project is open');
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
-        const out = await r.handler({ params, query: url.searchParams, body, engine: this.engine!, server: this });
+        const out = await jobOrigin.run({ path: url.pathname.replace(/^\/api/, ''), body, params }, () => r.handler({ params, query: url.searchParams, body, engine: this.engine!, server: this }));
         if (Buffer.isBuffer(out)) {
           res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store', ...(url.searchParams.has('download') ? { 'content-disposition': 'attachment; filename="book-cover.png"' } : {}) });
           return void res.end(out);
@@ -412,6 +450,13 @@ export class NovelServer {
       },
       true,
     );
+    // What is running now: a page that was reloaded or came back finds its work here.
+    r('GET', '/api/jobs', ({ server, query }) => [...server.jobs.values()].filter((j) => (query.has('finished') ? j.state !== 'running' && !j.seen : j.state === 'running')), true);
+    r('POST', '/api/jobs/:id/seen', ({ params, server }) => {
+      const j = server.jobs.get(params.id);
+      if (j) j.seen = true;
+      return { ok: true };
+    }, true);
     r('GET', '/api/jobs/:id', ({ params, server }) => server.jobs.get(params.id) ?? { id: params.id, state: 'gone' }, true);
 
     r('GET', '/api/project', ({ engine }) => projectSnapshot(engine));

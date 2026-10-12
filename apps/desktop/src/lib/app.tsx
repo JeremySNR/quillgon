@@ -134,6 +134,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return data.state === 'running' ? [...rest, data] : rest;
         });
       }
+      // Events missed while away (a reload, a dropped connection): ask what is running now.
+      if (type === 'hello' || type === 'reconnected') get<Job[]>('/jobs').then(setJobs, () => undefined);
       if (type === 'store' || type === 'reloaded' || type === 'reconnected') {
         if (refreshTimer.current) clearTimeout(refreshTimer.current);
         refreshTimer.current = window.setTimeout(refresh, 250);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, CircleSlash, Eye, Lock, LockOpen, PenLine, RotateCcw, Undo2, Waves, X, Wand2, Play, Plus, AlertTriangle, CheckCircle2, Hourglass } from 'lucide-react';
 import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { RippleData, RippleItem, SceneCard } from '../lib/types';
 import { ago, cx, factLabel, firstName, plural } from '../lib/util';
 import { Badge, Button, Dialog, Empty, Field, Kbd, ListEditor, Working } from '../components/ui';
@@ -33,7 +34,7 @@ export function RippleReview() {
   const confirm = useConfirm();
   const [data, setData] = useState<RippleData | null | undefined>(undefined);
   const [sel, setSel] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [localBusy, setBusy] = useState<string | null>(null);
   const [past, setPast] = useState<{ id: string; created: string; description: string; state: string; rounds: number }[]>([]);
   const [proseMode, setProseMode] = useState<'inline' | 'side'>('inline');
   const [editing, setEditing] = useState<SceneCard | null>(null);
@@ -72,6 +73,14 @@ export function RippleReview() {
     [load, refresh, fail],
   );
   const { job: runJob } = useApp();
+  // Ripple work carries on if you leave this page; coming back shows it running and reloads when it ends.
+  const reloadRipple = () => (void load().catch(() => undefined), refresh());
+  const proposing = useResumable('/ripple/propose', undefined, reloadRipple);
+  const proposingProse = useResumable('/ripple/propose-prose', undefined, reloadRipple);
+  const applying = useResumable('/ripple/apply', undefined, reloadRipple);
+  const reverting = useResumable('/ripple/revert', undefined, reloadRipple);
+  const running = proposing ?? proposingProse ?? applying ?? reverting;
+  const busy = localBusy ?? (proposing ? 'Review' : proposingProse ? 'Prose' : applying ? 'Apply' : reverting ? 'Revert' : null);
 
   const accept = (scene: string, card?: SceneCard) => act('Accept', () => post('/ripple/accept', { scene, card }));
   const reject = (scene: string) => act('Reject', () => post('/ripple/reject', { scene }));
@@ -247,7 +256,7 @@ export function RippleReview() {
           </Button>
           {blockers.length > 0 && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{plural(blockers.length, 'decision')} left before this round can be applied.</span>}
         </div>
-        {busy && <Working job={job} fallback={busy} />}
+        {busy && <Working job={running ?? job} fallback={busy} />}
         {data.state === 'capped' && (
           <div className="banner warning">
             <AlertTriangle />

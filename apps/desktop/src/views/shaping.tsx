@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, FilePenLine, Lock, LockOpen, Mic, PenLine, Sparkles, X } from 'lucide-react';
 import { get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { Chapter } from '../lib/types';
 import { cx, plural } from '../lib/util';
 import { Badge, Button, Field, Segmented, Working } from '../components/ui';
@@ -50,8 +51,11 @@ export function Shaping() {
   const [rows, setRows] = useState<ChapterRow[] | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [about, setAbout] = useState(p?.intent.premise ?? '');
-  const [busy, setBusy] = useState<string | null>(null);
+  const [localBusy, setBusy] = useState<string | null>(null);
   const load = useCallback(() => get<{ chapters: ChapterRow[]; proposal: Proposal | null }>('/life/chapters').then((r) => (setRows(r.chapters), setProposal(r.proposal)), fail('Could not load the chapters')), [fail]);
+  // Proposing carries on if you leave; coming back shows it, and the proposal when it lands.
+  const proposing = useResumable('/life/shape/propose', undefined, (j) => j.result && setProposal(j.result as Proposal));
+  const busy = localBusy ?? (proposing ? 'propose' : null);
   const premise = p?.intent.premise ?? '';
   useEffect(() => void load(), [load, p?.structure, p?.life?.stories.length]);
   useEffect(() => setAbout(premise), [premise]);
@@ -132,7 +136,7 @@ export function Shaping() {
           </Button>
           {!stories.length && <span className="muted small">Chapters come from stories. Start with a session.</span>}
         </div>
-        {busy === 'propose' && <Working fallback="Reading your stories" />}
+        {busy === 'propose' && <Working job={proposing} fallback="Reading your stories" />}
         {proposal && (
           <div className="card stack proposal" style={{ marginTop: 12 }}>
             <div className="card-head">
@@ -199,7 +203,7 @@ export function Shaping() {
                   </div>
                   {COLUMNS.map((c, k) => (
                     <div key={c.stage} role="cell" className={cx('cell', k < at && 'past')}>
-                      {k === at && <ChapterToken row={r} pen={life.pen} busy={busy === r.id} onRun={(fn) => run(r.id, fn)} go={go} job={job} refresh={refresh} />}
+                      {k === at && <ChapterToken row={r} pen={life.pen} busy={busy === r.id} onRun={(fn) => run(r.id, fn)} reload={load} go={go} job={job} refresh={refresh} />}
                     </div>
                   ))}
                 </div>
@@ -236,11 +240,13 @@ export function Shaping() {
   );
 }
 
-function ChapterToken({ row, pen, busy, onRun, go, job, refresh }: { row: ChapterRow; pen: string; busy: boolean; onRun: (fn: () => Promise<unknown>) => void; go: (v: any, id?: string) => void; job: <T>(path: string, body?: unknown, label?: string) => Promise<T>; refresh: () => Promise<void> }) {
+function ChapterToken({ row, pen, busy, onRun, reload, go, job, refresh }: { row: ChapterRow; pen: string; busy: boolean; onRun: (fn: () => Promise<unknown>) => void; reload: () => void; go: (v: any, id?: string) => void; job: <T>(path: string, body?: unknown, label?: string) => Promise<T>; refresh: () => Promise<void> }) {
   const draft = () => onRun(() => job(`/life/chapters/${row.id}/draft`, {}, 'Drafting the chapter').then(refresh));
   const open = () => row.scenes[0] && go('scene', row.scenes[0]);
   const canDraft = pen !== 'interviewer' && row.stories.length > 0;
-  if (busy) return <span className="tok gw">Working…</span>;
+  // A draft started before you left still shows as working, and the row moves on when it is done.
+  const drafting = useResumable(`/life/chapters/${row.id}/draft`, { id: row.id }, () => (refresh(), reload()));
+  if (busy || drafting) return <span className="tok gw">Working…</span>;
   switch (row.stage) {
     case 'gathering':
       return (

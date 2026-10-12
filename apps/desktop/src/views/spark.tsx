@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { ArrowRight, Check, Eraser, Lightbulb, MessageCircle, MessagesSquare, Plus, RefreshCw, SendHorizontal, Sparkles, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, Users, X } from 'lucide-react';
 import { post } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { IdeaBoard, IdeaItem } from '../lib/types';
 import { cx, plural } from '../lib/util';
 import { Avatar, Badge, Button, Empty, Field, ListEditor, Segmented, Working } from '../components/ui';
@@ -65,7 +66,11 @@ export function IdeaStep({ job }: { job: any }) {
   const [board, setBoard] = useState<IdeaBoard>(p!.idea);
   const [seed, setSeed] = useState(p!.idea.seed);
   const [genre, setGenre] = useState(p!.idea.genre);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [localBusy, setBusy] = useState<string | null>(null);
+  // Ideas, premise steps and cast carry on if you leave; coming back shows which is running.
+  const runningDiverge = useResumable('/idea/diverge', undefined, (j) => j.result && setBoard(j.result as IdeaBoard));
+  const runningExpand = useResumable('/idea/expand', undefined, (j) => j.result && setBoard(j.result as IdeaBoard));
+  const busy = localBusy ?? (runningDiverge ? 'diverge' : runningExpand ? String(runningExpand.about?.step ?? '') || null : null);
   const [filter, setFilter] = useState<'new' | 'kept' | 'discarded'>('new');
   const [own, setOwn] = useState('');
   const [focus, setFocus] = useState<string | null>(null);
@@ -386,7 +391,10 @@ function TalkPanel({ board, onBoard, beforeSend, focus, setFocus, inputRef }: { 
   }, []);
   // Talk instead of typing: long takes are cut at pauses and land in the box as you go.
   const dictation = useDictation({ target: useMemo(() => fieldTarget(() => inputRef.current, () => textRef.current, putText), [inputRef, putText]), long: true });
-  const [pending, setPending] = useState<string | null>(null);
+  const [sentNow, setPending] = useState<string | null>(null);
+  // A reply still being written when you left is shown again, and lands when it is done.
+  const runningTalk = useResumable('/idea/talk', undefined, (j) => j.result && onBoard(j.result as IdeaBoard));
+  const pending = sentNow ?? (runningTalk ? String(runningTalk.about?.message ?? '…') : null);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' });

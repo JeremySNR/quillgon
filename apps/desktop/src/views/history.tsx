@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GitBranch, GitCommitHorizontal, RotateCcw, Spline } from 'lucide-react';
 import { get } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { Commit } from '../lib/types';
 import { ago, cx } from '../lib/util';
 import { Button, Empty } from '../components/ui';
@@ -25,13 +26,16 @@ export function HistoryView({ id }: { id?: string }) {
   const [patch, setPatch] = useState<{ files: string[]; patch: string } | null>(null);
   const [cmp, setCmp] = useState<Compare | null>(null);
   const compareBranch = id?.startsWith('compare:') ? id.slice(8) : null;
+  // A revert carries on if you leave; coming back shows it running and reloads the log when it ends.
+  const [reverted, setReverted] = useState(0);
+  const reverting = useResumable('/history/revert', undefined, () => setReverted((n) => n + 1));
 
   useEffect(() => {
     get<Commit[]>('/history?limit=200').then((l) => {
       setLog(l);
       if (!compareBranch) setSel(id && l.some((c) => c.hash === id) ? id : (l[0]?.hash ?? null));
     }, fail('Could not load the history'));
-  }, [p?.totals.words, p?.ripple?.round, id]);
+  }, [p?.totals.words, p?.ripple?.round, id, reverted]);
   useEffect(() => {
     if (sel) get(`/history/${sel}`).then(setPatch, fail('Could not load that change'));
   }, [sel]);
@@ -114,8 +118,8 @@ export function HistoryView({ id }: { id?: string }) {
                   <div className="card-head">
                     <GitCommitHorizontal size={16} />
                     <h3>{log.find((c) => c.hash === sel)?.message}</h3>
-                    <Button size="sm" className="more" icon={<RotateCcw />} onClick={() => revert(sel)}>
-                      Revert
+                    <Button size="sm" className="more" icon={<RotateCcw />} onClick={() => revert(sel)} disabled={!!reverting}>
+                      {reverting ? 'Reverting…' : 'Revert'}
                     </Button>
                   </div>
                   {log.find((c) => c.hash === sel)?.body && <pre className="patch" style={{ marginBottom: 12 }}>{log.find((c) => c.hash === sel)?.body}</pre>}

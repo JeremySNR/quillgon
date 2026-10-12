@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import { useApp, type View } from '../lib/app';
 import { get, post } from '../lib/api';
+import { useResumable } from '../lib/jobs';
 import { ago, cx, isMac, keys, loadPref, mod, plural, savePref } from '../lib/util';
 import { Button, Drawer, Kbd, SyncBadge, stageName } from './ui';
 import { usePrompt } from './confirm';
@@ -398,7 +399,10 @@ function HealthSection() {
 function IssuesDrawer({ onClose }: { onClose: () => void }) {
   const { project: p, go, job: run, toast, refresh, fail } = useApp();
   const [checking, setChecking] = useState(false);
-  const [acting, setActing] = useState<string | null>(null);
+  const [localActing, setActing] = useState<string | null>(null);
+  // A rewrite carries on if the drawer is closed; reopening it shows which issue is being worked on.
+  const rewriting = useResumable('/issues/rewrite', undefined, () => refresh());
+  const acting = localActing ?? (rewriting ? `${rewriting.about?.scene}|${rewriting.about?.message}` : null);
   if (!p) return null;
   const title = (id: string) => p.scenes.find((s) => s.id === id)?.card.title ?? '';
   const statement = new Map(p.facts.map((f) => [f.id, f.statement]));

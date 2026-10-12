@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Gauge, ScanSearch, ShieldCheck, ThumbsUp } from 'lucide-react';
 import { get } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { Critique, Predictability, ShapeFinding } from '../lib/types';
 import { ago, cx } from '../lib/util';
 import { Badge, Button, Working } from '../components/ui';
@@ -56,6 +57,9 @@ export function PlanCritique() {
   useEffect(() => {
     get<Critique | null>('/reports/critique').then(setC).catch(() => undefined);
   }, [p?.critique?.ran_at]);
+  // The check carries on if you leave; coming back shows it running and picks up its result.
+  const running = useResumable('/critique', undefined, (j) => j.state === 'done' && setC(j.result as Critique));
+  const working = busy || !!running;
   const go = async () => {
     setBusy(true);
     try {
@@ -70,12 +74,12 @@ export function PlanCritique() {
       <div className="card-head">
         <h3>Plan check</h3>
         <span className="muted grow">The shapes AI-planned stories fall into, caught before a word is written.</span>
-        <Button size="sm" icon={<ScanSearch />} onClick={go} disabled={busy || !p?.scenes.length}>
+        <Button size="sm" icon={<ScanSearch />} onClick={go} disabled={working || !p?.scenes.length}>
           {c ? 'Check again' : 'Check the plan'}
         </Button>
       </div>
-      {busy && <Working job={jobs[jobs.length - 1]} fallback="Reading the plan" />}
-      {c && !busy && (
+      {working && <Working job={running ?? jobs[jobs.length - 1]} fallback="Reading the plan" />}
+      {c && !working && (
         <>
           <FindingList findings={findings} />
           {c.strengths.length > 0 && (
@@ -90,7 +94,7 @@ export function PlanCritique() {
           <p className="faint" style={{ fontSize: 'var(--fs-label)', marginTop: 8 }}>Checked {ago(c.ran_at)}</p>
         </>
       )}
-      {!c && !busy && <p className="muted">Finds single-track plots, sagging middles, tidy endings, stated themes, rushed relationships and setups that never pay off.</p>}
+      {!c && !working && <p className="muted">Finds single-track plots, sagging middles, tidy endings, stated themes, rushed relationships and setups that never pay off.</p>}
     </div>
   );
 }
@@ -99,7 +103,9 @@ export function PlanCritique() {
 export function PredictabilityCheck({ scene }: { scene: string }) {
   const { job: run } = useApp();
   const [r, setR] = useState<Predictability | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [localBusy, setBusy] = useState(false);
+  // Sampling carries on if you leave the scene; coming back shows it and picks up its result.
+  const busy = !!useResumable(`/scenes/${scene}/predictability`, undefined, (j) => j.state === 'done' && setR(j.result as Predictability)) || localBusy;
   const go = async () => {
     setBusy(true);
     try {

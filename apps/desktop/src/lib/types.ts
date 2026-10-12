@@ -225,6 +225,9 @@ export interface Job {
   detail: string;
   /** When the server started it (ms since the epoch). */
   started?: number;
+  /** The API path that started it ("/pipeline/propose-cards") and the request's short fields. */
+  path?: string;
+  about?: Record<string, string | number | boolean>;
   result?: unknown;
   error?: string;
 }

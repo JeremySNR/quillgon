@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Check, MessageCircleQuestion, Pin, Plus, RefreshCw, Sparkles, Wand2, X, PenLine, Telescope, Shuffle, Layers, BookText, Pencil, ScanSearch, Link2 } from 'lucide-react';
 import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { CardsOutput, CritiqueOutput, Intent, InterviewState, StructureOutput } from '../lib/types';
 import { cx, plural } from '../lib/util';
 import { Badge, Button, Empty, Field, ListEditor, Working, Avatar } from '../components/ui';
@@ -61,6 +62,13 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
   const [answers, setAnswers] = useState<string[]>([]);
   const [draft, setDraft] = useState<Intent | null>(null);
   const [busy, setBusy] = useState(false);
+  // The interview carries on if you leave this page; coming back picks it up.
+  const running = useResumable('/pipeline/interview', undefined, (j) => {
+    const r = j.result as InterviewState | undefined;
+    if (r?.intent) setDraft({ ...p!.intent, ...r.intent } as Intent);
+    reload();
+  });
+  const working = busy || !!running;
   useEffect(() => {
     if (iv?.intent) setDraft({ ...p!.intent, ...iv.intent } as Intent);
     else if (p!.intent.approved) setDraft(p!.intent);
@@ -102,13 +110,13 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
         </Field>
         {!iv?.questions.length && !draft && (
           <div className="btn-row" style={{ marginTop: 16 }}>
-            <Button variant="primary" icon={<MessageCircleQuestion />} onClick={() => ask(false)} disabled={!premise.trim() || busy}>
+            <Button variant="primary" icon={<MessageCircleQuestion />} onClick={() => ask(false)} disabled={!premise.trim() || working}>
               Ask me what you need to know
             </Button>
           </div>
         )}
       </div>
-      {busy && <Working job={job} fallback="Thinking about what to ask" />}
+      {working && <Working job={running ?? job} fallback="Thinking about what to ask" />}
       {iv?.questions.length && !draft ? (
         <div className="card">
           <div className="card-head">
@@ -123,7 +131,7 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
             ))}
           </div>
           <div className="btn-row" style={{ marginTop: 16 }}>
-            <Button variant="primary" icon={<Sparkles />} onClick={() => ask(true)} disabled={busy}>
+            <Button variant="primary" icon={<Sparkles />} onClick={() => ask(true)} disabled={working}>
               Draft the intent
             </Button>
           </div>
@@ -177,6 +185,8 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
   const [desc, setDesc] = useState('');
   const [act, setAct] = useState(1);
   const [busy, setBusy] = useState(false);
+  const running = useResumable('/pipeline/propose-plot-points', undefined, () => refresh());
+  const working = busy || !!running;
   const pinned = p!.plotPoints.filter((x) => !x.proposed);
   const proposed = p!.plotPoints.filter((x) => x.proposed);
   const pin = async () => {
@@ -237,7 +247,7 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
           </div>
         )}
       </div>
-      {busy && <Working job={job} fallback="Proposing turning points" />}
+      {working && <Working job={running ?? job} fallback="Proposing turning points" />}
       {proposed.length > 0 ? (
         <div className="card">
           <div className="card-head">
@@ -252,7 +262,7 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
         </div>
       ) : (
         <div className="btn-row">
-          <Button variant="primary" icon={<Sparkles />} onClick={propose} disabled={busy}>
+          <Button variant="primary" icon={<Sparkles />} onClick={propose} disabled={working}>
             {pinned.length ? 'Propose the turning points between these' : 'Propose turning points'}
           </Button>
         </div>
@@ -262,7 +272,7 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
           <Button variant="primary" icon={<ArrowRight />} onClick={finish}>
             Continue to structure
           </Button>
-          <Button variant="ghost" icon={<Sparkles />} onClick={propose} disabled={busy}>
+          <Button variant="ghost" icon={<Sparkles />} onClick={propose} disabled={working}>
             Propose more
           </Button>
         </div>
@@ -299,6 +309,10 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
   const alts = state?.structures?.alternatives ?? [];
   const critiques = state?.structureCritiques ?? null;
   const [judging, setJudging] = useState(false);
+  const running = useResumable('/pipeline/propose-structures', undefined, reload);
+  const runningCritique = useResumable('/pipeline/critique-structures', undefined, reload);
+  const working = busy || !!running;
+  const judgingNow = judging || !!runningCritique;
   const critique = async () => {
     setJudging(true);
     try {
@@ -340,13 +354,13 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
     );
   return (
     <div className="stack lg">
-      {!alts.length && !busy && (
+      {!alts.length && !working && (
         <Empty icon={<Shuffle />} title="Three different books" actions={<Button variant="primary" icon={<Sparkles />} onClick={() => propose()}>Propose three structures</Button>}>
           One shaped the way most readers would expect, one that breaks an expectation, and one wild card. You’re choosing between genuinely different books, not three versions of the same one.
         </Empty>
       )}
-      {busy && <Working job={job} fallback="Planning three structures" />}
-      {judging && <Working job={job} fallback="A critic reads each structure for the shapes AI plots fall into" />}
+      {working && <Working job={running ?? job} fallback="Planning three structures" />}
+      {judgingNow && <Working job={runningCritique ?? job} fallback="A critic reads each structure for the shapes AI plots fall into" />}
       {alts.length > 0 && (
         <>
           <div className="alts">
@@ -385,10 +399,10 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
             ))}
           </div>
           <div className="btn-row">
-            <Button icon={<ScanSearch />} onClick={critique} disabled={busy || judging}>
+            <Button icon={<ScanSearch />} onClick={critique} disabled={working || judgingNow}>
               {critiques ? 'Critique again' : 'Critique them first'}
             </Button>
-            <Button variant="ghost" icon={<RefreshCw />} onClick={() => propose(true)} disabled={busy || judging}>
+            <Button variant="ghost" icon={<RefreshCw />} onClick={() => propose(true)} disabled={working || judgingNow}>
               Show me more alternatives
             </Button>
           </div>
@@ -406,6 +420,11 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
   const first = chapters.find((c) => !c.scenes.length)?.id ?? chapters[0]?.id;
   const [sel, setSel] = useState(first);
   const [busy, setBusy] = useState(false);
+  // Cards for this chapter, or defaults for the rest, may still be running from before you left.
+  const running = useResumable('/pipeline/propose-cards', { chapter: sel }, reload);
+  const runningDefaults = useResumable('/pipeline/default-cards', undefined, () => (refresh(), reload()));
+  const cardJobs = useApp().jobs.filter((j) => j.path === '/pipeline/propose-cards');
+  const working = busy || !!running || !!runningDefaults;
   const ch = chapters.find((c) => c.id === sel);
   const alts = sel ? state?.cards[sel]?.alternatives : undefined;
   const propose = async () => {
@@ -444,13 +463,13 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
               {c.scenes.length ? <Check size={14} style={{ color: 'var(--success)' }} /> : <BookText size={14} className="faint" />}
               <span className="grow">
                 <div className="primary-text">{c.title || c.id}</div>
-                <div className="secondary-text">{c.scenes.length ? plural(c.scenes.length, 'scene') : c.act}</div>
+                <div className="secondary-text">{cardJobs.some((j) => j.about?.chapter === c.id) ? 'Planning…' : c.scenes.length ? plural(c.scenes.length, 'scene') : c.act}</div>
               </span>
             </button>
           ))}
         </div>
         {chapters.some((c) => !c.scenes.length) && (
-          <Button variant="ghost" size="sm" style={{ width: '100%', marginTop: 8 }} onClick={defaults} disabled={busy} title="Take the first alternative for every chapter still without cards">
+          <Button variant="ghost" size="sm" style={{ width: '100%', marginTop: 8 }} onClick={defaults} disabled={working} title="Take the first alternative for every chapter still without cards">
             Use defaults for the rest
           </Button>
         )}
@@ -478,13 +497,13 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
                 ) : null;
               })}
             </div>
-            <Button variant="ghost" size="sm" icon={<RefreshCw />} onClick={propose} disabled={busy} style={{ marginTop: 8 }}>
+            <Button variant="ghost" size="sm" icon={<RefreshCw />} onClick={propose} disabled={working} style={{ marginTop: 8 }}>
               Propose new alternatives
             </Button>
           </div>
         )}
-        {busy && <Working job={job} fallback="Planning beat sequences" />}
-        {ch && !ch.scenes.length && !alts && !busy && (
+        {working && <Working job={running ?? runningDefaults ?? job} fallback="Planning beat sequences" />}
+        {ch && !ch.scenes.length && !alts && !working && (
           <Empty icon={<BookText />} title="Two ways to tell this chapter" actions={<Button variant="primary" icon={<Sparkles />} onClick={propose}>Propose two beat sequences</Button>}>
             One expected, one that does something different with the same material.
           </Empty>
@@ -534,8 +553,12 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
 // ------------------------------------------------------------------ 5. prose
 
 function ProseStep({ job }: { job: any }) {
-  const { project: p, job: run, go, toast } = useApp();
+  const { project: p, job: run, go, toast, refresh } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
+  // Writing carries on if you leave this page; coming back shows which chapter is being written.
+  const runningAll = useResumable('/pipeline/write-all', undefined, () => refresh());
+  const runningChapter = useResumable('/pipeline/write-chapter', undefined, () => refresh());
+  const working = busy ?? (runningAll ? 'all' : runningChapter ? String(runningChapter.about?.chapter ?? 'all') : null);
   const chapters = p!.structure.acts.flatMap((a) => a.chapters);
   const sceneById = new Map(p!.scenes.map((s) => [s.id, s]));
   const unwritten = p!.scenes.filter((s) => s.sync === 'unwritten');
@@ -558,7 +581,7 @@ function ProseStep({ job }: { job: any }) {
           </span>
         </div>
         <div className="btn-row">
-          <Button variant="primary" icon={<Wand2 />} onClick={() => write()} disabled={!!busy || !unwritten.length}>
+          <Button variant="primary" icon={<Wand2 />} onClick={() => write()} disabled={!!working || !unwritten.length}>
             {unwritten.length ? `Write all ${plural(unwritten.length, 'remaining scene')}` : 'Everything is written'}
           </Button>
           {!unwritten.length && (
@@ -568,7 +591,7 @@ function ProseStep({ job }: { job: any }) {
           )}
         </div>
       </div>
-      {busy && <Working job={job} fallback="Writing" />}
+      {working && <Working job={runningAll ?? runningChapter ?? job} fallback="Writing" />}
       {chapters.map((c) => {
         const done = c.scenes.filter((s) => sceneById.get(s)?.sync !== 'unwritten').length;
         return (
@@ -582,8 +605,8 @@ function ProseStep({ job }: { job: any }) {
               <div className="bar" style={{ width: 120 }}>
                 <span style={{ width: `${(done / Math.max(1, c.scenes.length)) * 100}%`, background: 'var(--success)' }} />
               </div>
-              <Button size="sm" icon={<PenLine />} onClick={() => write(c.id)} disabled={!!busy || done === c.scenes.length}>
-                Write chapter
+              <Button size="sm" icon={<PenLine />} onClick={() => write(c.id)} disabled={!!working || done === c.scenes.length}>
+                {working === c.id ? 'Writing…' : 'Write chapter'}
               </Button>
             </div>
           </div>
@@ -596,6 +619,8 @@ function ProseStep({ job }: { job: any }) {
 function ReviewStep() {
   const { project: p, go, job: run, toast } = useApp();
   const [busy, setBusy] = useState(false);
+  const running = useResumable('/quality/reader', undefined, () => undefined);
+  const working = busy || !!running;
   const read = async () => {
     setBusy(true);
     try {
@@ -612,7 +637,7 @@ function ReviewStep() {
       title={p!.reader ? 'Read it again' : 'Read it like a stranger would'}
       actions={
         <>
-          <Button variant="primary" icon={<Telescope />} onClick={read} disabled={busy}>
+          <Button variant="primary" icon={<Telescope />} onClick={read} disabled={working}>
             Run the first reader
           </Button>
           <Button icon={<Plus />} onClick={() => run('/quality/continuity', {}, 'Continuity').then(() => toast({ kind: 'success', message: 'Continuity checked' }))}>
