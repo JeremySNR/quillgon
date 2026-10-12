@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ZodType } from 'zod';
-import type { AgentName, Book, Intent } from '@quillgon/core';
+import type { AgentName, Book, Intent, ModelConfig, ModelTier } from '@quillgon/core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +14,10 @@ export interface AgentDef<I, O> {
   output: ZodType<O>;
   render(input: I): string;
   maxTokens?: number;
+  /** Tier for this task when the book has not routed the agent itself; else the agent's default. */
+  tier?: ModelTier;
+  /** Reasoning effort for this task, used with `tier` (a book's own routing keeps its tier's effort). */
+  effort?: ModelConfig['effort'];
 }
 
 export function defineAgent<I, O>(def: AgentDef<I, O>): AgentDef<I, O> {

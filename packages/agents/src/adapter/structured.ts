@@ -8,6 +8,8 @@ import { undashAll } from './dashes.js';
 export interface CompleteOptions<T> {
   agent: string;
   tier: ModelTier;
+  /** Overrides the tier's reasoning effort for this call. */
+  effort?: ModelConfig['effort'];
   system: string;
   messages: Message[];
   schema: ZodType<T>;
@@ -123,7 +125,9 @@ export class ModelAdapter {
   }
 
   async complete<T>(opts: CompleteOptions<T>): Promise<T> {
-    const config = this.configFor(opts.tier);
+    const base = this.configFor(opts.tier);
+    // Only models that already take an effort get a different one.
+    const config = { ...base, ...(opts.effort && base.effort ? { effort: opts.effort } : {}) };
     const backend = this.backends[config.provider];
     if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
     const jsonSchema = z.toJSONSchema(opts.schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>;

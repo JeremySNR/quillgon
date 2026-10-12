@@ -25,10 +25,11 @@ export class ModelSuite implements AgentSuite {
 
   private async run<I, O>(def: AgentDef<I, O>, input: I, scene?: string): Promise<O> {
     const parsed = def.input.parse(input);
-    const tier = this.ctx.book().agents[def.name] ?? DEFAULT_AGENT_TIERS[def.name];
+    const routed = this.ctx.book().agents[def.name];
     return this.adapter.complete({
       agent: `${def.name}.${def.task}`,
-      tier,
+      tier: routed ?? def.tier ?? DEFAULT_AGENT_TIERS[def.name],
+      effort: routed ? undefined : def.effort,
       system: this.system(def as AgentDef<unknown, unknown>),
       messages: [{ role: 'user', content: def.render(parsed) }],
       schema: def.output,
