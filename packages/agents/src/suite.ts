@@ -12,6 +12,8 @@ export interface SuiteContext {
   intent: () => Intent;
 }
 
+const PLANS = new Set<AgentName>(['planner', 'critic', 'muse']);
+
 /** The real agent suite: every call goes through the model adapter with validated output. */
 export class ModelSuite implements AgentSuite {
   constructor(
@@ -21,7 +23,9 @@ export class ModelSuite implements AgentSuite {
 
   private system(name: AgentName): string {
     const book = this.ctx.book();
-    return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
+    // Planning agents see the author's notes and kept ideas; agents that write or check prose do not.
+    const notes = PLANS.has(name);
+    return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book, { notes }), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
   }
 
   private tier(name: AgentName) {

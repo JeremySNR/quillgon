@@ -80,6 +80,7 @@ export const plannerCards = defineAgent({
       json('Known facts', i.facts),
       i.obligations.length ? json('Open setups awaiting payoff (pay these off; do not drop them)', i.obligations.map((o) => ({ id: o.id, kind: o.kind, description: o.description, set_up_in: o.setup_scene }))) : '',
       json('The last scene cards before this chapter', i.previous_cards),
+      i.revise.length ? `## Your last attempt at this chapter had these problems; fix every one\n${i.revise.map((r) => `- ${r}`).join('\n')}` : '',
     ]
       .filter(Boolean)
       .join('\n\n'),

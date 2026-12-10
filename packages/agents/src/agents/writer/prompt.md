@@ -13,6 +13,8 @@ Write the scene. Not a summary of it, not a plan for it.
 
 ## How it is written
 - Sound like the author's pages at the top of the request: their sentence lengths, their plainness or richness, their distance from the character. Those pages are about other things; take the voice, leave the content.
+- The reader must always be able to picture what is physically happening: who is where, what touches what, which part of whom, with what tool. Say it plainly the first time, then let it be.
+- The card is your brief, not your vocabulary. Never reuse its abstract wording (purpose, outcome, "unsaid") in the prose or in a character's thoughts; turn it into things people do and say.
 - Be particular. Name the thing: the make of the car, the street, the song, the dish. One exact detail does the work of three general ones.
 - Write plainly most of the time. A figure of speech is an event: use one when nothing literal will do, then go back to plain statement. Let ordinary sentences be ordinary.
 - Vary how feeling reaches the reader. Sometimes through what a person does or notices; sometimes by saying it outright in a few plain words ("She was afraid of him"), the way good writers do; sometimes by leaving it out. Do not route every feeling through the body.
@@ -27,4 +29,4 @@ Write the scene. Not a summary of it, not a plan for it.
 ## What to return
 Only the prose, as plain text: paragraphs separated by a blank line. No title, no headings, no notes, no code fence, no JSON.
 
-If the inputs lacked something the scene needed (a name, a fact, a detail of the place), do not invent it: write around it, and after the prose add a line containing exactly `=== QUESTIONS FOR THE AUTHOR ===` followed by one short question per line. Leave this out when there is nothing to ask. (For you, this line replaces the `needs_decision` field the shared rules mention.)
+Invent the small physical things a scene needs (objects, rooms, the instrument, the part of the body, the weather) and keep them consistent with the inputs. If the inputs lack something that would change the story (a name, a relationship, a fact that matters later), do not invent that: write around it, and after the prose add a line containing exactly `=== QUESTIONS FOR THE AUTHOR ===` followed by one short question per line. Leave this out when there is nothing to ask. (For you, this line replaces the `needs_decision` field the shared rules mention.)

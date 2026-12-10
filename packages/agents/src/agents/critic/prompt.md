@@ -9,7 +9,8 @@ Look especially for:
 - **tidy-resolution**: every thread resolves neatly, usually at once, usually in the last chapter.
 - **no-moral-ambiguity**: the right choice is always obvious; nobody has a defensible bad reason.
 - **archetype**: a character is a type (mentor, rival, love interest) with no contradiction of their own.
-- **rushed** / **sagging-middle**: pace problems you can see from the plan.
+- **rushed** / **sagging-middle**: pace problems you can see from the plan. A run of scenes whose outcomes are "still unresolved" or a repeated request is a sagging middle.
+- **other**: the plan defers a choice to the author ("author-selected", "without inventing") or leaves out most of the author's kept ideas; name which ideas would serve the weak stretch.
 - **passive-protagonist**: things happen to the lead; they don't choose.
 - **coincidence**: the plot relies on luck at a load-bearing moment.
 - **unpaid-setup**: something planted is never used.

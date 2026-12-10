@@ -4,6 +4,7 @@ import type { Project } from '../project.js';
 import { sceneOrder } from '../project.js';
 import { cosine, LocalEmbedder } from '../embed.js';
 import { obligationIssues } from '../obligations.js';
+import { cardProblems, deferral } from './plan-lint.js';
 
 /**
  * Judge the plan before a word of prose exists, where changes are cheapest.
@@ -44,6 +45,16 @@ export function alternativeText(alt: StructureAlternative): string {
 /** Structural checks that need no model. */
 export function mechanicalShape(p: Project): ShapeFinding[] {
   const out: ShapeFinding[] = [];
+  // Plot points and chapter summaries that leave a choice to the author: the scenes planned
+  // from them inherit the gap and play it off-page.
+  for (const pp of p.plotPoints.values()) {
+    const hit = deferral(pp.description);
+    if (hit) out.push({ kind: 'other', where: pp.id, evidence: `Left to the author: “${hit}”`, suggestion: 'Decide it in the plot point, concretely, so the scenes can show it.', severity: 'high' });
+  }
+  for (const ch of p.structure.acts.flatMap((a) => a.chapters)) {
+    const hit = deferral(ch.summary);
+    if (hit) out.push({ kind: 'other', where: ch.id, evidence: `Left to the author: “${hit}”`, suggestion: 'Decide it in the chapter summary, concretely, so the scenes can show it.', severity: 'high' });
+  }
   const order = sceneOrder(p);
   if (order.length < 4) return out;
   const threadsByScene = order.map((s) => p.scenes.get(s)!.card.threads_touched);
@@ -158,6 +169,12 @@ export function mechanicalCards(p: Project, sceneIds: string[]): ShapeFinding[] 
   // Only once the book uses the field at all: older cards have none, and that is not a finding.
   if (crowded.some((c) => c.unsaid?.trim()) && flat.length)
     out.push({ kind: 'no-subtext', where: flat.map((c) => c.id).join(', '), evidence: `${flat.length} scene${flat.length === 1 ? '' : 's'} with two or more people have nothing left unsaid.`, suggestion: 'Say what one of them wants from the other and will not ask for.', severity: 'medium' });
+  for (const x of cardProblems(cards))
+    out.push(
+      x.kind === 'deferred'
+        ? { kind: 'other', where: x.where, evidence: `Left to the author: “${x.evidence}”`, suggestion: 'Decide it on the card and put the concrete answer in the beats.', severity: 'high' }
+        : { kind: 'sagging-middle', where: x.where, evidence: `Two scenes in a row end where they began. ${x.evidence}`, suggestion: 'Make each scene change something: a gain, a loss, a discovery, a new place or problem.', severity: 'high' },
+    );
   for (const c of cards) {
     const hit = c.beats.find((b) => HEARSAY.test(b));
     if (hit && (c.reveals.length || c.plot_points.length)) out.push({ kind: 'rumour-device', where: c.id, evidence: `A reveal arrives as hearsay: “${hit}”`, suggestion: 'Have someone find it out, at a cost, or be told by a person with a reason to tell.', severity: 'medium' });

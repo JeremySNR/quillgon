@@ -39,7 +39,7 @@ export function loadPrompt(name: AgentName, projectDir?: string): string {
 }
 
 /** The intent and its hard rules always go in the system prompt. */
-export function intentBlock(intent: Intent, book?: Pick<Book, 'kind' | 'life' | 'title'>): string {
+export function intentBlock(intent: Intent, book?: Pick<Book, 'kind' | 'life' | 'title'>, opts: { notes?: boolean } = {}): string {
   const lines = ['# This book'];
   const life = book && book.kind !== 'novel';
   if (life) {
@@ -52,6 +52,10 @@ export function intentBlock(intent: Intent, book?: Pick<Book, 'kind' | 'life' | 
   if (intent.hard_rules.length) {
     lines.push('', life ? '## Hard rules and topics off limits (never break these)' : '## Hard rules (never break these)');
     for (const r of intent.hard_rules) lines.push(`- ${r}`);
+  }
+  // The author's own ideas and notes, for the agents that plan: options to build from, not rules.
+  if (opts.notes && intent.notes.trim()) {
+    lines.push('', "## The author's notes and kept ideas", 'Ideas the author wants considered. They are not rules: use the strongest of them, and build scenes from them rather than leaving them out. Where a note is tentative ("possible", "may"), you may use it, change it or leave it.', '', intent.notes.trim());
   }
   return lines.join('\n');
 }

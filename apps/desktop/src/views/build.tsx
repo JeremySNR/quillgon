@@ -562,6 +562,20 @@ function ProseStep({ job }: { job: any }) {
   const chapters = p!.structure.acts.flatMap((a) => a.chapters);
   const sceneById = new Map(p!.scenes.map((s) => [s.id, s]));
   const unwritten = p!.scenes.filter((s) => s.sync === 'unwritten');
+  // Before any prose, the first reader reads the scene cards: a slump or a guessable twist
+  // found here costs cents to fix, not a rewrite.
+  const nothingWritten = unwritten.length === p!.scenes.length && p!.scenes.length > 0;
+  const outlineRead = p!.reader?.mode === 'outline' ? p!.reader : null;
+  const readingOutline = useResumable('/quality/reader', undefined, () => refresh());
+  const readOutline = async () => {
+    setBusy('outline');
+    try {
+      const r = await run<{ mean_engagement: number }>('/quality/reader', { mode: 'outline' }, 'Outline read');
+      toast({ kind: 'success', message: 'Outline read', detail: `Mean engagement ${r.mean_engagement}/5. Open the reader report for where it sagged.` });
+    } finally {
+      setBusy(null);
+    }
+  };
   const write = async (chapter?: string) => {
     setBusy(chapter ?? 'all');
     try {
@@ -577,7 +591,7 @@ function ProseStep({ job }: { job: any }) {
         <div className="card-head">
           <h3>Write the scenes</h3>
           <span className="muted">
-            Each scene: writer → voice check → banned patterns → humaniser → read back into the story. About {p!.estimate.total_usd ? `$${p!.estimate.total_usd.toFixed(2)}` : 'nothing'} for what’s left.
+            Each scene: writer, then the line edit and the read-back into the story side by side. About {p!.estimate.total_usd ? `$${p!.estimate.total_usd.toFixed(2)}` : 'nothing'} for what’s left.
           </span>
         </div>
         <div className="btn-row">
@@ -591,7 +605,30 @@ function ProseStep({ job }: { job: any }) {
           )}
         </div>
       </div>
-      {working && <Working job={runningAll ?? runningChapter ?? job} fallback="Writing" />}
+      {nothingWritten && (
+        <div className="card stack">
+          <div className="card-head">
+            <h3>{outlineRead ? 'The first reader has read the outline' : 'Read the outline first'}</h3>
+            <span className="muted">
+              {outlineRead
+                ? `Engagement ${outlineRead.mean}/5${outlineRead.boredom.length ? `, with ${plural(outlineRead.boredom.length, 'slow stretch', 'slow stretches')} (${outlineRead.boredom.map((b) => `${b.from}–${b.to}`).join(', ')})` : ', no slow stretches'}, ${plural(outlineRead.predictions, 'twist')} guessed early. Fix the cards now if it sagged: it is far cheaper than rewriting prose.`
+                : 'A simulated first reader reads the scene cards, for a few cents. A slow middle or a twist guessed from the outline will be just as slow or guessable in the prose.'}
+            </span>
+          </div>
+          <div className="btn-row">
+            <Button variant={outlineRead ? 'default' : 'primary'} icon={<Telescope />} onClick={readOutline} disabled={!!working || !!readingOutline}>
+              {readingOutline || busy === 'outline' ? 'Reading the outline…' : outlineRead ? 'Read it again' : 'Read the outline'}
+            </Button>
+            {outlineRead && (
+              <Button variant="ghost" onClick={() => go('reader')}>
+                Open the reader report
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {(readingOutline || busy === 'outline') && <Working job={readingOutline ?? job} fallback="Reading the outline" />}
+      {working && busy !== 'outline' && <Working job={runningAll ?? runningChapter ?? job} fallback="Writing" />}
       {chapters.map((c) => {
         const done = c.scenes.filter((s) => sceneById.get(s)?.sync !== 'unwritten').length;
         return (

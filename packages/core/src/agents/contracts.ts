@@ -120,6 +120,8 @@ export const CardsInput = z.object({
   obligations: z.array(Obligation).default([]),
   previous_cards: z.array(SceneCard),
   words_per_scene: z.number(),
+  /** Problems found in a first attempt at these cards, for the second. */
+  revise: z.array(z.string()).default([]),
 });
 export type CardsInput = z.infer<typeof CardsInput>;
 

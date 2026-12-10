@@ -22,6 +22,7 @@ import { applyExtraction, runExtraction, type ExtractionResult } from './extract
 import { mechanicalContinuity } from '../quality/continuity.js';
 import { draftProblems, fixScene, issueKey } from './issues.js';
 import { tournament } from './judge.js';
+import { cardProblems, revisionNotes } from './plan-lint.js';
 
 /** Transient planner output awaiting the author's choice. Lives in .engine/ (not committed). */
 export class Proposals {
@@ -150,6 +151,7 @@ export class Pipeline {
     }
     const existingCast = this.proposals.get<typeof out.cast>('cast') ?? [];
     this.proposals.set('cast', uniqBy([...existingCast, ...out.cast], (c) => c.id));
+    this.recordDecisions('plot points', out.needs_decision);
     return { created, needs_decision: out.needs_decision };
   }
 
@@ -188,6 +190,7 @@ export class Pipeline {
     const merged: StructureOutput = { alternatives: [...previous, ...out.alternatives], needs_decision: out.needs_decision };
     this.proposals.set('structures', merged);
     this.proposals.delete('structure-critiques');
+    this.recordDecisions('structure', out.needs_decision);
     return merged;
   }
 
@@ -268,12 +271,43 @@ export class Pipeline {
       obligations: [...this.p.obligations.values()].filter((o) => o.status !== 'paid' && o.status !== 'dropped'),
       previous_cards: previous,
       words_per_scene: wordsPerScene(this.p),
+      revise: [],
     };
   }
 
+  /**
+   * Questions a planner raised for the author. Kept, not dropped: the planner has made its
+   * best choice meanwhile, and the author can see and overrule it.
+   */
+  private recordDecisions(from: string, questions: string[]) {
+    if (!questions.length) return;
+    const all = this.openDecisions().filter((d) => d.from !== from);
+    const ts = new Date().toISOString();
+    this.store.writeReport('open-decisions.json', JSON.stringify([...all, ...questions.map((question) => ({ from, question, ts }))], null, 2));
+  }
+
+  /** Questions the planners asked the author, newest stage last. */
+  openDecisions(): { from: string; question: string; ts: string }[] {
+    try {
+      return JSON.parse(this.store.readReport('open-decisions.json') ?? '[]');
+    } catch {
+      return [];
+    }
+  }
+
   async proposeCards(chapterId: string): Promise<CardsOutput> {
-    const out = await this.agents.cards(this.cardsInput(chapterId));
+    const input = this.cardsInput(chapterId);
+    let out = await this.agents.cards(input);
+    // Cards that hand a choice back to the author, or stall, are sent back once with the
+    // problems named. The better of the two attempts is kept; what is left is reported.
+    const problems = (o: CardsOutput) => o.alternatives.flatMap((a) => cardProblems(a.cards));
+    const first = problems(out);
+    if (first.length) {
+      const second = await this.agents.cards({ ...input, revise: revisionNotes(first) });
+      if (problems(second).length < first.length) out = second;
+    }
     this.proposals.set(`cards-${chapterId}`, out);
+    this.recordDecisions(`cards ${chapterId}`, out.needs_decision);
     return out;
   }
 
