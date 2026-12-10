@@ -30,7 +30,8 @@ export interface Estimate {
  */
 export function estimate(p: Project): Estimate {
   const tierOf = (a: AgentName): ModelTier => p.book.agents[a] ?? DEFAULT_AGENT_TIERS[a];
-  const cfg = (a: AgentName) => ({ ...DEFAULT_MODELS[tierOf(a)], ...(p.book.models[tierOf(a)] ?? {}) });
+  // The scene writer may have a model of its own (book.models.writer).
+  const cfg = (a: AgentName) => (a === 'writer' && p.book.models.writer ? p.book.models.writer : { ...DEFAULT_MODELS[tierOf(a)], ...(p.book.models[tierOf(a)] ?? {}) });
   const line = (stage: string, agent: AgentName, calls: number, inTok: number, outTok: number): EstimateLine => {
     const c = cfg(agent);
     const cost = c.provider === 'codex' ? 0 : (calls * (inTok * (c.price_in ?? 0) + outTok * (c.price_out ?? 0))) / 1e6;
@@ -46,7 +47,8 @@ export function estimate(p: Project): Estimate {
   const chaptersWithoutCards = chapters.filter((c) => !c.scenes.length).length;
   if (!chapters.length) {
     lines.push(line('plot points', 'planner', 1, 4000, 3000));
-    lines.push(line('structure (3 alternatives)', 'planner', 1, 8000, 16000));
+    lines.push(line('structure (3 alternatives)', 'planner', 3, 8000, 5000));
+    lines.push(line('voice sheets', 'planner', 1, 3000, 2500));
   }
   if (chaptersWithoutCards || !chapters.length) {
     const n = chaptersWithoutCards || Math.max(1, Math.round(planned / 3));
@@ -59,9 +61,10 @@ export function estimate(p: Project): Estimate {
     const ctx = measured.length ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length) + sceneOut : 6000 + sceneOut * 2 + 3000;
     const factsCtx = Math.min(p.factGlossary.facts.length, BUDGET.facts) * 25;
     lines.push(line('prose', 'writer', unwritten, ctx, sceneOut));
-    lines.push(line('voice check', 'voice', unwritten, 2500, 600));
-    // Span-level line edits: the scene in, a list of edits out (not the scene rewritten).
-    lines.push(line('line edit', 'humaniser', unwritten, sceneOut + 2000, 800));
+    // Span-level line edits (style, habits, voice): the scene in, a list of edits out.
+    lines.push(line('line edit', 'humaniser', unwritten, sceneOut + 3000, 900));
+    // The edit is judged against the draft, in both orders.
+    lines.push(line('judging the edit', 'judge', unwritten * 2, sceneOut * 2 + 2500, 150));
     lines.push(line('extraction', 'extractor', unwritten, sceneOut + 3500 + factsCtx, 1500));
   }
   // The reader sees one scene plus a fixed window of its log, so this is linear in scenes.
@@ -73,18 +76,23 @@ export function estimate(p: Project): Estimate {
 export interface CostSummary {
   total_usd: number;
   calls: number;
-  by_agent: Record<string, { calls: number; cost_usd: number; input_tokens: number; output_tokens: number }>;
+  /** Seconds spent waiting on models (calls made at once overlap, so this can exceed the clock). */
+  seconds: number;
+  by_agent: Record<string, { calls: number; cost_usd: number; input_tokens: number; output_tokens: number; seconds: number }>;
 }
 
 export function costSummary(store: GraphStore): CostSummary {
   const text = store.readReport('costs.jsonl') ?? '';
-  const out: CostSummary = { total_usd: 0, calls: 0, by_agent: {} };
+  const out: CostSummary = { total_usd: 0, calls: 0, seconds: 0, by_agent: {} };
+  const secs = (ms: number) => Math.round(ms / 100) / 10;
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
-    const r = JSON.parse(line) as { agent: string; cost_usd: number; input_tokens: number; output_tokens: number };
+    const r = JSON.parse(line) as { agent: string; cost_usd: number; input_tokens: number; output_tokens: number; ms?: number };
     out.total_usd += r.cost_usd;
     out.calls++;
-    const a = (out.by_agent[r.agent] ??= { calls: 0, cost_usd: 0, input_tokens: 0, output_tokens: 0 });
+    const a = (out.by_agent[r.agent] ??= { calls: 0, cost_usd: 0, input_tokens: 0, output_tokens: 0, seconds: 0 });
+    a.seconds = secs(a.seconds * 1000 + (r.ms ?? 0));
+    out.seconds = secs(out.seconds * 1000 + (r.ms ?? 0));
     a.calls++;
     a.cost_usd += r.cost_usd;
     a.input_tokens += r.input_tokens;

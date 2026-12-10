@@ -18,6 +18,13 @@ export const FINDING: Record<ShapeFinding['kind'], string> = {
   'passive-protagonist': 'Protagonist things happen to',
   coincidence: 'Solved by coincidence',
   'unpaid-setup': 'Setup never paid off',
+  'acceptance-ending': 'Ends on a quiet realisation',
+  'protagonist-solves-all': 'The lead resolves everything',
+  'ideas-debated': 'People debate instead of wanting',
+  'rumour-device': 'News arrives as hearsay',
+  'same-shape-scenes': 'Scenes all built the same way',
+  'no-subtext': 'Nothing left unsaid',
+  'generic-beat': 'Could be any book',
   other: 'Note',
 };
 
@@ -90,7 +97,7 @@ export function PlanCritique() {
           <p className="faint" style={{ fontSize: 'var(--fs-label)', marginTop: 8 }}>Checked {ago(c.ran_at)}</p>
         </>
       )}
-      {!c && !busy && <p className="muted">Finds single-track plots, sagging middles, tidy endings, stated themes, rushed relationships and setups that never pay off.</p>}
+      {!c && !busy && <p className="muted">Finds single-track plots, sagging middles, tidy endings, stated themes, rushed relationships, setups that never pay off, and scenes that all end on a quiet realisation.</p>}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import type { AgentSuite, SpanEdit, VoiceFlag } from '../agents/contracts.js';
+import { rangesFrom, rateFindings, referenceText, similes, type RateFinding } from '../style-rates.js';
+import { countWords } from '../text.js';
 import type { GraphStore } from '../store.js';
 import { dialogue } from '../context.js';
 import { findBannedPatterns, type BannedHit } from '../style.js';
@@ -13,6 +15,8 @@ export interface StylePassReport {
   /** Deterministic fixes applied (spelling, preferred words, dialogue tags). */
   autoFixes: number;
   rounds: { edits: number; applied: number; enforcedBefore: number; enforcedAfter: number; kept: boolean; why: string }[];
+  /** Habits counted against human writing (similes, lists of three, even rhythm…) still outside its range. */
+  habits: RateFinding[];
   /** What is still wrong after repair; shown to the author, never hidden. */
   remaining: StyleViolation[];
   enforcedBefore: number;
@@ -35,14 +39,27 @@ export function applySpanEdits(text: string, edits: SpanEdit[]): { text: string;
   return { text: out, applied };
 }
 
+/** Share by which a line edit may lengthen a scene before it is refused: the editor's job is to cut. */
+const MAX_GROWTH = 1.03;
+
+/**
+ * Edits the gate refuses before any judge sees them: ones that add a figure of speech.
+ * A model judge leans towards the more decorated version, so ornament is capped by code.
+ */
+export function withoutOrnament(edits: SpanEdit[]): SpanEdit[] {
+  return edits.filter((e) => similes(e.replace) <= similes(e.find));
+}
+
 /**
  * Run after every prose write, in order:
- *  1. voice check: flag drifting lines; the reviser rewrites flagged lines only
- *  2. deterministic fixes: spelling, preferred words, dialogue tags (no model)
- *  3. repair rounds: code finds style violations; the line editor proposes span edits
- *     (LAMP categories + violations). A round is kept only if it removes enforced
- *     violations, or keeps them level and wins a both-ways judge against the original.
- * Extraction is done by the caller once the prose is settled.
+ *  1. deterministic fixes: spelling, preferred words, dialogue tags (no model)
+ *  2. repair rounds: code finds style violations and habits counted against human writing;
+ *     the line editor proposes span edits for those, for the habits of machine prose, and
+ *     for dialogue that has drifted from a character's voice sheet, all in one call.
+ *     Edits that add ornament are dropped. A round is kept only if it removes enforced
+ *     violations, or keeps them level, does not lengthen the scene, and wins a both-ways
+ *     judge against the original.
+ * Nothing here rewrites a scene wholesale. Extraction is done by the caller.
  */
 export async function runStylePasses(
   store: GraphStore,
@@ -56,23 +73,9 @@ export async function runStylePasses(
   const card = store.scene(sceneId).card;
   const sheet = p.style.sheet;
   const check = (t: string) => checkStyle(t, sheet, { book: p.book, banned: p.style.banned });
+  const reference = rangesFrom(referenceText(p));
+  const habitsOf = (t: string) => rateFindings(t, reference.ranges, reference.measured);
   let text = prose;
-
-  progress('voice', 'Checking each character against their voice sheet');
-  const lines = dialogue(p, sceneId, text)
-    .filter((l) => l.character)
-    .map((l) => ({ character: l.character!, line: l.line }));
-  let voiceFlags: VoiceFlag[] = [];
-  if (lines.length) {
-    const voices = card.characters
-      .filter((c) => p.characters.has(c))
-      .map((c) => ({ character: c, name: p.characters.get(c)!.bio.name, voice: p.characters.get(c)!.voice }));
-    voiceFlags = (await agents.voice({ scene: sceneId, lines, voices })).flags.filter((f) => text.includes(f.line));
-    if (voiceFlags.length) {
-      progress('voice', `Revising ${voiceFlags.length} line${voiceFlags.length === 1 ? '' : 's'}`);
-      text = (await agents.reviseLines({ prose: text, flags: voiceFlags.map((f) => ({ text: f.line, reason: f.reason, suggestion: f.suggestion })) })).prose;
-    }
-  }
 
   progress('banned', 'Checking every word against the style sheet');
   const bannedBefore = findBannedPatterns(text, p.style.banned);
@@ -80,35 +83,62 @@ export async function runStylePasses(
   const fixed = applyFixes(text, first.violations);
   text = fixed.text;
 
+  const voices = card.characters
+    .filter((c) => p.characters.has(c))
+    .map((c) => ({ character: c, name: p.characters.get(c)!.bio.name, voice: p.characters.get(c)!.voice }))
+    .filter((v) => v.voice.speech_patterns.length || v.voice.sample_lines.length || v.voice.avoid.length);
+
+  const voiceFlags: VoiceFlag[] = [];
   const rounds: StylePassReport['rounds'] = [];
   if (opts.repair !== false) {
     for (let round = 1; round <= Math.max(1, sheet.repair_passes); round++) {
       const before = check(text);
-      progress('humanise', `Line edit, round ${round}`);
+      const habits = habitsOf(text);
+      progress('humanise', `Line edit${sheet.repair_passes > 1 ? `, round ${round}` : ''}`);
+      const lines = voices.length
+        ? dialogue(p, sceneId, text)
+            .filter((l) => l.character && voices.some((v) => v.character === l.character))
+            .map((l) => ({ character: l.character!, line: l.line }))
+        : [];
       const out = await agents.humanise({
         prose: text,
         skill: '',
         banned_hits: findBannedPatterns(text, p.style.banned).map((h) => ({ text: h.match, rule: h.label })),
-        violations: before.violations.filter((v) => v.text).slice(0, 40).map((v) => ({ rule: v.rule, text: v.text, message: v.message })),
+        violations: [
+          ...before.violations.filter((v) => v.text).slice(0, 40).map((v) => ({ rule: v.rule, text: v.text, message: v.message })),
+          // Habits have no single offending span: the editor is told the count and picks what to cut.
+          ...habits.map((h) => ({ rule: `habit:${h.key}`, text: '', message: h.message })),
+        ],
         style_rules: styleRules(p),
         style_samples: p.style.samples.slice(0, 4000),
+        voices: lines.length ? voices : [],
+        lines,
       });
-      const candidate = applySpanEdits(text, out.edits);
+      const plain = withoutOrnament(out.edits);
+      const candidate = applySpanEdits(text, plain);
       if (!candidate.applied.length) {
-        rounds.push({ edits: out.edits.length, applied: 0, enforcedBefore: before.enforced, enforcedAfter: before.enforced, kept: false, why: 'nothing to change' });
+        rounds.push({ edits: out.edits.length, applied: 0, enforcedBefore: before.enforced, enforcedAfter: before.enforced, kept: false, why: out.edits.length ? 'no edit could be applied safely' : 'nothing to change' });
         break;
       }
       const after = check(candidate.text);
       let kept = false;
       let why = '';
-      if (after.enforced < before.enforced) {
+      if (countWords(candidate.text) > countWords(text) * MAX_GROWTH) {
+        why = 'the edit made the scene longer';
+      } else if (after.enforced < before.enforced) {
         kept = true;
         why = `fixed ${before.enforced - after.enforced} enforced issue(s)`;
       } else if (after.enforced === before.enforced) {
         progress('judge', 'Judging the edit against the original, both ways');
         const verdict = await judgeBothWays(agents, {
-          task: 'Two versions of the same scene. Which is better written, closer to the reference voice, and free of AI-writing habits, without changing what happens?',
-          criteria: ['Same events and facts', 'Closer to the reference voice', 'Fewer clichés, less exposition, less purple prose', 'Specific rather than generic'],
+          task: 'Two versions of the same scene. Which would a good editor keep: the one that is plainer, more exact and closer to the reference voice, without changing what happens?',
+          criteria: [
+            'Same events and facts',
+            'Closer to the reference voice',
+            'Plainer and more exact: fewer figures of speech, fewer stock phrases, nothing explained that the scene already shows',
+            'Specific rather than generic',
+            'Each character still sounds like themselves',
+          ],
           a: text,
           b: candidate.text,
           reference: p.style.samples.slice(0, 3000),
@@ -121,7 +151,8 @@ export async function runStylePasses(
       rounds.push({ edits: out.edits.length, applied: candidate.applied.length, enforcedBefore: before.enforced, enforcedAfter: kept ? after.enforced : before.enforced, kept, why });
       if (!kept) break;
       text = candidate.text;
-      if (after.violations.length === 0) break;
+      for (const e of candidate.applied) if (e.category === 'voice') voiceFlags.push({ character: e.character ?? '', line: e.find, reason: e.reason, suggestion: e.replace });
+      if (after.violations.length === 0 && !habitsOf(text).length) break;
     }
   }
 
@@ -134,6 +165,7 @@ export async function runStylePasses(
       bannedAfter: findBannedPatterns(text, p.style.banned),
       autoFixes: fixed.applied,
       rounds,
+      habits: habitsOf(text),
       remaining: final.violations,
       enforcedBefore: first.enforced,
       enforcedAfter: final.enforced,

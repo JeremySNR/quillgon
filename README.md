@@ -173,9 +173,13 @@ Books are stored in local Markdown and YAML files. Connected AI providers receiv
 | Tier | Default | Used by |
 | --- | --- | --- |
 | frontier | `gpt-6.1-sol` | muse, interviewer, planner, writer, reviser, critic, judge |
-| mid | `gpt-6.1-sol` | extractor, voice checker, line editor |
+| mid | `gpt-6.1-sol` | extractor, line editor (style, habits and character voice in one pass) |
 | small | `gpt-6-luna` | continuity |
 | reader | `gpt-6.1-sol` | simulated reader (another vendor can reduce shared biases) |
+
+**Effort is set per agent as well as per tier**, because it is most of the wait. The judge gives a one-line verdict and runs at `low`; the writer drafts at `medium` because the scene is already planned on its card. Change either under Settings → Models, or with `efforts:` in `book.yaml`. `quillgon costs` shows how long each agent's calls took.
+
+**A model just for drafting scenes** is optional: set `models.writer` in `book.yaml` (or Settings → Models → Scene writer) to point the writer at a fiction-tuned or open-weight model behind an OpenAI-compatible endpoint, while planning, judging and extraction stay on their tiers. The writer answers in plain text, so any chat-completions server will do.
 
 Anthropic (`ANTHROPIC_API_KEY`) and OpenAI-compatible Chat Completions endpoints remain available per tier. Existing explicit provider settings are preserved. Select **OpenAI API** in Settings to apply the new defaults to an existing book. The [OpenAI model catalog](https://developers.openai.com/api/docs/models) lists current availability and prices; stored prices are estimates rather than invoices.
 
@@ -241,8 +245,8 @@ flowchart LR
    2. **Intent:** answer a few questions about your premise. Only what's missing is asked.
    3. **Plot points:** pin what must happen; the planner proposes the rest.
    4. **Structure:** pick one of **three** different act/chapter structures (expected, breaks an expectation, wild card). **Critique them first** runs a critic that looks for the shapes AI-planned stories fall into: one storyline, stakes that don't rise, everything resolving at once, a stated theme, a protagonist things happen to.
-   5. **Scene cards:** pick one of **two** beat sequences per chapter. Cards record what each scene plants for later and what it pays off.
-   6. **Prose:** each scene goes writer → voice check → style sheet → line edit → extraction.
+   5. **Scene cards:** pick one of **two** beat sequences per chapter. Cards record what each scene plants for later and what it pays off, **what stays unsaid** (what someone wants and will not say: the writer plays it and never states it) and **how the scene ends** (an action, a line, an image; a quiet realisation only sparingly). `quillgon critique --chapter <id>` checks a chapter's cards for the tells no line edit can remove: scenes that all end on someone coming to terms, nothing left unsaid, news that arrives as hearsay.
+   6. **Prose:** the writer drafts the scene as plain text and you watch it arrive. The draft is saved at once; the line edit and the read-back into the story then run side by side. The writer is shown a few of your sample pages (rotated, and chosen to differ from the scene in subject), the end of the previous scene and one-line summaries of similar scenes, never a list of banned phrases: naming a phrase to a model makes it likelier to appear, so those are caught by code afterwards and repaired.
 2. **Outline:** drag to reorder. If the new order breaks what characters know, you're offered a ripple.
 3. **Scene editor:** the card on the left (simple fields first, the rest under "More"), the prose on the right in a 66-character reading column. Banners show the sync state and tell you what to do next. Every word is checked against your style sheet as you type: broken rules are underlined, and the toolbar chip opens the list. **How predictable is this turn?** asks the model what it would have made happen here; if it guesses your turn, readers will too.
 4. **Ripple review:** the change, a blast-radius map of where it lands in the book, the affected scenes (conflicts pinned to the top), and card and prose diffs. Accept or reject each scene. Use `j`/`k` to move, `a`/`r` to decide, `⇧↵` to apply the round. Each applied round is one git commit, and you can revert the whole ripple.
@@ -250,7 +254,7 @@ flowchart LR
 6. **Threads → Setups and payoffs:** the obligations ledger. Every clue, promise, question and Chekhov's gun, drawn across the book from where it is planted to where it pays off. The writer is told what to plant, what to pay off and what to keep open; extraction checks the prose actually did it; a setup that never pays off is flagged.
 7. **Reader report:** an engagement curve, confusion, runs of boredom, and every twist judged from both sides: was it guessed early, and did it feel fair looking back? Read the **outline** before any prose exists to catch a guessable twist when it's cheap to fix. The **plan check** runs the structural critic on the whole book.
 8. **Book covers:** generate a front cover from your story (title, genre, intent, characters, locations, opening scene cards; no finished draft needed), or pick an art style and add creative direction. Keep every version, check thumbnail readability, and download a 1600 × 2560 PNG sized for ebook stores. Uses OpenAI's GPT Image 2.5 Sunburst with separate API billing; see the [cover workflow, research and setup](docs/book-covers.md).
-9. **Settings → Style:** the style sheet (`style/style.yaml`) as dials. **Enforced** rules (spelling, quotes, dialogue tags, em dashes, semicolons, never-words, preferred words, sentence length) are checked by code on every word after every draft; deterministic ones are fixed outright, the rest go to a line editor that proposes span-level edits, and an edit is kept only if code confirms it fixed something without breaking anything, or a judge prefers it in **both** orders. **Guided** rules (rhythm, dialogue share, adverbs, filter words) are measured and nudged. **Set the dials from these** measures your voice samples; **Learned from your edits** turns changes you keep making by hand into rules you can accept.
+9. **Settings → Style:** the style sheet (`style/style.yaml`) as dials. **Enforced** rules (spelling, quotes, dialogue tags, em dashes, semicolons, never-words, preferred words, sentence length) are checked by code on every word after every draft; deterministic ones are fixed outright, the rest go to a line editor that proposes span-level edits (for the style sheet, for the habits of machine prose, and for dialogue that has drifted from a character's voice sheet, in one pass), and an edit is kept only if code confirms it fixed something without breaking anything, or a judge prefers it in **both** orders. Edits that add a figure of speech or lengthen the scene are refused by code before any judge sees them, because model judges favour ornament. **Habits** (similes, lists of three, "not X but Y", sentences ending on an "-ing" phrase, stock physical reactions, even rhythm) are counted against human writing: your samples, plus anything you put in `style/reference/`. **Guided** rules (rhythm, dialogue share, adverbs, filter words) are measured and nudged. **Set the dials from these** measures your voice samples; **Learned from your edits** turns changes you keep making by hand into rules you can accept.
 
 ### ⌨️ Keyboard first
 
@@ -309,7 +313,9 @@ quillgon talk ["message"] [--about logline|cast:<id>]   talk the idea through; w
 quillgon intent | plan | cards <chapter|all> [--default] | write <scene|chapter|all>
 quillgon ledger                         setups and payoffs, and what is unpaid
 quillgon style [check|learn|fit]        check prose against style.yaml; rules from your edits; dials from samples
-quillgon critique [--scene s05]         plan critic, or how predictable one scene's turn is
+quillgon style rates [--scene s05]      habits of machine prose, counted against human writing
+quillgon style lexicon                  the words and phrases this book's generated prose leans on
+quillgon critique [--scene s05 | --chapter ch-2]   plan critic, one chapter's scene cards, or how predictable one scene's turn is
 quillgon impact <entity>                preview what a change touches (no model calls)
 quillgon change <entity>                edit in $EDITOR → impact → card diffs → prose diffs → commit
         entity: scene:s04  state:mara@s04  thread:ledger  plot:pp-drowning  character:mara  structure
@@ -321,6 +327,8 @@ quillgon branch [name | switch <b> | merge <b> | delete <b>]
 quillgon serve [--dir book] [--port 4317]
 quillgon eval [--offline|--codex] [--limit N] [--only a,b] [--all-scenes]   score the frozen premise set
 quillgon eval compare <runA> <runB>     judge run B's key scenes against run A's, both ways
+quillgon eval calibrate export <runA> <runB> [--controls dir]   blind pairs for you to label
+quillgon eval calibrate score <dir>     how often the judge agrees with your labels
 quillgon eval-life [--offline|--codex] [--limit N] [--sessions N] [--turns N]   score the ghostwriter on simulated lives
 ```
 
@@ -382,10 +390,16 @@ pnpm test:live      # live-model tests; needs QUILLGON_LIVE=1 and an API key
 | Slop per 1,000 words | Banned patterns and stock machine phrasing |
 | Style violations per 1,000 words | Breaks of the code-checked style sheet |
 | Continuity errors, structural tells | Knowledge errors; single-track plots, sagging middles, tidy endings |
+| Scene-card tells | Acceptance endings, nothing left unsaid, reveals by hearsay, scenes all one shape |
+| Prose habits outside the human range | Similes, lists of three, deny-then-assert turns, stock body beats, even rhythm |
 | Twists guessed early, engagement | The simulated reader's predictions and interest |
 | Shared names, trigram overlap, plan diversity | Books in one run converging on the same story |
 
 Results and a report go to `evals/runs/<id>/`, with the generated books. To test a change, run the set before and after it, then `quillgon eval compare <before> <after>`: every key scene is judged against its counterpart in both orders, a split verdict counts as a tie, and the result is a win rate and the Elo difference it implies. A live run calls the model for every gate, so start with `--limit`. Pass `--record <dir>` to keep the model responses and `--replay <dir>` to re-score them without new calls.
+
+**Check the judge before you trust it.** Model judges lean towards polished, decorated, explanatory prose, which is the direction skilled readers mark as machine-written, so a win rate from an unchecked judge can rise while the writing gets worse. `quillgon eval calibrate export <runA> <runB>` writes the two runs' key scenes as blind pairs (300 to 500 words each, sides shuffled) to `pairs.md`, with a `labels.yaml` to fill in: `first`, `second` or `tie`, as an editor choosing which to keep. `quillgon eval calibrate score <dir>` then judges the same pairs and reports how often the judge chose what you chose, with a 95% interval, and whether each of you preferred run B. About 66 pairs where you both chose a side are needed to tell a 70/30 judge from a coin; fifty labelled pairs is a sensible first sitting. `--controls <dir>` adds passages the judge should get right without you: `human/` (writing you admire, which should beat generated prose) and `decoy/` (deliberately overwritten passages, which should lose). Until the judge is `trustworthy`, leave `writing.key_scene_drafts` at 1: choosing between drafts with a judge that does not share your taste selects for the wrong thing.
+
+Once it is, `writing: { key_scene_drafts: 2 }` in `book.yaml` (or `quillgon write <scene> --drafts 2`) writes the opening, the ending, plot points and payoffs more than once, each draft shown different sample pages, and keeps the first unless another clearly wins a both-ways tournament.
 
 `quillgon eval-life` does the same for the ghostwriter. Each life in `evals/lives.yaml` is a simulated person with hidden facts, revealed only to questions that earn them. The ghostwriter interviews each person (two sessions of ten turns by default), shapes the book and drafts every chapter. The run is scored on:
 

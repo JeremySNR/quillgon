@@ -7,6 +7,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   AgentName,
+  RETIRED_AGENTS,
   analyseImpact,
   Engine,
   GraphStore,
@@ -561,7 +562,32 @@ export class NovelServer {
       return sceneDetail(engine.store, params.id);
     });
     r('POST', '/api/scenes/:id/mark-in-sync', ({ engine, params }) => (engine.store.markInSync(params.id), sceneDetail(engine.store, params.id)));
-    r('POST', '/api/scenes/:id/write', ({ engine, params, server }) => server.job('write', (progress) => engine.pipeline.writeScene(params.id, { progress }).then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style }))));
+    r('POST', '/api/scenes/:id/write', ({ engine, params, server }) =>
+      server.job('write', (progress) => {
+        // The prose goes to the editor as it is written, a few times a second.
+        let last = 0;
+        let pending: string | null = null;
+        let timer: NodeJS.Timeout | null = null;
+        const flush = () => {
+          timer = null;
+          if (pending === null) return;
+          last = Date.now();
+          server.broadcast('draft', { scene: params.id, text: pending });
+          pending = null;
+        };
+        const onText = (text: string) => {
+          pending = text;
+          if (!timer) timer = setTimeout(flush, Math.max(0, 150 - (Date.now() - last)));
+        };
+        return engine.pipeline
+          .writeScene(params.id, { progress, onText })
+          .then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style, drafts: r.drafts, superseded: r.superseded }))
+          .finally(() => {
+            if (timer) clearTimeout(timer);
+            server.broadcast('draft', { scene: params.id, text: null });
+          });
+      }),
+    );
     r('POST', '/api/scenes/:id/regenerate', ({ engine, params, body, server }) => server.job('regenerate', () => engine.pipeline.regenerate(params.id, body.mode === 'fresh' ? 'fresh' : 'minimal', body.change)));
     r('POST', '/api/scenes/:id/accept-prose', ({ engine, params, body, server }) => server.job('accept-prose', () => engine.pipeline.acceptProse(params.id, String(body.body)).then((ex) => ({ contradictions: ex.contradictions }))));
     r('POST', '/api/scenes/:id/reconcile', ({ engine, params, server }) =>
@@ -793,6 +819,7 @@ export class NovelServer {
 
     // --- plan-level critics
     r('POST', '/api/critique', ({ engine, server }) => server.job('critique', () => engine.critique()));
+    r('POST', '/api/critique/cards/:chapter', ({ engine, params, server }) => server.job('critique', () => engine.critiqueCards(params.chapter)));
     r('GET', '/api/reports/critique', ({ engine }) => JSON.parse(engine.store.readReport('critique-latest.json') ?? 'null'));
     r('POST', '/api/pipeline/critique-structures', ({ engine, server }) =>
       server.job('critique', async () => {
@@ -893,13 +920,13 @@ export class NovelServer {
 
     // --- prompts (editable in the app)
     r('GET', '/api/prompts', ({ engine }) =>
-      AgentName.options.map((name) => {
+      AgentName.options.filter((name) => !RETIRED_AGENTS.includes(name)).map((name) => {
         const override = path.join(engine.store.dir, 'prompts', `${name}.md`);
         return { name, text: loadPrompt(name, engine.store.dir), builtin: builtinPrompt(name), overridden: fs.existsSync(override) };
       }),
     );
     r('PUT', '/api/prompts/:name', async ({ engine, params, body }) => {
-      if (!AgentName.safeParse(params.name).success) throw new HttpError(404, `no agent "${params.name}"`);
+      if (!AgentName.safeParse(params.name).success || RETIRED_AGENTS.includes(params.name as AgentName)) throw new HttpError(404, `no agent "${params.name}"`);
       engine.store.savePrompt(params.name, body.reset ? null : String(body.text));
       await engine.store.commit(`${body.reset ? 'Reset' : 'Edit'} ${params.name} prompt`);
       return { ok: true };

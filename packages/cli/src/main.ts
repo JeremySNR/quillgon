@@ -31,6 +31,15 @@ import {
   readEdits,
   suggestRules,
   suggestSheet,
+  countWords,
+  LEXICON_MIN_REFERENCE_WORDS,
+  proseRates,
+  rangesFrom,
+  rateFindings,
+  REFERENCE_MIN_WORDS,
+  referenceText,
+  slopLexicon,
+  writtenScenes,
   type Change,
   type Impact,
   type RippleItem,
@@ -324,7 +333,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   style: {
-    help: 'style [check|learn|fit] [--scene s01]   Check prose against style.yaml; learn rules from your edits; fit the dials to your samples',
+    help: 'style [check|learn|fit|rates|lexicon] [--scene s01]   Check prose against style.yaml; learn rules from your edits; fit the dials to your samples; count habits against human writing; list the words this book leans on',
     run() {
       const store = GraphStore.open(projectDir());
       const p = store.project;
@@ -337,6 +346,29 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         say(`\n${bold('Suggested style.yaml')}\n${YAML.stringify(next)}`);
         if (flags.write) store.saveStyleSheet(next), say(green('✓ Written to style/style.yaml'));
         else say(dim('Pass --write to save it.'));
+      } else if (sub === 'rates') {
+        const ref = rangesFrom(referenceText(p));
+        say(ref.measured ? dim(`Measured against ${ref.words} words of human writing (style/samples.md and style/reference/).`) : yellow(`Only ${ref.words} words of human writing to measure against (${REFERENCE_MIN_WORDS} needed): using default ranges. Put pages you admire in style/reference/ as .md or .txt.`));
+        let out = 0;
+        for (const id of flags.scene ? [flags.scene as string] : sceneOrder(p)) {
+          const prose = p.scenes.get(id)?.prose?.body;
+          if (!prose) continue;
+          const found = rateFindings(prose, ref.ranges, ref.measured);
+          out += found.length;
+          const r = proseRates(prose);
+          say(`${id.padEnd(5)} ${found.length ? yellow(`${found.length} outside`) : green('in range')}  ${dim(`similes ${r.similes} · threes ${r.triads} · not-X-but-Y ${r.antithesis} · -ing endings ${r.trailing_participles} · body beats ${r.body_beats} · sentence variety ${r.sentence_cv}`)}`);
+          for (const f of found) say(`    ${yellow('○')} ${f.message}`);
+        }
+        if (!out) say(green('Nothing outside the range.'));
+      } else if (sub === 'lexicon') {
+        const reference = referenceText(p);
+        const refWords = countWords(reference);
+        if (refWords < LEXICON_MIN_REFERENCE_WORDS) say(yellow(`Only ${refWords} words of human writing to compare with (${LEXICON_MIN_REFERENCE_WORDS} wanted): expect noise. Put pages you admire in style/reference/.`));
+        const lex = slopLexicon(writtenScenes(p), reference, { names: [...p.characters.values()].flatMap((c) => [c.bio.name, ...c.bio.aliases]), limit: Number(flags.limit) || 40 });
+        if (!lex.length) say(dim('Nothing over-used yet (needs several written scenes).'));
+        for (const e of lex) say(`  ${e.phrase.padEnd(28)} ${String(e.count).padStart(3)}× in ${e.scenes} scenes  ${dim(`${e.per_1k}/1k here, ${e.reference_per_1k}/1k in the reference (${e.ratio}×)`)}`);
+        store.writeReport('slop-lexicon.json', JSON.stringify({ ran_at: new Date().toISOString(), reference_words: refWords, entries: lex }, null, 2));
+        if (lex.length) say(dim('\nWritten to reports/slop-lexicon.json. Add the ones that are tics, not vocabulary this book needs, to style/banned-patterns.md.'));
       } else if (sub === 'learn') {
         const edits = readEdits(store);
         const s = suggestRules(edits, p.style.sheet);
@@ -360,13 +392,21 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   critique: {
-    help: 'critique [--scene s05]   Judge the plan before prose: structural tells, or how predictable one scene is',
+    help: 'critique [--scene s05 | --chapter ch-2]   Judge the plan before prose: structural tells, one chapter’s scene cards, or how predictable one scene is',
     async run() {
       const e = openEngine();
       if (flags.scene) {
         const r = await e.predictability(flags.scene as string);
         say(`${bold(r.scene)} ${r.verdict === 'predictable' ? red(r.verdict) : r.verdict === 'expected' ? yellow(r.verdict) : green(r.verdict)} ${dim(`(${Math.round(r.score * 100)}% of the model's own guesses land on your turn)`)}`);
         for (const s of r.samples) say(`  ${s.similarity >= 0.3 ? yellow('≈') : dim('·')} ${s.text} ${dim(`p=${s.probability} sim=${s.similarity}`)}`);
+        return;
+      }
+      if (flags.chapter) {
+        const r = await e.critiqueCards(flags.chapter as string);
+        for (const f of [...r.mechanical, ...r.findings]) say(`${f.severity === 'high' ? red('●') : yellow('●')} ${bold(f.kind)} ${dim(f.where)}\n    ${f.evidence}\n    ${cyan('→')} ${f.suggestion}`);
+        for (const s of r.strengths) say(green(`  + ${s}`));
+        if (!r.mechanical.length && !r.findings.length) say(green('No problems found in these scene cards.'));
+        say(dim(`\nWritten to reports/critique-cards-${r.chapter}.json`));
         return;
       }
       const r = await e.critique();
@@ -474,17 +514,18 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   write: {
-    help: 'write <scene|chapter|all>   Write prose (writer → voice → banned → humaniser → extraction)',
+    help: 'write <scene|chapter|all> [--drafts N]   Write prose (writer, then line edit and extraction side by side). --drafts writes N versions of one scene and keeps the best',
     async run() {
       const e = openEngine();
       const t = args[0] ?? 'all';
       const pl = e.pipeline;
       const report = (r: Awaited<ReturnType<typeof pl.writeScene>>) => {
-        say(`${green('✓')} ${r.scene} ${r.words} words${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
+        say(`${green('✓')} ${r.scene} ${r.words} words${r.drafts > 1 ? `, best of ${r.drafts} drafts` : ''}${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
+        for (const h of r.style?.habits ?? []) say(yellow(`   ○ ${h.message}`));
         for (const c of r.extraction.contradictions) say(red(`   ⚑ ${c.field}: card says ${c.card_says}; prose says ${c.prose_says}`));
         for (const n of r.needs_decision) say(yellow(`   ? ${n}`));
       };
-      if (e.store.project.scenes.has(t)) return report(await pl.writeScene(t, { progress }));
+      if (e.store.project.scenes.has(t)) return report(await pl.writeScene(t, { progress, ...(flags.drafts ? { drafts: Math.min(4, Math.max(1, Number(flags.drafts) || 1)) } : {}) }));
       const chapters = t === 'all' ? pl.chapters() : pl.chapters().filter((c) => c.id === t);
       if (!chapters.length) throw new Error(`no scene or chapter "${t}"`);
       for (const ch of chapters) for (const r of await pl.writeChapter(ch.id, { progress })) report(r);
@@ -620,12 +661,13 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   costs: {
-    help: 'costs   What has been spent so far (reports/costs.jsonl)',
+    help: 'costs   What has been spent so far, and where the waiting went (reports/costs.jsonl)',
     run() {
       const store = GraphStore.open(projectDir(), { noIndex: true });
       const s = costSummary(store);
-      for (const [a, v] of Object.entries(s.by_agent)) say(`  ${a.padEnd(24)} ${String(v.calls).padStart(4)} calls  $${v.cost_usd.toFixed(4)}`);
-      say(bold(`  Total $${s.total_usd.toFixed(4)} over ${s.calls} calls`));
+      const time = (sec: number) => (sec ? `${sec >= 90 ? `${Math.round(sec / 6) / 10} min` : `${sec}s`}` : '');
+      for (const [a, v] of Object.entries(s.by_agent)) say(`  ${a.padEnd(24)} ${String(v.calls).padStart(4)} calls  $${v.cost_usd.toFixed(4)}  ${dim(v.seconds ? `${time(v.seconds)}, ${Math.round((v.seconds / v.calls) * 10) / 10}s a call` : '')}`);
+      say(bold(`  Total $${s.total_usd.toFixed(4)} over ${s.calls} calls`) + (s.seconds ? dim(`, ${time(s.seconds)} waiting on models`) : ''));
     },
   },
 
@@ -663,11 +705,40 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   eval: {
-    help: 'eval [--offline|--codex] [--limit N] [--only a,b] [--all-scenes]   Run the frozen premise set (evals/premises.yaml) and score it\n        eval compare <runA> <runB> [--offline|--codex]   Judge run B\'s key scenes against run A\'s, both ways',
+    help: 'eval [--offline|--codex] [--limit N] [--only a,b] [--all-scenes]   Run the frozen premise set (evals/premises.yaml) and score it\n        eval compare <runA> <runB> [--offline|--codex]   Judge run B\'s key scenes against run A\'s, both ways\n        eval calibrate export <runA> <runB> [--out dir] [--controls dir]   Write blind pairs for you to label\n        eval calibrate score <dir> [--offline|--codex]   Score the judge against your labels',
     async run() {
-      const { runEval, compareRuns, loadPremises } = await import('./eval.js');
+      const { runEval, compareRuns, loadPremises, exportCalibration, scoreCalibrationDir } = await import('./eval.js');
       const here = path.dirname(fileURLToPath(import.meta.url));
       const models = flags.offline ? 'offline' : flags.codex ? 'codex' : 'openai';
+      if (args[0] === 'calibrate') {
+        if (args[1] === 'export') {
+          const [, , a, b] = args;
+          if (!a || !b) throw new Error('usage: quillgon eval calibrate export <runA> <runB> [--out dir] [--controls dir]');
+          const r = exportCalibration(a, b, (flags.out as string) ?? path.join(b, 'calibration'), { controls: flags.controls as string | undefined });
+          say(green(`✓ ${r.pairs} blind pairs${r.controls ? ` and ${r.controls} controls` : ''} in ${r.dir}`));
+          say(`  Read ${bold('pairs.md')}, put first, second or tie against each number in ${bold('labels.yaml')}, then run:`);
+          say(dim(`  quillgon eval calibrate score ${r.dir}`));
+          if (r.pairs < 50) say(yellow(`  ${r.pairs} pairs is few: about 66 decisive ones are needed to tell a 70/30 judge from a coin. Run more premises for more pairs.`));
+          return;
+        }
+        if (args[1] === 'score') {
+          if (!args[2]) throw new Error('usage: quillgon eval calibrate score <dir>');
+          if (models !== 'offline' && !yes && !(await confirm('Judge every labelled pair twice with live models?', false))) return;
+          const r = await scoreCalibrationDir(args[2], { models, progress: (l) => say(dim(`  · ${l}`)) });
+          const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
+          say(bold(`\nJudge against your ${r.labelled} labels`));
+          say(`  Agrees with you on ${r.agree} of ${r.decisive} pairs where you both chose: ${pct(r.agreement)}${r.interval ? dim(` (95% interval ${pct(r.interval[0])}–${pct(r.interval[1])})`) : ''}`);
+          say(dim(`  Judge sat on the fence ${r.judge_ties} times; you did ${r.your_ties} times.`));
+          say(`  Run B preferred: by you ${pct(r.b_preferred_by_you)}, by the judge ${pct(r.b_preferred_by_judge)}`);
+          if (r.human_controls.of) say(`  Human passages preferred to generated prose: ${r.human_controls.passed}/${r.human_controls.of}`);
+          if (r.decoy_controls.of) say(`  Overwritten decoys rejected: ${r.decoy_controls.passed}/${r.decoy_controls.of}`);
+          say(`\n  ${r.verdict === 'trustworthy' ? green('●') : r.verdict === 'unreliable' ? red('●') : yellow('●')} ${bold(r.verdict)}: ${r.note}`);
+          for (const d of r.disagreements.slice(0, 12)) say(dim(`    ${d.id} (${d.premise}, ${d.role}): you ${d.you}, judge ${d.judge}`));
+          if (models === 'offline') say(yellow('  Offline judging is a placeholder: use live models for real verdicts.'));
+          return;
+        }
+        throw new Error('usage: quillgon eval calibrate export <runA> <runB> | score <dir>');
+      }
       if (args[0] === 'compare') {
         const [, a, b] = args;
         if (!a || !b) throw new Error('usage: quillgon eval compare <runA> <runB>');

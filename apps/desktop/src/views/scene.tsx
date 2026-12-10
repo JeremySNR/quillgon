@@ -25,7 +25,7 @@ import {
   PanelRight,
   MessageSquareText,
 } from 'lucide-react';
-import { del, post, put, runJob } from '../lib/api';
+import { del, post, put, runJob, subscribe } from '../lib/api';
 import { errorMessage, useApp } from '../lib/app';
 import { useUnsavedChanges } from '../lib/unsaved';
 import { useConfirm } from '../components/confirm';
@@ -52,6 +52,14 @@ export function SceneEditor({ id }: { id: string }) {
   const [review, setReview] = useState<ProseReview | null>(null);
   const [facts, setFacts] = useState<ExtractionResult['diff'] | null>(null);
   const [styleOpen, setStyleOpen] = useState(false);
+  // The scene as the writer writes it. Shown until the draft is saved and loads into the editor.
+  const [liveDraft, setLiveDraft] = useState<string | null>(null);
+  useEffect(() => {
+    setLiveDraft(null);
+    return subscribe((type, data) => {
+      if (type === 'draft' && (data as { scene?: string }).scene === id) setLiveDraft((data as { text: string | null }).text);
+    });
+  }, [id]);
   const [inspector, setInspector] = useState(() => loadPref('sceneInspector', false));
   useEffect(() => { if (p) savePref(`lastScene:${p.dir}`, id); }, [p?.dir, id]);
   const [jump, setJump] = useState<{ from: number; to: number } | null>(null);
@@ -210,8 +218,19 @@ export function SceneEditor({ id }: { id: string }) {
   const write = () =>
     withBusy('Writing', async () => {
       await saveProseFirst();
-      const r = await runJob<{ words: number; contradictions: unknown[] }>(`/scenes/${id}/write`);
-      toast({ kind: r.contradictions.length ? 'warning' : 'success', message: `Wrote ${r.words} words`, detail: r.contradictions.length ? 'The prose disagrees with the card in places; see the flags.' : 'Style passes and extraction done.' });
+      // Once the draft is saved it is in the editor, while the line edit and read-back carry on.
+      const r = await runJob<{ words: number; contradictions: unknown[]; superseded?: boolean }>(`/scenes/${id}/write`, {}, (j) => {
+        if (j.stage === 'polish') {
+          setLiveDraft(null);
+          void load();
+        }
+      });
+      setLiveDraft(null);
+      toast({
+        kind: r.contradictions.length ? 'warning' : 'success',
+        message: `Wrote ${r.words} words`,
+        detail: r.superseded ? 'You edited the draft while it was being polished, so your version was kept.' : r.contradictions.length ? 'The prose disagrees with the card in places; see the flags.' : 'Line edit and read-back done.',
+      });
     });
 
   const regenerate = (mode: 'minimal' | 'fresh') =>
@@ -233,7 +252,7 @@ export function SceneEditor({ id }: { id: string }) {
   const style = () =>
     withBusy('Style passes', async () => {
       await saveProseFirst();
-      const r = await runJob<{ before: string; after: string; report: { voiceFlags: unknown[]; autoFixes: number; enforcedBefore: number; enforcedAfter: number; rounds: { kept: boolean; applied: number; why: string }[] } }>(`/scenes/${id}/style`);
+      const r = await runJob<{ before: string; after: string; report: { voiceFlags: unknown[]; autoFixes: number; habits?: { message: string }[]; enforcedBefore: number; enforcedAfter: number; rounds: { kept: boolean; applied: number; why: string }[] } }>(`/scenes/${id}/style`);
       const kept = r.report.rounds.filter((x) => x.kept);
       setReview({
         title: 'Style passes',
@@ -371,6 +390,25 @@ export function SceneEditor({ id }: { id: string }) {
           <Field label="Outcome">
             <textarea className="textarea" rows={2} value={card.outcome} onChange={(e) => set('outcome', e.target.value)} style={{ minHeight: 0, fieldSizing: 'content' } as React.CSSProperties} />
           </Field>
+          {!p.life && (
+            <>
+              <Field label="What stays unsaid" hint="What someone wants and will not say. The writer plays it and never states it.">
+                <textarea className="textarea" rows={2} value={card.unsaid ?? ''} onChange={(e) => set('unsaid', e.target.value || undefined)} style={{ minHeight: 0, fieldSizing: 'content' } as React.CSSProperties} />
+              </Field>
+              <Field label="Ends on" hint="How the scene stops.">
+                <select className="select" value={card.ending ?? ''} onChange={(e) => set('ending', (e.target.value || undefined) as SceneCard['ending'])}>
+                  <option value="">The last thing that happens</option>
+                  <option value="action">An action</option>
+                  <option value="dialogue">A line of dialogue</option>
+                  <option value="image">An image</option>
+                  <option value="reversal">The turn itself</option>
+                  <option value="question">A question left open</option>
+                  <option value="interruption">An interruption</option>
+                  <option value="reflection">A thought (use sparingly)</option>
+                </select>
+              </Field>
+            </>
+          )}
 
           {!p.life && <LedgerFields card={card} onChange={(k, v) => set(k, v)} />}
 
@@ -500,6 +538,13 @@ export function SceneEditor({ id }: { id: string }) {
             </div>
 
             {busy && <div style={{ marginBottom: 20 }}><Working job={job} fallback={busy} /></div>}
+            {busy && liveDraft ? (
+              <div className="prose-readonly" aria-live="off" aria-label="The scene as it is being written">
+                {liveDraft.split(/\n\s*\n/).map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+            ) : null}
             {!p.life && <SyncBanner state={sync} busy={!!busy} onReadBack={readBack} onRevise={() => regenerate('minimal')} onFresh={() => regenerate('fresh')} onKeep={() => withBusy('Marking', async () => void (await post(`/scenes/${id}/mark-in-sync`)))} cardDirty={cardDirty} />}
             {detail.facts?.contradictions.length ? (
               <div className="banner warning">
@@ -525,7 +570,7 @@ export function SceneEditor({ id }: { id: string }) {
               </div>
             ) : null}
 
-            {!detail.prose && !prose.text ? (
+            {!detail.prose && !prose.text && !(busy && liveDraft) ? (
               <Empty
                 icon={<PenLine />}
                 title="This scene hasn’t been written yet"
@@ -535,7 +580,7 @@ export function SceneEditor({ id }: { id: string }) {
                   </Button>
                 }
               >
-                {card.beats.length ? `The writer will follow the ${plural(card.beats.length, 'beat')} on the card, then run the style passes and read the result back into the story. Or just start typing.` : 'Add some beats to the card first, or just start typing.'}
+                {card.beats.length ? `The writer will follow the ${plural(card.beats.length, 'beat')} on the card. You will see the draft as it is written; the line edit and the read-back into the story follow. Or just start typing.` : 'Add some beats to the card first, or just start typing.'}
               </Empty>
             ) : null}
             {prose.error && (

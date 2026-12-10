@@ -9,10 +9,15 @@ export interface RawRequest {
   config: ModelConfig;
   system: string;
   messages: Message[];
-  /** JSON Schema of the expected output. Backends may enforce it natively. */
-  jsonSchema: Record<string, unknown>;
+  /**
+   * JSON Schema of the expected output. Backends may enforce it natively. Absent for a
+   * plain-text call (prose): the model answers in free text and nothing constrains it.
+   */
+  jsonSchema?: Record<string, unknown>;
   schemaName: string;
   maxTokens: number;
+  /** Plain-text calls only: called with each piece of text as it arrives, when the backend streams. */
+  onText?: (delta: string) => void;
 }
 
 export interface RawResponse {
@@ -44,6 +49,8 @@ export interface UsageRecord {
   cache_write_tokens?: number;
   cost_usd: number;
   attempts: number;
+  /** Wall-clock time of the whole call, retries included. */
+  ms?: number;
   ok: boolean;
   /** Why the call failed, when ok is false. */
   error?: string;
