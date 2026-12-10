@@ -48,11 +48,14 @@ import {
   type RippleItem,
 } from '@quillgon/core';
 import { createSuite, suiteMode } from '@quillgon/agents';
+// Keys saved in the app (Settings → Models and cost) work from the command line too.
+import { loadSavedKeys } from '@quillgon/server/keys';
 import { diffLines, diffWords } from 'diff';
 import { parseArgs } from './args.js';
 
 // ------------------------------------------------------------------ args & output
 
+loadSavedKeys();
 const { flags, args } = parseArgs(process.argv.slice(2));
 const cmd = args.shift() ?? 'help';
 const yes = !!flags.yes;

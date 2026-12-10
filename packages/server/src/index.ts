@@ -1159,3 +1159,4 @@ export function hasPandoc(): boolean {
 
 export { projectSnapshot, sceneDetail };
 export { exportManuscript, manuscriptMarkdown } from './export.js';
+export { loadSavedKeys, keyStatus } from './keys.js';
