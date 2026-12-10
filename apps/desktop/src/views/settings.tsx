@@ -6,6 +6,7 @@ import type { Book } from '../lib/types';
 import { loadPref, money, savePref } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
 import { StyleSettings } from './style-settings';
+import { ApiKeyCard } from '../components/api-key';
 import { VoiceSettings } from './voice-settings';
 import { DEFAULT_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT } from '@quillgon/core/schemas';
 
@@ -169,8 +170,11 @@ function ModelSettings() {
   const tier = (t: (typeof TIERS)[number]) => ({ ...DEFAULT_MODELS[t], ...(b.models[t] ?? {}) });
   const setTier = (t: (typeof TIERS)[number], patch: object) => setB({ ...b, models: { ...b.models, [t]: { ...tier(t), ...patch } } });
   const offline = tier('frontier').provider === 'offline';
+  const usesAnthropic = TIERS.some((t) => tier(t).provider === 'anthropic');
   return (
     <div className="stack lg">
+      <ApiKeyCard provider="openai" />
+      {usesAnthropic && <ApiKeyCard provider="anthropic" />}
       <div className="card stack">
         <div className="row">
           <h3 className="grow">Models by tier</h3>
@@ -187,7 +191,7 @@ function ModelSettings() {
             }}
           />
         </div>
-        <p className="muted">OpenAI Responses API is the default. Set OPENAI_API_KEY before launching Quillgon; API usage is billed separately from ChatGPT. For Codex subscription, run <code>codex login</code> and sign in with ChatGPT on this computer. Plan limits and model access apply. A blank Codex model uses your account default. Subscription token counts are logged; $0 means no API charge, not unlimited use.</p>
+        <p className="muted">OpenAI Responses API is the default and uses the API key above. For Codex subscription, run <code>codex login</code> and sign in with ChatGPT on this computer. Plan limits and model access apply. A blank Codex model uses your account default. Subscription token counts are logged; $0 means no API charge, not unlimited use.</p>
         {offline && <div className="banner warning" style={{ marginBottom: 0 }}><Cpu /><div className="banner-body"><span className="banner-title">Offline models</span><span>Placeholder output for trying the app. No API calls, no cost.</span></div></div>}
         {!offline &&
           TIERS.map((t) => {
@@ -227,7 +231,7 @@ function ModelSettings() {
                     <Field label="Base URL">
                       <input className="input mono" value={m.base_url ?? ''} onChange={(e) => setTier(t, { base_url: e.target.value })} placeholder="https://api.example.com/v1" />
                     </Field>
-                    <Field label="Key variable">
+                    <Field label="Key variable (advanced)" hint="Leave blank to use the key above. Only the name of an environment variable goes here, never the key.">
                       <input className="input mono" value={m.api_key_env ?? ''} onChange={(e) => setTier(t, { api_key_env: e.target.value })} placeholder={m.provider === 'anthropic' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY'} />
                     </Field>
                   </>

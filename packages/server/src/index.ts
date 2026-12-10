@@ -47,6 +47,7 @@ import { projectSnapshot, sceneDetail } from './snapshot.js';
 import { exportManuscript } from './export.js';
 import { coverAvailability, coverImage, CoverOptions, generateCover, listCovers } from './covers.js';
 import { DictateRequest, dictate, voiceStatus } from './dictation.js';
+import { KeyError, isKeyProvider, keyStatus, loadSavedKeys, removeKey, saveKey } from './keys.js';
 
 type Handler = (ctx: Ctx) => Promise<unknown> | unknown;
 interface Ctx {
@@ -144,6 +145,7 @@ export class NovelServer {
   constructor(private opts: ServerOptions = {}) {
     this.token = opts.token || process.env.QUILLGON_TOKEN || randomBytes(24).toString('base64url');
     this.allowedOrigins = new Set(opts.allowedOrigins ?? []);
+    loadSavedKeys();
     this.http = http.createServer((req, res) => this.handle(req, res));
     this.register();
   }
@@ -407,6 +409,31 @@ export class NovelServer {
 
     // --- app & projects
     r('GET', '/api/health', ({ server }) => ({ ok: true, open: server.engine?.store.dir ?? null, recent: recent() }), true);
+    // --- API keys: one place for the author's keys, kept on this computer, never in a book
+    r('GET', '/api/keys', () => keyStatus(), true);
+    r(
+      'PUT',
+      '/api/keys/:provider',
+      async ({ params, body }) => {
+        if (!isKeyProvider(params.provider)) throw new HttpError(404, `unknown provider ${params.provider}`);
+        try {
+          return await saveKey(params.provider, String(body.key ?? ''));
+        } catch (e) {
+          if (e instanceof KeyError) throw new HttpError(400, e.message);
+          throw e;
+        }
+      },
+      true,
+    );
+    r(
+      'DELETE',
+      '/api/keys/:provider',
+      ({ params }) => {
+        if (!isKeyProvider(params.provider)) throw new HttpError(404, `unknown provider ${params.provider}`);
+        return removeKey(params.provider);
+      },
+      true,
+    );
     r('POST', '/api/open', ({ body, server }) => (server.assertIdle('open another book'), server.open(body.dir), { ok: true }), true);
     r(
       'POST',

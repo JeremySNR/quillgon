@@ -21,23 +21,31 @@ export class OpenAIBackend implements Backend {
   async call(req: RawRequest): Promise<RawResponse> {
     const variable = req.config.api_key_env || 'OPENAI_API_KEY';
     const apiKey = process.env[variable];
-    if (!apiKey) throw new Error(`Set ${variable} in the environment that launches Quillgon, then restart. Or select Codex subscription in Settings → Models.`);
+    if (!apiKey) throw new Error(`No OpenAI API key yet. Paste one in Settings → Models and cost → API key, or choose Codex subscription there.`);
     const baseURL = req.config.base_url || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
     const key = `${baseURL}|${variable}|${apiKey.length}:${apiKey.slice(-6)}`;
     let client = this.clients.get(key);
     if (!client) this.clients.set(key, (client = new OpenAI({ apiKey, baseURL })));
     const schema = req.jsonSchema ? nativeSchema(req.jsonSchema) : undefined;
-    const response = await client.responses.create({
-      model: req.config.model,
-      instructions: req.system,
-      input: req.messages,
-      max_output_tokens: req.maxTokens,
-      ...(req.config.effort ? { reasoning: { effort: req.config.effort } } : {}),
-      store: false,
-      // No format at all for prose: the model writes free text.
-      ...(req.jsonSchema ? { text: { format: schema ? { type: 'json_schema' as const, name: req.schemaName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64), strict: true, schema } : { type: 'json_object' as const } } } : {}),
-      stream: true,
-    });
+    // A rejected key is not worth retrying: say where to fix it.
+    const rejectedKey = (e: unknown) =>
+      (e as { status?: number })?.status === 401 ? new BackendError(`OpenAI did not accept the API key ending ${apiKey.slice(-4)}. Paste a new one in Settings → Models and cost → API key.`, false) : e;
+    let response;
+    try {
+      response = await client.responses.create({
+        model: req.config.model,
+        instructions: req.system,
+        input: req.messages,
+        max_output_tokens: req.maxTokens,
+        ...(req.config.effort ? { reasoning: { effort: req.config.effort } } : {}),
+        store: false,
+        // No format at all for prose: the model writes free text.
+        ...(req.jsonSchema ? { text: { format: schema ? { type: 'json_schema' as const, name: req.schemaName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64), strict: true, schema } : { type: 'json_object' as const } } } : {}),
+        stream: true,
+      });
+    } catch (e) {
+      throw rejectedKey(e);
+    }
     let final: OpenAI.Responses.Response | undefined;
     // A stream that stops sending would otherwise wait forever: abort it, and let the
     // adapter retry it like a dropped connection.

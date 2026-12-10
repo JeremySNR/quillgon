@@ -5,6 +5,7 @@ import { useApp } from '../lib/app';
 import { ago } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
 import { ThemeToggle } from '../components/shell';
+import { ApiKeyCard } from '../components/api-key';
 
 type Kind = 'novel' | 'life-story' | 'memoir';
 const KINDS: { value: Kind; label: string; desc: string }[] = [
@@ -166,7 +167,8 @@ export function Welcome() {
                   </select>
                 </Field>
               </div>
-              <p className="muted">{provider === 'codex' ? 'Sign in with ChatGPT using codex login on this computer first. Your Codex plan limits apply.' : provider === 'openai' ? 'Set OPENAI_API_KEY before starting Quillgon. API usage is billed separately from ChatGPT.' : 'Placeholder output for exploring the workflow without a model connection.'}</p>
+              {provider !== 'openai' && <p className="muted">{provider === 'codex' ? 'Sign in with ChatGPT using codex login on this computer first. Your Codex plan limits apply.' : 'Placeholder output for exploring the workflow without a model connection.'}</p>}
+              {provider === 'openai' && <ApiKeyCard provider="openai" compact />}
               <Field label="Folder" hint="Choose where your manuscript is saved on this computer.">
                 <input className="input" value={dir} onChange={(e) => setDir(e.target.value)} placeholder={`~/${kind === 'novel' ? 'Novels' : 'Books'}/${title.replace(/\s+/g, '-') || 'my-book'}`} />
               </Field>

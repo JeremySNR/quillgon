@@ -52,7 +52,7 @@ export function voiceStatus(p: Project): VoiceStatus {
   const openai = (): VoiceStatus =>
     process.env[openaiKeyEnv(p)]
       ? { ready: true, provider: 'openai', model: v.model || DEFAULT_OPENAI_TRANSCRIBE, local: false }
-      : { ready: false, provider: 'openai', model: v.model || DEFAULT_OPENAI_TRANSCRIBE, local: false, reason: `Set ${openaiKeyEnv(p)} in the environment that launches Quillgon, or set up a local whisper.cpp.` };
+      : { ready: false, provider: 'openai', model: v.model || DEFAULT_OPENAI_TRANSCRIBE, local: false, reason: `Dictation needs an OpenAI API key: paste one in Settings → Models and cost → API key, or set up a local whisper.cpp.` };
   if (v.provider === 'offline' || (v.provider === 'auto' && isOffline(p) && !whisperCmd())) return { ready: true, provider: 'offline', model: 'placeholder', local: true };
   if (v.provider === 'local') return local();
   if (v.provider === 'openai') return openai();
