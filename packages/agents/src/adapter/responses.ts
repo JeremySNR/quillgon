@@ -17,7 +17,7 @@ export class OpenAIBackend implements Backend {
     const key = `${baseURL}|${variable}|${apiKey.length}:${apiKey.slice(-6)}`;
     let client = this.clients.get(key);
     if (!client) this.clients.set(key, (client = new OpenAI({ apiKey, baseURL })));
-    const schema = nativeSchema(req.jsonSchema);
+    const schema = req.jsonSchema ? nativeSchema(req.jsonSchema) : undefined;
     const response = await client.responses.create({
       model: req.config.model,
       instructions: req.system,
@@ -25,11 +25,13 @@ export class OpenAIBackend implements Backend {
       max_output_tokens: req.maxTokens,
       ...(req.config.effort ? { reasoning: { effort: req.config.effort } } : {}),
       store: false,
-      text: { format: schema ? { type: 'json_schema', name: req.schemaName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64), strict: true, schema } : { type: 'json_object' } },
+      // No format at all for prose: the model writes free text.
+      ...(req.jsonSchema ? { text: { format: schema ? { type: 'json_schema' as const, name: req.schemaName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64), strict: true, schema } : { type: 'json_object' as const } } } : {}),
       stream: true,
     });
     let final: OpenAI.Responses.Response | undefined;
     for await (const event of response) {
+      if (event.type === 'response.output_text.delta' && req.onText) req.onText(event.delta);
       if (event.type === 'response.completed' || event.type === 'response.incomplete' || event.type === 'response.failed') final = event.response;
       // A failure mid-stream is not retried by the SDK; the adapter retries it.
       if (event.type === 'error') throw new BackendError(`OpenAI: ${event.message}`, true);

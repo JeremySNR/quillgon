@@ -2,8 +2,12 @@ import { StyleSheet } from './schemas/index.js';
 import type { Project } from './project.js';
 import { countWords, narrationMask, paragraphs, segments, sentences } from './text.js';
 
-/** The style sheet as plain rules for the writer's prompt. */
-export function styleRules(p: Project): string[] {
+/**
+ * The style sheet as plain rules. `forWriter` leaves out the literal never-list: naming a
+ * phrase to a model that is about to write makes it more likely to appear, so banned words
+ * are caught by code afterwards and repaired by the line editor, which does see the list.
+ */
+export function styleRules(p: Project, opts: { forWriter?: boolean } = {}): string[] {
   const s = p.style.sheet;
   const r: string[] = [];
   if (s.spelling !== 'any') r.push(`${s.spelling === 'uk' ? 'British' : 'American'} spelling throughout (${s.spelling === 'uk' ? 'colour, realise, grey, travelled' : 'color, realize, gray, traveled'}).`);
@@ -20,7 +24,7 @@ export function styleRules(p: Project): string[] {
   r.push(`Sentences average ${s.sentence_words.mean_min}–${s.sentence_words.mean_max} words; never more than ${s.sentence_words.max}.`);
   r.push(`Paragraphs of at most ${s.paragraph_sentences_max} sentences.`);
   r.push(`Few -ly adverbs (at most ${s.adverbs_per_1000_max} per 1,000 words) and few filter words such as "she felt", "he saw", "she noticed".`);
-  if (s.never.length) r.push(`Never use: ${s.never.map((w) => `"${w}"`).join(', ')}.`);
+  if (s.never.length && !opts.forWriter) r.push(`Never use: ${s.never.map((w) => `"${w}"`).join(', ')}.`);
   for (const x of s.prefer) r.push(`Write "${x.use}", not "${x.avoid}".`);
   r.push(...s.guidance);
   return r;

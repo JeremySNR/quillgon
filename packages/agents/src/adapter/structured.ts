@@ -1,5 +1,7 @@
 import { z, type ZodType } from 'zod';
 import { DEFAULT_MODELS, type Book, type ModelConfig, type ModelTier } from '@quillgon/core';
+
+type Effort = NonNullable<ModelConfig['effort']>;
 import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
 import { BackendError, RefusalError, SchemaFailure } from './types.js';
 import { stripInventedNulls } from './schema.js';
@@ -13,6 +15,24 @@ export interface CompleteOptions<T> {
   schemaName: string;
   maxTokens?: number;
   scene?: string;
+  /** Reasoning effort for this call, overriding the tier's. */
+  effort?: Effort;
+}
+
+export interface TextOptions {
+  agent: string;
+  tier: ModelTier;
+  system: string;
+  messages: Message[];
+  maxTokens?: number;
+  scene?: string;
+  effort?: Effort;
+  /** Called with each piece of text as it arrives (backends that stream). */
+  onText?: (delta: string) => void;
+  /** Called when a failed attempt is retried: the text so far is void and starts again. */
+  onRestart?: () => void;
+  /** Use the book's model for this slot, when it names one, instead of the tier's. */
+  slot?: 'writer';
 }
 
 /** Pull the first JSON value out of model text (tolerates code fences and preamble). */
@@ -105,24 +125,59 @@ export class ModelAdapter {
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
-  private async call(backend: Backend, req: RawRequest): Promise<RawResponse> {
+  private async call(backend: Backend, req: RawRequest, onRetry?: () => void): Promise<RawResponse> {
     for (let n = 0; ; n++) {
       try {
         return await backend.call(req);
       } catch (e) {
         if (n >= this.retries || !isTransient(e)) throw e;
+        onRetry?.();
         const base = Math.min(60_000, this.backoff * 4 ** n);
         await this.sleep(Math.min(120_000, retryAfterMs(e) ?? base * (0.75 + Math.random() * 0.5)));
       }
     }
   }
 
-  configFor(tier: ModelTier): ModelConfig {
-    return { ...DEFAULT_MODELS[tier], ...(this.book().models[tier] ?? {}) } as ModelConfig;
+  /**
+   * The model for a call: the tier's, unless the book names a model for this slot
+   * (`models.writer`: a fiction-tuned or open-weight model for scene drafts), with the
+   * call's own reasoning effort on top.
+   */
+  configFor(tier: ModelTier, effort?: Effort, slot?: 'writer'): ModelConfig {
+    const models = this.book().models;
+    const own = slot && models[slot];
+    // A slot model replaces the tier's whole config: another provider's effort or prices must not leak in.
+    const base = own ? own : { ...DEFAULT_MODELS[tier], ...(models[tier] ?? {}) };
+    return { ...base, ...(effort && !own ? { effort } : {}) } as ModelConfig;
+  }
+
+  /**
+   * Free text, no schema: for prose. Asking for a format in the same call costs writing
+   * quality, so the scene is written as plain text and anything structured is read from it
+   * afterwards. Streams when the backend can.
+   */
+  async completeText(opts: TextOptions): Promise<string> {
+    const config = this.configFor(opts.tier, opts.effort, opts.slot);
+    const backend = this.backends[config.provider];
+    if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
+    const started = Date.now();
+    const log = (res: RawResponse | null, error?: string) =>
+      this.log({ agent: opts.agent, tier: opts.tier, scene: opts.scene }, config, res?.model ?? config.model, res?.inputTokens ?? 0, res?.outputTokens ?? 0, 1, !error, res?.cacheWriteTokens ?? 0, res?.cacheReadTokens ?? 0, error, Date.now() - started);
+    try {
+      // A retry after a dropped stream starts the text again, so the listener is told to start over.
+      const res = await this.call(backend, { config, system: opts.system, messages: opts.messages, schemaName: opts.agent, maxTokens: opts.maxTokens ?? 32000, onText: opts.onText }, opts.onRestart);
+      if (!res.text.trim()) throw new BackendError(`${opts.agent}: the model returned no text`, false);
+      log(res);
+      return res.text;
+    } catch (e) {
+      log(null, (e as Error).message);
+      throw e;
+    }
   }
 
   async complete<T>(opts: CompleteOptions<T>): Promise<T> {
-    const config = this.configFor(opts.tier);
+    const config = this.configFor(opts.tier, opts.effort);
+    const started = Date.now();
     const backend = this.backends[config.provider];
     if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
     const jsonSchema = z.toJSONSchema(opts.schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>;
@@ -155,7 +210,7 @@ export class ModelAdapter {
         }
         const r = opts.schema.safeParse(parsed);
         if (r.success) {
-          this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR);
+          this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR, undefined, Date.now() - started);
           return r.data;
         }
         lastError = formatZodError(r.error);
@@ -166,14 +221,14 @@ export class ModelAdapter {
       }
     } catch (e) {
       // A backend failure part-way (after earlier attempts were billed) is still logged.
-      this.log(opts, config, model, inTok, outTok, Math.max(attempt, 1), false, cacheW, cacheR, (e as Error).message);
+      this.log(opts, config, model, inTok, outTok, Math.max(attempt, 1), false, cacheW, cacheR, (e as Error).message, Date.now() - started);
       throw e;
     }
-    this.log(opts, config, model, inTok, outTok, 3, false, cacheW, cacheR, lastError);
+    this.log(opts, config, model, inTok, outTok, 3, false, cacheW, cacheR, lastError, Date.now() - started);
     throw new SchemaFailure(opts.agent, 3, lastError, lastText);
   }
 
-  private log(opts: CompleteOptions<unknown>, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string) {
+  private log(opts: { agent: string; tier: ModelTier; scene?: string }, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string, ms?: number) {
     const pin = config.price_in ?? 0;
     // Cache prices differ by model (reads are 0.025x to 0.1x input): configurable per tier,
     // with the common 1.25x write / 0.1x read as the fallback.
@@ -193,6 +248,7 @@ export class ModelAdapter {
       ...(cacheW || cacheR ? { cache_write_tokens: cacheW, cache_read_tokens: cacheR } : {}),
       cost_usd: Math.round(cost * 1e6) / 1e6,
       attempts,
+      ...(ms !== undefined ? { ms } : {}),
       ok,
       ...(error ? { error: error.slice(0, 500) } : {}),
     });

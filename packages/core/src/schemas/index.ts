@@ -63,6 +63,13 @@ export const AgentName = z.enum([
 ]);
 export type AgentName = z.infer<typeof AgentName>;
 
+/**
+ * Agents that no longer run. The names stay valid so a book.yaml that assigns them a tier
+ * still loads. `voice`: the line editor now checks dialogue against the voice sheets in the
+ * same call that makes every other span edit.
+ */
+export const RETIRED_AGENTS: readonly AgentName[] = ['voice'];
+
 export const DEFAULT_MODELS: Record<ModelTier, ModelConfig> = {
   frontier: { provider: 'openai', model: 'gpt-6.1-sol', effort: 'high', price_in: 2, price_out: 10 },
   mid: { provider: 'openai', model: 'gpt-6.1-sol', effort: 'medium', price_in: 2, price_out: 10 },
@@ -74,6 +81,16 @@ export const DEFAULT_MODELS: Record<ModelTier, ModelConfig> = {
 export const CODEX_MODELS: Record<ModelTier, ModelConfig> = Object.fromEntries(
   ModelTier.options.map((tier) => [tier, { provider: 'codex', model: '', effort: DEFAULT_MODELS[tier].effort, price_in: 0, price_out: 0 }]),
 ) as Record<ModelTier, ModelConfig>;
+
+/**
+ * Reasoning effort per agent, where it should differ from its tier's. A pairwise verdict is
+ * one sentence: high effort there buys nothing but waiting. The writer's plan is already
+ * made upstream (the card), so it drafts at medium; raise it per book if an eval shows it pays.
+ */
+export const DEFAULT_AGENT_EFFORT: Partial<Record<AgentName, NonNullable<ModelConfig['effort']>>> = {
+  judge: 'low',
+  writer: 'medium',
+};
 
 export const DEFAULT_AGENT_TIERS: Record<AgentName, ModelTier> = {
   muse: 'frontier',
@@ -159,9 +176,27 @@ export const Book = z.object({
       mid: ModelConfig.optional(),
       small: ModelConfig.optional(),
       reader: ModelConfig.optional(),
+      /**
+       * Optional: a model just for drafting scenes, instead of the writer's tier. For a
+       * fiction-tuned or open-weight model behind an OpenAI-compatible endpoint.
+       */
+      writer: ModelConfig.optional(),
     })
     .default({}),
   agents: z.partialRecord(AgentName, ModelTier).default({}),
+  writing: z
+    .object({
+      /**
+       * Drafts written for a key scene (the opening, the ending, a plot point, a payoff), the
+       * best chosen by a both-ways tournament. 1 writes each scene once. More costs that many
+       * writer calls plus the judging, so it is off until the judge has been checked against
+       * the author's own taste (`quillgon eval calibrate`).
+       */
+      key_scene_drafts: z.number().int().min(1).max(4).default(1),
+    })
+    .default({ key_scene_drafts: 1 }),
+  /** Reasoning effort per agent, overriding DEFAULT_AGENT_EFFORT and the tier's. */
+  efforts: z.partialRecord(AgentName, z.enum(['low', 'medium', 'high', 'xhigh', 'max'])).default({}),
   ripple: z
     .object({
       hop_limit: z.number().int().min(1).max(3).default(2),
@@ -364,6 +399,10 @@ export type StateDelta = z.infer<typeof StateDelta>;
 export const Mention = z.object({ character: Id, fact: Id });
 export type Mention = z.infer<typeof Mention>;
 
+/** How a scene stops. Scenes that all close on a quiet realisation are a mark of machine fiction. */
+export const SceneEnding = z.enum(['action', 'dialogue', 'image', 'reversal', 'question', 'interruption', 'reflection']);
+export type SceneEnding = z.infer<typeof SceneEnding>;
+
 export const SceneCard = z.object({
   id: Id,
   title: z.string().default(''),
@@ -386,6 +425,13 @@ export const SceneCard = z.object({
   /** Obligations this scene pays off. */
   pays_off: z.array(Id).default([]),
   outcome: z.string().default(''),
+  /**
+   * What the scene is really about underneath: what someone wants and will not say. The
+   * writer plays it and never states it. Optional, so older cards are unchanged.
+   */
+  unsaid: z.string().optional(),
+  /** How the scene stops. */
+  ending: SceneEnding.optional(),
   status: Status.default('draft'),
   lock: Lock.default('none'),
   // Life stories: the memories behind the scene, and the two narrators.
@@ -549,7 +595,7 @@ export const StyleSheet = z.object({
   /** Rules a model judges rather than code checks ("feeling carried in objects, not named"). */
   guidance: z.array(z.string()).default([]),
   /** Repair rounds after drafting before remaining issues go to the author. */
-  repair_passes: z.number().int().min(0).max(4).default(2),
+  repair_passes: z.number().int().min(0).max(4).default(1),
 });
 export type StyleSheet = z.infer<typeof StyleSheet>;
 

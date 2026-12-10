@@ -60,7 +60,7 @@ function connect() {
   retryTimer = null;
   const es = new EventSource(`${BASE}/api/events?token=${encodeURIComponent(TOKEN)}`);
   source = es;
-  for (const t of ['store', 'reloaded', 'job', 'hello']) {
+  for (const t of ['store', 'reloaded', 'job', 'draft', 'hello']) {
     es.addEventListener(t, (e) => {
       let data: unknown = {};
       try {

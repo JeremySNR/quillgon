@@ -1,4 +1,5 @@
-import { CardsInput, CardsOutput, PlotPointsInput, PlotPointsOutput, StructureInput, StructureOutput } from '@quillgon/core';
+import { CardsInput, CardsOutput, CastVoicesInput, CastVoicesOutput, CharacterBio, PlotPointsInput, PlotPointsOutput, StructureAlternative, StructureInput, StructureKind } from '@quillgon/core';
+import { z } from 'zod';
 import { defineAgent, json } from '../define.js';
 
 export const plannerPlotPoints = defineAgent({
@@ -16,15 +17,30 @@ export const plannerPlotPoints = defineAgent({
     ].join('\n\n'),
 });
 
-export const plannerStructures = defineAgent({
+/** One alternative per call, so the three are written at the same time and independently. */
+export const OneStructureInput = StructureInput.extend({ kind: StructureKind });
+export const OneStructureOutput = z.object({
+  // Bios only: voice sheets are written for the structure the author picks, not for all three.
+  alternative: StructureAlternative.extend({ characters: z.array(z.object({ bio: CharacterBio })) }),
+  needs_decision: z.array(z.string()).default([]),
+});
+
+const KIND_BRIEF: Record<z.infer<typeof StructureKind>, string> = {
+  obvious: 'the shape most readers would expect from this premise, done well',
+  unexpected: 'a shape that breaks one major expectation (order, point of view, where the climax falls, who the story belongs to); say which one in the rationale',
+  wildcard: 'a bolder bet that still honours every hard rule and pinned event',
+};
+
+export const plannerStructure = defineAgent({
   name: 'planner',
-  task: 'structures',
-  input: StructureInput,
-  output: StructureOutput,
-  maxTokens: 64000,
+  task: 'structure',
+  input: OneStructureInput,
+  output: OneStructureOutput,
+  maxTokens: 32000,
   render: (i) =>
     [
-      '# Task: act and chapter structure — three alternatives (obvious, unexpected, wildcard)',
+      `# Task: act and chapter structure, one alternative of kind "${i.kind}"`,
+      `Write ${KIND_BRIEF[i.kind]}. Other alternatives are being written separately; make this one fully its own kind.`,
       `Target length: about ${i.target_words.toLocaleString('en')} words.`,
       json('Plot points', i.plot_points),
       json('Cast', i.cast),
@@ -32,6 +48,15 @@ export const plannerStructures = defineAgent({
     ]
       .filter(Boolean)
       .join('\n\n'),
+});
+
+export const plannerVoices = defineAgent({
+  name: 'planner',
+  task: 'voices',
+  input: CastVoicesInput,
+  output: CastVoicesOutput,
+  maxTokens: 16000,
+  render: (i) => ['# Task: voice sheets for the cast', json('Characters', i.characters)].join('\n\n'),
 });
 
 export const plannerCards = defineAgent({

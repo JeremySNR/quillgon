@@ -11,7 +11,7 @@ import { estimate } from './estimate.js';
 import { Ideation } from './ideation.js';
 import { Interviews } from './interview.js';
 import { LifeBook } from './lifebook.js';
-import { critiquePlan, critiqueAlternatives, predictability } from './critics.js';
+import { critiquePlan, critiqueAlternatives, critiqueCards, predictability } from './critics.js';
 import { runStyleCheck } from '../style-report.js';
 import type { StructureAlternative } from '../agents/contracts.js';
 import { sceneOrder } from '../project.js';
@@ -36,6 +36,11 @@ export class Engine {
 
   critique() {
     return critiquePlan(this.store, this.agents);
+  }
+
+  /** One chapter's scene cards, beat by beat: the last cheap place to fix what line editing cannot. */
+  critiqueCards(chapter: string) {
+    return critiqueCards(this.store, this.agents, chapter);
   }
 
   critiqueAlternatives(alts: StructureAlternative[]) {

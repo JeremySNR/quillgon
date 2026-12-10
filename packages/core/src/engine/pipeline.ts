@@ -19,6 +19,7 @@ import { runStylePasses, type Progress, type StylePassReport } from './style-pas
 import { resolveObligationScenes } from '../obligations.js';
 import { recordStyleReport } from '../style-report.js';
 import { applyExtraction, runExtraction, type ExtractionResult } from './extraction.js';
+import { tournament } from './judge.js';
 
 /** Transient planner output awaiting the author's choice. Lives in .engine/ (not committed). */
 export class Proposals {
@@ -58,6 +59,10 @@ export interface WriteResult {
   style: StylePassReport | null;
   extraction: ExtractionResult;
   needs_decision: string[];
+  /** Drafts written (more than one for a key scene, when the book asks for it). */
+  drafts: number;
+  /** True when the author changed the prose while it was being polished: their text was kept. */
+  superseded: boolean;
 }
 
 const STAGES: PipelineStage[] = ['idea', 'intent', 'plot-points', 'structure', 'cards', 'prose', 'complete'];
@@ -186,9 +191,14 @@ export class Pipeline {
     const alts = this.proposals.get<StructureOutput>('structures');
     const alt = alts?.alternatives[index];
     if (!alt) throw new Error(`no structure alternative #${index}`);
+    // Voice sheets are written now, for this cast only, not for all three alternatives up front.
+    const silent = (v: { speech_patterns: string[]; sample_lines: string[] }) => !v.speech_patterns.length && !v.sample_lines.length;
+    const need = alt.characters.filter((c) => silent(c.voice) && silent(this.p.characters.get(c.bio.id)?.voice ?? c.voice));
+    const voices = need.length ? (await this.agents.castVoices({ intent: this.p.intent, characters: need.map((c) => c.bio) })).voices : [];
     for (const c of alt.characters) {
       const prev = this.p.characters.get(c.bio.id);
-      this.store.saveCharacter({ bio: c.bio, voice: c.voice, state: prev?.state ?? {} });
+      const voice = voices.find((v) => v.character === c.bio.id)?.voice ?? (silent(c.voice) && prev ? prev.voice : c.voice);
+      this.store.saveCharacter({ bio: c.bio, voice, state: prev?.state ?? {} });
     }
     for (const t of alt.threads) {
       this.store.saveThread({ ...t, setup_scene: null, payoff_scene: null, beats: [], status: 'planned' });
@@ -373,27 +383,68 @@ export class Pipeline {
 
   // ---------------------------------------------------------------- 5. prose
 
-  async writeScene(sceneId: string, opts: { style?: boolean; progress?: Progress; commit?: boolean } = {}): Promise<WriteResult> {
+  /** The opening, the ending, a staged plot point or a payoff: where a second draft is worth its cost. */
+  isKeyScene(sceneId: string): boolean {
+    const order = sceneOrder(this.p);
+    const card = this.store.scene(sceneId).card;
+    return sceneId === order[0] || sceneId === order[order.length - 1] || card.plot_points.length > 0 || card.pays_off.length > 0;
+  }
+
+  /**
+   * Write one scene. The draft is saved, and shown, the moment the writer finishes; the line
+   * edit and the read-back into the graph then run side by side on that draft, so the wait
+   * for words is one model call, not the whole pass.
+   *  - `onText` receives the prose as it is written.
+   *  - `drafts` overrides the book's number of drafts for key scenes.
+   */
+  async writeScene(sceneId: string, opts: { style?: boolean; progress?: Progress; commit?: boolean; onText?: (text: string) => void; drafts?: number } = {}): Promise<WriteResult> {
     const progress = opts.progress ?? (() => undefined);
     const scene = this.store.scene(sceneId);
     const ok = canGenerate(scene);
     if (!ok.ok) throw new Error(`cannot write ${sceneId}: ${ok.reason}`);
-    progress('write', `Writing ${scene.card.title || sceneId}`);
-    const out = await this.agents.write(writerContext(this.p, sceneId, this.store.index));
-    let prose = out.prose;
-    let style: StylePassReport | null = null;
-    if (opts.style !== false) {
-      const r = await runStylePasses(this.store, this.agents, sceneId, prose, progress);
-      prose = r.prose;
-      style = r.report;
-      recordStyleReport(this.store, sceneId, r.report);
+    const title = scene.card.title || sceneId;
+    const n = Math.max(1, opts.drafts ?? (this.isKeyScene(sceneId) ? (this.p.book.writing?.key_scene_drafts ?? 1) : 1));
+    const context = (variant: number) => writerContext(this.p, sceneId, this.store.index, { variant });
+    let out;
+    if (n === 1) {
+      progress('write', `Writing ${title}`);
+      out = await this.agents.write(context(0), { onText: opts.onText });
+    } else {
+      // Drafts differ in the pages of the author's they are shown; the first one streams.
+      progress('write', `Writing ${n} drafts of ${title}`);
+      const drafts = await Promise.all(Array.from({ length: n }, (_, v) => this.agents.write(context(v), v === 0 ? { onText: opts.onText, variant: 0 } : { variant: v })));
+      progress('judge', 'Choosing between the drafts');
+      const t = await tournament(
+        this.agents,
+        {
+          task: `Drafts of the same scene, "${title}", written from the same scene card. Which would a good editor keep?`,
+          criteria: ['Follows the beats and lands the outcome', 'Closer to the reference voice', 'Plainer and more exact; nothing explained that the scene already shows', 'Dialogue that sounds like people talking, each in their own voice', 'Leaves the meaning to the reader'],
+          reference: this.p.style.samples.slice(0, 3000),
+        },
+        drafts.map((d) => d.prose),
+      );
+      // The first draft stays unless another clearly beats it: a near-tie is not a reason to switch.
+      const best = t.scores[t.order[0]] > t.scores[0] ? t.order[0] : 0;
+      out = drafts[best];
+      if (best !== 0) opts.onText?.(out.prose);
     }
-    this.store.saveProse(sceneId, prose, 'generated', { status: 'draft' });
-    progress('extract', 'Reading the prose back into the graph');
-    const extraction = await runExtraction(this.store, this.agents, sceneId);
-    applyExtraction(this.store, extraction);
+    const draft = out.prose.trim();
+    this.store.saveProse(sceneId, draft, 'generated', { status: 'draft' });
+    progress('polish', 'Draft saved. Line edit and read-back');
+    const [styled, extraction] = await Promise.all([
+      opts.style !== false ? runStylePasses(this.store, this.agents, sceneId, draft, progress) : null,
+      // The line edit may not change events or facts, so what the draft establishes is what the scene establishes.
+      runExtraction(this.store, this.agents, sceneId, draft),
+    ]);
+    // The author may have started editing the draft while it was polished: their text wins.
+    const superseded = (this.store.scene(sceneId).prose?.body ?? '') !== draft;
+    if (!superseded) {
+      if (styled && styled.prose !== draft) this.store.saveProse(sceneId, styled.prose, 'generated', { status: 'draft' });
+      if (styled) recordStyleReport(this.store, sceneId, styled.report);
+      applyExtraction(this.store, extraction);
+    }
     if (opts.commit !== false) await this.store.commit(`Write ${sceneId} "${scene.card.title}"`);
-    return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style, extraction, needs_decision: out.needs_decision };
+    return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style: superseded ? null : (styled?.report ?? null), extraction, needs_decision: out.needs_decision, drafts: n, superseded };
   }
 
   async writeChapter(chapterId: string, opts: { progress?: Progress } = {}): Promise<WriteResult[]> {

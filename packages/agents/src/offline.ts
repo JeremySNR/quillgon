@@ -350,7 +350,7 @@ export class OfflineSuite implements AgentSuite {
     };
   }
 
-  async write(input: Parameters<AgentSuite['write']>[0]) {
+  async write(input: Parameters<AgentSuite['write']>[0], opts?: Parameters<AgentSuite['write']>[1]) {
     const c = input.card;
     const nameOfId = (id: string) => input.voices.find((v) => v.character === id)?.name.split(' ')[0] ?? id;
     const paras: string[] = [];
@@ -367,15 +367,14 @@ export class OfflineSuite implements AgentSuite {
     for (const o of input.obligations?.plant ?? []) paras.push(`Something was set in motion: ${o.description.toLowerCase()}.`);
     for (const o of input.obligations?.pay ?? []) paras.push(`At last it came due: ${o.description.toLowerCase()}.`);
     paras.push(capitalise(c.outcome || 'The scene ended.'));
-    return { prose: paras.join('\n\n'), needs_decision: [] };
+    const prose = paras.join('\n\n');
+    opts?.onText?.(prose);
+    return { prose, needs_decision: [] };
   }
 
-  async voice() {
-    return { flags: [] };
-  }
-
-  async reviseLines({ prose }: Parameters<AgentSuite['reviseLines']>[0]) {
-    return { prose, summary: '', needs_decision: [] };
+  /** Offline structures already carry voice sheets; this fills any that are empty from the bio. */
+  async castVoices({ characters }: Parameters<AgentSuite['castVoices']>[0]) {
+    return { voices: characters.map((c) => ({ character: c.id, voice: { speech_patterns: ['Plain and direct.'], sample_lines: [`I am ${c.name.split(' ')[0]}.`], avoid: [], notes: '' } })) };
   }
 
   /** Offline line edit: remove banned hits and flagged words where the fix is unambiguous. */
@@ -688,11 +687,11 @@ export class ScriptedSuite extends OfflineSuite {
   constructor(overrides: Partial<AgentSuite> = {}) {
     super();
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;
-    for (const m of ['interview', 'plotPoints', 'structures', 'cards', 'write', 'voice', 'reviseLines', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
-      const base = (overrides[m] as ((i: unknown) => Promise<unknown>) | undefined) ?? self[m].bind(this);
-      self[m] = (i: unknown) => {
+    for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
+      const base = (overrides[m] as ((i: unknown, o?: unknown) => Promise<unknown>) | undefined) ?? (self[m].bind(this) as (i: unknown, o?: unknown) => Promise<unknown>);
+      (self as Record<string, (i: unknown, o?: unknown) => Promise<unknown>>)[m] = (i: unknown, o?: unknown) => {
         this.calls.push({ method: m, input: i });
-        return base(i);
+        return base(i, o);
       };
     }
   }

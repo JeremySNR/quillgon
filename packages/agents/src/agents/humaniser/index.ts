@@ -14,6 +14,8 @@ export const humaniser = defineAgent({
       i.violations.length ? json('Style violations found by code (fix these first)', i.violations) : '',
       i.banned_hits.length ? json('Banned-pattern hits', i.banned_hits) : '',
       i.style_samples ? `## Reference: the author's own writing\n${i.style_samples}` : '',
+      i.voices.length && i.lines.length ? json('Voice sheets of the characters who speak', i.voices) : '',
+      i.voices.length && i.lines.length ? json('Lines by speaker (check each against its voice sheet)', i.lines) : '',
       `## Prose\n${i.prose}`,
     ]
       .filter(Boolean)

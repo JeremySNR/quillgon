@@ -28,6 +28,8 @@ export * from './text.js';
 export * from './style-sheet.js';
 export * from './style-check.js';
 export * from './style-learn.js';
+export * from './style-rates.js';
+export * from './calibrate.js';
 export * from './style-report.js';
 export * from './engine/judge.js';
 export * from './engine/critics.js';

@@ -87,7 +87,9 @@ export async function critiquePlan(store: GraphStore, agents: AgentSuite): Promi
     plan: planText(p),
     characters: [...p.characters.values()].map((c) => ({ id: c.id, name: c.bio.name, want: c.bio.want, need: c.bio.need, arc: c.bio.arc })),
   });
-  const critique: Critique = { ...out, level: 'book', ran_at: new Date().toISOString(), mechanical: mechanicalShape(p) };
+  // Card-level checks run chapter by chapter, so "every scene ends the same way" means within a chapter.
+  const cards = p.structure.acts.flatMap((a) => a.chapters).flatMap((ch) => mechanicalCards(p, ch.scenes));
+  const critique: Critique = { ...out, level: 'book', ran_at: new Date().toISOString(), mechanical: [...mechanicalShape(p), ...cards] };
   store.writeReport('critique-latest.json', JSON.stringify(critique, null, 2));
   return critique;
 }
@@ -104,6 +106,88 @@ export async function critiqueAlternatives(store: GraphStore, agents: AgentSuite
       }),
     ),
   );
+}
+
+// ------------------------------------------------------------------ scene cards
+
+const REALISES = /\b(realis|realiz|understands?|understood|accepts?|acceptance|comes? to terms|makes? peace|at peace|lets? go|forgives?|resolves? to|decides? (?:she|he|they) (?:must|will|can)|finally sees?|knows? now)\b/i;
+const HEARSAY = /\b(rumou?rs?|gossip|overhears?|overheard|eavesdrop|word (?:gets|got) (?:round|around)|hears? that|is told that|learns? from a (?:neighbou?r|stranger|friend))\b/i;
+
+/** The cards of a chapter (or the book) as readable text. */
+export function cardsText(p: Project, sceneIds: string[]): string {
+  return sceneIds
+    .filter((s) => p.scenes.has(s))
+    .map((s) => {
+      const c = p.scenes.get(s)!.card;
+      return [
+        `### ${s}: ${c.title}`,
+        `POV ${c.pov}; present: ${c.characters.join(', ') || '—'}; at ${c.location}`,
+        `Purpose: ${c.purpose}`,
+        ...c.beats.map((b, i) => `${i + 1}. ${b}`),
+        `Unsaid: ${c.unsaid || '—'}`,
+        `Ends on: ${c.ending ?? '—'}`,
+        `Outcome: ${c.outcome}`,
+      ].join('\n');
+    })
+    .join('\n\n');
+}
+
+/**
+ * What code can see in a run of scene cards before any prose exists: endings that are all
+ * quiet realisations, scenes with nothing unsaid, news that arrives as hearsay, scenes all
+ * one size. These are decided here; no line edit removes them afterwards.
+ */
+export function mechanicalCards(p: Project, sceneIds: string[]): ShapeFinding[] {
+  const out: ShapeFinding[] = [];
+  const cards = sceneIds.filter((s) => p.scenes.has(s)).map((s) => p.scenes.get(s)!.card);
+  if (cards.length < 2) return out;
+  const range = `${cards[0].id}–${cards[cards.length - 1].id}`;
+  const soft = cards.filter((c) => c.ending === 'reflection' || (!c.ending && REALISES.test(c.outcome)));
+  if (soft.length >= 2 && soft.length / cards.length >= 0.4)
+    out.push({ kind: 'acceptance-ending', where: soft.map((c) => c.id).join(', '), evidence: `${soft.length} of ${cards.length} scenes end on someone thinking it over or coming to terms.`, suggestion: 'End most of them on something that happens: an action, a line, an interruption.', severity: 'high' });
+  const last = cards[cards.length - 1];
+  if (last.ending === 'reflection' && !soft.includes(last)) out.push({ kind: 'acceptance-ending', where: last.id, evidence: 'The chapter closes on a reflection.', suggestion: 'Close on the last thing that happens and leave the thinking to the reader.', severity: 'medium' });
+  const endings = cards.map((c) => c.ending).filter((e) => !!e);
+  if (endings.length >= 4 && new Set(endings).size === 1)
+    out.push({ kind: 'same-shape-scenes', where: range, evidence: `Every scene ends the same way (${endings[0]}).`, suggestion: 'Vary how scenes stop.', severity: 'medium' });
+  const beats = cards.map((c) => c.beats.length);
+  if (cards.length >= 4 && new Set(beats).size === 1)
+    out.push({ kind: 'same-shape-scenes', where: range, evidence: `Every scene has exactly ${beats[0]} beats.`, suggestion: 'Let one scene be short (two beats) and one long; real chapters are uneven.', severity: 'low' });
+  const crowded = cards.filter((c) => c.characters.length >= 2);
+  const flat = crowded.filter((c) => !c.unsaid?.trim());
+  // Only once the book uses the field at all: older cards have none, and that is not a finding.
+  if (crowded.some((c) => c.unsaid?.trim()) && flat.length)
+    out.push({ kind: 'no-subtext', where: flat.map((c) => c.id).join(', '), evidence: `${flat.length} scene${flat.length === 1 ? '' : 's'} with two or more people have nothing left unsaid.`, suggestion: 'Say what one of them wants from the other and will not ask for.', severity: 'medium' });
+  for (const c of cards) {
+    const hit = c.beats.find((b) => HEARSAY.test(b));
+    if (hit && (c.reveals.length || c.plot_points.length)) out.push({ kind: 'rumour-device', where: c.id, evidence: `A reveal arrives as hearsay: “${hit}”`, suggestion: 'Have someone find it out, at a cost, or be told by a person with a reason to tell.', severity: 'medium' });
+  }
+  return out;
+}
+
+export interface CardCritique extends CritiqueOutput {
+  chapter: string;
+  scenes: string[];
+  ran_at: string;
+  mechanical: ShapeFinding[];
+}
+
+/** Critique one chapter's scene cards: code checks, then the developmental critic at card level. */
+export async function critiqueCards(store: GraphStore, agents: AgentSuite, chapterId: string): Promise<CardCritique> {
+  const p = store.project;
+  const ch = p.structure.acts.flatMap((a) => a.chapters).find((c) => c.id === chapterId);
+  if (!ch) throw new Error(`unknown chapter "${chapterId}"`);
+  if (!ch.scenes.length) throw new Error(`chapter "${chapterId}" has no scene cards yet`);
+  const present = new Set(ch.scenes.flatMap((s) => p.scenes.get(s)?.card.characters ?? []));
+  const out = await agents.critique({
+    intent: p.intent,
+    level: 'cards',
+    plan: `## ${ch.title || ch.id}${ch.summary ? `\n${ch.summary}` : ''}\n\n${cardsText(p, ch.scenes)}`,
+    characters: [...p.characters.values()].filter((c) => present.has(c.id)).map((c) => ({ id: c.id, name: c.bio.name, want: c.bio.want, need: c.bio.need, arc: c.bio.arc })),
+  });
+  const critique: CardCritique = { ...out, chapter: chapterId, scenes: ch.scenes, ran_at: new Date().toISOString(), mechanical: mechanicalCards(p, ch.scenes) };
+  store.writeReport(`critique-cards-${chapterId}.json`, JSON.stringify(critique, null, 2));
+  return critique;
 }
 
 // ------------------------------------------------------------------ sameness test

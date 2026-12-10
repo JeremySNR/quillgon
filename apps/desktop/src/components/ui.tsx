@@ -134,9 +134,10 @@ export function Working({ job, fallback }: { job?: Job | null; fallback?: string
 
 const STAGES: Record<string, string> = {
   write: 'Writing',
-  voice: 'Voice check',
-  banned: 'Banned patterns',
-  humanise: 'Humaniser pass',
+  polish: 'Polishing the draft',
+  banned: 'Checking the style sheet',
+  humanise: 'Line edit',
+  judge: 'Judging',
   extract: 'Reading back into the graph',
   propose: 'Reviewing affected scenes',
   prose: 'Revising prose',
