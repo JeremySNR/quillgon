@@ -44,8 +44,8 @@ export class CodexBackend implements Backend {
         webSearchMode: 'disabled',
       });
       const result = await thread.run(
-        `${req.system}\n\nUse only the supplied story context. Return the requested JSON; do not use tools or inspect files.\n\nConversation:\n${JSON.stringify(req.messages)}`,
-        { outputSchema: nativeSchema(req.jsonSchema), signal: AbortSignal.timeout(15 * 60 * 1000) },
+        `${req.system}\n\nUse only the supplied story context. ${req.jsonSchema ? 'Return the requested JSON' : 'Return only the requested text'}; do not use tools or inspect files.\n\nConversation:\n${JSON.stringify(req.messages)}`,
+        { ...(req.jsonSchema ? { outputSchema: nativeSchema(req.jsonSchema) } : {}), signal: AbortSignal.timeout(15 * 60 * 1000) },
       );
       const cached = result.usage?.cached_input_tokens ?? 0;
       return { text: result.finalResponse, inputTokens: (result.usage?.input_tokens ?? 0) - cached, cacheReadTokens: cached, outputTokens: result.usage?.output_tokens ?? 0, model: req.config.model || 'codex-account-default' };

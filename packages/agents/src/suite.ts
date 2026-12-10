@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_AGENT_TIERS, type AgentSuite, type Book, type Intent } from '@quillgon/core';
+import { DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, type AgentName, type AgentSuite, type Book, type Intent, type StructureKind } from '@quillgon/core';
 import type { ModelAdapter } from './adapter/structured.js';
+import { undashAll } from './adapter/dashes.js';
 import * as A from './agents/index.js';
 import { builtinPrompt, intentBlock, loadPrompt, type AgentDef } from './agents/define.js';
 
@@ -18,19 +19,30 @@ export class ModelSuite implements AgentSuite {
     private ctx: SuiteContext,
   ) {}
 
-  private system(def: AgentDef<unknown, unknown>): string {
+  private system(name: AgentName): string {
     const book = this.ctx.book();
-    return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book), loadPrompt(def.name, this.ctx.projectDir)].join('\n\n---\n\n');
+    return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
+  }
+
+  private tier(name: AgentName) {
+    return this.ctx.book().agents[name] ?? DEFAULT_AGENT_TIERS[name];
+  }
+
+  /** The book's effort for this agent, else the agent's default; undefined leaves the tier's. */
+  private effort(name: AgentName) {
+    return this.ctx.book().efforts?.[name] ?? DEFAULT_AGENT_EFFORT[name];
   }
 
   private async run<I, O>(def: AgentDef<I, O>, input: I, scene?: string): Promise<O> {
     const parsed = def.input.parse(input);
-    const routed = this.ctx.book().agents[def.name];
+    // A book's own routing wins; else the task's own tier and effort; else the agent's defaults.
+    const book = this.ctx.book();
+    const routed = book.agents[def.name];
     return this.adapter.complete({
       agent: `${def.name}.${def.task}`,
       tier: routed ?? def.tier ?? DEFAULT_AGENT_TIERS[def.name],
-      effort: routed ? undefined : def.effort,
-      system: this.system(def as AgentDef<unknown, unknown>),
+      effort: book.efforts?.[def.name] ?? (routed ? undefined : def.effort) ?? DEFAULT_AGENT_EFFORT[def.name],
+      system: this.system(def.name),
       messages: [{ role: 'user', content: def.render(parsed) }],
       schema: def.output,
       schemaName: `${def.name}.${def.task}`,
@@ -47,11 +59,45 @@ export class ModelSuite implements AgentSuite {
 
   interview: AgentSuite['interview'] = (i) => this.run(A.interviewer, i);
   plotPoints: AgentSuite['plotPoints'] = (i) => this.run(A.plannerPlotPoints, i);
-  structures: AgentSuite['structures'] = (i) => this.run(A.plannerStructures, i);
+  /**
+   * The three alternatives are three calls made at once: the author waits for the slowest
+   * one, not the sum, and each is written without sight of the others. One failing does not
+   * lose the other two.
+   */
+  structures: AgentSuite['structures'] = async (i) => {
+    const kinds: StructureKind[] = ['obvious', 'unexpected', 'wildcard'];
+    const settled = await Promise.allSettled(kinds.map((kind) => this.run(A.plannerStructure, { ...i, kind })));
+    const done = settled.flatMap((s, n) => (s.status === 'fulfilled' ? [{ ...s.value, kind: kinds[n] }] : []));
+    if (!done.length) throw (settled[0] as PromiseRejectedResult).reason;
+    return {
+      alternatives: done.map((d) => ({ ...d.alternative, kind: d.kind, characters: d.alternative.characters.map((c) => ({ bio: c.bio, voice: { speech_patterns: [], sample_lines: [], avoid: [], notes: '' } })) })),
+      needs_decision: [...new Set(done.flatMap((d) => d.needs_decision))],
+    };
+  };
+  castVoices: AgentSuite['castVoices'] = (i) => this.run(A.plannerVoices, i);
   cards: AgentSuite['cards'] = (i) => this.run(A.plannerCards, i);
-  write: AgentSuite['write'] = (i) => this.run(A.writer, i, i.card.id);
-  voice: AgentSuite['voice'] = (i) => this.run(A.voice, i, i.scene);
-  reviseLines: AgentSuite['reviseLines'] = (i) => this.run(A.reviseLines, i);
+  /** Plain text, streamed: see agents/writer. */
+  write: AgentSuite['write'] = async (i, opts = {}) => {
+    const input = A.writer.input.parse(i);
+    const stream = opts.onText ? A.proseStream(opts.onText) : null;
+    const text = await this.adapter.completeText({
+      agent: 'writer.write',
+      tier: this.tier('writer'),
+      effort: this.effort('writer'),
+      slot: 'writer',
+      system: this.system('writer'),
+      messages: [{ role: 'user', content: A.writer.render(input) }],
+      maxTokens: A.writer.maxTokens,
+      scene: i.card.id,
+      onText: stream ? (d) => stream.push(d) : undefined,
+      onRestart: stream ? () => stream.reset() : undefined,
+    });
+    // Prose skips the structured path, so it gets the same em-dash backstop here.
+    const out = undashAll(A.parseWriterText(text));
+    if (!out.prose) throw new Error('writer.write: the model returned no prose');
+    opts.onText?.(out.prose);
+    return out;
+  };
   humanise: AgentSuite['humanise'] = (i) => this.run(A.humaniser, { ...i, skill: i.skill || this.humaniserSkill() });
   extract: AgentSuite['extract'] = (i) => this.run(A.extractor, i, i.card.id);
   reviseCard: AgentSuite['reviseCard'] = (i) => this.run(A.reviseCard, i, i.card.id);

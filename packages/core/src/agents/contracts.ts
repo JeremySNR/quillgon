@@ -96,6 +96,9 @@ export const StructureInput = z.object({
 });
 export type StructureInput = z.infer<typeof StructureInput>;
 
+export const StructureKind = z.enum(['obvious', 'unexpected', 'wildcard']);
+export type StructureKind = z.infer<typeof StructureKind>;
+
 export const StructureOutput = z.object({
   alternatives: z.array(StructureAlternative).min(1).max(3),
   needs_decision: NeedsDecision,
@@ -145,13 +148,26 @@ export const CardsOutput = z.object({
 });
 export type CardsOutput = z.infer<typeof CardsOutput>;
 
+// ------------------------------------------------------------------ planner: voice sheets
+
+/** Voice sheets are written once a structure is chosen, for its cast only, not for every alternative. */
+export const CastVoicesInput = z.object({
+  intent: Intent,
+  characters: z.array(CharacterBio),
+});
+export type CastVoicesInput = z.infer<typeof CastVoicesInput>;
+
+export const CastVoicesOutput = z.object({ voices: z.array(z.object({ character: Id, voice: CharacterVoice })).default([]) });
+export type CastVoicesOutput = z.infer<typeof CastVoicesOutput>;
+
 // ------------------------------------------------------------------ writer
 
 export const WriterInput = z.object({
   intent: Intent,
   book: z.object({ title: z.string(), pov_mode: z.string(), tense: z.string() }),
   card: SceneCard,
-  previous_prose: z.string().nullable(),
+  /** The last few paragraphs of the previous scene: enough to join on to, not enough to imitate. */
+  previous_tail: z.string().nullable(),
   /** The book before this scene, compressed (chapter summaries, earlier outcomes). */
   story_so_far: z.string().default(''),
   recent_cards: z.array(SceneCard),
@@ -159,9 +175,10 @@ export const WriterInput = z.object({
   voices: z.array(z.object({ character: Id, name: z.string(), voice: CharacterVoice })),
   threads: z.array(Thread),
   facts: z.array(z.object({ id: Id, statement: z.string() })),
+  /** A few of the author's samples, chosen to differ from this scene in subject and rotated between scenes. */
   style_samples: z.string(),
-  banned_patterns: z.array(z.string()),
-  similar_scenes: z.array(z.object({ id: Id, excerpt: z.string() })),
+  /** Scenes that resemble this one, as one-line summaries: what has already been done. */
+  similar_scenes: z.array(z.object({ id: Id, summary: z.string() })),
   target_words: z.number(),
   obligations: z
     .object({
@@ -178,27 +195,23 @@ export type WriterInput = z.infer<typeof WriterInput>;
 export const WriterOutput = z.object({ prose: z.string().min(1), needs_decision: NeedsDecision });
 export type WriterOutput = z.infer<typeof WriterOutput>;
 
-// ------------------------------------------------------------------ voice checker
+/** Options for a prose call that are not part of its input. */
+export interface WriteOptions {
+  /** The prose so far, as it is written (the whole text each time, not a delta). */
+  onText?: (text: string) => void;
+  /** Which draft this is, when several are written for one scene: varies the style samples. */
+  variant?: number;
+}
 
-export const VoiceInput = z.object({
-  scene: Id,
-  lines: z.array(z.object({ character: Id, line: z.string() })),
-  voices: z.array(z.object({ character: Id, name: z.string(), voice: CharacterVoice })),
-});
-export type VoiceInput = z.infer<typeof VoiceInput>;
-
-export const VoiceFlag = z.object({ character: Id, line: z.string(), reason: z.string(), suggestion: z.string().nullable().default(null) });
-export type VoiceFlag = z.infer<typeof VoiceFlag>;
-export const VoiceOutput = z.object({ flags: z.array(VoiceFlag).default([]) });
-export type VoiceOutput = z.infer<typeof VoiceOutput>;
+/** A line of dialogue that drifted from its speaker's voice sheet, as shown in reports. */
+export interface VoiceFlag {
+  character: string;
+  line: string;
+  reason: string;
+  suggestion: string | null;
+}
 
 // ------------------------------------------------------------------ reviser
-
-export const ReviseLinesInput = z.object({
-  prose: z.string(),
-  flags: z.array(z.object({ text: z.string(), reason: z.string(), suggestion: z.string().nullable() })),
-});
-export type ReviseLinesInput = z.infer<typeof ReviseLinesInput>;
 
 export const ProseOutput = z.object({ prose: z.string().min(1), summary: z.string().default(''), needs_decision: NeedsDecision });
 export type ProseOutput = z.infer<typeof ProseOutput>;
@@ -242,10 +255,13 @@ export const HumaniseInput = z.object({
   violations: z.array(z.object({ rule: z.string(), text: z.string(), message: z.string() })).default([]),
   style_rules: z.array(z.string()).default([]),
   style_samples: z.string().default(''),
+  /** Voice sheets of the characters who speak, and their lines, so drifting dialogue is fixed in the same pass. */
+  voices: z.array(z.object({ character: Id, name: z.string(), voice: CharacterVoice })).default([]),
+  lines: z.array(z.object({ character: Id, line: z.string() })).default([]),
 });
 export type HumaniseInput = z.infer<typeof HumaniseInput>;
 
-/** LAMP's seven categories of AI-writing habit, plus explicit style-sheet violations. */
+/** LAMP's seven categories of AI-writing habit, plus explicit style-sheet violations and lines out of a character's voice. */
 export const EditCategory = z.enum([
   'cliche',
   'unnecessary-exposition',
@@ -255,6 +271,7 @@ export const EditCategory = z.enum([
   'awkward-word-choice',
   'tense-inconsistency',
   'style-rule',
+  'voice',
 ]);
 
 export const SpanEdit = z.object({
@@ -263,6 +280,8 @@ export const SpanEdit = z.object({
   replace: z.string(),
   category: EditCategory,
   reason: z.string().default(''),
+  /** For a `voice` edit: whose line it is. */
+  character: Id.nullable().optional(),
 });
 export type SpanEdit = z.infer<typeof SpanEdit>;
 
@@ -383,6 +402,14 @@ export const ShapeFinding = z.object({
     'passive-protagonist',
     'coincidence',
     'unpaid-setup',
+    // Scene-card level.
+    'acceptance-ending',
+    'protagonist-solves-all',
+    'ideas-debated',
+    'rumour-device',
+    'same-shape-scenes',
+    'no-subtext',
+    'generic-beat',
     'other',
   ]),
   where: z.string(),
@@ -394,7 +421,8 @@ export type ShapeFinding = z.infer<typeof ShapeFinding>;
 
 export const CritiqueInput = z.object({
   intent: Intent,
-  level: z.enum(['structure', 'chapter', 'book']),
+  /** `cards`: the scene cards of one chapter, beat by beat. */
+  level: z.enum(['structure', 'chapter', 'book', 'cards']),
   /** The plan being judged, as readable text (synopsis, chapters, beats). */
   plan: z.string(),
   characters: z.array(z.object({ id: Id, name: z.string(), want: z.string(), need: z.string(), arc: z.string() })).default([]),
@@ -830,11 +858,12 @@ export interface AgentSuite {
   interview(input: InterviewInput): Promise<InterviewOutput>;
   plotPoints(input: PlotPointsInput): Promise<PlotPointsOutput>;
   structures(input: StructureInput): Promise<StructureOutput>;
+  /** Voice sheets for the cast of the structure the author picked. */
+  castVoices(input: CastVoicesInput): Promise<CastVoicesOutput>;
   cards(input: CardsInput): Promise<CardsOutput>;
-  write(input: WriterInput): Promise<WriterOutput>;
-  voice(input: VoiceInput): Promise<VoiceOutput>;
-  reviseLines(input: ReviseLinesInput): Promise<ProseOutput>;
-  /** Span-level line edit (LAMP categories + style violations). Never rewrites wholesale. */
+  /** One scene, as plain prose. */
+  write(input: WriterInput, opts?: WriteOptions): Promise<WriterOutput>;
+  /** Span-level line edit (LAMP categories, style violations, lines out of voice). Never rewrites wholesale. */
   humanise(input: HumaniseInput): Promise<LineEditOutput>;
   extract(input: ExtractInput): Promise<ExtractOutput>;
   reviseCard(input: ReviseCardInput): Promise<ReviseCardOutput>;
@@ -871,12 +900,11 @@ export const Contracts = {
   planner: {
     plotPoints: { input: PlotPointsInput, output: PlotPointsOutput },
     structures: { input: StructureInput, output: StructureOutput },
+    castVoices: { input: CastVoicesInput, output: CastVoicesOutput },
     cards: { input: CardsInput, output: CardsOutput },
   },
   writer: { input: WriterInput, output: WriterOutput },
-  voice: { input: VoiceInput, output: VoiceOutput },
   reviser: {
-    lines: { input: ReviseLinesInput, output: ProseOutput },
     card: { input: ReviseCardInput, output: ReviseCardOutput },
     prose: { input: ReviseProseInput, output: ProseOutput },
   },

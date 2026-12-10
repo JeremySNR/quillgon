@@ -9,7 +9,7 @@ import { analyseImpact, cardDiffSummary, changeFiles, partitionImpacts, type Cha
 import { applyExtraction, runExtraction } from './extraction.js';
 import type { Progress } from './style-passes.js';
 import { cardHash } from '../sync.js';
-import { timestamp } from '../util.js';
+import { mapLimit, MODEL_CONCURRENCY, timestamp } from '../util.js';
 import { relevantFacts } from '../scope.js';
 
 export type ItemStatus = 'pending' | 'proposed' | 'accepted' | 'rejected' | 'no_change' | 'conflict' | 'resolved' | 'error';
@@ -233,8 +233,10 @@ export class Ripple {
     const p = this.store.project;
     // A failed proposal (network, model refusal) is retried by proposing again.
     const targets = this.round.items.filter((i) => i.kind === 'card' && (i.status === 'pending' || i.status === 'error') && (!scene || i.scene === scene));
-    for (const it of targets) {
-      progress('propose', `Reviewing ${it.scene} "${it.title}"`);
+    // Each card is judged against the same change and the same graph, so they are reviewed side by side.
+    let done = 0;
+    progress('propose', `Reviewing ${targets.length === 1 ? `${targets[0].scene} "${targets[0].title}"` : `${targets.length} scenes`}`);
+    await mapLimit(targets, MODEL_CONCURRENCY, async (it) => {
       it.error = null;
       const card = this.store.scene(it.scene).card;
       try {
@@ -254,7 +256,8 @@ export class Ripple {
         it.error = (e as Error).message;
       }
       this.save();
-    }
+      if (targets.length > 1) progress('propose', `Reviewed ${++done} of ${targets.length} scenes`);
+    });
   }
 
   accept(scene: string, edited?: unknown) {
@@ -298,8 +301,9 @@ export class Ripple {
     const p = this.store.project;
     // With no card change (a change of wording), the prose is revised against the card as it is.
     const targets = this.round.items.filter((i) => i.prose.status === 'pending' && i.card && (!scene || i.scene === scene));
-    for (const it of targets) {
-      progress('prose', `Revising prose of ${it.scene} "${it.title}"`);
+    let done = 0;
+    progress('prose', `Revising prose of ${targets.length === 1 ? `${targets[0].scene} "${targets[0].title}"` : `${targets.length} scenes`}`);
+    await mapLimit(targets, MODEL_CONCURRENCY, async (it) => {
       const nc = it.card!.after ?? it.card!.before;
       const voices = nc.characters.filter((c) => p.characters.has(c)).map((c) => ({ character: c, name: p.characters.get(c)!.bio.name, voice: p.characters.get(c)!.voice }));
       try {
@@ -311,7 +315,8 @@ export class Ripple {
         it.error = (e as Error).message;
       }
       this.save();
-    }
+      if (targets.length > 1) progress('prose', `Revised ${++done} of ${targets.length} scenes`);
+    });
   }
 
   acceptProse(scene: string, edited?: string) {

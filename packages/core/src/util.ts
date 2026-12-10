@@ -72,3 +72,20 @@ export function uniq<T>(xs: Iterable<T>): T[] {
 export function timestamp(d = new Date()): string {
   return d.toISOString().replace(/[:.]/g, '-').replace(/-\d{3}Z$/, 'Z');
 }
+
+/** Model calls that do not depend on each other, a few at a time: enough to cut the wait, not enough to trip rate limits. */
+export const MODEL_CONCURRENCY = 4;
+
+/** Like Promise.all(items.map(fn)), with at most `limit` running at once. Results keep the items' order. */
+export async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  return out;
+}

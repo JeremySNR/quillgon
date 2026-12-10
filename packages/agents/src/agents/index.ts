@@ -1,9 +1,8 @@
 export { interviewer } from './interviewer/index.js';
-export { plannerPlotPoints, plannerStructures, plannerCards } from './planner/index.js';
-export { writer } from './writer/index.js';
-export { reviseLines, reviseCard, reviseProse } from './reviser/index.js';
+export { plannerPlotPoints, plannerStructure, plannerVoices, plannerCards } from './planner/index.js';
+export { writer, parseWriterText, proseStream, QUESTIONS_MARKER } from './writer/index.js';
+export { reviseCard, reviseProse } from './reviser/index.js';
 export { extractor } from './extractor/index.js';
-export { voice } from './voice/index.js';
 export { humaniser } from './humaniser/index.js';
 export { reader } from './reader/index.js';
 export { continuity } from './continuity/index.js';

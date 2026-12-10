@@ -24,7 +24,7 @@ export class OpenAICompatibleBackend implements Backend {
           model: req.config.model,
           max_tokens: req.maxTokens,
           messages: [{ role: 'system', content: req.system }, ...req.messages],
-          response_format: { type: 'json_object' },
+          ...(req.jsonSchema ? { response_format: { type: 'json_object' } } : {}),
         }),
       });
     } catch (e) {

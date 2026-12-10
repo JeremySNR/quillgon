@@ -13,6 +13,10 @@ export const BUDGET = {
   facts: 80,
   /** Characters of style samples sent to the writer. */
   styleSamples: 6000,
+  /** Samples per writing call when the file holds more than fit. */
+  sampleCount: 4,
+  /** Words of the previous scene the writer sees: its ending, to join on to. */
+  previousTailWords: 260,
   /** Characters of the writer's "story so far". */
   storySoFar: 5000,
   /** Reader log entries shown in full; older ones are folded into a summary. */
@@ -95,6 +99,63 @@ export function storySoFar(p: Project, sceneId: string, maxChars = BUDGET.storyS
     out = `- (earlier chapters omitted)\n${lines.join('\n')}`;
   }
   return out.length > maxChars ? clip(out, maxChars) : out;
+}
+
+/** The end of a scene: its last paragraphs, up to about n words. What the next scene joins on to. */
+export function tail(text: string, words = BUDGET.previousTailWords): string {
+  const paras = text.trim().split(/\n\s*\n/);
+  const out: string[] = [];
+  let n = 0;
+  for (let i = paras.length - 1; i >= 0; i--) {
+    const w = paras[i].split(/\s+/).length;
+    if (out.length && n + w > words) break;
+    out.unshift(paras[i]);
+    n += w;
+  }
+  return (out.length < paras.length ? '[…]\n\n' : '') + out.join('\n\n');
+}
+
+/** A samples file as separate samples: by heading where it has them, else in runs of paragraphs. */
+export function splitSamples(raw: string): string[] {
+  const text = raw.trim();
+  if (!text) return [];
+  const byHeading = text.split(/\n(?=#{1,3} )/).map((s) => s.trim()).filter(Boolean);
+  if (byHeading.length >= 4) return byHeading;
+  const out: string[] = [];
+  let cur = '';
+  for (const para of text.split(/\n\s*\n/)) {
+    if (cur && cur.length + para.length > 1400) {
+      out.push(cur);
+      cur = '';
+    }
+    cur = cur ? `${cur}\n\n${para}` : para;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/**
+ * The author's pages for one writing call. A small file goes whole. A large one is cut to
+ * a few samples, chosen from those least like the scene in subject (samples that match the
+ * scene's content get copied, not learned from) and rotated by scene and draft, so the
+ * writer is never anchored on the same pages twice running.
+ */
+export function pickSamples(raw: string, query: string, rotate: number, maxChars = BUDGET.styleSamples, n = BUDGET.sampleCount): string {
+  if (raw.length <= maxChars) return raw.trim();
+  const parts = splitSamples(raw);
+  if (parts.length <= n) return clip(raw, maxChars);
+  const q = embedder.embedOne(query);
+  const ranked = parts.map((text, i) => ({ text, i, sim: cosine(q, vec(text)) })).sort((a, b) => a.sim - b.sim);
+  const pool = ranked.slice(0, Math.max(n, Math.ceil(parts.length * 0.6)));
+  const picked: typeof pool = [];
+  let size = 0;
+  for (let k = 0; k < pool.length && picked.length < n; k++) {
+    const s = pool[(((rotate % pool.length) + pool.length) % pool.length + k) % pool.length];
+    if (picked.length && size + s.text.length > maxChars) continue;
+    picked.push(s);
+    size += s.text.length;
+  }
+  return clip(picked.sort((a, b) => a.i - b.i).map((s) => s.text).join('\n\n'), maxChars);
 }
 
 /** Target length per scene, the same everywhere: the book's target over its planned scenes. */

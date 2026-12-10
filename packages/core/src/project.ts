@@ -54,6 +54,11 @@ export interface StyleFiles {
   bannedRaw: string;
   banned: BannedPattern[];
   sheet: StyleSheet;
+  /**
+   * Human writing to measure the book's prose against, from style/reference/ (.md or .txt):
+   * books the author admires, or more of their own. Never sent to a model; only counted.
+   */
+  reference?: string[];
 }
 
 export interface Project {
@@ -115,6 +120,7 @@ export const paths = {
   notebook: 'ghostwriter/notebook.yaml',
   samples: 'style/samples.md',
   banned: 'style/banned-patterns.md',
+  reference: 'style/reference',
   reports: 'reports',
   engine: '.engine',
 };
@@ -361,6 +367,8 @@ export function loadProject(dir: string): LoadResult {
     issues.push({ severity: 'error', file: paths.banned, path: '', message: (e as Error).message });
   }
 
+  const reference = [...listFiles(path.join(root, paths.reference), '.md'), ...listFiles(path.join(root, paths.reference), '.txt')].map((f) => fs.readFileSync(path.join(root, paths.reference, f), 'utf8'));
+
   const project: Project = {
     dir: root,
     book,
@@ -372,7 +380,7 @@ export function loadProject(dir: string): LoadResult {
     timeline,
     structure,
     scenes,
-    style: { samples, bannedRaw, banned, sheet },
+    style: { samples, bannedRaw, banned, sheet, reference },
     locations,
     factGlossary,
     idea,

@@ -28,7 +28,7 @@ export class AnthropicBackend implements Backend {
   }
 
   async call(req: RawRequest): Promise<RawResponse> {
-    const native = !this.noNative.has(req.schemaName);
+    const native = !!req.jsonSchema && !this.noNative.has(req.schemaName);
     try {
       return await this.send(req, native);
     } catch (e) {
@@ -61,6 +61,7 @@ export class AnthropicBackend implements Backend {
     const stream = fallbackCapable
       ? client.beta.messages.stream(params as unknown as Parameters<typeof client.beta.messages.stream>[0])
       : client.messages.stream(params as unknown as Parameters<typeof client.messages.stream>[0]);
+    if (req.onText) (stream as { on(event: 'text', fn: (delta: string) => void): unknown }).on('text', req.onText);
     const msg = (await stream.finalMessage()) as Anthropic.Message & { stop_details?: { category?: string; explanation?: string } };
     if (msg.stop_reason === 'refusal') {
       throw new RefusalError(msg.stop_details?.category ?? null, msg.stop_details?.explanation ?? 'the model declined this request');

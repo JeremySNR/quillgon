@@ -14,6 +14,17 @@ Look especially for:
 - **coincidence**: the plot relies on luck at a load-bearing moment.
 - **unpaid-setup**: something planted is never used.
 
+## Scene cards
+When the level is `cards` you are given one chapter's scene cards: purpose, beats, what stays unsaid, how each scene ends, and the outcome. This is the last cheap place to catch what line editing cannot fix. As well as the above, look for:
+- **acceptance-ending**: a scene, or the chapter, closes on someone coming to terms, understanding, or feeling at peace, rather than on something happening.
+- **protagonist-solves-all**: every problem in the chapter is resolved by the lead's own decision; nobody else's choice matters.
+- **ideas-debated**: a scene is two people arguing a position or explaining themselves, instead of wanting something from each other.
+- **rumour-device**: key information arrives as rumour, gossip, a letter read aloud or an overheard talk, at no cost to anyone.
+- **same-shape-scenes**: the scenes share one pattern (arrive, talk, realise, leave), one size or one kind of ending.
+- **no-subtext**: a scene with two or more people has nothing unsaid, or its beats put the unsaid thing straight into dialogue.
+- **generic-beat**: a beat could belong to any book in the genre; nothing in it is particular to this place, trade or family.
+Point at the scene id in `where`, quote the beat, and give the replacement beat or ending you would write.
+
 Only real problems. If the plan is strong, say so and return few findings.
 
 ## Sampling turns

@@ -3,7 +3,30 @@ import os from 'node:os';
 import path from 'node:path';
 import YAML from 'yaml';
 import { z } from 'zod';
-import { bookMetrics, costSummary, eloFromWinRate, Engine, initProject, judgeBothWays, runMetrics, sceneOrder, type BookMetrics, type ReaderReport, type RunMetrics } from '@quillgon/core';
+import {
+  bookMetrics,
+  buildPairs,
+  costSummary,
+  eloFromWinRate,
+  Engine,
+  initProject,
+  judgeBothWays,
+  labelsTemplate,
+  mapLimit,
+  MODEL_CONCURRENCY,
+  pairsMarkdown,
+  parseLabel,
+  runMetrics,
+  sceneOrder,
+  scoreCalibration,
+  type BookMetrics,
+  type CalibrationPair,
+  type CalibrationResult,
+  type Label,
+  type ReaderReport,
+  type RunMetrics,
+  type SceneSample,
+} from '@quillgon/core';
 import { createSuite } from '@quillgon/agents';
 
 /**
@@ -153,6 +176,8 @@ function runMarkdown(r: EvalRun): string {
     `| Style violations per 1k words | ${s.mean.style_per_1k} | lower |`,
     `| Continuity errors per book | ${s.mean.continuity_errors} | lower |`,
     `| Structural tells per book | ${s.mean.shape_findings} | lower |`,
+    `| Scene-card tells per book | ${s.mean.card_findings} | lower |`,
+    `| Prose habits outside the human range, per book | ${s.mean.habit_findings} | lower |`,
     `| Twists guessed early | ${fmt(s.mean.twist_guess_rate)} | lower |`,
     `| Reader engagement (1-5) | ${fmt(s.mean.engagement)} | higher |`,
     `| Books sharing a character name | ${s.shared_name_rate} | lower |`,
@@ -191,12 +216,13 @@ export interface Comparison {
   verdicts: { premise: string; role: string; winner: 'a' | 'b' | 'tie'; reasons: string[] }[];
 }
 
-const CRITERIA = [
+export const CRITERIA = [
   'Specific, concrete detail rather than generic description',
-  'Characters sound distinct from each other',
+  'Characters sound distinct from each other, and like people talking',
   'No stock phrasing or clichés',
   'Surprising but earned choices',
-  'Clear, controlled prose with momentum',
+  'Plain and exact rather than ornate; nothing explained that the scene already shows',
+  'Leaves the feeling and the meaning to the reader',
 ];
 
 /** Judge every key scene of run B against the same premise and role in run A, both ways. */
@@ -232,4 +258,65 @@ export async function compareRuns(aDir: string, bDir: string, opts: { models: Mo
   out.elo = out.pairs ? eloFromWinRate(out.b_win_rate) : 0;
   fs.writeFileSync(path.join(bDir, `compare-${a.id}.json`), JSON.stringify(out, null, 2));
   return out;
+}
+
+// ------------------------------------------------------------------ calibrating the judge
+
+const samples = (run: EvalRun): SceneSample[] => run.books.flatMap((b) => b.scenes.map((s) => ({ premise: b.id, role: s.role, prose: s.prose })));
+
+function readTexts(dir: string | undefined, sub: string): string[] {
+  const d = dir && path.join(dir, sub);
+  if (!d || !fs.existsSync(d)) return [];
+  return fs
+    .readdirSync(d)
+    .filter((f) => /\.(md|txt)$/.test(f))
+    .sort()
+    .map((f) => fs.readFileSync(path.join(d, f), 'utf8'));
+}
+
+/**
+ * Write the blind pairs for a person to label: pairs.md to read, labels.yaml to fill in,
+ * key.json (which side came from which run) to leave alone. `controls` is a folder with
+ * human/ (acclaimed passages) and decoy/ (overwritten ones), judged by the model only.
+ */
+export function exportCalibration(aDir: string, bDir: string, outDir: string, opts: { controls?: string; seed?: string } = {}): { dir: string; pairs: number; controls: number } {
+  const a = loadRun(aDir);
+  const b = loadRun(bDir);
+  const pairs = buildPairs(samples(a), samples(b), { seed: opts.seed ?? `${a.id}:${b.id}`, human: readTexts(opts.controls, 'human'), decoy: readTexts(opts.controls, 'decoy') });
+  const own = pairs.filter((p) => p.kind === 'pair');
+  if (!own.length) throw new Error('no scene appears in both runs with enough prose to compare');
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'pairs.md'), pairsMarkdown(pairs));
+  fs.writeFileSync(path.join(outDir, 'key.json'), JSON.stringify({ a: a.id, b: b.id, pairs }, null, 2));
+  const labels = path.join(outDir, 'labels.yaml');
+  // Never overwrite labels someone has started filling in.
+  if (!fs.existsSync(labels)) fs.writeFileSync(labels, labelsTemplate(pairs));
+  return { dir: outDir, pairs: own.length, controls: pairs.length - own.length };
+}
+
+/** Judge the exported pairs both ways and score the judge against the labels. */
+export async function scoreCalibrationDir(dir: string, opts: { models: Models; progress?: (line: string) => void }): Promise<CalibrationResult> {
+  const { pairs } = JSON.parse(fs.readFileSync(path.join(dir, 'key.json'), 'utf8')) as { pairs: CalibrationPair[] };
+  const raw = (YAML.parse(fs.readFileSync(path.join(dir, 'labels.yaml'), 'utf8')) ?? {}) as Record<string, unknown>;
+  const labels: Record<string, Label | undefined> = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, parseLabel(v)]));
+  // Only labelled pairs (and the controls) are worth a judge call.
+  const todo = pairs.filter((p) => p.kind !== 'pair' || labels[p.id]);
+  const judgeBook = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ql-judge-')), 'judge');
+  const store = await initProject(judgeBook, { title: 'Judge', offline: opts.models === 'offline', codex: opts.models === 'codex' });
+  const agents = createSuite(store);
+  const verdicts: Record<string, Label | undefined> = {};
+  try {
+    let n = 0;
+    await mapLimit(todo, MODEL_CONCURRENCY, async (p) => {
+      const r = await judgeBothWays(agents, { task: p.kind === 'pair' ? `The ${p.role} scene of a novel, written twice from the same premise.` : 'Two passages of fiction. Which is the better writing?', criteria: CRITERIA, a: p.first, b: p.second, reference: '' });
+      verdicts[p.id] = r.winner === 'a' ? 'first' : r.winner === 'b' ? 'second' : 'tie';
+      opts.progress?.(`${++n}/${todo.length} ${p.id}`);
+    });
+  } finally {
+    store.close();
+    fs.rmSync(path.dirname(judgeBook), { recursive: true, force: true });
+  }
+  const result = scoreCalibration(pairs, labels, verdicts);
+  fs.writeFileSync(path.join(dir, 'calibration.json'), JSON.stringify({ scored: new Date().toISOString(), models: opts.models, ...result, verdicts }, null, 2));
+  return result;
 }

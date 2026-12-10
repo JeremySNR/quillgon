@@ -7,7 +7,7 @@ import { loadPref, money, savePref } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
 import { StyleSettings } from './style-settings';
 import { VoiceSettings } from './voice-settings';
-import { DEFAULT_MODELS, CODEX_MODELS } from '@quillgon/core/schemas';
+import { DEFAULT_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT } from '@quillgon/core/schemas';
 
 const TABS = [
   { id: 'book', label: 'Book', icon: BookOpen },
@@ -157,8 +157,9 @@ function BookSettings() {
 }
 
 const TIERS = ['frontier', 'mid', 'small', 'reader'] as const;
-const AGENTS = ['interviewer', 'planner', 'writer', 'reviser', 'extractor', 'voice', 'humaniser', 'reader', 'continuity'] as const;
-const AGENT_DEFAULT: Record<string, string> = { interviewer: 'frontier', planner: 'frontier', writer: 'frontier', reviser: 'frontier', extractor: 'mid', voice: 'mid', humaniser: 'mid', reader: 'reader', continuity: 'small' };
+const AGENTS = ['interviewer', 'planner', 'writer', 'reviser', 'extractor', 'humaniser', 'judge', 'critic', 'reader', 'continuity'] as const;
+const AGENT_DEFAULT: Record<string, string> = { interviewer: 'frontier', planner: 'frontier', writer: 'frontier', reviser: 'frontier', extractor: 'mid', humaniser: 'mid', judge: 'frontier', critic: 'frontier', reader: 'reader', continuity: 'small' };
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 
 function ModelSettings() {
   const { project: p } = useApp();
@@ -240,13 +241,55 @@ function ModelSettings() {
             <div className="grid-3">
               {AGENTS.map((a) => (
                 <Field key={a} label={a}>
-                  <select className="select" value={b.agents[a] ?? AGENT_DEFAULT[a]} onChange={(e) => setB({ ...b, agents: { ...b.agents, [a]: e.target.value as never } })}>
-                    {TIERS.map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
+                  <div className="row">
+                    <select className="select" aria-label={`${a} tier`} value={b.agents[a] ?? AGENT_DEFAULT[a]} onChange={(e) => setB({ ...b, agents: { ...b.agents, [a]: e.target.value as never } })}>
+                      {TIERS.map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                    <select
+                      className="select"
+                      aria-label={`${a} effort`}
+                      value={b.efforts?.[a] ?? ''}
+                      onChange={(e) => {
+                        const efforts = { ...(b.efforts ?? {}) } as Record<string, string>;
+                        if (e.target.value) efforts[a] = e.target.value;
+                        else delete efforts[a];
+                        setB({ ...b, efforts: efforts as Book['efforts'] });
+                      }}
+                    >
+                      <option value="">{DEFAULT_AGENT_EFFORT[a] ? `${DEFAULT_AGENT_EFFORT[a]} effort (default)` : 'tier’s effort'}</option>
+                      {EFFORTS.map((x) => (
+                        <option key={x} value={x}>
+                          {x} effort
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </Field>
               ))}
+            </div>
+            <p className="muted">Effort is how long a model thinks before it answers, and most of the wait. The judge gives a one-line verdict, so it runs at low; the writer drafts at medium because the scene is already planned on its card.</p>
+            <div className="section-title">Scene writer (optional)</div>
+            <p className="muted">A model just for drafting scenes, instead of the writer’s tier: a fiction-tuned or open-weight model behind an OpenAI-compatible endpoint, say. Leave the model blank to use the tier.</p>
+            <div className="grid-3" style={{ alignItems: 'end' }}>
+              <Field label="Model">
+                <input
+                  className="input mono"
+                  value={b.models.writer?.model ?? ''}
+                  placeholder="Uses the writer’s tier"
+                  onChange={(e) => {
+                    const { writer: prev, ...rest } = b.models;
+                    setB({ ...b, models: e.target.value ? { ...rest, writer: { provider: 'openai-compatible', price_in: 0, price_out: 0, ...(prev ?? {}), model: e.target.value } } : rest });
+                  }}
+                />
+              </Field>
+              <Field label="Base URL">
+                <input className="input mono" disabled={!b.models.writer} value={b.models.writer?.base_url ?? ''} placeholder="http://localhost:8080/v1" onChange={(e) => b.models.writer && setB({ ...b, models: { ...b.models, writer: { ...b.models.writer, base_url: e.target.value || undefined } } })} />
+              </Field>
+              <Field label="Key variable">
+                <input className="input mono" disabled={!b.models.writer} value={b.models.writer?.api_key_env ?? ''} placeholder="None for a local server" onChange={(e) => b.models.writer && setB({ ...b, models: { ...b.models, writer: { ...b.models.writer, api_key_env: e.target.value || undefined } } })} />
+              </Field>
             </div>
           </>
         )}

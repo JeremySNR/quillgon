@@ -4,13 +4,13 @@ import type { ProjectIndex } from './index-db.js';
 import type { WriterInput } from './agents/contracts.js';
 import { obligationsForScene } from './obligations.js';
 import { styleRules } from './style-sheet.js';
-import { BUDGET, clip, storySoFar, wordsPerScene } from './scope.js';
+import { pickSamples, storySoFar, tail, wordsPerScene } from './scope.js';
 
 /**
  * Writer context per scene. Deliberately scoped: full-manuscript context makes the
  * writer summarise and hedge; scoped context makes it write.
  */
-export function writerContext(p: Project, sceneId: string, index: ProjectIndex | null): WriterInput {
+export function writerContext(p: Project, sceneId: string, index: ProjectIndex | null, opts: { variant?: number } = {}): WriterInput {
   const order = sceneOrder(p);
   const idx = order.indexOf(sceneId);
   const scene = p.scenes.get(sceneId);
@@ -35,32 +35,27 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
         .similar(`${card.title}\n${card.purpose}\n${card.beats.join('\n')}`, { exclude: [sceneId, order[idx - 1] ?? ''], limit: 3 })
         .map((r) => p.scenes.get(r.scene))
         .filter((s) => s?.prose)
-        .map((s) => ({ id: s!.id, excerpt: excerpt(s!.prose!.body, 900) }))
+        // As a summary, never as prose: earlier generated scenes shown as text get imitated.
+        .map((s) => ({ id: s!.id, summary: `${s!.card.title ? `${s!.card.title}. ` : ''}${s!.card.purpose} ${s!.card.outcome}`.trim() }))
     : [];
+  const query = `${card.title}\n${card.purpose}\n${card.beats.join('\n')}`;
   return {
     intent: p.intent,
     book: { title: p.book.title, pov_mode: p.book.pov_mode, tense: p.book.tense },
     card,
-    previous_prose: prev?.prose?.body ?? null,
+    previous_tail: prev?.prose?.body ? tail(prev.prose.body) : null,
     story_so_far: storySoFar(p, sceneId),
     recent_cards: recent,
     states,
     voices,
     threads,
     facts,
-    style_samples: clip(p.style.samples, BUDGET.styleSamples),
-    banned_patterns: p.style.banned.map((b) => b.source),
+    style_samples: pickSamples(p.style.samples, query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
     target_words: wordsPerScene(p),
     obligations: obligationsForScene(p, sceneId, order),
-    style_rules: styleRules(p),
+    style_rules: styleRules(p, { forWriter: true }),
   };
-}
-
-function excerpt(text: string, n: number): string {
-  if (text.length <= n) return text;
-  const cut = text.slice(0, n);
-  return cut.slice(0, cut.lastIndexOf(' ')) + ' …';
 }
 
 export interface DialogueLine {

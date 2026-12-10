@@ -7,6 +7,8 @@ import { mechanicalContinuity } from './quality/continuity.js';
 import { mechanicalShape, planText } from './engine/critics.js';
 import type { ReaderReport } from './quality/reader.js';
 import { wordCount } from './util.js';
+import { mechanicalCards } from './engine/critics.js';
+import { proseRates, rangesFrom, rateFindings, referenceText, type ProseRates } from './style-rates.js';
 
 /**
  * Automatic metrics for the eval harness (docs/research.md §11). Deterministic and free:
@@ -35,6 +37,12 @@ export interface BookMetrics {
   continuity_errors: number;
   /** Structural tells in the plan (single track, sagging middle, tidy ending…). */
   shape_findings: number;
+  /** Tells in the scene cards (acceptance endings, nothing unsaid, hearsay reveals, same-shaped scenes). */
+  card_findings: number;
+  /** Habits counted against human writing that fall outside its range, summed over scenes. */
+  habit_findings: number;
+  /** The habits themselves over all the prose (per 1,000 words; spreads as ratios). Null with no prose. */
+  rates: Omit<ProseRates, 'words'> | null;
   /** Share of the reader's twists it guessed before the reveal (lower is better). */
   twist_guess_rate: number | null;
   /** Mean simulated-reader engagement, 1-5. */
@@ -54,6 +62,9 @@ export function bookMetrics(p: Project, opts: { id: string; reader?: ReaderRepor
   const stock = SLOP_PHRASES.reduce((n, phrase) => n + (lower.split(phrase).length - 1), 0);
   const style = prose.reduce((n, t) => n + checkStyle(t, p.style.sheet, { book: p.book }).enforced, 0);
   const twists = opts.reader?.twists ?? [];
+  const ref = rangesFrom(referenceText(p));
+  const { words: _w, ...rates } = proseRates(text);
+  void _w;
   return {
     id: opts.id,
     title: p.book.title,
@@ -64,6 +75,9 @@ export function bookMetrics(p: Project, opts: { id: string; reader?: ReaderRepor
     style_per_1k: per1k(style),
     continuity_errors: mechanicalContinuity(p).length,
     shape_findings: mechanicalShape(p).length,
+    card_findings: p.structure.acts.flatMap((a) => a.chapters).reduce((n, ch) => n + mechanicalCards(p, ch.scenes).length, 0),
+    habit_findings: prose.reduce((n, t) => n + rateFindings(t, ref.ranges, ref.measured).length, 0),
+    rates: words ? rates : null,
     twist_guess_rate: twists.length ? Math.round((twists.filter((t) => t.guessed).length / twists.length) * 100) / 100 : null,
     engagement: opts.reader ? Math.round(opts.reader.mean_engagement * 100) / 100 : null,
     first_names: [...p.characters.values()].map((c) => c.bio.name.split(/\s+/)[0]).filter(Boolean),
@@ -74,7 +88,7 @@ export function bookMetrics(p: Project, opts: { id: string; reader?: ReaderRepor
 export interface RunMetrics {
   books: number;
   /** Means across books. */
-  mean: Pick<BookMetrics, 'slop_per_1k' | 'style_per_1k' | 'continuity_errors' | 'shape_findings'> & { twist_guess_rate: number | null; engagement: number | null };
+  mean: Pick<BookMetrics, 'slop_per_1k' | 'style_per_1k' | 'continuity_errors' | 'shape_findings' | 'card_findings' | 'habit_findings'> & { twist_guess_rate: number | null; engagement: number | null };
   /** Share of books that reuse a character first name from another book in the run ("Elara"). */
   shared_name_rate: number;
   /** Mean Jaccard overlap of prose word-trigrams between pairs of books (lower: less samey). */
@@ -121,6 +135,8 @@ export function runMetrics(books: { metrics: BookMetrics; project: Project }[]):
       style_per_1k: mean(ms.map((m) => m.style_per_1k)),
       continuity_errors: mean(ms.map((m) => m.continuity_errors)),
       shape_findings: mean(ms.map((m) => m.shape_findings)),
+      card_findings: mean(ms.map((m) => m.card_findings)),
+      habit_findings: mean(ms.map((m) => m.habit_findings)),
       twist_guess_rate: nullable(ms.map((m) => m.twist_guess_rate)),
       engagement: nullable(ms.map((m) => m.engagement)),
     },
