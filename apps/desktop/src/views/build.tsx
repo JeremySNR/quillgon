@@ -617,9 +617,11 @@ function ProseStep({ job }: { job: any }) {
 }
 
 function ReviewStep() {
-  const { project: p, go, job: run, toast } = useApp();
+  const { project: p, go, job: run, jobs, toast } = useApp();
   const [busy, setBusy] = useState(false);
   const running = useResumable('/quality/reader', undefined, () => undefined);
+  // The reader's own job: it says which scene it is on and for how long it has run.
+  const readerJob = running ?? [...jobs].reverse().find((j) => j.name === 'reader' && j.state === 'running') ?? null;
   const working = busy || !!running;
   const read = async () => {
     setBusy(true);
@@ -632,13 +634,19 @@ function ReviewStep() {
     }
   };
   return (
+    <>
+    {working && (
+      <div style={{ marginBottom: 20 }}>
+        <Working job={readerJob} fallback="Starting the first reader" />
+      </div>
+    )}
     <Empty
       icon={<Telescope />}
       title={p!.reader ? 'Read it again' : 'Read it like a stranger would'}
       actions={
         <>
           <Button variant="primary" icon={<Telescope />} onClick={read} disabled={working}>
-            Run the first reader
+            {working ? 'Reading…' : 'Run the first reader'}
           </Button>
           <Button icon={<Plus />} onClick={() => run('/quality/continuity', {}, 'Continuity').then(() => toast({ kind: 'success', message: 'Continuity checked' }))}>
             Check continuity
@@ -648,5 +656,6 @@ function ReviewStep() {
     >
       A simulated reader reads one scene at a time with no notes and nothing ahead. It logs what it believes, what confuses it, how engaged it is, and what it predicts. A twist it calls early is the most useful thing it can tell you.
     </Empty>
+    </>
   );
 }
