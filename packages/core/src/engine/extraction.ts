@@ -93,8 +93,11 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
     // began is what this scene's existing snapshot has beyond what the card teaches here.
     const current = store.project.characters.get(st.character)?.state[sceneId];
     const prior = before ? [] : (current?.knows ?? []).filter((f) => !planned.includes(f));
+    // A fact first established in this very scene (new to the glossary) is something that
+    // happens in front of the people present: one of them speaking about it is not a leak.
+    const coined = new Set(output.new_facts.map((f) => f.id));
     const shown = facts
-      .filter((f) => f.subject === st.character && (f.predicate === 'knows' || (f.predicate === 'mentions' && planned.includes(f.object))))
+      .filter((f) => f.subject === st.character && (f.predicate === 'knows' || (f.predicate === 'mentions' && (planned.includes(f.object) || coined.has(f.object)))))
       .map((f) => f.object);
     const knows = uniq([...(before?.knows ?? []), ...prior, ...st.learns, ...shown]).filter((f) => !st.forgets.includes(f));
     states[st.character] = {

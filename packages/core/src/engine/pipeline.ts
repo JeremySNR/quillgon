@@ -5,6 +5,7 @@ import type {
   CardsInput,
   CardsOutput,
   InterviewOutput,
+  ShapeFinding,
   StructureAlternative,
   StructureOutput,
 } from '../agents/contracts.js';
@@ -13,8 +14,8 @@ import type { GraphStore } from '../store.js';
 import { paths, sceneOrder } from '../project.js';
 import { canGenerate, cardHash, sceneSync } from '../sync.js';
 import { writerContext } from '../context.js';
-import { relevantFacts, unrevealedFacts, wordsPerScene } from '../scope.js';
-import { fromYaml, slugify, uniq } from '../util.js';
+import { fitSceneCounts, relevantFacts, unrevealedFacts, wordsPerScene } from '../scope.js';
+import { fromYaml, mapLimit, MODEL_CONCURRENCY, slugify, uniq } from '../util.js';
 import { runStylePasses, type Progress, type StylePassReport } from './style-passes.js';
 import { resolveObligationScenes } from '../obligations.js';
 import { recordStyleReport } from '../style-report.js';
@@ -23,6 +24,7 @@ import { mechanicalContinuity } from '../quality/continuity.js';
 import { draftProblems, fixScene, issueKey } from './issues.js';
 import { tournament } from './judge.js';
 import { cardProblems, revisionNotes } from './plan-lint.js';
+import { reviseCardInput as reviseCardInputFor } from './ripple.js';
 
 /** Transient planner output awaiting the author's choice. Lives in .engine/ (not committed). */
 export class Proposals {
@@ -187,7 +189,9 @@ export class Pipeline {
       target_words: this.p.book.target_words,
       avoid: previous.map((a) => `${a.label}: ${a.rationale}`),
     });
-    const merged: StructureOutput = { alternatives: [...previous, ...out.alternatives], needs_decision: out.needs_decision };
+    // Planners like to split a book into many small scenes; the budget is enforced here, in code.
+    const fitted = out.alternatives.map((a) => fitAlternative(a, this.p.book.target_words));
+    const merged: StructureOutput = { alternatives: [...previous, ...fitted], needs_decision: out.needs_decision };
     this.proposals.set('structures', merged);
     this.proposals.delete('structure-critiques');
     this.recordDecisions('structure', out.needs_decision);
@@ -271,8 +275,30 @@ export class Pipeline {
       obligations: [...this.p.obligations.values()].filter((o) => o.status !== 'paid' && o.status !== 'dropped'),
       previous_cards: previous,
       words_per_scene: wordsPerScene(this.p),
+      moves: this.moves(before),
       revise: [],
     };
+  }
+
+  /**
+   * What the main characters have done in the scenes so far, one line a scene: the planner
+   * sees a chapter at a time, so without this a character makes the same move every chapter
+   * and the reader calls it thirty scenes ahead.
+   */
+  moves(sceneIds: string[], opts: { people?: number; perPerson?: number } = {}): CardsInput['moves'] {
+    const cards = sceneIds.filter((s) => this.p.scenes.has(s)).map((s) => this.p.scenes.get(s)!.card);
+    const count = new Map<string, number>();
+    for (const c of cards) for (const ch of uniq([c.pov, ...c.characters])) count.set(ch, (count.get(ch) ?? 0) + 1);
+    const main = [...count.entries()].filter(([id, n]) => n >= 2 && this.p.characters.has(id)).sort((a, b) => b[1] - a[1]).slice(0, opts.people ?? 5);
+    const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+    return main.map(([id]) => ({
+      character: id,
+      name: this.p.characters.get(id)!.bio.name,
+      so_far: cards
+        .filter((c) => c.pov === id || c.characters.includes(id))
+        .slice(-(opts.perPerson ?? 10))
+        .map((c) => `${c.id} ${clip(c.title, 60)}: ${clip(c.outcome || c.purpose, 200)}`),
+    }));
   }
 
   /**
@@ -351,6 +377,63 @@ export class Pipeline {
     if (this.chapters().every((c) => c.scenes.length > 0)) this.advance('prose');
     await this.store.commit(`Scene cards for ${chapterId}: ${alt.label}`);
     return ids;
+  }
+
+  /**
+   * Act on a plan critique before any prose exists: every serious finding that points at
+   * scenes is sent to the card reviser for those scenes, with the finding as the reason.
+   * Changes are applied straight away (no author in the loop: this is the autopilot path; the
+   * author's path is a ripple round they review). Returns what changed, also written to
+   * reports/plan-revisions.json.
+   */
+  async reviseFromCritique(
+    critique: { findings: ShapeFinding[]; mechanical?: ShapeFinding[] },
+    opts: { progress?: Progress; maxScenes?: number } = {},
+  ): Promise<{ scene: string; reasons: string[]; changed: boolean; justification: string }[]> {
+    const progress = opts.progress ?? (() => undefined);
+    const order = sceneOrder(this.p);
+    const serious = [...critique.findings, ...(critique.mechanical ?? [])].filter((f) => f.severity === 'high' || f.severity === 'medium');
+    const reasons = new Map<string, string[]>();
+    for (const f of serious) {
+      const text = `${f.kind}: ${f.evidence}${f.suggestion ? ` Suggested: ${f.suggestion}` : ''}`;
+      // Only unwritten scenes: a written one would need its prose rewritten too, which is the author's ripple.
+      for (const s of scenesIn(f.where, order, this.chapters()).filter((x) => !this.store.scene(x).prose)) reasons.set(s, [...(reasons.get(s) ?? []), text]);
+    }
+    // The scenes named by the most findings first, in story order among equals.
+    const targets = [...reasons.keys()]
+      .sort((a, b) => reasons.get(b)!.length - reasons.get(a)!.length || order.indexOf(a) - order.indexOf(b))
+      .slice(0, opts.maxScenes ?? 16)
+      .sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    if (!targets.length) return [];
+    const change = 'A developmental edit of the whole plan found the problems listed under reasons, and this scene is part of them. Revise this card so that, in this scene, the problem is fixed: change events, not wording. Keep what other scenes rely on (what is revealed, who learns what) unless a reason requires otherwise.';
+    let done = 0;
+    progress('revise', `Revising ${targets.length} scene card${targets.length === 1 ? '' : 's'} the critique named`);
+    const results = await mapLimit(targets, MODEL_CONCURRENCY, async (sid) => {
+      const card = this.store.scene(sid).card;
+      const why = reasons.get(sid)!;
+      try {
+        const out = await this.agents.reviseCard(reviseCardInputFor(this.p, sid, change, why));
+        const after = out.action === 'revise' && out.card ? SceneCard.parse({ ...out.card, id: sid, status: card.status, lock: card.lock }) : null;
+        const changed = !!after && cardHash(after) !== cardHash(card) && card.lock === 'none';
+        if (changed) {
+          // Fact ids the reviser coined need an entry in the glossary; the extractor refines them later.
+          const known = new Set(this.p.factGlossary.facts.map((f) => f.id));
+          const coined = uniq([...after!.reveals, ...after!.mentions.map((m) => m.fact), ...after!.deltas.flatMap((d) => d.learns)]).filter((f) => !known.has(f));
+          if (coined.length) this.store.addFacts(coined.map((id) => ({ id, statement: id.replace(/-/g, ' ') })));
+          this.store.saveCard({ ...after!, characters: after!.characters.filter((c) => this.p.characters.has(c)), deltas: after!.deltas.filter((d) => this.p.characters.has(d.character)) });
+        }
+        return { scene: sid, reasons: why, changed, justification: out.justification };
+      } catch (e) {
+        return { scene: sid, reasons: why, changed: false, justification: `failed: ${(e as Error).message}` };
+      } finally {
+        progress('revise', `Revised ${++done} of ${targets.length}`);
+      }
+    });
+    const changed = results.filter((r) => r.changed).map((r) => r.scene);
+    if (changed.length) this.planStates(order.filter((s) => order.indexOf(s) >= order.indexOf(changed[0]) && !this.store.scene(s).prose));
+    this.store.writeReport('plan-revisions.json', JSON.stringify({ ran_at: new Date().toISOString(), results }, null, 2));
+    await this.store.commit(`Plan revised from the critique: ${changed.length ? changed.join(', ') : 'no changes'}`);
+    return results;
   }
 
   /** "Skip ahead with a default": propose and take the first alternative for every chapter without cards. */
@@ -596,4 +679,29 @@ export class Pipeline {
 function uniqBy<T>(xs: T[], key: (x: T) => string): T[] {
   const seen = new Set<string>();
   return xs.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
+}
+
+/** A structure alternative with its scene counts brought inside the book's scene budget. */
+function fitAlternative(alt: StructureAlternative, targetWords: number): StructureAlternative {
+  const counts = alt.acts.flatMap((a) => a.chapters.map((c) => c.scene_count));
+  const fitted = fitSceneCounts(counts, targetWords);
+  if (fitted === counts) return alt;
+  let k = 0;
+  return { ...alt, acts: alt.acts.map((a) => ({ ...a, chapters: a.chapters.map((c) => ({ ...c, scene_count: fitted[k++] })) })) };
+}
+
+/**
+ * The scenes a finding points at: scene ids ("s012"), ranges ("s048–s056", "s048-s056",
+ * "s048 to s056") and chapter ids, which stand for the chapter's scenes.
+ */
+export function scenesIn(where: string, order: string[], chapters: { id: string; scenes: string[] }[]): string[] {
+  const out: string[] = [];
+  const num = (id: string) => Number(/^s(\d+)/.exec(id)?.[1] ?? NaN);
+  for (const m of where.matchAll(/\b(s\d{2,4})(?:\s*(?:[-–—]|to)\s*(s\d{2,4}))?\b/gi)) {
+    const [a, b] = [m[1].toLowerCase(), m[2]?.toLowerCase()];
+    if (!b) out.push(a);
+    else out.push(...order.filter((s) => num(s) >= num(a) && num(s) <= num(b)));
+  }
+  for (const ch of chapters) if (new RegExp(`\\b${ch.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(where)) out.push(...ch.scenes);
+  return uniq(out.filter((s) => order.includes(s)));
 }

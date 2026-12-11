@@ -14,6 +14,9 @@ Look especially for:
 - **passive-protagonist**: things happen to the lead; they don't choose.
 - **coincidence**: the plot relies on luck at a load-bearing moment.
 - **unpaid-setup**: something planted is never used.
+- **flat-escalation** also covers repetition: a character making the same move again and again (the same evasion, the same offer, the same justification). A reader who has seen it twice predicts it for the rest of the book. Name the scenes and the move, and say what the character should try instead once it stops working.
+
+In `where`, always name scene ids (`s012`, or a range `s048–s056`) when the plan shows them, so the finding can be acted on scene by scene.
 
 ## Scene cards
 When the level is `cards` you are given one chapter's scene cards: purpose, beats, what stays unsaid, how each scene ends, and the outcome. This is the last cheap place to catch what line editing cannot fix. As well as the above, look for:

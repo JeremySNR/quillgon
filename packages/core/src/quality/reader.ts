@@ -17,6 +17,9 @@ export interface PredictionHit {
   score: number;
 }
 
+/** Scenes of lead time within which a correct guess counts as fair setup, not a giveaway. */
+export const FORESHADOW = 2;
+
 export interface TwistCheck {
   scene: string;
   what: string;
@@ -160,7 +163,10 @@ export async function runReader(
       const guessed = predictions.find((x) => x.revealed_in === sid) ?? null;
       const fairness = log.find((e) => e.scene === sid)?.fairness ?? null;
       const unearned = fairness !== null && fairness <= 2;
-      const verdict: TwistCheck['verdict'] = guessed && unearned ? 'guessable-and-unearned' : guessed ? 'guessable' : unearned ? 'unearned' : fairness === null ? 'unknown' : 'good';
+      // A guess a scene or two before the reveal is the setup working: the reader saw it coming
+      // just in time. Telegraphed means called from much further back.
+      const telegraphed = !!guessed && guessed.early_by > FORESHADOW;
+      const verdict: TwistCheck['verdict'] = telegraphed && unearned ? 'guessable-and-unearned' : telegraphed ? 'guessable' : unearned ? 'unearned' : fairness === null ? 'unknown' : 'good';
       return { scene: sid, what: revealsIn(sid).join('; '), guessed, fairness, verdict };
     });
 

@@ -158,6 +158,44 @@ export function pickSamples(raw: string, query: string, rotate: number, maxChars
   return clip(picked.sort((a, b) => a.i - b.i).map((s) => s.text).join('\n\n'), maxChars);
 }
 
+/**
+ * How many scenes a book of this length should have. A scene is a unit of change, and one that
+ * changes something real needs room: under ~1,200 words a scene is a beat, and a book of beats
+ * reads as a summary. About 2,000 words each, never fewer than 1,300 or more than 3,000.
+ */
+export const SCENE_WORDS = { ideal: 2000, min: 1300, max: 3000 };
+
+export function sceneBudget(targetWords: number): { ideal: number; min: number; max: number } {
+  const ideal = Math.max(1, Math.round(targetWords / SCENE_WORDS.ideal));
+  return { ideal, min: Math.max(1, Math.ceil(targetWords / SCENE_WORDS.max)), max: Math.max(ideal, Math.floor(targetWords / SCENE_WORDS.min)) };
+}
+
+/**
+ * Scene counts per chapter brought inside the budget, keeping their proportions: a planner
+ * that splits the book into seventy short scenes gets about twenty fuller ones instead.
+ * Counts already in range are left alone.
+ */
+export function fitSceneCounts(counts: number[], targetWords: number, cap = 8): number[] {
+  const total = counts.reduce((n, c) => n + c, 0);
+  const b = sceneBudget(targetWords);
+  if (!counts.length || (total >= b.min && total <= b.max)) return counts;
+  const want = Math.max(b.ideal, counts.length);
+  // Largest-remainder rounding, so the total lands on the budget exactly; every chapter keeps at least one.
+  const raw = counts.map((c) => (c / total) * want);
+  const out = raw.map((r) => Math.min(cap, Math.max(1, Math.floor(r))));
+  let left = want - out.reduce((n, c) => n + c, 0);
+  const order = raw.map((r, i) => ({ i, frac: r - Math.floor(r) })).sort((a, b) => b.frac - a.frac);
+  for (let k = 0; left > 0 && k < order.length * cap; k++) {
+    const i = order[k % order.length].i;
+    if (out[i] < cap) (out[i]++, left--);
+  }
+  for (let k = 0; left < 0 && k < order.length * cap; k++) {
+    const i = order[order.length - 1 - (k % order.length)].i;
+    if (out[i] > 1) (out[i]--, left++);
+  }
+  return out;
+}
+
 /** Target length per scene, the same everywhere: the book's target over its planned scenes. */
 export function wordsPerScene(p: Project): number {
   const chapters = p.structure.acts.flatMap((a) => a.chapters);

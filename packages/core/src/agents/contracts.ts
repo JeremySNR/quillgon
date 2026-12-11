@@ -120,6 +120,8 @@ export const CardsInput = z.object({
   obligations: z.array(Obligation).default([]),
   previous_cards: z.array(SceneCard),
   words_per_scene: z.number(),
+  /** What each main character has done in earlier scenes, so the cards do not repeat their moves. */
+  moves: z.array(z.object({ character: Id, name: z.string(), so_far: z.array(z.string()) })).default([]),
   /** Problems found in a first attempt at these cards, for the second. */
   revise: z.array(z.string()).default([]),
 });

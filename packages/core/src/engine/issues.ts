@@ -59,6 +59,8 @@ export function contradictionInstruction(c: Contradiction): string {
   return `The draft departs from the scene card (${c.field}). The card says: ${c.card_says}. The prose has: ${c.prose_says}. Make the prose match the card.`;
 }
 
+const PROSE_FIXABLE = new Set<ContinuityIssue['kind']>(['unknown-fact', 'dead-acts']);
+
 /**
  * Problems a fresh draft introduced: continuity issues on this scene that were not open
  * before it was written, and the extractor's own contradictions with the card. Its
@@ -66,7 +68,9 @@ export function contradictionInstruction(c: Contradiction): string {
  * something is not a fault in the prose.
  */
 export function draftProblems(p: Project, sceneId: string, before: Set<string>, issues: ContinuityIssue[], ex: ExtractionResult): string[] {
-  const fresh = issues.filter((i) => i.scene === sceneId && !before.has(issueKey(i)));
+  // Only what the prose can fix. Times and places come from the cards, and the timeline file's
+  // order is bookkeeping: rewriting a scene for those changes words and fixes nothing.
+  const fresh = issues.filter((i) => i.scene === sceneId && PROSE_FIXABLE.has(i.kind) && !before.has(issueKey(i)));
   const departures = ex.output.contradictions.filter((c) => !c.field.startsWith('deltas'));
   return uniq([...fresh.map((i) => fixInstruction(p, i)), ...departures.map(contradictionInstruction)]);
 }

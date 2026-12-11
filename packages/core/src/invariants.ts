@@ -53,7 +53,11 @@ export function repairBook(store: GraphStore): Repair[] {
   // One line per character and set of facts, however many scenes it spans.
   const ts = new Date().toISOString();
   const groups = new Map<string, Repair[]>();
-  for (const r of repairs) groups.set(`${r.character}|${r.restored.join(',')}`, [...(groups.get(`${r.character}|${r.restored.join(',')}`) ?? []), r]);
+  // Carrying what a written scene established into the planned snapshots after it is routine
+  // (the plan could not know what the prose would add): done silently. Only a written scene
+  // that lost knowledge is a real repair, worth a line in the log.
+  for (const r of repairs.filter((x) => store.project.scenes.get(x.scene)?.prose))
+    groups.set(`${r.character}|${r.restored.join(',')}`, [...(groups.get(`${r.character}|${r.restored.join(',')}`) ?? []), r]);
   for (const group of groups.values()) {
     const { character, restored } = group[0];
     const name = store.project.characters.get(character)?.bio.name.split(' ')[0] ?? character;

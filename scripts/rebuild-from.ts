@@ -66,8 +66,14 @@ const shape = mechanicalShape(p);
 log(`  ${sceneOrder(p).length} scenes in ${chapters.length} chapters; plan check: ${planCheck.flatMap((c) => c.problems).length} problems left; ${pl.openDecisions().length} questions for the author`);
 
 log('Plan critique');
-const critique = await engine.critique();
-log(`  ${critique.findings.length} findings, ${critique.mechanical.length} mechanical`);
+const firstCritique = await engine.critique();
+log(`  ${firstCritique.findings.length} findings, ${firstCritique.mechanical.length} mechanical`);
+
+log('Revising the cards the critique named');
+const revisions = await pl.reviseFromCritique(firstCritique, { progress });
+log(`  ${revisions.filter((r) => r.changed).length} of ${revisions.length} cards changed`);
+const critique = revisions.some((r) => r.changed) ? await engine.critique() : firstCritique;
+if (critique !== firstCritique) log(`  after revision: ${critique.findings.length} findings, ${critique.mechanical.length} mechanical`);
 
 log('Outline read');
 const outline = await engine.reader({ mode: 'outline', progress });
@@ -96,8 +102,16 @@ const summary = {
   plan_check: planCheck,
   shape,
   open_decisions: pl.openDecisions(),
+  scene_words: Math.round(from.book.target_words / Math.max(1, sceneOrder(p).length)),
+  critique_before: { findings: firstCritique.findings, mechanical: firstCritique.mechanical },
+  plan_revisions: revisions,
   critique: { findings: critique.findings, mechanical: critique.mechanical },
   outline: { mean: outline.mean_engagement, engagement: outline.engagement, boredom: outline.boredom, predictions: outline.predictions.length, confusions: outline.confusions.length },
+  twists: prose && {
+    total: prose.twists.length,
+    telegraphed: prose.twists.filter((t) => t.verdict === 'guessable' || t.verdict === 'guessable-and-unearned').length,
+    unearned: prose.twists.filter((t) => t.verdict === 'unearned' || t.verdict === 'guessable-and-unearned').length,
+  },
   prose: prose && { mean: prose.mean_engagement, engagement: prose.engagement, boredom: prose.boredom, predictions: prose.predictions.length, confusions: prose.confusions.length, unresolved: prose.confusions.filter((c) => !c.resolved_in).length, twists: prose.twists },
 };
 store.writeReport('rebuild-summary.json', JSON.stringify(summary, null, 2));
