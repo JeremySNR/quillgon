@@ -860,7 +860,7 @@ export class NovelServer {
     r('GET', '/api/ripples/:id', ({ engine, params }) => Ripple.load(engine.store, engine.agents, params.id).data);
     const rip = (engine: Engine, id?: string) => {
       const x = id ? Ripple.load(engine.store, engine.agents, id) : Ripple.current(engine.store, engine.agents);
-      if (!x) throw new HttpError(404, 'no ripple in progress');
+      if (!x) throw new HttpError(404, 'There are no knock-on changes in progress');
       return x;
     };
     r('POST', '/api/ripple/propose', ({ engine, body, server }) => server.job('propose', async (progress) => (await rip(engine).propose(body.scene, progress), rip(engine).data)));

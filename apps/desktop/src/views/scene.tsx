@@ -48,6 +48,7 @@ type ProseReview = { title: string; before: string; after: string; summary?: str
 export function SceneEditor({ id }: { id: string }) {
   const { project: p, go, toast, refresh, markSaved, markSaveFailed, fail, focus, setFocus, jobs } = useApp();
   const confirm = useConfirm();
+  const closely = p?.book.writing?.plan_use === 'closely';
   const [localBusy, setBusy] = useState<string | null>(null);
   const [impact, setImpact] = useState<{ result: ImpactResult; change: any } | null>(null);
   const [review, setReview] = useState<ProseReview | null>(null);
@@ -431,7 +432,7 @@ export function SceneEditor({ id }: { id: string }) {
           <Field label="Purpose" hint="Why this scene exists.">
             <textarea className="textarea" rows={2} value={card.purpose} onChange={(e) => set('purpose', e.target.value)} style={{ minHeight: 0, fieldSizing: 'content' } as React.CSSProperties} />
           </Field>
-          <Field label="What happens, step by step">
+          <Field label="What happens, step by step" hint={closely ? undefined : 'A suggested route. The writer works towards the outcome below and may take a different way there; to have it follow these steps, change “How the AI uses your scene plans” in Settings.'}>
             <ListEditor items={card.beats} onChange={(v) => set('beats', v)} placeholder="Add step" />
           </Field>
           <Field label="Outcome">
@@ -622,12 +623,14 @@ export function SceneEditor({ id }: { id: string }) {
                 icon={<PenLine />}
                 title="This scene hasn’t been written yet"
                 actions={
-                  <Button variant="primary" icon={<Wand2 />} onClick={write} disabled={!!busy || !card.beats.length}>
+                  <Button variant="primary" icon={<Wand2 />} onClick={write} disabled={!!busy || !(card.beats.length || card.outcome)}>
                     Write this scene
                   </Button>
                 }
               >
-                {card.beats.length ? `The writer will follow the ${plural(card.beats.length, 'step')} in the scene plan. You will see the draft as it is written. After that the wording is tidied and what changed in the story is noted. Or just start typing.` : 'Add some steps to the scene plan first, or just start typing.'}
+                {card.beats.length || card.outcome
+                  ? `${closely ? `The writer will follow the ${plural(card.beats.length, 'step')} in the scene plan.` : 'The writer will work towards the outcome in the scene plan and find its own way there.'} You will see the draft as it is written. After that the wording is tidied and what changed in the story is noted. Or just start typing.`
+                  : 'Give the scene plan an outcome first, or just start typing.'}
               </Empty>
             ) : null}
             {prose.error && (

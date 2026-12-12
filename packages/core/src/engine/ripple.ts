@@ -235,7 +235,7 @@ export class Ripple {
     const targets = this.round.items.filter((i) => i.kind === 'card' && (i.status === 'pending' || i.status === 'error') && (!scene || i.scene === scene));
     // Each card is judged against the same change and the same graph, so they are reviewed side by side.
     let done = 0;
-    progress('propose', `Reviewing ${targets.length === 1 ? `${targets[0].scene} "${targets[0].title}"` : `${targets.length} scenes`}`);
+    progress('propose', `Reviewing ${targets.length === 1 ? `“${targets[0].title || targets[0].scene}”` : `${targets.length} scenes`}`);
     await mapLimit(targets, MODEL_CONCURRENCY, async (it) => {
       it.error = null;
       const card = this.store.scene(it.scene).card;
@@ -302,7 +302,7 @@ export class Ripple {
     // With no card change (a change of wording), the prose is revised against the card as it is.
     const targets = this.round.items.filter((i) => i.prose.status === 'pending' && i.card && (!scene || i.scene === scene));
     let done = 0;
-    progress('prose', `Revising prose of ${targets.length === 1 ? `${targets[0].scene} "${targets[0].title}"` : `${targets.length} scenes`}`);
+    progress('prose', `Revising the text of ${targets.length === 1 ? `“${targets[0].title || targets[0].scene}”` : `${targets.length} scenes`}`);
     await mapLimit(targets, MODEL_CONCURRENCY, async (it) => {
       const nc = it.card!.after ?? it.card!.before;
       const voices = nc.characters.filter((c) => p.characters.has(c)).map((c) => ({ character: c, name: p.characters.get(c)!.bio.name, voice: p.characters.get(c)!.voice }));
@@ -414,10 +414,10 @@ export class Ripple {
         changed.push({ scene: it.scene, before: it.card.before, after: it.card.after });
       }
       if (it.prose.status === 'accepted' && it.prose.after) {
-        progress('apply', `Writing ${it.scene}`);
+        progress('apply', `Saving “${this.store.project.scenes.get(it.scene)?.card.title || it.scene}”`);
         this.store.saveProse(it.scene, it.prose.after, 'generated');
         if (opts.extract !== false) {
-          progress('extract', `Reading ${it.scene} back into the graph`);
+          progress('extract', `Noting what changed in “${this.store.project.scenes.get(it.scene)?.card.title || it.scene}”`);
           const ex = await runExtraction(this.store, this.agents, it.scene);
           applyExtraction(this.store, ex);
         }

@@ -85,7 +85,7 @@ export async function fixScene(store: GraphStore, agents: AgentSuite, sceneId: s
   const change = ['Fix these problems in the draft. Change only what they need and keep everything else word for word.', ...problems.map((x) => `- ${x}`)].join('\n');
   const out = await agents.reviseProse({ intent: p.intent, change, old_card: s.card, new_card: s.card, old_prose: s.prose.body, voices });
   store.saveProse(sceneId, out.prose, 'generated');
-  progress?.('extract', 'Reading the fix back into the graph');
+  progress?.('extract', 'Noting what the fix changed');
   const ex = await runExtraction(store, agents, sceneId);
   applyExtraction(store, ex);
   store.appendReport(HEALTH_LOG, JSON.stringify({ ts: new Date().toISOString(), kind: 'fix', scene: sceneId, message: `Rewrote ${sceneId} to fix: ${problems.join(' ')}` }));

@@ -407,7 +407,7 @@ export class Pipeline {
     if (!targets.length) return [];
     const change = 'A developmental edit of the whole plan found the problems listed under reasons, and this scene is part of them. Revise this card so that, in this scene, the problem is fixed: change events, not wording. Keep what other scenes rely on (what is revealed, who learns what) unless a reason requires otherwise.';
     let done = 0;
-    progress('revise', `Revising ${targets.length} scene card${targets.length === 1 ? '' : 's'} the critique named`);
+    progress('revise', `Revising ${targets.length} scene plan${targets.length === 1 ? '' : 's'} the review named`);
     const results = await mapLimit(targets, MODEL_CONCURRENCY, async (sid) => {
       const card = this.store.scene(sid).card;
       const why = reasons.get(sid)!;

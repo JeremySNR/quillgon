@@ -219,6 +219,19 @@ function ModelSettings() {
             />
           </Field>
         )}
+        <Field
+          label="How the AI uses your scene plans"
+          hint={(b.writing?.plan_use ?? 'freely') === 'freely' ? 'The AI is told what the scene is for, where it must end and what comes out in it, and finds its own way there. In our tests this gave clearly better scenes.' : 'The AI follows the steps in each scene plan, in order. Choose this if you have worked out the steps yourself and want them kept.'}
+        >
+          <Segmented
+            value={b.writing?.plan_use ?? 'freely'}
+            options={[
+              { value: 'freely', label: 'Finds its own way' },
+              { value: 'closely', label: 'Follows every step' },
+            ]}
+            onChange={(v) => setB({ ...b, writing: { ...b.writing, plan_use: v as 'freely' | 'closely' } })}
+          />
+        </Field>
         {offline && <div className="banner warning" style={{ marginBottom: 0 }}><Cpu /><div className="banner-body"><span className="banner-title">Offline models</span><span>Placeholder output for trying the app. No API calls, no cost.</span></div></div>}
         {!offline && (
         <details className="advanced">
