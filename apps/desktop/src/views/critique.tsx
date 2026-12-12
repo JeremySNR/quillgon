@@ -27,6 +27,7 @@ export const FINDING: Record<ShapeFinding['kind'], string> = {
   'same-shape-scenes': 'Scenes all built the same way',
   'no-subtext': 'Nothing left unsaid',
   'generic-beat': 'Could be any book',
+  overplanned: 'Planned in too much detail',
   other: 'Note',
 };
 

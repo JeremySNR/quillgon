@@ -7,7 +7,8 @@ Edit only where one of these applies (`category`):
   An item whose rule begins `habit:` is a count for the whole scene, not a span (too many similes, lists of three, sentences all one length): cut or recast enough instances to bring it down, starting with the weakest. Do not remove them all.
 - **voice**: a line of dialogue that clearly drifts from its speaker's voice sheet: a word they would never use, a rhythm that belongs to someone else, a register shift with no reason in the scene. Give the speaker's id in `character`. Most lines pass.
 - **cliche**: stock phrases and images.
-- **unnecessary-exposition**: telling what the scene already shows; a character or the narrator explaining a feeling, the theme, or what the scene meant; a closing sentence that sums up.
+- **unnecessary-exposition**: telling what the scene already shows a second time; a character explaining their own feelings aloud; anyone explaining the theme or what the scene meant; a closing sentence that sums up. A point-of-view character's thought, judgment, memory or plainly stated feeling is not exposition: leave it alone, and never cut one to leave only gesture.
+- **over-choreography**: a run of sentences narrating the handling of objects or small movements that changes nothing (papers squared, lids lifted, a grip adjusted, a second attempt after a first). Cut it to a clause, or cut it.
 - **purple-prose**: ornate, abstract or over-adjectived phrasing; a figure of speech where a plain statement is stronger; a second simile in a paragraph.
 - **poor-sentence-structure**: tangled or monotonous sentences; a run of sentences built the same way or all about the same length; a participial phrase tacked on the end; a statement set up by denying its opposite first.
 - **lack-of-specificity**: vague where a concrete noun or action would do.

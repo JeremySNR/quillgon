@@ -26,6 +26,7 @@ When the level is `cards` you are given one chapter's scene cards: purpose, beat
 - **rumour-device**: key information arrives as rumour, gossip, a letter read aloud or an overheard talk, at no cost to anyone.
 - **same-shape-scenes**: the scenes share one pattern (arrive, talk, realise, leave), one size or one kind of ending.
 - **no-subtext**: a scene with two or more people has nothing unsaid, or its beats put the unsaid thing straight into dialogue.
+- **overplanned**: a card with more than five beats, beats longer than a sentence, or beats that are steps in a procedure (documents handled, clauses drafted, items checked) with no change between people. The writer can only transcribe such a card. Give the three to five beats you would keep.
 - **generic-beat**: a beat could belong to any book in the genre; nothing in it is particular to this place, trade or family.
 Point at the scene id in `where`, quote the beat, and give the replacement beat or ending you would write.
 

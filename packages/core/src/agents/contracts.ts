@@ -130,6 +130,9 @@ export type CardsInput = z.infer<typeof CardsInput>;
 export const CardDraft = SceneCard.omit({ status: true, lock: true });
 export type CardDraft = z.infer<typeof CardDraft>;
 
+/** How much a scene card may plan. Past this the writer is transcribing, not writing. */
+export const BEATS = { max: 6, words: 180 };
+
 export const CardsOutput = z.object({
   alternatives: z
     .array(
@@ -137,7 +140,12 @@ export const CardsOutput = z.object({
         label: z.string(),
         kind: z.enum(['obvious', 'unexpected']),
         rationale: z.string(),
-        cards: z.array(CardDraft).min(1),
+        // A card is a brief, not a draft: a long list of beats leaves the writer nothing to do but transcribe.
+        cards: z
+          .array(CardDraft)
+          .min(1)
+          .refine((cards) => cards.every((c) => c.beats.length <= BEATS.max), { message: `A scene card has at most ${BEATS.max} beats (aim for 3 to 5). Merge steps of one procedure into a single beat, or drop them.` })
+          .refine((cards) => cards.every((c) => c.beats.join(' ').split(/\s+/).length <= BEATS.words), { message: `A scene card's beats come to at most ${BEATS.words} words in all (aim for about 100): one sentence a beat. Move figures, clauses and names into new_facts.` }),
         new_facts: z.array(z.object({ id: Id, statement: z.string() })).default([]),
         new_locations: z.array(z.object({ id: Id, name: z.string(), description: z.string().default('') })).default([]),
         /** Setups this chapter plants; reference them from cards' sets_up / pays_off. */
@@ -274,6 +282,7 @@ export const EditCategory = z.enum([
   'lack-of-specificity',
   'awkward-word-choice',
   'tense-inconsistency',
+  'over-choreography',
   'style-rule',
   'voice',
 ]);
@@ -414,6 +423,7 @@ export const ShapeFinding = z.object({
     'same-shape-scenes',
     'no-subtext',
     'generic-beat',
+    'overplanned',
     'other',
   ]),
   where: z.string(),
