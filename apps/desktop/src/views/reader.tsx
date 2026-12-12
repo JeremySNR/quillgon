@@ -145,6 +145,46 @@ export function ReaderReport() {
               </div>
             </div>
 
+            {report.verdict && (
+              <div className="card">
+                <div className="card-head">
+                  <h3>The book as a whole</h3>
+                  <Badge kind={report.verdict.grade >= 7 ? 'success' : report.verdict.grade >= 5 ? 'accent' : 'warning'}>{report.verdict.grade} out of 10</Badge>
+                  <span className="faint" style={{ fontSize: 'var(--fs-label)' }}>A strict grade: 5 is a competent manuscript, 7 is good enough to publish, 9 is a book people press on their friends.</span>
+                </div>
+                <div className="stack">
+                  <p style={{ lineHeight: 1.55 }}>
+                    <span className="faint">Strongest: </span>
+                    {report.verdict.strongest}
+                  </p>
+                  <p style={{ lineHeight: 1.55 }}>
+                    <span className="faint">Weakest: </span>
+                    {report.verdict.weakest}
+                  </p>
+                  {report.verdict.sag && report.verdict.sag.toLowerCase() !== 'none' && (
+                    <p style={{ lineHeight: 1.55 }}>
+                      <span className="faint">Where it sags: </span>
+                      {report.verdict.sag}
+                    </p>
+                  )}
+                  <p style={{ lineHeight: 1.55 }}>
+                    <span className="faint">The ending: </span>
+                    {report.verdict.ending}
+                  </p>
+                  {report.verdict.repetition.length > 0 && (
+                    <div>
+                      <span className="faint">Repeats itself:</span>
+                      <ul style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
+                        {report.verdict.repetition.map((x, i) => (
+                          <li key={i}>{x}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="card">
               <div className="card-head">
                 <h3>Interest by scene</h3>
@@ -177,6 +217,18 @@ export function ReaderReport() {
                     <span className="faint">Expects: </span>
                     {selEntry.expects}
                   </p>
+                  {selEntry.dipped && (
+                    <p style={{ lineHeight: 1.55, marginTop: 6 }}>
+                      <span className="faint">Attention drifted: </span>
+                      {selEntry.dipped}
+                    </p>
+                  )}
+                  {selEntry.would_cut && (
+                    <p style={{ lineHeight: 1.55, marginTop: 6 }}>
+                      <span className="faint">Would have skipped: </span>
+                      {selEntry.would_cut}
+                    </p>
+                  )}
                   {selEntry.predictions.length > 0 && (
                     <p style={{ lineHeight: 1.55, marginTop: 6 }}>
                       <span className="faint">Predicts: </span>

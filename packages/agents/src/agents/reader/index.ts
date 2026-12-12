@@ -1,4 +1,4 @@
-import { ReaderInput, ReaderOutput } from '@quillgon/core';
+import { BookVerdict, BookVerdictInput, ReaderInput, ReaderOutput } from '@quillgon/core';
 import { defineAgent } from '../define.js';
 
 export const reader = defineAgent({
@@ -33,4 +33,19 @@ export const reader = defineAgent({
       .filter(Boolean)
       .join('\n\n');
   },
+});
+
+/** The same reader, having finished the book, on what only shows across the whole of it. */
+export const readerVerdict = defineAgent({
+  name: 'reader',
+  task: 'verdict',
+  input: BookVerdictInput,
+  output: BookVerdict,
+  maxTokens: 6000,
+  render: (i) =>
+    [
+      `## The whole book
+You have now finished “${i.title}” (${i.words.toLocaleString('en')} words). The complete text follows. Give your verdict on the whole book, as your instructions describe.`,
+      i.manuscript,
+    ].join('\n\n'),
 });

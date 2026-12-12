@@ -110,6 +110,7 @@ export class ModelSuite implements AgentSuite {
   reviseCard: AgentSuite['reviseCard'] = (i) => this.run(A.reviseCard, i, i.card.id);
   reviseProse: AgentSuite['reviseProse'] = (i) => this.run(A.reviseProse, i, i.new_card.id);
   read: AgentSuite['read'] = (i) => this.run(A.reader, i, i.scene);
+  verdict: NonNullable<AgentSuite['verdict']> = (i) => this.run(A.readerVerdict, i);
   continuity: AgentSuite['continuity'] = (i) => this.run(A.continuity, i, i.b.id);
   judge: AgentSuite['judge'] = (i) => this.run(A.judge, i);
   critique: AgentSuite['critique'] = (i) => this.run(A.critic, i);

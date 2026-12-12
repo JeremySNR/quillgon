@@ -350,6 +350,10 @@ export const ReaderLogEntry = z.object({
   predictions: z.array(z.string()).default([]),
   /** When asked: looking back, did this scene's reveal feel fair (1-5)? */
   fairness: z.number().int().min(1).max(5).nullable().default(null),
+  /** Where attention drifted in this scene, and why. Empty if it never did. */
+  dipped: z.string().optional(),
+  /** What the reader would have skipped. Empty if nothing. */
+  would_cut: z.string().optional(),
 });
 export type ReaderLogEntry = z.infer<typeof ReaderLogEntry>;
 
@@ -373,6 +377,24 @@ export type ReaderInput = z.infer<typeof ReaderInput>;
 
 export const ReaderOutput = ReaderLogEntry.omit({ scene: true });
 export type ReaderOutput = z.infer<typeof ReaderOutput>;
+
+/** The whole manuscript, read once for what no single scene shows. */
+export const BookVerdictInput = z.object({ title: z.string(), manuscript: z.string(), words: z.number().int() });
+export type BookVerdictInput = z.infer<typeof BookVerdictInput>;
+
+export const BookVerdict = z.object({
+  /** Moves, images, phrases or scene shapes the book repeats to its cost; each says what and roughly where. */
+  repetition: z.array(z.string()).default([]),
+  /** The stretch where the book sags, and why; empty if none. */
+  sag: z.string().default(''),
+  /** Whether the ending pays off the opening and the central question. */
+  ending: z.string(),
+  strongest: z.string(),
+  weakest: z.string(),
+  /** 1 to 10: 5 is a competent unpublished manuscript, 7 publishable, 9 a book people press on friends. */
+  grade: z.number().int().min(1).max(10),
+});
+export type BookVerdict = z.infer<typeof BookVerdict>;
 
 // ------------------------------------------------------------------ continuity (model-assisted)
 
@@ -887,6 +909,8 @@ export interface AgentSuite {
   reviseCard(input: ReviseCardInput): Promise<ReviseCardOutput>;
   reviseProse(input: ReviseProseInput): Promise<ProseOutput>;
   read(input: ReaderInput): Promise<ReaderOutput>;
+  /** The whole book read in one go: repetition, sag, the ending, and a grade. Optional: a suite without it gives no verdict. */
+  verdict?(input: BookVerdictInput): Promise<BookVerdict>;
   continuity(input: ContinuityInput): Promise<ContinuityOutput>;
   judge(input: JudgeInput): Promise<JudgeOutput>;
   critique(input: CritiqueInput): Promise<CritiqueOutput>;

@@ -1,4 +1,4 @@
-import type { AgentSuite, ReaderLogEntry } from '../agents/contracts.js';
+import type { AgentSuite, BookVerdict, ReaderLogEntry } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
 import { sceneOrder, scenePlaces } from '../project.js';
 import { cosine, LocalEmbedder } from '../embed.js';
@@ -43,6 +43,8 @@ export interface ReaderReport {
   confusions: { id: string; scene: string; text: string; resolved_in: string | null }[];
   predictions: PredictionHit[];
   boredom: { from: string; to: string; scenes: string[] }[];
+  /** The whole book read in one go, after the scene-by-scene read. Absent for plan reads and part reads. */
+  verdict?: BookVerdict | null;
 }
 
 const STOP = new Set(['the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'it', 'is', 'was', 'he', 'she', 'they', 'his', 'her', 'their', 'that', 'this', 'will', 'be', 'been', 'has', 'had', 'with', 'for', 'by', 'not', 'i', 'think']);
@@ -171,6 +173,22 @@ export async function runReader(
     });
 
   const id = timestamp();
+  // What no single scene shows: repetition, a sagging middle, an ending that does not pay off.
+  // Only for a whole written book of a size one read can hold; a failure here loses the verdict, not the report.
+  let verdict: BookVerdict | null = null;
+  if (mode === 'prose' && !opts.act && order.length >= 3 && agents.verdict) {
+    const manuscript = order.map((sid) => p.scenes.get(sid)!.prose!.body.trim()).join('\n\n* * *\n\n');
+    const words = manuscript.split(/\s+/).length;
+    if (words <= 150_000) {
+      opts.progress?.('verdict', 'Thinking about the book as a whole', { done: order.length, total: order.length });
+      try {
+        verdict = await agents.verdict({ title: p.book.title, manuscript, words });
+      } catch {
+        verdict = null;
+      }
+    }
+  }
+
   const report: ReaderReport = {
     id,
     ran_at: new Date().toISOString(),
@@ -184,6 +202,7 @@ export async function runReader(
     confusions,
     predictions,
     boredom,
+    verdict,
   };
   store.writeReport(`reader-${id}.json`, JSON.stringify(report, null, 2));
   store.writeReport(`reader-${id}.md`, readerMarkdown(report));
@@ -197,6 +216,9 @@ export function readerMarkdown(r: ReaderReport): string {
     '',
     `Mean engagement: ${r.mean_engagement} / 5`,
     '',
+    ...(r.verdict
+      ? ['## The book as a whole', `Grade: ${r.verdict.grade} / 10 (5 is a competent unpublished manuscript, 7 is publishable)`, '', `Strongest: ${r.verdict.strongest}`, '', `Weakest: ${r.verdict.weakest}`, '', `Where it sags: ${r.verdict.sag || 'nowhere'}`, '', `The ending: ${r.verdict.ending}`, '', 'Repeats itself:', ...(r.verdict.repetition.length ? r.verdict.repetition.map((x) => `- ${x}`) : ['- Nothing to its cost.']), '']
+      : []),
     '## Engagement by scene',
     ...r.engagement.map((e) => `- ${e.scene} ${'●'.repeat(e.engagement)}${'○'.repeat(5 - e.engagement)} ${e.title}`),
     '',
@@ -213,7 +235,7 @@ export function readerMarkdown(r: ReaderReport): string {
     ...(r.boredom.length ? r.boredom.map((b) => `- ${b.from} → ${b.to}`) : ['None.']),
     '',
     '## Reading log',
-    ...r.log.map((e, i) => `### ${i + 1}. ${e.scene}\n- Believes: ${e.believes}\n- Expects: ${e.expects}\n- Engagement: ${e.engagement}/5${e.predictions.length ? `\n- Predicts: ${e.predictions.join(' | ')}` : ''}`),
+    ...r.log.map((e, i) => `### ${i + 1}. ${e.scene}\n- Believes: ${e.believes}\n- Expects: ${e.expects}\n- Engagement: ${e.engagement}/5${e.dipped ? `\n- Attention dipped: ${e.dipped}` : ''}${e.would_cut ? `\n- Would skip: ${e.would_cut}` : ''}${e.predictions.length ? `\n- Predicts: ${e.predictions.join(' | ')}` : ''}`),
   ].join('\n') + '\n';
 }
 

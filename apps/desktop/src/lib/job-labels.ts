@@ -47,6 +47,7 @@ const STAGES: Record<string, string> = {
   prose: 'Rewriting the affected text',
   apply: 'Making the changes',
   read: 'Reading as a test reader',
+  verdict: 'Thinking about the book as a whole',
   continuity: 'Checking continuity',
   cards: 'Planning the scenes',
   revise: 'Revising the scene plans',

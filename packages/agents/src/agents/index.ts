@@ -4,7 +4,7 @@ export { writer, parseWriterText, proseStream, QUESTIONS_MARKER } from './writer
 export { reviseCard, reviseProse } from './reviser/index.js';
 export { extractor } from './extractor/index.js';
 export { humaniser } from './humaniser/index.js';
-export { reader } from './reader/index.js';
+export { reader, readerVerdict } from './reader/index.js';
 export { continuity } from './continuity/index.js';
 export { museDiverge, museExpand, museTalk } from './muse/index.js';
 export { critic, sampler } from './critic/index.js';
