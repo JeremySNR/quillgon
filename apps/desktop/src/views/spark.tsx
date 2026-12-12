@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { StepError } from '../components/step-error';
 import { ArrowRight, Check, Eraser, Lightbulb, MessageCircle, MessagesSquare, Plus, RefreshCw, SendHorizontal, Sparkles, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, Users, X } from 'lucide-react';
 import { post } from '../lib/api';
 import { useApp } from '../lib/app';
@@ -166,7 +167,9 @@ export function IdeaStep({ job }: { job: any }) {
           </div>
         </div>
 
-        {busy === 'diverge' && <Working job={job} fallback="Asking four different minds" />}
+        {busy === 'diverge' && <Working job={job} fallback="Coming up with ideas" />}
+        <StepError path="/idea/diverge" hidden={busy === 'diverge'} retry={diverge} />
+        <StepError path="/idea/expand" hidden={!!busy} />
 
         {board.cliches.length > 0 && (
           <div className="banner cliche-banner">

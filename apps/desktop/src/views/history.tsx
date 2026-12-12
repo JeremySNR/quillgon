@@ -99,7 +99,7 @@ export function HistoryView({ id }: { id?: string }) {
             </Empty>
           )
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 20, alignItems: 'start' }}>
+          <div className="history-split">
             <div className="card tight" style={{ maxHeight: 'calc(100vh - 220px)', overflowY: 'auto' }}>
               {log.map((c) => (
                 <div key={c.hash} className={cx('timeline-commit', c.message.startsWith('Ripple') && 'ripple')} style={sel === c.hash ? { background: 'var(--accent-subtle)' } : undefined} onClick={() => setSel(c.hash)} role="button" tabIndex={0}>
@@ -112,7 +112,7 @@ export function HistoryView({ id }: { id?: string }) {
                 </div>
               ))}
             </div>
-            <div className="card">
+            <div className="card" style={{ minWidth: 0 }}>
               {patch && sel ? (
                 <>
                   <div className="card-head">

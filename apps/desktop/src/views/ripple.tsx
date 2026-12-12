@@ -258,7 +258,7 @@ export function RippleReview() {
           </Button>
           {blockers.length > 0 && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{plural(blockers.length, 'decision')} left before this round can be applied.</span>}
         </div>
-        {busy && <Working job={running ?? job} fallback={busy} />}
+        {busy && <Working job={running} fallback={busy} />}
         {data.state === 'capped' && (
           <div className="banner warning">
             <AlertTriangle />

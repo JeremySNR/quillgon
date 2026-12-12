@@ -8,6 +8,8 @@ vi.mock('./api', () => ({
     throw new Error('job exploded');
   }),
   subscribe: vi.fn(() => () => undefined),
+  JobStoppedError: class JobStoppedError extends Error {},
+  stopJob: vi.fn(async () => ({ ok: true })),
 }));
 
 const { AppProvider, useApp } = await import('./app');
@@ -84,7 +86,7 @@ describe('AppProvider', () => {
     const reason = new Error('socket hang up');
     const event = Object.assign(new Event('unhandledrejection', { cancelable: true }), { reason, promise: Promise.resolve() });
     act(() => void window.dispatchEvent(event));
-    expect(screen.getByText(/Something went wrong: socket hang up/)).toBeTruthy();
+    expect(screen.getByText(/Something went wrong: Quillgon couldn’t reach the AI service/)).toBeTruthy();
   });
 
   it('does not toast a job failure twice', async () => {
@@ -93,7 +95,7 @@ describe('AppProvider', () => {
     await act(async () => {
       await app.job('/x', {}, 'Reader run').catch((e) => (caught = e));
     });
-    expect(screen.getAllByText(/Reader run failed: job exploded/)).toHaveLength(1);
+    expect(screen.getAllByText(/Reader run didn’t finish: job exploded/)).toHaveLength(1);
     const event = Object.assign(new Event('unhandledrejection', { cancelable: true }), { reason: caught, promise: Promise.resolve() });
     act(() => void window.dispatchEvent(event));
     expect(event.defaultPrevented).toBe(true);

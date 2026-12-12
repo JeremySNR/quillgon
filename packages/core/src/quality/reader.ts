@@ -83,7 +83,7 @@ export function predictionMatch(prediction: string, statement: string, names: st
 export async function runReader(
   store: GraphStore,
   agents: AgentSuite,
-  opts: { act?: string; mode?: 'prose' | 'outline'; progress?: (stage: string, detail?: string) => void; threshold?: number } = {},
+  opts: { act?: string; mode?: 'prose' | 'outline'; progress?: (stage: string, detail?: string, at?: { scene?: string; done?: number; total?: number; safe?: boolean }) => void; threshold?: number } = {},
 ): Promise<ReaderReport> {
   const p = store.project;
   const mode = opts.mode ?? 'prose';
@@ -98,7 +98,7 @@ export async function runReader(
   };
   for (let i = 0; i < order.length; i++) {
     const sid = order[i];
-    opts.progress?.('read', `Reading ${mode === 'outline' ? 'the outline of ' : ''}scene ${i + 1} of ${order.length}`);
+    opts.progress?.('read', `Reading ${mode === 'outline' ? 'the plan for ' : ''}scene ${i + 1} of ${order.length}`, { scene: sid, done: i, total: order.length, safe: true });
     const text = mode === 'outline' ? synopsis(p, sid) : p.scenes.get(sid)!.prose!.body;
     const reveals = i > 0 ? revealsIn(sid) : [];
     const { recent, earlier } = readerWindow(log);

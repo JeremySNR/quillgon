@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, CircleHelp, Eye, Moon, Telescope, Target, Scale, ScrollText } from 'lucide-react';
 import { get } from '../lib/api';
 import { useApp } from '../lib/app';
+import { StepError } from '../components/step-error';
 import { useResumable } from '../lib/jobs';
 import type { ReaderReport as Report } from '../lib/types';
 import { ago, plural } from '../lib/util';
@@ -85,7 +86,8 @@ export function ReaderReport() {
             </Button>
           </div>
         </div>
-        {working && <div style={{ marginBottom: 20 }}><Working job={running ?? job} fallback="Reading" /></div>}
+        {working && <div style={{ marginBottom: 20 }}><Working job={running} fallback="Reading" /></div>}
+        <StepError path="/quality/reader" hidden={working} retry={runReader} />
         {!report ? (
           <div className="stack lg">
             <Empty icon={<Activity />} title={written ? 'No reader runs yet' : 'Read the outline first'}>

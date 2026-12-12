@@ -24,7 +24,18 @@ export interface StylePassReport {
   guidedAfter: number;
 }
 
-export type Progress = (stage: string, detail?: string) => void;
+/**
+ * Where a long job is: which scene it is on, how far through a run of items, and whether this
+ * is a point where stopping loses nothing (between scenes, between chapters).
+ */
+export interface ProgressAt {
+  scene?: string;
+  done?: number;
+  total?: number;
+  safe?: boolean;
+}
+
+export type Progress = (stage: string, detail?: string, at?: ProgressAt) => void;
 
 /** Apply span edits whose `find` text occurs exactly once; skip the rest. */
 export function applySpanEdits(text: string, edits: SpanEdit[]): { text: string; applied: SpanEdit[] } {

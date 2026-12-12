@@ -3,6 +3,10 @@
  * length, and no author in the loop: the A/B test for changes to the build.
  *
  *   tsx scripts/rebuild-from.ts <source-book> <new-book-dir> [--kind wildcard] [--no-prose] [--offline]
+ *   tsx scripts/rebuild-from.ts <concept.md> <new-book-dir> [--title T] [--words 40000] ...
+ *
+ * A concept is an intent.md (front matter plus kept ideas, as the interview writes it): a
+ * new book from scratch with the default models and style, for testing on a fresh premise.
  *
  * --offline uses placeholder models: a free check that the script runs.
  *
@@ -18,7 +22,9 @@ import { createSuite } from '@quillgon/agents';
 import { loadSavedKeys } from '@quillgon/server/keys';
 
 loadSavedKeys();
-const [source, target] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+// Positional arguments: everything that is not a flag or a flag's value.
+const VALUED = new Set(['--kind', '--title', '--words']);
+const [source, target] = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && !VALUED.has(all[i - 1]));
 const flag = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
   return i < 0 ? undefined : (process.argv[i + 1] ?? '');
@@ -30,19 +36,26 @@ const started = Date.now();
 const log = (msg: string) => console.log(`[${new Date().toISOString().slice(11, 19)} +${Math.round((Date.now() - started) / 60000)}m] ${msg}`);
 const progress = (stage: string, detail?: string) => log(`  · ${detail ?? stage}`);
 
-const src = GraphStore.open(source, { noIndex: true });
-const from = src.project;
 const offline = process.argv.includes('--offline');
-const store = await initProject(target, { title: `${from.book.title} (rebuild)`, target_words: from.book.target_words, offline });
-// Same models, style and settings as the source book.
-for (const f of fs.readdirSync(path.join(source, 'style'))) fs.copyFileSync(path.join(source, 'style', f), path.join(target, 'style', f));
-store.saveBook({ ...store.book, ...(offline ? {} : { models: from.book.models }), agents: from.book.agents, efforts: from.book.efforts, writing: from.book.writing, pov_mode: from.book.pov_mode, tense: from.book.tense });
+const concept = fs.statSync(source).isFile();
+const src = concept ? null : GraphStore.open(source, { noIndex: true });
+const from = src?.project;
+const title = from ? `${from.book.title} (rebuild)` : (flag('title') ?? path.basename(source, '.md'));
+const store = await initProject(target, { title, target_words: from?.book.target_words ?? Number(flag('words') ?? 40000), offline });
+if (from) {
+  // Same models, style and settings as the source book.
+  for (const f of fs.readdirSync(path.join(source, 'style'))) fs.copyFileSync(path.join(source, 'style', f), path.join(target, 'style', f));
+  store.saveBook({ ...store.book, ...(offline ? {} : { models: from.book.models }), agents: from.book.agents, efforts: from.book.efforts, writing: from.book.writing, pov_mode: from.book.pov_mode, tense: from.book.tense });
+} else {
+  fs.copyFileSync(source, path.join(target, 'intent.md'));
+}
 store.reload();
+if (!from && !store.project.intent.premise) throw new Error(`${source} did not load as an intent (no premise): ${JSON.stringify(store.issues.filter((i) => i.file === 'intent.md'))}`);
 const engine = new Engine(store, createSuite(store));
 const pl = engine.pipeline;
 
-log(`Rebuilding "${from.book.title}" into ${target}`);
-await pl.approveIntent({ ...from.intent });
+log(`${from ? 'Rebuilding' : 'Building'} "${title}" into ${target}`);
+await pl.approveIntent({ ...(from ?? store.project).intent });
 
 log('Plot points');
 const pp = await pl.proposePlotPoints();
@@ -102,7 +115,7 @@ const summary = {
   plan_check: planCheck,
   shape,
   open_decisions: pl.openDecisions(),
-  scene_words: Math.round(from.book.target_words / Math.max(1, sceneOrder(p).length)),
+  scene_words: Math.round(store.book.target_words / Math.max(1, sceneOrder(p).length)),
   critique_before: { findings: firstCritique.findings, mechanical: firstCritique.mechanical },
   plan_revisions: revisions,
   critique: { findings: critique.findings, mechanical: critique.mechanical },
@@ -117,4 +130,4 @@ const summary = {
 store.writeReport('rebuild-summary.json', JSON.stringify(summary, null, 2));
 log(`Done: $${summary.cost_usd} in ${summary.minutes} minutes. Summary in ${path.join(target, 'reports', 'rebuild-summary.json')}`);
 store.close();
-src.close();
+src?.close();

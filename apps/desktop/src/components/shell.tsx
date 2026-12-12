@@ -43,7 +43,8 @@ import { useApp, type View } from '../lib/app';
 import { get, post } from '../lib/api';
 import { useResumable } from '../lib/jobs';
 import { ago, cx, isMac, keys, loadPref, mod, plural, savePref } from '../lib/util';
-import { Button, Drawer, Kbd, SyncBadge, stageName } from './ui';
+import { Button, Drawer, Kbd, StopButton, SyncBadge, stageName } from './ui';
+import { elapsedText, jobHome } from '../lib/job-labels';
 import { usePrompt } from './confirm';
 import { menuKeyDown, useEscape } from '../lib/layers';
 
@@ -173,6 +174,47 @@ const TITLES: Record<View, string> = {
   revision: 'Revision',
 };
 
+/**
+ * What Quillgon is doing right now, wherever you are in the app: one chip in the top bar that
+ * names the work, counts through it, and takes you to the page where the result will appear.
+ */
+export function WorkChip() {
+  const { jobs, go, route } = useApp();
+  const [, tick] = useState(0);
+  const running = jobs.length > 0;
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => tick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, [running]);
+  if (!running) return null;
+  // The one actually working, not the ones waiting behind it.
+  const job = jobs.find((j) => j.stage !== 'queued') ?? jobs[0];
+  const waiting = jobs.length - 1;
+  const home = jobHome(job);
+  const here = home && route.view === home.view && (home.id === undefined || route.id === home.id);
+  const counted = job.total && job.total > 1 ? `${Math.min((job.done ?? 0) + 1, job.total)} of ${job.total}` : '';
+  const ms = job.started ? Date.now() - job.started : 0;
+  return (
+    <div className="activity" role="status" aria-live="off">
+      <button
+        type="button"
+        className="activity-main"
+        disabled={!home || !!here}
+        title={[job.detail, home && !here ? 'Click to go to this work' : ''].filter(Boolean).join(' · ') || undefined}
+        onClick={() => home && go(home.view as View, home.id)}
+      >
+        <span className="spinner" />
+        <span className="activity-name">{stageName(job.stage, job.name)}</span>
+        {counted && <span className="activity-count">{counted}</span>}
+        {ms >= 5000 && <span className="faint">{elapsedText(ms)}</span>}
+        {waiting > 0 && <span className="faint">+{waiting} waiting</span>}
+      </button>
+      {job.stoppable && <StopButton job={job} compact />}
+    </div>
+  );
+}
+
 export function TopBar() {
   const { project, route, go, setPalette, toast, refresh, fail } = useApp();
   const prompt = usePrompt();
@@ -253,7 +295,7 @@ export function TopBar() {
           </>
         )}
       </div>
-      <div className="spacer" /><ThemeToggle />
+      <div className="spacer" /><WorkChip /><ThemeToggle />
       {project.mode === 'offline' && (
         <span className="badge warning" title="book.yaml uses the offline provider: placeholder output, no API calls. Change models in Settings.">
           <CloudOff /> Offline models
@@ -592,7 +634,7 @@ export function Toasts() {
       {toasts.map((t) => (
         <div key={t.id} className={cx('toast', t.kind)}>
           {icon[t.kind]}
-          <div className="msg">
+          <div className="msg" title={t.technical}>
             {t.message}
             {t.detail && <small>{t.detail}</small>}
           </div>

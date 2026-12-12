@@ -99,6 +99,16 @@ export function subscribe(fn: Listener): () => void {
   return () => listeners.delete(fn);
 }
 
+/** A job the author stopped: not a failure, and what it had finished is kept. */
+export class JobStoppedError extends Error {
+  constructor() {
+    super('Stopped');
+  }
+}
+
+/** Ask a running job to stop at its next safe point. */
+export const stopJob = (id: string) => post<{ ok: boolean }>(`/jobs/${id}/stop`);
+
 /** Start a background job and resolve with its result. Progress arrives via onProgress. */
 export async function runJob<T = any>(path: string, body: unknown = {}, onProgress?: (j: Job) => void): Promise<T> {
   const { job } = await post<{ job: string }>(path, body);
@@ -109,7 +119,8 @@ export async function runJob<T = any>(path: string, body: unknown = {}, onProgre
       // This page has the result: a page that comes back later need not collect it.
       if (j.state !== 'running') void post(`/jobs/${job}/seen`).catch(() => undefined);
       if (j.state === 'done') (done = true), off(), clearInterval(poll), resolve(j.result as T);
-      else if (j.state === 'error') (done = true), off(), clearInterval(poll), reject(new ApiError(400, j.error ?? 'failed'));
+      else if (j.state === 'stopped') (done = true), off(), clearInterval(poll), reject(new JobStoppedError());
+      else if (j.state === 'error' || j.state === 'gone') (done = true), off(), clearInterval(poll), reject(new ApiError(400, j.error ?? 'It stopped unexpectedly. Try again.'));
       else onProgress?.(j);
     };
     const off = subscribe((type, data) => {

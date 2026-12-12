@@ -131,7 +131,7 @@ export async function runContinuity(store: GraphStore, agents: AgentSuite | null
       const key = `${a.id}>${b.id}`;
       const h = proseHash(a.prose.body + b.prose.body);
       if (pairs[key] === h) return { issues: prior.model.filter((m) => m.scene === a.id || m.scene === b.id) };
-      opts.progress?.('continuity', `Checking ${a.id} → ${b.id}`);
+      opts.progress?.('continuity', `Checking “${a.card.title || a.id}” against “${b.card.title || b.id}”`);
       const states = b.card.characters.map((c) => ({ character: c, name: p.characters.get(c)?.bio.name ?? c, after_a: stateAt(p, c, a.id, order)?.snapshot ?? null }));
       const out = await agents.continuity({ a: { id: a.id, card: a.card, prose: a.prose.body }, b: { id: b.id, card: b.card, prose: b.prose.body }, states });
       return { issues: out.contradictions.map((c) => ({ kind: 'model' as const, scene: c.scene, severity: c.severity, message: c.description })), key, hash: h };

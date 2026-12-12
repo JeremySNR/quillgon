@@ -841,3 +841,60 @@ del, .del { background: var(--danger-bg); color: inherit; opacity: .8; text-deco
   .review { grid-template-columns: 260px 1fr; }
   .review .origin { display: none; }
 }
+
+/* ------------------------------------------------------------------ work in progress */
+
+.working .working-text { flex: 1; min-width: 0; }
+.working .detail { overflow-wrap: anywhere; }
+.working-bar { height: 4px; border-radius: 2px; background: var(--accent-subtle); margin-top: var(--s-2); overflow: hidden; max-width: 420px; }
+.working-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+.working .btn { flex: none; }
+.working .btn svg, .activity .btn svg { width: 11px; height: 11px; fill: currentColor; }
+
+.activity { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 4px 2px 2px; border: 1px solid var(--accent-subtle); border-radius: 999px; background: var(--accent-subtle); }
+.activity-main { display: flex; align-items: center; gap: 8px; min-width: 0; height: 26px; padding: 0 8px; border: 0; background: none; color: var(--text); font: inherit; font-size: 11px; border-radius: 999px; cursor: pointer; }
+.activity-main:disabled { cursor: default; }
+.activity-main:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.activity-main .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
+.activity-name { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.activity-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.activity .faint { white-space: nowrap; }
+.activity .btn.sm { --h: 24px; border-radius: 999px; }
+@media (max-width: 1180px) { .activity-name { max-width: 130px; } }
+
+/* Scene plans, chapter by chapter: a list of chapters beside the chapter being planned. */
+.cards-step { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .cards-step { grid-template-columns: minmax(0, 1fr); } .cards-step > .card.tight { position: static !important; } }
+.secondary-text.wrap { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }
+.alt > .badge { justify-self: start; align-self: flex-start; width: fit-content; }
+
+.job-error { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-m); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); }
+.job-error > svg { width: 16px; height: 16px; flex: none; color: var(--danger); margin-top: 2px; }
+.job-error-text { flex: 1; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.job-error-text strong { display: block; font-weight: 600; }
+.job-error .btn { flex: none; }
+.toast .msg { min-width: 0; overflow-wrap: anywhere; }
+
+.plain-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; line-height: 1.5; }
+
+/* ------------------------------------------------------------------ fit at every window size */
+
+/* The sidebar's menu scrolls on its own, so the last items are never hidden behind the footer. */
+.sidebar .brand, .sidebar .book-switch, .sidebar-search, .sidebar-foot { flex: none; }
+.nav { min-height: 0; }
+
+/* Build steps: names shorten with an ellipsis; when there is no room for all six, the row scrolls. */
+.stepper { overflow-x: auto; scrollbar-width: none; }
+.stepper::-webkit-scrollbar { display: none; }
+.step .step-name { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) {
+  .step { gap: 8px; padding: 10px 8px; }
+  .step .step-desc { display: none; }
+}
+
+.history-split { display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .history-split { grid-template-columns: minmax(0, 1fr); } }
+.patch { max-width: 100%; overflow-wrap: anywhere; }
+
+.dial { grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); }
+.dial > * { min-width: 0; }

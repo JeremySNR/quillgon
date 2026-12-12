@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Gauge, ScanSearch, ShieldCheck, ThumbsUp } from 'lucide-react';
 import { get } from '../lib/api';
 import { useApp } from '../lib/app';
+import { StepError } from '../components/step-error';
 import { useResumable } from '../lib/jobs';
 import type { Critique, Predictability, ShapeFinding } from '../lib/types';
 import { ago, cx } from '../lib/util';
@@ -85,7 +86,8 @@ export function PlanCritique() {
           {c ? 'Check again' : 'Check the plan'}
         </Button>
       </div>
-      {working && <Working job={running ?? jobs[jobs.length - 1]} fallback="Reading the plan" />}
+      {working && <Working job={running} fallback="Reading the plan" />}
+      <StepError path="/critique" hidden={working} retry={go} />
       {c && !working && (
         <>
           <FindingList findings={findings} />

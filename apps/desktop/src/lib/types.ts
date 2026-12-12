@@ -220,9 +220,17 @@ export interface HealthEvent {
 export interface Job {
   id: string;
   name: string;
-  state: 'running' | 'done' | 'error' | 'gone';
+  /** `stopped`: you asked it to stop and it did, keeping what was finished. */
+  state: 'running' | 'done' | 'error' | 'stopped' | 'gone';
   stage: string;
   detail: string;
+  /** The scene being worked on right now, and how far through a run of items the job is. */
+  scene?: string;
+  done?: number;
+  total?: number;
+  /** It can be stopped between items; and whether that has been asked. */
+  stoppable?: boolean;
+  stopping?: boolean;
   /** When the server started it (ms since the epoch). */
   started?: number;
   /** The API path that started it ("/pipeline/propose-cards") and the request's short fields. */

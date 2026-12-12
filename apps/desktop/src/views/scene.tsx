@@ -34,7 +34,7 @@ import { useProseAutosave } from '../hooks/use-prose-autosave';
 import { useSceneDetail } from '../hooks/use-scene-detail';
 import { useStyleCheck } from '../hooks/use-style-check';
 import type { ExtractionResult, Fact, ImpactResult, Job, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
-import { factLabel, firstName, keys, loadPref, plural, savePref } from '../lib/util';
+import { factLabel, firstName, keys, loadPref, plural, savePref, isMac } from '../lib/util';
 import { Avatar, Badge, Button, Chip, Dialog, Empty, Field, ListEditor, StatusBadge, SyncBadge, TagSelect, Working } from '../components/ui';
 import { ProseEditor, bannedRegexes, type EditorApi, type StyleMark } from '../components/prose-editor';
 import { MicButton, useDictation, useHoldToTalk, type DictationTarget } from '../components/dictate';
@@ -156,10 +156,25 @@ export function SceneEditor({ id }: { id: string }) {
     reloadScene();
   });
   const accepting = useResumable(`/scenes/${id}/accept-prose`, undefined, reloadScene);
-  const running = writing ?? revising ?? styling ?? reading ?? accepting;
+  // A whole-chapter or whole-book write that has reached this scene: it is being written
+  // right now, by a job started somewhere else.
+  const elsewhere = jobs.find((j) => j.state === 'running' && j.scene === id && !j.path?.startsWith(`/scenes/${id}/`));
+  const wasElsewhere = useRef(false);
+  useEffect(() => {
+    if (wasElsewhere.current && !elsewhere) reloadScene();
+    wasElsewhere.current = !!elsewhere;
+  }, [!!elsewhere]);
+  const running = writing ?? revising ?? styling ?? reading ?? accepting ?? elsewhere;
+  // Once the draft is saved it belongs in the editor, also for a write this page did not start.
+  const polishing = running?.stage === 'polish';
+  useEffect(() => {
+    if (!polishing) return;
+    setLiveDraft(null);
+    void load();
+  }, [polishing]);
   const busy =
     localBusy ??
-    (writing ? 'Writing' : revising ? (revising.about?.mode === 'fresh' ? 'Rewriting' : 'Revising') : styling ? 'Style passes' : reading ? 'Reading back' : accepting ? 'Reading the new prose back into the story' : null);
+    (elsewhere ? 'Writing' : writing ? 'Writing' : revising ? (revising.about?.mode === 'fresh' ? 'Rewriting' : 'Revising') : styling ? 'Style passes' : reading ? 'Reading back' : accepting ? 'Reading the new prose back into the story' : null);
 
   const styleReport = useStyleCheck(prose.text, p?.style.sheet);
   const styleMarks = useMemo<StyleMark[]>(() => (styleReport?.violations ?? []).filter((v) => v.end > v.start).map((v) => ({ from: v.start, to: v.end, kind: v.kind, message: v.message })), [styleReport]);
@@ -523,7 +538,7 @@ export function SceneEditor({ id }: { id: string }) {
             </button>
           )}
           <span className="grow" />
-          {!proseLocked && <MicButton dictation={dictation} hint="hold Alt+D" />}
+          {!proseLocked && <MicButton dictation={dictation} hint={isMac ? "hold ⌥D" : "hold Alt+D"} />}
           {detail.prose && !p.life ? (
             <>
               <Button size="sm" variant="ghost" icon={<ScanText />} onClick={readBack} disabled={!!busy} tip="Extract facts from my edit">
@@ -568,7 +583,7 @@ export function SceneEditor({ id }: { id: string }) {
               ))}
             </div>
 
-            {busy && <div style={{ marginBottom: 20 }}><Working job={running ?? job} fallback={busy} /></div>}
+            {busy && <div style={{ marginBottom: 20 }}><Working job={running} fallback={busy} /></div>}
             {busy && liveDraft ? (
               <div className="prose-readonly" aria-live="off" aria-label="The scene as it is being written">
                 {liveDraft.split(/\n\s*\n/).map((para, i) => (

@@ -439,9 +439,12 @@ export class Pipeline {
   /** "Skip ahead with a default": propose and take the first alternative for every chapter without cards. */
   async defaultCards(progress: Progress = () => undefined): Promise<string[]> {
     const done: string[] = [];
+    const todo = this.chapters().filter((c) => !c.scenes.length);
+    let k = 0;
     for (const ch of this.chapters()) {
       if (ch.scenes.length) continue;
-      progress('cards', `Planning ${ch.title || ch.id}`);
+      progress('cards', `Chapter ${k + 1} of ${todo.length}: “${ch.title || ch.id}”`, { done: k, total: todo.length, safe: true });
+      k++;
       await this.proposeCards(ch.id);
       done.push(...(await this.pickCards(ch.id, 0)));
     }
@@ -575,31 +578,77 @@ export class Pipeline {
     return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style: superseded ? null : (styled?.report ?? null), extraction: finalExtraction, needs_decision: out.needs_decision, fixed, drafts: n, superseded };
   }
 
-  async writeChapter(chapterId: string, opts: { progress?: Progress } = {}): Promise<WriteResult[]> {
+  /**
+   * Write the unwritten scenes of a chapter, in order. Progress says which scene of how many
+   * (`count` continues a numbering across chapters); `onText` receives each scene's prose as
+   * it is written. Whatever was written is committed even if a later scene fails or the run
+   * is stopped.
+   */
+  async writeChapter(
+    chapterId: string,
+    opts: { progress?: Progress; onText?: (scene: string, text: string | null) => void; count?: { done: number; total: number } } = {},
+  ): Promise<WriteResult[]> {
     const ch = this.chapters().find((c) => c.id === chapterId);
     if (!ch) throw new Error(`unknown chapter "${chapterId}"`);
     const results: WriteResult[] = [];
-    for (const sid of ch.scenes) {
-      if (this.store.scene(sid).prose) continue;
-      results.push(await this.writeScene(sid, { ...opts, commit: false }));
+    const todo = ch.scenes.filter((s) => !this.store.scene(s).prose);
+    const total = opts.count?.total ?? todo.length;
+    let done = opts.count?.done ?? 0;
+    try {
+      for (const sid of todo) {
+        if (this.store.scene(sid).prose) continue;
+        const title = this.store.scene(sid).card.title || sid;
+        const where = total > 1 ? `Scene ${done + 1} of ${total} · ` : '';
+        const at = { scene: sid, done, total };
+        opts.progress?.('write', `${where}Writing “${title}”`, { ...at, safe: true });
+        const progress: Progress = (stage, detail) => opts.progress?.(stage, `${where}${stage === 'write' ? `Writing “${title}”` : (detail ?? '')}`, at);
+        try {
+          results.push(await this.writeScene(sid, { progress, commit: false, onText: opts.onText ? (t) => opts.onText!(sid, t) : undefined }));
+        } catch (e) {
+          // Say how far it got: the scenes before this one are written and kept.
+          if (total > 1 && !(e as { stopped?: boolean }).stopped) (e as Error).message = `Wrote ${done} of ${total} scenes, then stopped at “${title}”: ${(e as Error).message}`;
+          throw e;
+        } finally {
+          opts.onText?.(sid, null);
+        }
+        done++;
+      }
+    } finally {
+      await this.store.commit(`Write chapter ${ch.title || chapterId}`);
     }
-    await this.store.commit(`Write chapter ${ch.title || chapterId}`);
     if (sceneOrder(this.p).every((s) => this.store.scene(s).prose)) this.advance('complete');
     return results;
   }
 
+  /** Write every unwritten scene in the book, chapter by chapter, counting across the whole run. */
+  async writeAll(opts: { progress?: Progress; onText?: (scene: string, text: string | null) => void } = {}): Promise<WriteResult[]> {
+    const total = sceneOrder(this.p).filter((s) => !this.store.scene(s).prose).length;
+    const out: WriteResult[] = [];
+    for (const ch of this.chapters()) {
+      if (ch.scenes.every((s) => this.store.scene(s).prose)) continue;
+      out.push(...(await this.writeChapter(ch.id, { ...opts, count: { done: out.length, total } })));
+    }
+    return out;
+  }
+
   /** Regenerate prose: 'fresh' rewrites from the card; 'minimal' changes only what the card change needs. */
-  async regenerate(sceneId: string, mode: 'fresh' | 'minimal', change = 'The scene card was edited.'): Promise<{ before: string; after: string }> {
+  async regenerate(
+    sceneId: string,
+    mode: 'fresh' | 'minimal',
+    change = 'The scene card was edited.',
+    opts: { progress?: Progress; onText?: (text: string) => void } = {},
+  ): Promise<{ before: string; after: string }> {
     const s = this.store.scene(sceneId);
     const before = s.prose?.body ?? '';
     if (mode === 'fresh' || !s.prose) {
-      await this.writeScene(sceneId);
+      await this.writeScene(sceneId, opts);
       return { before, after: this.store.scene(sceneId).prose!.body };
     }
     const ok = canGenerate(s);
     if (!ok.ok && sceneSync(s).state !== 'conflict') throw new Error(ok.reason);
     const oldCard = (await this.committedCard(sceneId)) ?? s.card;
     const voices = s.card.characters.filter((c) => this.p.characters.has(c)).map((c) => ({ character: c, name: this.p.characters.get(c)!.bio.name, voice: this.p.characters.get(c)!.voice }));
+    opts.progress?.('rewrite', `Changing only what the new plan needs in “${s.card.title || sceneId}”`, { scene: sceneId });
     const out = await this.agents.reviseProse({ intent: this.p.intent, change, old_card: oldCard, new_card: s.card, old_prose: before, voices });
     return { before, after: out.prose };
   }

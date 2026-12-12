@@ -23,12 +23,15 @@ export function useRunningJob(path: string | null, about?: Record<string, unknow
 export function useJobFinished(path: string | null, onDone: (job: Job) => void, about?: Record<string, unknown>) {
   const cb = useRef(onDone);
   cb.current = onDone;
+  const note = useRef(useApp().noteFailure);
   const key = JSON.stringify(about ?? {});
   useEffect(() => {
     if (!path) return;
     const want = JSON.parse(key) as Record<string, unknown>;
     const deliver = (j: Job) => {
       void post(`/jobs/${j.id}/seen`).catch(() => undefined);
+      // A failure nobody was here to see (the page was closed or reloaded) still gets shown.
+      if (j.state === 'error' && j.error) note.current({ path, about: j.about, message: j.error });
       cb.current(j);
     };
     let live = true;
@@ -47,4 +50,11 @@ export function useJobFinished(path: string | null, onDone: (job: Job) => void, 
 export function useResumable(path: string | null, about: Record<string, unknown> | undefined, onDone: (job: Job) => void): Job | undefined {
   useJobFinished(path, onDone, about);
   return useRunningJob(path, about);
+}
+
+/** The failure of the last job this page started on `path`, with a way to dismiss it. */
+export function useFailure(path: string | null, about?: Record<string, unknown>) {
+  const { failures, clearFailure } = useApp();
+  const f = path ? failures.find((x) => x.path === path && Object.entries(about ?? {}).every(([k, v]) => v === undefined || String(x.about?.[k]) === String(v))) : undefined;
+  return { failure: f ?? null, dismiss: () => path && clearFailure(path) };
 }
