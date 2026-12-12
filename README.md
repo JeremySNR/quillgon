@@ -147,7 +147,9 @@ The detailed plan and the long rulebook were making scenes worse (the previous w
 - **Scenes with a cost in them.** The brief asks for one thing above all: someone has to choose, risk or give up something on the page.
 - **A book that stays one book.** The scene lands where the plan needs it, setups are planted and paid off, and what each character knows is checked against the prose, across 20 scenes or 200.
 - **Plans that do not go slack.** The planner and its critic refuse the shapes that make a long story predictable: a setback undone in the scene that raised it, a question settled twice, a character making the same move a third time, an outcome that is a status report and not an event.
-- **Honest numbers.** A full short novel (20 scenes, about 38,000 words) builds end to end in about 80 minutes for about $5 with the default models, and the tough reader currently grades those books around 6 out of 10: above a competent manuscript, short of publishable without an author's hand. Quillgon tells you that, and where the book sags and repeats itself, so you know what to fix.
+- **A proofread across the whole book.** Scenes written one at a time drift between themselves: a deadline moves, someone who was "he" becomes "she", the same opening turns up six times. So the brief names the people present, the figures already fixed and how the last scenes opened, and when the book is written one read of all of it finds what still slipped and corrects only those scenes (`scripts/proof.ts`, and "Proofread the whole book" on the Reader report page). On the first book it was tried on, that moved the tough reader's grade from 5 to 6 and removed every continuity complaint.
+- **A plan revised until its check is satisfied.** The plan check's findings are sent back to the scenes they name, the plan is checked again, and it goes round once more if serious problems remain ("Revise the plan to fix these" in the app).
+- **Honest numbers.** A full short novel (20 scenes, about 40,000 words) builds end to end in about two hours for about $7 with the default models. Across the last three builds of the same book the tough reader scored the scenes 3.9 to 4.0 out of 5 (an unplanned scene by the same model scores 4.0, a published one 4.5) and graded the book 6 out of 10 each time: above a competent manuscript, short of publishable without an author's hand. What still holds it there is consistent and is told to you in the report: characters who argue in the same precise way, a few stock gestures, and too little of the private life behind the public choice.
 
 ### How it compares
 
@@ -425,6 +427,7 @@ npx tsx scripts/tough-read.ts read ~/Novels/Quorum --scenes 10 --bouts 3
 
 # Which stage helps and which hurts: the same scenes written several ways, compared blind
 npx tsx scripts/scene-ablation.ts ~/Novels/Quorum --work /tmp/quorum-copy --set brief
+npx tsx scripts/proof.ts ~/Novels/Quorum --copy /tmp/quorum-proofed   # proofread a copy; leave --copy out to fix the book itself
 ```
 
 ### Evaluating prompt and model changes
