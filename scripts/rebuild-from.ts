@@ -83,9 +83,10 @@ const firstCritique = await engine.critique();
 log(`  ${firstCritique.findings.length} findings, ${firstCritique.mechanical.length} mechanical`);
 
 log('Revising the cards the critique named');
-const revisions = await pl.reviseFromCritique(firstCritique, { progress });
-log(`  ${revisions.filter((r) => r.changed).length} of ${revisions.length} cards changed`);
-const critique = revisions.some((r) => r.changed) ? await engine.critique() : firstCritique;
+const revised = await pl.revisePlan(firstCritique, () => engine.critique(), { progress });
+const revisions = revised.revisions;
+const critique = revised.critique;
+log(`  ${revised.rounds} round${revised.rounds === 1 ? '' : 's'}; ${new Set(revisions.filter((r) => r.changed).map((r) => r.scene)).size} cards changed`);
 if (critique !== firstCritique) log(`  after revision: ${critique.findings.length} findings, ${critique.mechanical.length} mechanical`);
 
 log('Outline read');

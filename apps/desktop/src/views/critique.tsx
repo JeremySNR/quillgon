@@ -5,7 +5,7 @@ import { useApp } from '../lib/app';
 import { StepError } from '../components/step-error';
 import { useResumable } from '../lib/jobs';
 import type { Critique, Predictability, ShapeFinding } from '../lib/types';
-import { ago, cx } from '../lib/util';
+import { ago, cx, plural } from '../lib/util';
 import { Badge, Button, Working } from '../components/ui';
 
 export const FINDING: Record<ShapeFinding['kind'], string> = {
@@ -60,7 +60,7 @@ export function FindingList({ findings, empty }: { findings: ShapeFinding[]; emp
 
 /** The whole-plan critic: run it before writing, when changing the plan is cheap. */
 export function PlanCritique() {
-  const { project: p, job: run, jobs } = useApp();
+  const { project: p, job: run, jobs, toast } = useApp();
   const [c, setC] = useState<Critique | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -68,7 +68,8 @@ export function PlanCritique() {
   }, [p?.critique?.ran_at]);
   // The check carries on if you leave; coming back shows it running and picks up its result.
   const running = useResumable('/critique', undefined, (j) => j.state === 'done' && setC(j.result as Critique));
-  const working = busy || !!running;
+  const revising = useResumable('/critique/revise', undefined, (j) => j.state === 'done' && setC((j.result as { critique: Critique }).critique));
+  const working = busy || !!running || !!revising;
   const go = async () => {
     setBusy(true);
     try {
@@ -78,6 +79,19 @@ export function PlanCritique() {
     }
   };
   const findings = c ? [...c.mechanical, ...c.findings] : [];
+  // Only scenes not yet written are revised: a written scene's plan is changed by the author, with its text.
+  const unwritten = p?.scenes.filter((s) => s.sync === 'unwritten').length ?? 0;
+  const serious = findings.filter((f) => f.severity === 'high' || f.severity === 'medium').length;
+  const revise = async () => {
+    setBusy(true);
+    try {
+      const r = await run<{ critique: Critique; changed: string[] }>('/critique/revise', {}, 'Revising the plan');
+      setC(r.critique);
+      toast({ kind: 'success', message: r.changed.length ? `Revised ${plural(r.changed.length, 'scene plan')}` : 'No scene plan needed changing', detail: r.changed.length ? 'The plan has been checked again.' : undefined });
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div className="card">
       <div className="card-head">
@@ -87,11 +101,22 @@ export function PlanCritique() {
           {c ? 'Check again' : 'Check the plan'}
         </Button>
       </div>
-      {working && <Working job={running} fallback="Reading the plan" />}
+      {working && <Working job={running ?? revising} fallback="Reading the plan" />}
       <StepError path="/critique" hidden={working} retry={go} />
+      <StepError path="/critique/revise" hidden={working} retry={revise} />
       {c && !working && (
         <>
           <FindingList findings={findings} />
+          {serious > 0 && unwritten > 0 && (
+            <div className="row" style={{ gap: 12, marginTop: 12 }}>
+              <Button size="sm" variant="primary" onClick={revise} disabled={working}>
+                Revise the plan to fix these
+              </Button>
+              <span className="faint" style={{ fontSize: 'var(--fs-label)' }}>
+                Rewrites the plans of the scenes named above that are not yet written, then checks again. Written scenes are left alone, and the change can be undone from History.
+              </span>
+            </div>
+          )}
           {c.strengths.length > 0 && (
             <div className="strengths">
               {c.strengths.map((s, i) => (

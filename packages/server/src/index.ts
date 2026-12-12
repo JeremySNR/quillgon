@@ -983,6 +983,13 @@ export class NovelServer {
 
     // --- plan-level critics
     r('POST', '/api/critique', ({ engine, server }) => server.job('critique', () => engine.critique()));
+    r('POST', '/api/critique/revise', ({ engine, server }) =>
+      server.job('revise-plan', async (progress) => {
+        const first = JSON.parse(engine.store.readReport('critique-latest.json') ?? 'null') ?? (await engine.critique());
+        const out = await pl(engine).revisePlan(first, () => engine.critique(), { progress });
+        return { critique: out.critique, rounds: out.rounds, changed: [...new Set(out.revisions.filter((x) => x.changed).map((x) => x.scene))] };
+      }),
+    );
     r('POST', '/api/critique/cards/:chapter', ({ engine, params, server }) => server.job('critique', () => engine.critiqueCards(params.chapter)));
     r('GET', '/api/reports/critique', ({ engine }) => JSON.parse(engine.store.readReport('critique-latest.json') ?? 'null'));
     r('POST', '/api/pipeline/critique-structures', ({ engine, server }) =>

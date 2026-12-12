@@ -436,6 +436,31 @@ export class Pipeline {
     return results;
   }
 
+  /**
+   * Revise the plan from a critique, check it again, and go round once more while the check
+   * still finds serious problems and the last round changed something. One round is often not
+   * enough: the first fixes what each scene does, the second what the fixes did to each other.
+   */
+  async revisePlan<C extends { findings: ShapeFinding[]; mechanical?: ShapeFinding[] }>(
+    first: C,
+    recheck: () => Promise<C>,
+    opts: { rounds?: number; progress?: Progress } = {},
+  ): Promise<{ critique: C; rounds: number; revisions: { scene: string; reasons: string[]; changed: boolean; justification: string }[] }> {
+    const serious = (c: C) => [...c.findings, ...(c.mechanical ?? [])].some((f) => f.severity === 'high' || f.severity === 'medium');
+    let critique = first;
+    let rounds = 0;
+    const revisions: { scene: string; reasons: string[]; changed: boolean; justification: string }[] = [];
+    while (rounds < (opts.rounds ?? 2) && serious(critique)) {
+      const results = await this.reviseFromCritique(critique, { progress: opts.progress });
+      rounds++;
+      revisions.push(...results);
+      if (!results.some((r) => r.changed)) break;
+      opts.progress?.('critique', 'Checking the revised plan');
+      critique = await recheck();
+    }
+    return { critique, rounds, revisions };
+  }
+
   /** "Skip ahead with a default": propose and take the first alternative for every chapter without cards. */
   async defaultCards(progress: Progress = () => undefined): Promise<string[]> {
     const done: string[] = [];
