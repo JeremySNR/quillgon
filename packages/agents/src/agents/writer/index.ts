@@ -54,6 +54,15 @@ export const writer = {
         ...(c.ending ? [`- Last thing on the page: ${ENDS_ON[c.ending] ?? c.ending}`] : []),
       ].join('\n'),
     );
+    // What drifts from scene to scene when nobody holds it still: who people are, and numbers.
+    if (i.people.length)
+      parts.push(
+        `## The people in it\n${i.people
+          .map((x) => `- ${x.name}${x.pronoun ? ` (${x.pronoun})` : ''}${x.role ? `: ${x.role.replace(/\.$/, '')}.` : '.'}${x.talks && !closely ? ` How they talk: ${x.talks}` : ''}`)
+          .join('\n')}`,
+      );
+    if (i.fixed.length) parts.push(`## Figures and dates already fixed\nNone of these needs to come up. If one does, it is exactly this.\n${i.fixed.map((f) => `- ${f}`).join('\n')}`);
+    if (i.openings.length) parts.push(`## How the last scenes opened\nOpen this one in another way: a different kind of first sentence, a different thing noticed.\n${i.openings.map((o) => `- ${o}`).join('\n')}`);
     if (closely) {
       parts.push(['## The plan for this scene (follow it, in order)', ...c.beats.map((b, n) => `${n + 1}. ${b}`), ...(c.unsaid ? ['', `Underneath, never said aloud: ${c.unsaid}`] : [])].join('\n'));
       const voiced = i.voices.filter((v) => v.voice.sample_lines.length);

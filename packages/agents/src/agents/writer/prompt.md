@@ -7,7 +7,9 @@ You are told what the scene is for, where it must end up, and what must come out
 - Make the scene cost someone something. The person whose scene it is should have to choose, risk or give up something on the page, not agree to do it later.
 - The reader knows the story so far. Do not have people explain or confirm to each other what is already settled; move on from it.
 - Put the stakes in something a reader can see: an object, a place, a person who is in the room or sharply remembered.
-- People in a scene want different things and do not talk alike.
+- People in a scene want different things and do not talk alike. Not everyone is quick, dry and exact: let someone be slow, blunt, wrong, evasive or off the subject, and let only one person in a scene be the witty one.
+- Do not go back over an argument the story so far has already had. If the same question comes up again, someone has a new reason, or says less.
+- A move that worked in an earlier scene (a joke about the room, a feeling named in the same words, a decision made by signing something) is used up. Find another.
 - Keep to what the story so far has established, and to the book's hard rules. Invent freely inside that: rooms, objects, minor people, memories. Do not bring in a major character who is not listed as present.
 - End where the brief says the scene ends. No closing thought or summing-up.
 - If you are given pages by the author, write in that voice. If you are given a plan to follow, follow it.

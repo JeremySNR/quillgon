@@ -99,6 +99,15 @@ if (!process.argv.includes('--no-prose')) {
     log(`  chapter ${ch.id}`);
     for (const r of await pl.writeChapter(ch.id, { progress })) log(`  ✓ ${r.scene} ${r.words} words${r.fixed.length ? `, fixed ${r.fixed.length}` : ''}`);
   }
+  if (!process.argv.includes('--no-proof')) {
+    log('Proofreading the whole book');
+    try {
+      const proof = await engine.proof({ progress });
+      log(`  ${proof.slips.length} slips found (${proof.slips.filter((x) => x.kind === 'inconsistency').length} between scenes, ${proof.slips.filter((x) => x.kind === 'repeat').length} repeats), ${proof.fixed.length} scenes fixed${proof.failed.length ? `, ${proof.failed.length} failed` : ''}`);
+    } catch (e) {
+      log(`  proofread skipped: ${(e as Error).message}`);
+    }
+  }
   log('Prose read');
   prose = await engine.reader({ mode: 'prose', progress });
   log(`  prose engagement ${prose.mean_engagement}/5, slow stretches: ${prose.boredom.map((b) => `${b.from}–${b.to}`).join(', ') || 'none'}`);

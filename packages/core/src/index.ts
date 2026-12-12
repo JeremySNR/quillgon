@@ -25,6 +25,7 @@ export * from './engine/engine.js';
 export * from './quality/continuity.js';
 export * from './quality/voice.js';
 export * from './quality/reader.js';
+export * from './quality/proof.js';
 export * from './init.js';
 export * from './obligations.js';
 export * from './text.js';

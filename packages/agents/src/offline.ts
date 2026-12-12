@@ -488,6 +488,11 @@ export class OfflineSuite implements AgentSuite {
     return { contradictions: [] };
   }
 
+  /** Offline there is nobody to read the whole book: no slips. */
+  async proof() {
+    return { slips: [] };
+  }
+
   /** Offline judge: prefers the tighter version when the two are close in length. */
   async judge(input: Parameters<AgentSuite['judge']>[0]): Promise<JudgeOutput> {
     const a = input.a.length;
@@ -691,7 +696,7 @@ export class ScriptedSuite extends OfflineSuite {
   constructor(overrides: Partial<AgentSuite> = {}) {
     super();
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;
-    for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
+    for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'proof', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
       const base = (overrides[m] as ((i: unknown, o?: unknown) => Promise<unknown>) | undefined) ?? (self[m].bind(this) as (i: unknown, o?: unknown) => Promise<unknown>);
       (self as Record<string, (i: unknown, o?: unknown) => Promise<unknown>>)[m] = (i: unknown, o?: unknown) => {
         this.calls.push({ method: m, input: i });

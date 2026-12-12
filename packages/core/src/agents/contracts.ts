@@ -196,6 +196,12 @@ export const WriterInput = z.object({
   plan_use: z.enum(['freely', 'closely']).default('freely'),
   /** The scene's place and the people in it, by name. */
   place: z.string().default(''),
+  /** Who is in the scene: what must not drift between scenes (who they are, he or she) and one line on how each talks. */
+  people: z.array(z.object({ name: z.string(), role: z.string().default(''), pronoun: z.string().default(''), talks: z.string().default('') })).default([]),
+  /** Figures and dates the book has already fixed that the people present know. */
+  fixed: z.array(z.string()).default([]),
+  /** How the scenes just before opened, so this one opens another way. */
+  openings: z.array(z.string()).default([]),
   obligations: z
     .object({
       plant: z.array(Obligation).default([]),
@@ -346,14 +352,14 @@ export const ReaderLogEntry = z.object({
   expects: z.string(),
   confusions: z.array(z.object({ id: z.string(), text: z.string() })).default([]),
   resolved_confusions: z.array(z.string()).default([]),
+  /** Where attention drifted in this scene, and why. Empty if it never did. Asked before the score, so the score has to answer to it. */
+  dipped: z.string().optional(),
+  /** What the reader would have skipped. Empty if nothing. */
+  would_cut: z.string().optional(),
   engagement: z.number().int().min(1).max(5),
   predictions: z.array(z.string()).default([]),
   /** When asked: looking back, did this scene's reveal feel fair (1-5)? */
   fairness: z.number().int().min(1).max(5).nullable().default(null),
-  /** Where attention drifted in this scene, and why. Empty if it never did. */
-  dipped: z.string().optional(),
-  /** What the reader would have skipped. Empty if nothing. */
-  would_cut: z.string().optional(),
 });
 export type ReaderLogEntry = z.infer<typeof ReaderLogEntry>;
 
@@ -395,6 +401,32 @@ export const BookVerdict = z.object({
   grade: z.number().int().min(1).max(10),
 });
 export type BookVerdict = z.infer<typeof BookVerdict>;
+
+// ------------------------------------------------------------------ proofread (the whole book at once)
+
+/** Every scene in order, read in one go for what slips between them. */
+export const ProofInput = z.object({
+  title: z.string(),
+  people: z.array(z.object({ name: z.string(), pronoun: z.string().default(''), role: z.string().default('') })).default([]),
+  scenes: z.array(z.object({ id: Id, title: z.string().default(''), prose: z.string() })),
+});
+export type ProofInput = z.infer<typeof ProofInput>;
+
+export const ProofSlip = z.object({
+  /** The scene to change. */
+  scene: Id,
+  /** inconsistency: this scene disagrees with another about a fact. repeat: this scene reuses a move the book has already used to its cost. */
+  kind: z.enum(['inconsistency', 'repeat']),
+  /** The words in this scene that are wrong or repeated, exactly as written. */
+  quote: z.string().default(''),
+  problem: z.string(),
+  /** What to change, as an instruction a line editor can carry out in this scene alone. */
+  fix: z.string(),
+});
+export type ProofSlip = z.infer<typeof ProofSlip>;
+
+export const ProofOutput = z.object({ slips: z.array(ProofSlip).default([]) });
+export type ProofOutput = z.infer<typeof ProofOutput>;
 
 // ------------------------------------------------------------------ continuity (model-assisted)
 
@@ -911,6 +943,8 @@ export interface AgentSuite {
   read(input: ReaderInput): Promise<ReaderOutput>;
   /** The whole book read in one go: repetition, sag, the ending, and a grade. Optional: a suite without it gives no verdict. */
   verdict?(input: BookVerdictInput): Promise<BookVerdict>;
+  /** The whole book read in one go for slips between scenes. Optional: a suite without it finds none. */
+  proof?(input: ProofInput): Promise<ProofOutput>;
   continuity(input: ContinuityInput): Promise<ContinuityOutput>;
   judge(input: JudgeInput): Promise<JudgeOutput>;
   critique(input: CritiqueInput): Promise<CritiqueOutput>;

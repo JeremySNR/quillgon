@@ -8,6 +8,7 @@ import type { ReaderReport as Report } from '../lib/types';
 import { ago, plural } from '../lib/util';
 import { Badge, Button, Empty, Segmented, Working } from '../components/ui';
 import { PlanCritique } from './critique';
+import { Proofread } from './proofread';
 import type { TwistCheck } from '../lib/types';
 import { EngagementChart } from '../components/chart';
 
@@ -100,6 +101,7 @@ export function ReaderReport() {
                 ? 'Run the test reader to see how interest rises and falls, where it got confused, and which twists it saw coming.'
                 : 'Nothing is written yet, but the test reader can read the scene plans. A twist that can be guessed from the plan will be guessed from the book, and it is far cheaper to fix now.'}
             </Empty>
+            {written >= 2 && <Proofread />}
             {p.scenes.length > 0 && <PlanCritique />}
           </div>
         ) : (
@@ -184,6 +186,8 @@ export function ReaderReport() {
                 </div>
               </div>
             )}
+
+            {written >= 2 && report.mode !== 'outline' && <Proofread />}
 
             <div className="card">
               <div className="card-head">

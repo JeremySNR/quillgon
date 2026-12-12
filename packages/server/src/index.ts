@@ -107,7 +107,7 @@ class JobStopped extends Error {
 type JobProgress = (stage: string, detail?: string, at?: { scene?: string; done?: number; total?: number; safe?: boolean }) => void;
 
 /** Jobs with safe stopping points: between scenes, between chapters. */
-const STOPPABLE = new Set(['write', 'cards', 'reader']);
+const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof']);
 
 /** A non-JSON response body (a recording). */
 class Binary {
@@ -1018,6 +1018,7 @@ export class NovelServer {
     // --- quality
     r('POST', '/api/quality/reader', ({ engine, body, server }) => server.job('reader', (progress) => engine.reader({ act: body.act, mode: body.mode === 'outline' ? 'outline' : 'prose', progress })));
     r('POST', '/api/quality/continuity', ({ engine, body, server }) => server.job('continuity', (progress) => engine.continuity({ model: body.model !== false, progress })));
+    r('POST', '/api/quality/proof', ({ engine, server }) => server.job('proof', (progress) => engine.proof({ progress })));
     r('POST', '/api/quality/voice', async ({ engine }) => engine.voice());
 
     // --- issues: dismiss, keep the prose (the plan changes), or keep the plan (rewrite the scene)
@@ -1063,6 +1064,10 @@ export class NovelServer {
       return JSON.parse(t);
     });
     r('GET', '/api/reports/reader/:id/markdown', ({ engine, params }) => ({ markdown: readerMarkdown(JSON.parse(engine.store.readReport(`reader-${params.id}.json`)!)) }));
+    r('GET', '/api/reports/proof', ({ engine }) => {
+      const last = engine.store.listReports('proof-').filter((f) => f.endsWith('.json')).sort().pop();
+      return last ? JSON.parse(engine.store.readReport(last)!) : null;
+    });
     r('GET', '/api/reports/voice', ({ engine }) => JSON.parse(engine.store.readReport('voice-latest.json') ?? 'null'));
     r('GET', '/api/reports/inconsistencies', ({ engine }) => ({ markdown: engine.store.readReport('known-inconsistencies.md') ?? '' }));
     r('GET', '/api/estimate', ({ engine }) => engine.estimate());

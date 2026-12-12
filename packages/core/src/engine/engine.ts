@@ -5,6 +5,7 @@ import { analyseImpact } from '../impact.js';
 import { Pipeline } from './pipeline.js';
 import { Ripple } from './ripple.js';
 import { runContinuity } from '../quality/continuity.js';
+import { runProof } from '../quality/proof.js';
 import { runVoiceReport } from '../quality/voice.js';
 import { runReader } from '../quality/reader.js';
 import { estimate } from './estimate.js';
@@ -128,6 +129,11 @@ export class Engine {
 
   reader(opts?: Parameters<typeof runReader>[2]) {
     return runReader(this.store, this.agents, opts);
+  }
+
+  /** Read the whole written book for slips between scenes and fix them. */
+  proof(opts?: Parameters<typeof runProof>[2]) {
+    return runProof(this.store, this.agents, opts);
   }
 
   estimate() {
