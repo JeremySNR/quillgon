@@ -38,15 +38,15 @@ export function Ledger({ onOffer }: { onOffer: (r: any, saved: string) => void }
         <p className="muted grow" style={{ margin: 0 }}>
           {p.obligations.length
             ? `${plural(p.obligations.length, 'promise')} to the reader. ${p.obligationIssues.length ? `${plural(p.obligationIssues.length, 'problem')}.` : 'Every one is set up before it pays off.'}`
-            : 'Scene cards add clues, promises and questions here as they are planned.'}
+            : 'Scene plans add clues, promises and questions here as they are made.'}
         </p>
         <Button icon={<Plus />} onClick={() => setEditing(blank)}>
           New setup
         </Button>
       </div>
       {!list.length ? (
-        <Empty icon={<Link2 />} title="Nothing planted yet">
-          When the planner writes scene cards it records what each scene sets up and where it pays off. The writer is told exactly what to plant, what to pay, and what to keep open.
+        <Empty icon={<Link2 />} title="No setups yet">
+          When Quillgon plans a scene it records what the scene sets up and where that is paid off. When it writes, it knows exactly what to set up, what to pay off, and what to keep open.
         </Empty>
       ) : (
         <div className="ledger card">
@@ -55,7 +55,7 @@ export function Ledger({ onOffer }: { onOffer: (r: any, saved: string) => void }
             <div className="ledger-track">
               {order.map((s, i) => (
                 <button key={s} className="ledger-tick" style={{ left: col(i) }} onClick={() => go('scene', s)} title={p.scenes[i].card.title}>
-                  {s}
+                  {i + 1}
                 </button>
               ))}
             </div>
@@ -84,16 +84,16 @@ export function Ledger({ onOffer }: { onOffer: (r: any, saved: string) => void }
                       style={{ left: col(a), width: `${((end - a) / Math.max(1, order.length)) * 100}%` }}
                     />
                   )}
-                  {o.eligible_from && pos(o.eligible_from) >= 0 && <span className="ledger-gate" style={{ left: col(pos(o.eligible_from)) }} title={`Not before ${o.eligible_from}`} />}
-                  {a >= 0 && <span className="ledger-plant" style={{ left: col(a) }} title={`Planted in ${o.setup_scene}`} />}
-                  {b >= 0 && <span className={cx('ledger-pay', o.status === 'paid' && 'paid')} style={{ left: col(b) }} title={`Paid off in ${o.payoff_scene}`} />}
+                  {o.eligible_from && pos(o.eligible_from) >= 0 && <span className="ledger-gate" style={{ left: col(pos(o.eligible_from)) }} title={`Not before scene ${pos(o.eligible_from) + 1}`} />}
+                  {a >= 0 && <span className="ledger-plant" style={{ left: col(a) }} title={`Set up in scene ${a + 1}`} />}
+                  {b >= 0 && <span className={cx('ledger-pay', o.status === 'paid' && 'paid')} style={{ left: col(b) }} title={`Paid off in scene ${b + 1}`} />}
                 </div>
               </button>
             );
           })}
           <div className="ledger-legend faint">
             <span>
-              <i className="ledger-plant" /> planted
+              <i className="ledger-plant" /> set up
             </span>
             <span>
               <i className="ledger-pay paid" /> paid off
@@ -132,9 +132,9 @@ function ObligationDrawer({ obligation, onClose, onSaved }: { obligation: Obliga
     await refresh();
     onClose();
   };
-  const sceneOpts = p!.scenes.map((s) => (
+  const sceneOpts = p!.scenes.map((s, i) => (
     <option key={s.id} value={s.id}>
-      {s.id} {s.card.title}
+      Scene {i + 1}: {s.card.title}
     </option>
   ));
   const pick = (k: 'setup_scene' | 'payoff_scene' | 'eligible_from') => (
@@ -181,14 +181,14 @@ function ObligationDrawer({ obligation, onClose, onSaved }: { obligation: Obliga
           <Field label="Status">
             <select className="select" value={o.status} onChange={(e) => setO({ ...o, status: e.target.value as Obligation['status'] })}>
               <option value="planned">Planned</option>
-              <option value="open">Open</option>
+              <option value="open">Set up, not yet paid off</option>
               <option value="paid">Paid off</option>
               <option value="dropped">Dropped on purpose</option>
             </select>
           </Field>
         </div>
         <div className="grid-2">
-          <Field label="Planted in">{pick('setup_scene')}</Field>
+          <Field label="Set up in">{pick('setup_scene')}</Field>
           <Field label="Paid off in">{pick('payoff_scene')}</Field>
         </div>
         <Field label="Not before" hint="Optional. Stops the payoff landing too early, so the reader has time to forget.">
@@ -197,7 +197,7 @@ function ObligationDrawer({ obligation, onClose, onSaved }: { obligation: Obliga
         <Field label="Notes">
           <textarea className="textarea" rows={2} value={o.notes} onChange={(e) => setO({ ...o, notes: e.target.value })} />
         </Field>
-        <p className="faint">Saving updates the cards that plant and pay it off, and offers a ripple if their prose needs to change.</p>
+        <p className="faint">Saving updates the scene plans that set it up and pay it off, and offers to show the knock-on changes if their text needs to change.</p>
       </div>
     </Drawer>
   );

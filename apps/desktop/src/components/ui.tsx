@@ -74,18 +74,18 @@ export function Avatar({ id, name, size }: { id: string; name: string; size?: 'l
 }
 
 const SYNC_LABEL: Record<SyncState, string> = {
-  in_sync: 'In sync',
-  card_ahead: 'Card ahead',
-  prose_ahead: 'Prose edited',
-  conflict: 'Conflict',
-  unwritten: 'Not written',
+  in_sync: 'Matches its plan',
+  card_ahead: 'Plan changed since this was written',
+  prose_ahead: 'You edited the text',
+  conflict: 'Plan and text both changed',
+  unwritten: 'Not written yet',
 };
 const SYNC_HELP: Record<SyncState, string> = {
-  in_sync: 'Card and prose agree',
-  card_ahead: 'The card changed after the prose was written',
-  prose_ahead: 'The prose was edited and has not been read back into the story',
-  conflict: 'Both the card and the prose changed; resolve before generating',
-  unwritten: 'No prose yet',
+  in_sync: 'The text matches the plan for this scene',
+  card_ahead: 'The plan for this scene changed after the text was written',
+  prose_ahead: 'You edited the text. Use “Check what changed” so the rest of the book knows',
+  conflict: 'Both the plan and the text changed. Choose which one is right before writing more',
+  unwritten: 'No text yet',
 };
 export function SyncBadge({ state, compact }: { state: SyncState; compact?: boolean }) {
   return (
@@ -104,7 +104,7 @@ export function StatusBadge({ status, lock }: { status: string; lock?: string })
       {status === 'draft' && <Badge>Draft</Badge>}
       {(status === 'locked' || (lock && lock !== 'none')) && (
         <Badge kind="info" icon={<Lock />}>
-          {lock && lock !== 'none' && lock !== 'both' ? `${lock} locked` : 'Locked'}
+          {lock && lock !== 'none' && lock !== 'both' ? (lock === 'card' ? 'Plan locked' : 'Text locked') : 'Locked'}
         </Badge>
       )}
     </span>

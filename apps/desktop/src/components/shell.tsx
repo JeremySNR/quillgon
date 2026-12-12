@@ -48,12 +48,20 @@ import { elapsedText, jobHome } from '../lib/job-labels';
 import { usePrompt } from './confirm';
 import { menuKeyDown, useEscape } from '../lib/layers';
 
+/** What the author sees for a version of the book: the default one is the main version. */
+const versionName = (b: string) => (b === 'main' ? 'Main version' : b);
+/** A scene by its place in the book, never by its id. */
+const sceneName = (scenes: { id: string }[], id: string | undefined | null, capital = false) => {
+  const n = scenes.findIndex((s) => s.id === id);
+  return n < 0 ? (capital ? 'This scene' : 'this scene') : `${capital ? 'Scene' : 'scene'} ${n + 1}`;
+};
+
 type NavEntry = { view: View; label: string; icon: typeof LayoutDashboard; shortcut: string };
 const NAV: NavEntry[] = [
   { view: 'dashboard', label: 'Writing desk', icon: LayoutDashboard, shortcut: '1' },
   { view: 'build', label: 'Story planning', icon: Hammer, shortcut: '2' },
   { view: 'outline', label: 'Manuscript', icon: ListTree, shortcut: '3' },
-  { view: 'ripple', label: 'Ripple review', icon: Waves, shortcut: '4' },
+  { view: 'ripple', label: 'Knock-on changes', icon: Waves, shortcut: '4' },
   { view: 'threads', label: 'Threads', icon: Spline, shortcut: '5' },
   { view: 'characters', label: 'Characters', icon: Users, shortcut: '6' },
   { view: 'reader', label: 'Reader report', icon: Activity, shortcut: '7' },
@@ -70,7 +78,7 @@ const LIFE_NAV: NavEntry[] = [
   { view: 'characters', label: 'People', icon: Users, shortcut: '6' },
   { view: 'threads', label: 'Themes', icon: Spline, shortcut: '7' },
   { view: 'share', label: 'Before you share', icon: ShieldCheck, shortcut: '8' },
-  { view: 'ripple', label: 'Ripple review', icon: Waves, shortcut: '' },
+  { view: 'ripple', label: 'Knock-on changes', icon: Waves, shortcut: '' },
   { view: 'notebook', label: 'Ghostwriter’s notebook', icon: NotebookPen, shortcut: '' },
   { view: 'covers', label: 'Book covers', icon: BookOpen, shortcut: '' },
 ];
@@ -120,7 +128,7 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
         {!rail && project.structure.acts.length > 0 && <div className="manuscript-tree">
           <div className="nav-group">Chapters</div>
           {project.structure.acts.flatMap(a => a.chapters).map((c, index) => <details key={c.id} open={route.view === 'scene' && c.scenes.includes(route.id ?? '') || undefined}>
-            <summary><ChevronRight size={12} /><span className="tree-number">{String(index + 1).padStart(2, '0')}</span><span>{c.title || c.id}</span></summary>
+            <summary><ChevronRight size={12} /><span className="tree-number">{String(index + 1).padStart(2, '0')}</span><span>{c.title || `Chapter ${index + 1}`}</span></summary>
             {c.scenes.map(id => { const scene = project.scenes.find(s => s.id === id); return scene ? <button key={id} aria-current={route.view === 'scene' && route.id === id ? 'page' : undefined} onClick={() => go('scene', id)}><span className={`tree-dot ${scene.sync === 'unwritten' ? '' : 'written'}`} /><span>{scene.card.title || 'Untitled scene'}</span></button> : null; })}
           </details>)}
         </div>}
@@ -160,7 +168,7 @@ const TITLES: Record<View, string> = {
   build: 'Story planning',
   outline: 'Manuscript',
   scene: 'Scene',
-  ripple: 'Ripple review',
+  ripple: 'Knock-on changes',
   threads: 'Threads',
   characters: 'Characters',
   reader: 'Reader report',
@@ -245,7 +253,7 @@ export function TopBar() {
     closeMenu();
     const name = await prompt({
       title: 'New what-if',
-      message: 'A what-if is a git branch: changes made there stay there until you merge them into main.',
+      message: 'A what-if is a separate copy of your book for trying an idea. Changes made there stay there until you bring them into the main version.',
       label: 'Name',
       initial: 'what-if-',
       confirmLabel: 'Create what-if',
@@ -254,7 +262,7 @@ export function TopBar() {
     if (!name) return;
     try {
       await post('/branches', { name: name.trim().replace(/\s+/g, '-') });
-      toast({ kind: 'success', message: `Now exploring “${name}”`, detail: 'Changes here stay on this branch until you merge.' });
+      toast({ kind: 'success', message: `Now exploring “${name}”`, detail: 'Changes here stay in this what-if until you bring them into the main version.' });
       refresh();
     } catch (e) {
       toast({ kind: 'error', message: 'Could not create the what-if', detail: (e as Error).message });
@@ -264,9 +272,9 @@ export function TopBar() {
     closeMenu();
     try {
       await post('/branches/switch', { name: b });
-      toast({ kind: 'info', message: `Switched to ${b}` });
+      toast({ kind: 'info', message: `Switched to ${b === 'main' ? 'the main version' : `“${b}”`}` });
     } catch (e) {
-      fail(`Could not switch to ${b}`)(e);
+      fail(`Could not switch to ${b === 'main' ? 'the main version' : `“${b}”`}`)(e);
     }
     refresh();
   };
@@ -275,9 +283,9 @@ export function TopBar() {
     try {
       await post('/branches/switch', { name: 'main' });
       const r = await post<{ ok: boolean; conflicts: string[] }>('/branches/merge', { from: branch });
-      toast(r.ok ? { kind: 'success', message: `Merged “${branch}” into main` } : { kind: 'error', message: 'Merge conflicts', detail: r.conflicts.join(', ') });
+      toast(r.ok ? { kind: 'success', message: `Brought “${branch}” into the main version` } : { kind: 'error', message: 'Both versions changed the same parts, so they could not be combined', detail: r.conflicts.join(', ') });
     } catch (e) {
-      fail(`Could not merge “${branch}”`)(e);
+      fail(`Could not bring “${branch}” into the main version`)(e);
     }
     refresh();
   };
@@ -290,15 +298,15 @@ export function TopBar() {
           <>
             <span className="sep">/</span>
             <span>
-              <span className="mono faint">{scene.id}</span> {scene.card.title}
+              <span className="faint">{sceneName(project.scenes, scene.id, true)}</span> {scene.card.title}
             </span>
           </>
         )}
       </div>
       <div className="spacer" /><WorkChip /><ThemeToggle />
       {project.mode === 'offline' && (
-        <span className="badge warning" title="book.yaml uses the offline provider: placeholder output, no API calls. Change models in Settings.">
-          <CloudOff /> Offline models
+        <span className="badge warning" title="Practice mode: no AI is used, and anything written is placeholder text. You can change this in Settings.">
+          <CloudOff /> Practice mode
         </span>
       )}
       <div ref={ref} style={{ position: 'relative' }}>
@@ -315,7 +323,7 @@ export function TopBar() {
           aria-expanded={menu}
           aria-controls={menu ? 'branch-menu' : undefined}
         >
-          {branch} <ChevronDown size={12} />
+          {versionName(branch)} <ChevronDown size={12} />
         </Button>
         {menu && (
           <div
@@ -333,7 +341,7 @@ export function TopBar() {
             <div className="menu-label" aria-hidden>What-ifs</div>
             {project.branches.all.map((b) => (
               <button key={b} role="menuitem" tabIndex={-1} aria-current={b === branch || undefined} onClick={() => switchTo(b)}>
-                {b === branch ? <Check /> : <GitBranch />} {b}
+                {b === branch ? <Check /> : <GitBranch />} {versionName(b)}
               </button>
             ))}
             <hr />
@@ -343,10 +351,10 @@ export function TopBar() {
             {branch !== 'main' && (
               <>
                 <button role="menuitem" tabIndex={-1} onClick={() => (closeMenu(false), go('history', `compare:${branch}`))}>
-                  <Spline /> Compare with main
+                  <Spline /> Compare with the main version
                 </button>
                 <button role="menuitem" tabIndex={-1} onClick={merge}>
-                  <GitMerge /> Merge into main
+                  <GitMerge /> Bring into the main version
                 </button>
               </>
             )}
@@ -380,21 +388,21 @@ function elapsed(ms: number): string {
 }
 
 const AGENT_LABEL: Record<string, string> = {
-  'planner.cards': 'Scene cards',
+  'planner.cards': 'Scene plans',
   'planner.structures': 'Structure',
   'planner.plot-points': 'Plot points',
   'writer.write': 'Writing',
-  'extractor.extract': 'Reading prose back',
-  'reviser.revise-lines': 'Line fixes',
+  'extractor.extract': 'Noting what changed in the story',
+  'reviser.revise-lines': 'Small fixes',
   'reviser.revise-prose': 'Rewriting',
-  'reviser.revise-card': 'Revising a card',
-  'humaniser.line-edit': 'Line edit',
-  'judge.pairwise': 'Judging',
-  'voice.voice': 'Voice check',
+  'reviser.revise-card': 'Revising a scene plan',
+  'humaniser.line-edit': 'Tidying the wording',
+  'judge.pairwise': 'Comparing two versions',
+  'voice.voice': 'Checking how characters speak',
   'muse.talk': 'Thinking partner',
   'muse.expand': 'Thinking partner',
 };
-const agentLabel = (a?: string) => (a ? (AGENT_LABEL[a] ?? a) : '');
+const agentLabel = (a?: string) => (a ? (AGENT_LABEL[a] ?? '') : '');
 
 /** What the system did on its own and where it struggled, from its own logs. */
 function HealthSection() {
@@ -403,7 +411,7 @@ function HealthSection() {
   const h = p.health;
   const rows = [
     ...h.failed.map((e) => ({ e, tone: 'var(--danger)', label: 'Failed' })),
-    ...h.lowered.map((e) => ({ e, tone: 'var(--warning)', label: 'Lowered effort' })),
+    ...h.lowered.map((e) => ({ e, tone: 'var(--warning)', label: 'Ran with less effort' })),
     ...h.slow.map((e) => ({ e, tone: 'var(--warning)', label: 'Slow' })),
     ...h.fixes.map((e) => ({ e, tone: 'var(--accent)', label: 'Fixed its draft' })),
     ...h.repairs.map((e) => ({ e, tone: 'var(--success)', label: 'Repaired' })),
@@ -413,9 +421,9 @@ function HealthSection() {
     .filter((r, n, all) => n === 0 || !(all[n - 1].label === r.label && all[n - 1].e.message.replace(/\bs\d+\b/g, '') === r.e.message.replace(/\bs\d+\b/g, '')));
   return (
     <section>
-      <h3 className="issues-head">How the system is doing (last 7 days)</h3>
+      <h3 className="issues-head">How the AI has been doing (last 7 days)</h3>
       <p className="secondary-text" style={{ marginBottom: 8 }}>
-        {plural(h.calls, 'model call')}: {h.counts.failed} failed, {h.counts.lowered} lowered, {h.counts.slow} slow. On its own it fixed {plural(h.counts.fixes, 'draft')} and made {plural(h.counts.repairs, 'repair')}.
+        {plural(h.calls, 'request')} to the AI: {h.counts.failed} failed, {h.counts.lowered} ran with less effort, {h.counts.slow} were slow. On its own it fixed {plural(h.counts.fixes, 'draft')} and made {plural(h.counts.repairs, 'repair')}.
       </p>
       {rows.length ? (
         <div className="list">
@@ -426,8 +434,8 @@ function HealthSection() {
                 <div className="primary-text">{e.message}</div>
                 <div className="secondary-text">
                   {label}
-                  {e.agent ? ` · ${agentLabel(e.agent)}` : ''}
-                  {e.scene ? ` · ${e.scene}` : ''} · {ago(e.ts)}
+                  {e.agent && agentLabel(e.agent) ? ` · ${agentLabel(e.agent)}` : ''}
+                  {e.scene ? ` · ${sceneName(p.scenes, e.scene, true)}` : ''} · {ago(e.ts)}
                 </div>
               </span>
             </div>
@@ -462,11 +470,11 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
     setActing(`${i.scene}|${i.message}`);
     try {
       if (what === 'rewrite') {
-        const r = await run<{ fixed: boolean }>('/issues/rewrite', body, `Rewriting ${i.scene}`);
-        toast(r.fixed ? { kind: 'success', message: `Rewrote ${i.scene}`, detail: 'The issue is fixed.' } : { kind: 'warning', message: `Rewrote ${i.scene}`, detail: 'The issue is still there. Open the scene to look at it.' });
+        const r = await run<{ fixed: boolean }>('/issues/rewrite', body, `Rewriting ${sceneName(p.scenes, i.scene)}`);
+        toast(r.fixed ? { kind: 'success', message: `Rewrote ${sceneName(p.scenes, i.scene)}`, detail: 'The issue is fixed.' } : { kind: 'warning', message: `Rewrote ${sceneName(p.scenes, i.scene)}`, detail: 'The issue is still there. Open the scene to look at it.' });
       } else {
         await post(`/issues/${what}`, body);
-        toast({ kind: 'success', message: what === 'dismiss' ? 'Marked as not a problem' : `The plan now matches ${i.scene}` });
+        toast({ kind: 'success', message: what === 'dismiss' ? 'Marked as not a problem' : `The plan now matches ${sceneName(p.scenes, i.scene)}` });
       }
       await refresh();
     } catch (e) {
@@ -480,11 +488,11 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
     if (i.kind === 'unknown-fact' && i.character && i.fact) {
       const who = p.characters.find((c) => c.id === i.character)?.bio.name.split(' ')[0] ?? i.character;
       return {
-        prose: `Keep the prose: ${who} learns it in ${i.scene}${i.planned ? `, not ${i.planned}` : ''}.`,
-        plan: `Keep the plan: rewrite ${i.scene} so ${who} does not know it yet.`,
+        prose: `Keep the text: ${who} learns it in ${sceneName(p.scenes, i.scene)}${i.planned ? `, not ${sceneName(p.scenes, i.planned)}` : ''}.`,
+        plan: `Keep the plan: rewrite ${sceneName(p.scenes, i.scene)} so ${who} does not know it yet.`,
       };
     }
-    return { prose: null, plan: `Rewrite ${i.scene} to fix this.` };
+    return { prose: null, plan: `Rewrite ${sceneName(p.scenes, i.scene)} to fix this.` };
   };
   const check = async () => {
     setChecking(true);
@@ -520,14 +528,14 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
                       <span className="grow">
                         <div className="primary-text">{i.message}</div>
                         {about(i.message).map((a, k) => <div key={k} className="secondary-text">{a}</div>)}
-                        <div className="secondary-text">{i.scene} {title(i.scene)}</div>
+                        <div className="secondary-text">{sceneName(p.scenes, i.scene, true)} · {title(i.scene)}</div>
                       </span>
                       <ChevronRight size={14} className="faint" />
                     </button>
                     <div className="issue-actions">
                       {c.prose && (
                         <Button size="sm" disabled={!!acting} onClick={() => act(i, 'keep-prose')} title={c.prose}>
-                          Keep the prose
+                          Keep the text
                         </Button>
                       )}
                       <Button size="sm" disabled={!!acting} onClick={() => act(i, 'rewrite')} title={c.plan}>
@@ -548,22 +556,22 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
         </section>
         <HealthSection />
         <section>
-          <h3 className="issues-head">Card and prose out of sync</h3>
+          <h3 className="issues-head">Scenes that no longer match their plan</h3>
           {unsynced.length ? (
             <div className="list">
               {unsynced.map((s) => (
                 <button key={s.id} className="list-item issue-row" onClick={() => open(s.id)}>
                   <SyncBadge state={s.sync} compact />
                   <span className="grow">
-                    <div className="primary-text">{s.id} {s.card.title}</div>
-                    <div className="secondary-text">{s.sync === 'prose_ahead' ? 'Your edits have not been read back into the story' : s.sync === 'card_ahead' ? 'The card changed after the prose was written' : 'Card and prose both changed'}</div>
+                    <div className="primary-text">{sceneName(p.scenes, s.id, true)} · {s.card.title}</div>
+                    <div className="secondary-text">{s.sync === 'prose_ahead' ? 'You edited the text. Open the scene and use “Check what changed” so the rest of the book knows' : s.sync === 'card_ahead' ? 'Plan changed since this was written' : 'Plan and text both changed'}</div>
                   </span>
                   <ChevronRight size={14} className="faint" />
                 </button>
               ))}
             </div>
           ) : (
-            <p className="muted">Every written scene matches its card.</p>
+            <p className="muted">Every written scene matches its plan.</p>
           )}
         </section>
       </div>
@@ -602,21 +610,21 @@ export function StatusBar() {
         </span>
       ) : (
         <span className="item">
-          <Cloud /> {savedAt ? `Saved · ${ago(savedAt)}` : 'All changes saved'}
+          <Cloud /> {savedAt ? `Saved ${ago(savedAt)}` : 'All changes saved'}
         </span>
       )}
       <span className="grow" />
-      <button type="button" className="item" title="Scenes whose card and prose disagree" onClick={() => setShowIssues(true)}>
+      <button type="button" className="item" title="Scenes whose plan and text no longer match" onClick={() => setShowIssues(true)}>
         {out ? <AlertTriangle style={{ color: 'var(--warning)' }} /> : <ShieldCheck style={{ color: 'var(--success)' }} />}
-        {out ? `${out} out of sync` : 'All in sync'}
+        {out ? (out === 1 ? '1 scene doesn’t match its plan' : `${out} scenes don’t match their plans`) : 'Every scene matches its plan'}
       </button>
       <button type="button" className="item" title="Open continuity issues" onClick={() => setShowIssues(true)}>
         <CircleAlert style={{ color: issues ? 'var(--danger)' : undefined }} />
         {plural(issues, 'issue')}
       </button>
       {recentFailures > 0 && (
-        <button type="button" className="item" title="Model calls that failed in the last day" onClick={() => setShowIssues(true)} style={{ color: 'var(--danger)' }}>
-          <CircleAlert /> {plural(recentFailures, 'failed call')}
+        <button type="button" className="item" title="Times in the last day that the AI did not finish what it was asked" onClick={() => setShowIssues(true)} style={{ color: 'var(--danger)' }}>
+          <CircleAlert /> {plural(recentFailures, 'AI error')}
         </button>
       )}
       {showIssues && <IssuesDrawer onClose={() => setShowIssues(false)} />}
@@ -708,14 +716,14 @@ export function CommandPalette() {
             </Command.Item>
           </Command.Group>
           <Command.Group heading="Actions">
-            <Command.Item value="run reader simulated first reader" onSelect={run(() => job('/quality/reader', {}, 'Reader run').then(() => (toast({ kind: 'success', message: 'Reader run complete' }), go('reader')), quiet))}>
-              <Activity /> Run the first reader
+            <Command.Item value="run reader test read simulated first reader" onSelect={run(() => job('/quality/reader', {}, 'Test read').then(() => (toast({ kind: 'success', message: 'Test read finished' }), go('reader')), quiet))}>
+              <Activity /> Run the test reader
             </Command.Item>
             <Command.Item value="check continuity" onSelect={run(() => job('/quality/continuity', {}, 'Continuity check').then(() => toast({ kind: 'success', message: 'Continuity checked' }), quiet))}>
               <ShieldCheck /> Check continuity
             </Command.Item>
-            <Command.Item value="voice repetition report" onSelect={run(() => post('/quality/voice').then((r: any) => toast({ kind: 'info', message: `${plural(r.warnings, 'voice warning')}` }), fail('Voice check failed')))}>
-              <Sparkles /> Check voice and repetition
+            <Command.Item value="voice repetition report" onSelect={run(() => post('/quality/voice').then((r: any) => toast({ kind: 'info', message: r.warnings ? `${plural(r.warnings, 'thing', 'things')} to look at in how characters speak` : 'Nothing to fix in how characters speak' }), fail('Could not run that check')))}>
+              <Sparkles /> Check how characters speak, and repeated wording
             </Command.Item>
             <Command.Item value="focus mode distraction free" onSelect={run(() => setFocus(!focus))}>
               <Focus /> {focus ? 'Leave' : 'Enter'} focus mode
@@ -725,7 +733,7 @@ export function CommandPalette() {
               </span>
             </Command.Item>
             <Command.Item value="export manuscript markdown" onSelect={run(() => get('/export?format=md').then((r: any) => toast({ kind: 'success', message: 'Exported', detail: r.file }), fail('Export failed')))}>
-              <Download /> Export manuscript (Markdown)
+              <Download /> Export the manuscript as a text file
             </Command.Item>
             <Command.Item value="theme light" onSelect={run(() => theme('light'))}>
               <Sun /> Light theme
@@ -740,7 +748,7 @@ export function CommandPalette() {
           <Command.Group heading="Scenes">
             {project.scenes.map((s) => (
               <Command.Item key={s.id} value={`scene ${s.id} ${s.card.title} ${s.card.purpose}`} onSelect={run(() => go('scene', s.id))}>
-                <FileText /> <span className="mono faint">{s.id}</span> {s.card.title}
+                <FileText /> <span className="faint">{sceneName(project.scenes, s.id, true)}</span> {s.card.title}
               </Command.Item>
             ))}
           </Command.Group>

@@ -11,7 +11,7 @@ import { fieldTarget, MicButton, useDictation } from '../components/dictate';
 
 const KIND: Record<IdeaItem['kind'], string> = {
   'what-if': 'What if',
-  logline: 'Logline',
+  logline: 'One-line summary',
   character: 'Character',
   setting: 'Setting',
   twist: 'Twist',
@@ -28,7 +28,7 @@ const LADDER: { step: Step; title: string; hint: string }[] = [
 ];
 
 const FOCUS: Record<string, string> = {
-  seed: 'the seed',
+  seed: 'your starting point',
   genre: 'the genre',
   logline: 'the one-sentence version',
   paragraph: 'the paragraph',
@@ -122,7 +122,7 @@ export function IdeaStep({ job }: { job: any }) {
   const choose = (step: Step, text: string) => post<IdeaBoard>('/idea/choose', { step, text }).then(setBoard);
   const finish = async () => {
     await post('/idea/finish');
-    toast({ kind: 'success', message: 'Premise ready', detail: 'Your premise, kept ideas and cast are in the intent. The interviewer only asks what is missing.' });
+    toast({ kind: 'success', message: 'Premise ready', detail: 'Your premise, kept ideas and cast are in the book brief. Next, Quillgon only asks about what is missing.' });
     await refresh();
     go('build', 'intent');
   };
@@ -143,26 +143,26 @@ export function IdeaStep({ job }: { job: any }) {
       <div className="stack lg">
         <div className="card">
           <div className="card-head">
-            <h3>Start with a spark</h3>
+            <h3>Find an idea</h3>
             <span className="grow" />
             <Button variant="ghost" size="sm" onClick={skip}>
               I already have a premise
             </Button>
           </div>
           <div className={cx('grid-2', lit('seed', 'genre'))} style={{ gridTemplateColumns: '1fr 220px' }}>
-            <Field label="Seed" hint="A line, an image, a what-if, a person. Unfinished is good. Or just start talking.">
+            <Field label="Starting point" hint="A line, an image, a what-if, a person. Unfinished is good. Or just start talking.">
               <textarea className="textarea prose" rows={3} value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="A harbourmaster drowns on a flat-calm night, and his tide ledger records a storm." />
             </Field>
-            <Field label="Genre" hint="Optional. Names the clichés to avoid.">
+            <Field label="Genre" hint="Optional. Tells Quillgon which clichés to steer away from.">
               <input className="input" value={genre} onChange={(e) => setGenre(e.target.value)} placeholder="Literary mystery" />
             </Field>
           </div>
           <div className="btn-row" style={{ marginTop: 14 }}>
             <Button variant="primary" icon={<Sparkles />} onClick={diverge} disabled={!seed.trim() || !!busy}>
-              {board.pile.length ? 'More ideas' : 'Show me ideas'}
+              {board.pile.length ? 'More ideas' : 'Come up with ideas'}
             </Button>
             <span className="faint" style={{ fontSize: 'var(--fs-label)' }}>
-              Four different minds answer at once. The least typical ideas come first.
+              Four different AI writers suggest ideas at once. The least typical ideas come first.
             </span>
           </div>
         </div>
@@ -208,7 +208,7 @@ export function IdeaStep({ job }: { job: any }) {
                 ))}
               </div>
             ) : (
-              <p className="muted">{!board.pile.length ? 'No ideas yet. Ask for some above, add your own, or talk it through.' : filter === 'new' ? 'All sorted. Ask for more, or grow the premise below.' : 'Nothing here yet.'}</p>
+              <p className="muted">{!board.pile.length ? 'No ideas yet. Ask for some above, add your own, or talk it through.' : filter === 'new' ? 'All sorted. Ask for more, or grow the idea below.' : 'Nothing here yet.'}</p>
             )}
             <div className="row" style={{ marginTop: 16 }}>
               <input className="input grow" value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addOwn()} placeholder="Add an idea of your own. Yours always count as kept." />
@@ -223,7 +223,7 @@ export function IdeaStep({ job }: { job: any }) {
           <div className="card">
             <div className="card-head">
               <h3>What you’ve settled</h3>
-              <span className="muted">Goes into the intent with your premise. Edit anything.</span>
+              <span className="muted">Goes into the book brief with your premise. Edit anything.</span>
             </div>
             <div className="stack lg">
               <div className="grid-2">
@@ -245,7 +245,7 @@ export function IdeaStep({ job }: { job: any }) {
                   </Field>
                 </div>
                 <div className={lit('never')}>
-                  <Field label={<FieldHead label="Never" onTalk={() => talkAbout('never')} />} hint="Each one becomes a hard rule every agent must keep.">
+                  <Field label={<FieldHead label="Never do" onTalk={() => talkAbout('never')} />} hint="Quillgon keeps to each of these in everything it plans and writes.">
                     <SettledList items={board.never} placeholder="Add something it must never do" onSave={(never) => update({ never })} />
                   </Field>
                 </div>
@@ -262,8 +262,8 @@ export function IdeaStep({ job }: { job: any }) {
         {started && (
           <div className="card">
             <div className="card-head">
-              <h3>Grow the premise</h3>
-              <span className="muted">One level at a time, from what you kept. Pick one option or rewrite it.</span>
+              <h3>Grow this idea</h3>
+              <span className="muted">One step at a time, from what you kept. Pick one option or rewrite it.</span>
             </div>
             <ol className="ladder">
               {LADDER.map(({ step, title, hint }, n) => {
@@ -306,10 +306,10 @@ export function IdeaStep({ job }: { job: any }) {
                   </div>
                   <TalkAbout onTalk={() => talkAbout('cast')} />
                   <Button size="sm" variant={board.cast.length ? 'ghost' : 'default'} icon={<Users />} onClick={() => expand('cast')} disabled={!board.synopsis || !!busy}>
-                    {board.cast.length ? 'Recast' : 'Cast it'}
+                    {board.cast.length ? 'Choose a new cast' : 'Choose the cast'}
                   </Button>
                 </div>
-                {busy === 'cast' && <Working job={job} fallback="Casting" />}
+                {busy === 'cast' && <Working job={job} fallback="Choosing the cast" />}
                 {board.cast.length > 0 && (
                   <div className="cast-grid">
                     {board.cast.map((c) => (
@@ -510,7 +510,7 @@ function TalkPanel({ board, onBoard, beforeSend, focus, setFocus, inputRef }: { 
         {focus && (
           <div className="focus-chip">
             About {focusLabel(focus, board)}
-            <button aria-label="Stop pointing at this" onClick={() => setFocus(null)}>
+            <button aria-label="Stop talking about this" onClick={() => setFocus(null)}>
               <X size={12} />
             </button>
           </div>
@@ -621,7 +621,7 @@ function IdeaCard({ idea, onMark, onTalk, className }: { idea: IdeaItem; onMark:
       <div className="row" style={{ gap: 6 }}>
         <Badge kind={idea.mine ? 'accent' : 'outline'}>{idea.mine ? 'Yours' : KIND[idea.kind]}</Badge>
         {!idea.mine && (
-          <span className="rarity" title={`The model rated this ${Math.round(idea.probability * 100)}% typical`}>
+          <span className="rarity" title={`How typical this idea is: ${Math.round(idea.probability * 100)}%. Lower is more unusual.`}>
             <span className="rarity-bar" style={{ width: `${Math.round(rarity * 100)}%` }} />
           </span>
         )}

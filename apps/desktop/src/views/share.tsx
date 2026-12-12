@@ -16,6 +16,7 @@ interface Review {
   saved_note: string | null;
 }
 
+const STAGE: Record<string, string> = { gathering: 'Still gathering stories', ready: 'Ready to draft', draft: 'Being drafted', notes: 'Waiting on your notes', revising: 'Changes to review' };
 const CONSENT: Record<string, string> = { 'not-asked': 'Not asked', asked: 'Asked', approved: 'Agreed', objected: 'Objected', 'not-needed': 'Not needed' };
 
 /**
@@ -43,7 +44,7 @@ export function ShareView() {
             <p className="sub">What to settle before anyone reads it. {p.book.life.audience === 'public' ? 'You are publishing this book, so the people in it matter most.' : 'Family books are often shared further than planned.'}</p>
           </div>
           <div className="actions">
-            <Button icon={<Download />} onClick={() => get('/export?format=md').then((x) => toast({ kind: 'success', message: 'Exported', detail: x.file }), fail('Export failed'))}>
+            <Button icon={<Download />} onClick={() => get('/export?format=md').then((x) => toast({ kind: 'success', message: 'Exported', detail: x.file }), fail('Could not export the book'))}>
               Export
             </Button>
           </div>
@@ -147,7 +148,7 @@ export function ShareView() {
             <button key={c.id} className="list-item" onClick={() => go('build')}>
               <span className="grow">
                 <div className="primary-text">{c.title}</div>
-                <div className="secondary-text">{c.stage === 'notes' ? 'Waiting on your notes' : c.stage}</div>
+                <div className="secondary-text">{STAGE[c.stage] ?? c.stage}</div>
               </span>
             </button>
           ))}
@@ -165,7 +166,7 @@ export function ShareView() {
               Write it again from my choices
             </Button>
             <Button variant="ghost" onClick={() => go('reader')}>
-              Read it as a first reader
+              Read it as a test reader
             </Button>
           </div>
         </div>

@@ -42,7 +42,7 @@ export function BlastRadius({
   const inRound = new Set(items.map((i) => i.scene));
 
   return (
-    <svg className="blast" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${affected.length} scenes affected by this change, by distance and place in the book`}>
+    <svg className="blast" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${affected.length} scenes affected by this change, by how directly and by their place in the book`}>
       {rings.slice(1).map((r, i) => (
         <circle key={r} cx={c} cy={c} r={r} className="blast-ring" strokeDasharray={i === 2 ? '2 3' : undefined} />
       ))}
@@ -71,19 +71,19 @@ export function BlastRadius({
         const p = at(it.scene, rings[it.hop] || rings[3]);
         const sel = it.scene === selected;
         return (
-          <g key={it.scene} className="blast-node" transform={`translate(${p.x} ${p.y})`} onClick={() => onSelect(it.scene)} role="button" tabIndex={-1} aria-label={`${it.scene} ${titles[it.scene] ?? ''}`}>
-            <title>{`${it.scene} ${titles[it.scene] ?? ''}\nhop ${it.hop}: ${it.reasons[0] ?? ''}`}</title>
+          <g key={it.scene} className="blast-node" transform={`translate(${p.x} ${p.y})`} onClick={() => onSelect(it.scene)} role="button" tabIndex={-1} aria-label={`Scene ${order.indexOf(it.scene) + 1} ${titles[it.scene] ?? ''}`}>
+            <title>{`Scene ${order.indexOf(it.scene) + 1} ${titles[it.scene] ?? ''}\n${it.hop <= 1 ? 'Directly affected' : 'Indirectly affected'}: ${it.reasons[0] ?? ''}`}</title>
             {sel && <circle r={10} className="blast-sel" />}
             <circle r={it.status === 'conflict' ? 6.5 : 5.5} style={{ fill: colour(it) }} />
             <text y={-9} textAnchor="middle" className="blast-id">
-              {it.scene}
+              {order.indexOf(it.scene) + 1}
             </text>
           </g>
         );
       })}
       <g className="blast-node origin" transform={`translate(${c} ${c})`} onClick={() => origin && onSelect(origin.scene)} role="button" tabIndex={-1}>
         {origin && origin.scene === selected && <circle r={13} className="blast-sel" />}
-        <title>{origin ? `${origin.scene}: your edit` : 'The change'}</title>
+        <title>{origin ? `Scene ${order.indexOf(origin.scene) + 1}: your edit` : 'The change'}</title>
         <circle r={8} className="blast-origin" />
       </g>
     </svg>

@@ -17,11 +17,11 @@ export const FINDING: Record<ShapeFinding['kind'], string> = {
   archetype: 'A stock character',
   rushed: 'Rushed',
   'sagging-middle': 'Sagging middle',
-  'passive-protagonist': 'Protagonist things happen to',
+  'passive-protagonist': 'Things just happen to the main character',
   coincidence: 'Solved by coincidence',
   'unpaid-setup': 'Setup never paid off',
   'acceptance-ending': 'Ends on a quiet realisation',
-  'protagonist-solves-all': 'The lead resolves everything',
+  'protagonist-solves-all': 'The main character resolves everything',
   'ideas-debated': 'People debate instead of wanting',
   'rumour-device': 'News arrives as hearsay',
   'same-shape-scenes': 'Scenes all built the same way',
@@ -34,7 +34,7 @@ export function FindingList({ findings, empty }: { findings: ShapeFinding[]; emp
   if (!findings.length)
     return (
       <div className="row muted" style={{ padding: '6px 2px' }}>
-        <ShieldCheck size={15} style={{ color: 'var(--success)' }} /> {empty ?? 'No structural tells found.'}
+        <ShieldCheck size={15} style={{ color: 'var(--success)' }} /> {empty ?? 'No weak spots found.'}
       </div>
     );
   const order = { high: 0, medium: 1, low: 2 };
@@ -45,7 +45,7 @@ export function FindingList({ findings, empty }: { findings: ShapeFinding[]; emp
         .map((f, i) => (
           <li key={i} className={cx('finding', f.severity)}>
             <div className="row" style={{ gap: 8 }}>
-              <span className={cx('sev', f.severity)} aria-label={`${f.severity} severity`} />
+              <span className={cx('sev', f.severity)} aria-label={`${f.severity} importance`} />
               <strong>{FINDING[f.kind]}</strong>
               {f.where && <span className="faint mono">{f.where}</span>}
             </div>
@@ -81,7 +81,7 @@ export function PlanCritique() {
     <div className="card">
       <div className="card-head">
         <h3>Plan check</h3>
-        <span className="muted grow">The shapes AI-planned stories fall into, caught before a word is written.</span>
+        <span className="muted grow">Finds the weak spots in your plan before a word is written.</span>
         <Button size="sm" icon={<ScanSearch />} onClick={go} disabled={working || !p?.scenes.length}>
           {c ? 'Check again' : 'Check the plan'}
         </Button>
@@ -103,7 +103,7 @@ export function PlanCritique() {
           <p className="faint" style={{ fontSize: 'var(--fs-label)', marginTop: 8 }}>Checked {ago(c.ran_at)}</p>
         </>
       )}
-      {!c && !working && <p className="muted">Finds single-track plots, sagging middles, tidy endings, stated themes, rushed relationships, setups that never pay off, and scenes that all end on a quiet realisation.</p>}
+      {!c && !working && <p className="muted">Looks for a story with only one storyline, a sagging middle, an ending that is too tidy, themes stated outright, rushed relationships, setups that are never paid off, and scenes that all end on a quiet realisation.</p>}
     </div>
   );
 }
@@ -118,7 +118,7 @@ export function PredictabilityCheck({ scene }: { scene: string }) {
   const go = async () => {
     setBusy(true);
     try {
-      setR(await run<Predictability>(`/scenes/${scene}/predictability`, {}, 'Predictability'));
+      setR(await run<Predictability>(`/scenes/${scene}/predictability`, {}, 'How easy is this to guess?'));
     } finally {
       setBusy(false);
     }
@@ -129,18 +129,18 @@ export function PredictabilityCheck({ scene }: { scene: string }) {
       <div className="row">
         <Gauge size={15} className="faint" />
         <span className="grow" style={{ fontWeight: 600 }}>
-          How predictable is this turn?
+          How easy is this to guess?
         </span>
         <Button size="sm" variant="ghost" onClick={go} disabled={busy}>
-          {busy ? 'Sampling…' : r ? 'Again' : 'Test it'}
+          {busy ? 'Checking…' : r ? 'Check again' : 'Check it'}
         </Button>
       </div>
       {r && (
         <div className="stack" style={{ marginTop: 8 }}>
           <div className="row">
-            <Badge kind={tone}>{r.verdict}</Badge>
+            <Badge kind={tone}>{r.verdict === 'predictable' ? 'Easy to guess' : r.verdict === 'expected' ? 'Fairly easy to guess' : 'Hard to guess'}</Badge>
             <span className="faint" style={{ fontSize: 'var(--fs-label)' }}>
-              {Math.round(r.score * 100)}% of the model’s own guesses land on your turn
+              The AI guessed what happens here {Math.round(r.score * 100)}% of the time
             </span>
           </div>
           <ul className="samples">
@@ -152,7 +152,7 @@ export function PredictabilityCheck({ scene }: { scene: string }) {
           </ul>
         </div>
       )}
-      {!r && <p className="faint" style={{ fontSize: 'var(--fs-label)', margin: '4px 0 0' }}>Asks the model what it would have made happen here. If it guesses your turn, readers will too.</p>}
+      {!r && <p className="faint" style={{ fontSize: 'var(--fs-label)', margin: '4px 0 0' }}>Asks the AI what it would have made happen here. If it guesses what you planned, readers will too.</p>}
     </div>
   );
 }

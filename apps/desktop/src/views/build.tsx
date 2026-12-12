@@ -24,7 +24,7 @@ interface PipelineState {
 export function Build({ step }: { step?: string }) {
   const { project: p, go, jobs, fail } = useApp();
   const [state, setState] = useState<PipelineState | null>(null);
-  const load = () => get<PipelineState>('/pipeline').then(setState, fail('Could not load the planning state'));
+  const load = () => get<PipelineState>('/pipeline').then(setState, fail('Could not load your story plan'));
   useEffect(() => {
     load();
   }, [p?.book.stage, p?.plotPoints.length, p?.structure]);
@@ -93,10 +93,10 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
     try {
       await post('/pipeline/approve-intent', { intent: draft });
     } catch (e) {
-      toast({ kind: 'error', message: 'Intent not approved', detail: (e as Error).message });
+      toast({ kind: 'error', message: 'Book brief not saved', detail: (e as Error).message });
       return;
     }
-    toast({ kind: 'success', message: 'Intent approved', detail: 'Every agent reads it, and its hard rules, on every call.' });
+    toast({ kind: 'success', message: 'Book brief approved', detail: 'Quillgon keeps to it, and to your “Never do” list, in everything it plans and writes.' });
     await refresh();
     go('build', 'plot-points');
   };
@@ -124,7 +124,7 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
         <div className="card">
           <div className="card-head">
             <h3>A few questions</h3>
-            <span className="muted">Only what can’t be inferred from your premise.</span>
+            <span className="muted">Only what your premise doesn’t already answer.</span>
           </div>
           <div className="stack lg">
             {iv.questions.map((q, i) => (
@@ -135,7 +135,7 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
           </div>
           <div className="btn-row" style={{ marginTop: 16 }}>
             <Button variant="primary" icon={<Sparkles />} onClick={() => ask(true)} disabled={working}>
-              Draft the intent
+              Draft the book brief
             </Button>
           </div>
         </div>
@@ -143,7 +143,7 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
       {draft && (
         <div className="card">
           <div className="card-head">
-            <h3>Intent</h3>
+            <h3>Book brief</h3>
             {p!.intent.approved && <Badge kind="success" icon={<Check />}>Approved</Badge>}
           </div>
           <div className="stack lg">
@@ -161,13 +161,13 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
             <Field label="Themes">
               <ListEditor items={draft.themes} onChange={(themes) => setDraft({ ...draft, themes })} numbered={false} placeholder="Add theme" />
             </Field>
-            <Field label="Hard rules" hint="Things the book must never do. Every agent sees these on every call.">
-              <ListEditor items={draft.hard_rules} onChange={(hard_rules) => setDraft({ ...draft, hard_rules })} numbered={false} placeholder="Add rule" />
+            <Field label="Never do" hint="Things the book must never do. Quillgon is reminded of these every time it plans or writes.">
+              <ListEditor items={draft.hard_rules} onChange={(hard_rules) => setDraft({ ...draft, hard_rules })} numbered={false} placeholder="Add something it must never do" />
             </Field>
           </div>
           <div className="btn-row" style={{ marginTop: 20 }}>
             <Button variant="primary" icon={<Check />} onClick={approve}>
-              {p!.intent.approved ? 'Save intent' : 'Approve and continue'}
+              {p!.intent.approved ? 'Save book brief' : 'Approve and continue'}
             </Button>
             {!p!.intent.approved && (
               <Button variant="ghost" icon={<RefreshCw />} onClick={() => setDraft(null)}>
@@ -202,7 +202,7 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
   const propose = async () => {
     setBusy(true);
     try {
-      const r = await run<{ created: string[]; needs_decision: string[] }>('/pipeline/propose-plot-points', {}, 'Plot points');
+      const r = await run<{ created: string[]; needs_decision: string[] }>('/pipeline/propose-plot-points', {}, 'Turning points');
       setQuestions(r.needs_decision);
     } finally {
       setBusy(false);
@@ -220,7 +220,7 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
       <div className="card">
         <div className="card-head">
           <h3>Pin what must happen</h3>
-          <span className="muted">Fixed events. The planner builds around them and never moves them.</span>
+          <span className="muted">Fixed events. Quillgon plans around them and never moves them.</span>
         </div>
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <Field label="Event">
@@ -257,7 +257,7 @@ function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
         <div className="card stack">
           <div className="card-head">
             <h3>Questions for you</h3>
-            <span className="muted">Quillgon made its best guess on each of these. Change the plot points below if it guessed wrong.</span>
+            <span className="muted">Quillgon made its best guess on each of these. Change the turning points below if it guessed wrong.</span>
           </div>
           <ul className="plain-list">
             {questions.map((q, i) => (
@@ -337,7 +337,7 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
   const critique = async () => {
     setJudging(true);
     try {
-      await run('/pipeline/critique-structures', {}, 'Critique');
+      await run('/pipeline/critique-structures', {}, 'Plan check');
       reload();
     } finally {
       setJudging(false);
@@ -379,10 +379,10 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
           <h3>Structure chosen</h3>
         </div>
         <p className="muted" style={{ marginBottom: 12 }}>
-          {plural(p!.structure.acts.length, 'act')}, {plural(p!.structure.acts.flatMap((a) => a.chapters).length, 'chapter')}. Change the order of scenes in the outline at any time.
+          {plural(p!.structure.acts.length, 'act')}, {plural(p!.structure.acts.flatMap((a) => a.chapters).length, 'chapter')}. You can change the order of scenes in the manuscript at any time.
         </p>
         <Button icon={<Layers />} onClick={() => go('outline')}>
-          Open the outline
+          Open the manuscript
         </Button>
       </div>
     );
@@ -390,7 +390,7 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
     <div className="stack lg">
       {!alts.length && !working && (
         <Empty icon={<Shuffle />} title="Three different books" actions={<Button variant="primary" icon={<Sparkles />} onClick={() => propose()}>Propose three structures</Button>}>
-          One shaped the way most readers would expect, one that breaks an expectation, and one wild card. You’re choosing between genuinely different books, not three versions of the same one.
+          One shaped the way most readers would expect, one that breaks an expectation, and one surprising take. You’re choosing between genuinely different books, not three versions of the same one.
         </Empty>
       )}
       {working && <Working job={running} fallback="Planning three ways to tell the story" />}
@@ -398,14 +398,14 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
       <StepError path="/pipeline/pick-structure" hidden={pickingNow} />
       <StepError path="/pipeline/critique-structures" hidden={judgingNow} retry={critique} />
       {pickingNow && <Working job={runningPick} fallback="Setting up the structure you chose" />}
-      {judgingNow && <Working job={runningCritique} fallback="A critic reads each structure for the shapes AI plots fall into" />}
+      {judgingNow && <Working job={runningCritique} fallback="Checking each structure for weak spots" />}
       {alts.length > 0 && (
         <>
           <div className="alts">
             {alts.map((a, i) => (
               <article className="alt" key={i}>
                 <div className="row">
-                  <Badge kind={a.kind === 'obvious' ? 'outline' : a.kind === 'unexpected' ? 'accent' : 'info'}>{a.kind === 'obvious' ? 'Expected' : a.kind === 'unexpected' ? 'Breaks an expectation' : 'Wild card'}</Badge>
+                  <Badge kind={a.kind === 'obvious' ? 'outline' : a.kind === 'unexpected' ? 'accent' : 'info'}>{a.kind === 'obvious' ? 'The expected way' : a.kind === 'unexpected' ? 'Breaks an expectation' : 'A surprising take'}</Badge>
                 </div>
                 <h3>{a.label}</h3>
                 <p className="rationale">{a.rationale}</p>
@@ -427,7 +427,7 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
                 </div>
                 {critiques?.[i] && (
                   <div className="alt-critique">
-                    <FindingList findings={critiques[i].findings} empty="No structural tells found." />
+                    <FindingList findings={critiques[i].findings} empty="No weak spots found." />
                   </div>
                 )}
                 <Button className="pick" variant="primary" icon={<Check />} onClick={() => pick(i)} disabled={working || judgingNow || pickingNow}>
@@ -438,7 +438,7 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
           </div>
           <div className="btn-row">
             <Button icon={<ScanSearch />} onClick={critique} disabled={working || judgingNow || pickingNow}>
-              {critiques ? 'Critique again' : 'Critique them first'}
+              {critiques ? 'Check them again' : 'Check them for weak spots first'}
             </Button>
             <Button variant="ghost" icon={<RefreshCw />} onClick={() => propose(true)} disabled={working || judgingNow || pickingNow}>
               Show me more alternatives
@@ -516,8 +516,8 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
           ))}
         </div>
         {chapters.some((c) => !c.scenes.length) && (
-          <Button variant="ghost" size="sm" style={{ width: '100%', marginTop: 8 }} onClick={defaults} disabled={working} title="Take the first alternative for every chapter still without cards">
-            Use defaults for the rest
+          <Button variant="ghost" size="sm" style={{ width: '100%', marginTop: 8 }} onClick={defaults} disabled={working} title="Quillgon picks the first option for every chapter that has no scene plans yet">
+            Choose for me for the rest
           </Button>
         )}
       </div>
@@ -535,7 +535,7 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
                 const s = p!.scenes.find((x) => x.id === id);
                 return s ? (
                   <button key={id} className="list-item" onClick={() => go('scene', id)}>
-                    <span className="mono faint">{id}</span>
+                    <span className="faint">Scene {s.index + 1}</span>
                     <span className="grow" style={{ minWidth: 0 }}>
                       <div className="primary-text">{s.card.title}</div>
                       <div className="secondary-text wrap">{s.card.beats.join(' → ')}</div>
@@ -553,7 +553,7 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
         <StepError path="/pipeline/propose-cards" about={{ chapter: sel }} hidden={working} retry={propose} />
         <StepError path="/pipeline/default-cards" hidden={working} retry={defaults} />
         {ch && !ch.scenes.length && !alts && !working && (
-          <Empty icon={<BookText />} title="Two ways to tell this chapter" actions={<Button variant="primary" icon={<Sparkles />} onClick={propose}>Propose two beat sequences</Button>}>
+          <Empty icon={<BookText />} title="Two ways to tell this chapter" actions={<Button variant="primary" icon={<Sparkles />} onClick={propose}>Plan it two ways</Button>}>
             One expected, one that does something different with the same material.
           </Empty>
         )}
@@ -561,7 +561,7 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
           <div className="alts">
             {alts.map((a, i) => (
               <article className="alt" key={i}>
-                <Badge kind={a.kind === 'obvious' ? 'outline' : 'accent'}>{a.kind === 'obvious' ? 'Expected' : 'Breaks an expectation'}</Badge>
+                <Badge kind={a.kind === 'obvious' ? 'outline' : 'accent'}>{a.kind === 'obvious' ? 'The expected way' : 'Breaks an expectation'}</Badge>
                 <h3>{a.label}</h3>
                 <p className="rationale">{a.rationale}</p>
                 {a.cards.map((c) => (
@@ -579,7 +579,7 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
                 ))}
                 {a.new_obligations.length > 0 && (
                   <div className="alt-critique">
-                    <div className="faint" style={{ fontSize: 'var(--fs-label)', marginBottom: 4 }}>Plants for later</div>
+                    <div className="faint" style={{ fontSize: 'var(--fs-label)', marginBottom: 4 }}>Setups for later</div>
                     {a.new_obligations.map((o) => (
                       <div key={o.id} className="row" style={{ gap: 6, fontSize: 'var(--fs-label)' }}>
                         <Link2 size={12} className="faint" /> {o.description}
@@ -660,7 +660,7 @@ function ProseStep({ job }: { job: any }) {
             <span className="muted">
               {outlineRead
                 ? `Average interest ${outlineRead.mean} out of 5${outlineRead.boredom.length ? `, with ${plural(outlineRead.boredom.length, 'slow stretch', 'slow stretches')}` : ', no slow stretches'}, and ${plural(outlineRead.predictions, 'twist')} guessed early. If it dragged, change the scene plans now: that is far cheaper than rewriting finished scenes.`
-                : 'Optional, and it costs a few cents. A simulated reader goes through the scene plans. A slow middle or a twist that is easy to guess in the plan will be just as slow or easy to guess in the finished book.'}
+                : 'Optional, and it costs a few cents. A test reader goes through the scene plans. A slow middle or a twist that is easy to guess in the plan will be just as slow or easy to guess in the finished book.'}
             </span>
           </div>
           <div className="btn-row">
@@ -781,7 +781,7 @@ function ReviewStep() {
         </>
       }
     >
-      A simulated reader goes through the book one scene at a time, knowing only what it has read so far. It notes what it believes, what confuses it, how interested it is, and what it expects to happen. A twist it guesses early is the most useful thing it can tell you. Takes a few minutes and costs well under a dollar for most books.
+      A test reader goes through the book one scene at a time, knowing only what it has read so far. It notes what it believes, what confuses it, how interested it is, and what it expects to happen. A twist it guesses early is the most useful thing it can tell you. Takes a few minutes and costs well under a dollar for most books.
     </Empty>
     </>
   );

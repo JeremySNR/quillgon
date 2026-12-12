@@ -45,7 +45,7 @@ export function Sessions({ id }: { id?: string }) {
                     <Clock size={15} className="faint" />
                     <span className="grow">
                       <div className="primary-text serif">{s.title || 'Session'}</div>
-                      <div className="secondary-text">{s.summary || `${s.turns} turns`}</div>
+                      <div className="secondary-text">{s.summary || `${s.turns} questions and answers`}</div>
                     </span>
                     <span className="end faint">{new Date(s.started).toLocaleDateString()}</span>
                   </button>
@@ -76,7 +76,7 @@ function StartCard({ start, onStarted }: { start: (body: unknown) => Promise<Ses
       <div className="card-head">
         <Mic size={16} />
         <h3 className="grow">Start a session</h3>
-        <span className="faint">{p!.dictation.ready ? (p!.dictation.local ? 'Voice stays on this computer' : 'Voice transcribed by OpenAI') : 'Typing only: no recogniser set up'}</span>
+        <span className="faint">{p!.dictation.ready ? (p!.dictation.local ? 'Voice stays on this computer' : 'Voice turned into text by OpenAI') : 'Typing only: speaking to type is not set up'}</span>
       </div>
       <div className="grid-2">
         <Field label="How long">

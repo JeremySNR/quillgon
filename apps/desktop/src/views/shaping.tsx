@@ -65,13 +65,14 @@ export function Shaping() {
   const title = (id: string) => stories.find((s) => s.id === id)?.title ?? id;
   const unplaced = stories.filter((s) => s.status !== 'cut' && !rows?.some((c) => c.stories.includes(s.id)));
   const saveLife = (patch: Partial<typeof life>) => put('/life/settings', { life: patch }).then(refresh, fail('Not saved'));
-  const run = async (key: string, fn: () => Promise<unknown>) => {
+  const run = async (key: string, fn: () => Promise<unknown>, problem = 'Could not update the chapter') => {
     setBusy(key);
     try {
       await fn();
       await load();
-    } catch {
-      // reported by job()
+    } catch (e) {
+      // A job has already reported its own failure; fail() shows anything else and never repeats.
+      fail(problem)(e);
     } finally {
       setBusy(null);
     }
@@ -131,7 +132,7 @@ export function Shaping() {
           ))}
         </div>
         <div className="row" style={{ marginTop: 12 }}>
-          <Button icon={<Sparkles />} disabled={!stories.length || !!busy} onClick={() => run('propose', () => job<Proposal>('/life/shape/propose', { shape: life.shape }, 'Proposing chapters').then(setProposal))}>
+          <Button icon={<Sparkles />} disabled={!stories.length || !!busy} onClick={() => run('propose', () => job<Proposal>('/life/shape/propose', { shape: life.shape }, 'Proposing chapters').then(setProposal), 'Could not work out the chapters')}>
             {rows?.length ? 'Propose chapters again' : 'Propose chapters'}
           </Button>
           {!stories.length && <span className="muted small">Chapters come from stories. Start with a session.</span>}
@@ -141,10 +142,10 @@ export function Shaping() {
           <div className="card stack proposal" style={{ marginTop: 12 }}>
             <div className="card-head">
               <h3 className="grow">Proposed: {SHAPES.find((s) => s.value === proposal.shape)?.label ?? proposal.shape}</h3>
-              <Button size="sm" variant="ghost" icon={<X />} onClick={() => post('/life/shape/discard').then(() => setProposal(null))}>
+              <Button size="sm" variant="ghost" icon={<X />} onClick={() => post('/life/shape/discard').then(() => setProposal(null), fail('Could not discard the proposal'))}>
                 Discard
               </Button>
-              <Button size="sm" variant="primary" icon={<Check />} onClick={() => run('accept', () => post('/life/shape/accept').then(refresh))}>
+              <Button size="sm" variant="primary" icon={<Check />} onClick={() => run('accept', () => post('/life/shape/accept').then(refresh), 'Could not use these chapters')}>
                 Use these chapters
               </Button>
             </div>

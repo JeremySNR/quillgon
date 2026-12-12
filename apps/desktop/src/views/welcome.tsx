@@ -102,10 +102,11 @@ export function Welcome() {
           </span>
         </div>
         <h1>Quillgon</h1>
-        <p className="tag">A considered space for your next book. From the first idea to the final page.</p>
+        <p className="tag">Plan and write a book with an AI writing partner, from the first idea to the last page. You stay in charge of every decision.</p>
         <div className="welcome-grid">
           <div className="card">
             <h3>Start a new book</h3>
+            <p className="muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>You only need a title to begin. Quillgon then asks about your idea and plans the story with you, one step at a time.</p>
             <div className="stack">
               <Field label="What are you writing?">
                 <div className="kinds" role="radiogroup" aria-label="Kind of book">
@@ -140,38 +141,40 @@ export function Welcome() {
               <Field label="Title">
                 <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Your title" autoFocus onKeyDown={(e) => e.key === 'Enter' && create()} />
               </Field>
-              <div className="grid-2">
-                {kind === 'novel' ? (
-                  <Field label="Target length">
-                    <select className="select" value={words} onChange={(e) => setWords(Number(e.target.value))}>
-                      <option value={12000}>Novella · 12k words</option>
-                      <option value={40000}>Short novel · 40k</option>
-                      <option value={80000}>Novel · 80k</option>
-                      <option value={110000}>Long novel · 110k</option>
-                    </select>
-                  </Field>
-                ) : (
-                  <Field label="Length">
-                    <select className="select" value={lifeWords} onChange={(e) => setLifeWords(Number(e.target.value))}>
-                      <option value={25000}>A family book · 25k words</option>
-                      <option value={50000}>A memoir · 50k</option>
-                      <option value={80000}>A full autobiography · 80k</option>
-                    </select>
-                  </Field>
-                )}
-                <Field label="Models">
-                  <select className="select" value={provider} onChange={(e) => setProvider(e.target.value)}>
-                    <option value="openai">OpenAI (API key)</option>
-                    <option value="codex">Codex subscription</option>
-                    <option value="offline">Offline (try it out)</option>
+              {kind === 'novel' ? (
+                <Field label="How long should it be?" hint="A guide for planning, not a limit. You can change it later.">
+                  <select className="select" value={words} onChange={(e) => setWords(Number(e.target.value))}>
+                    <option value={12000}>Novella · about 50 pages (12,000 words)</option>
+                    <option value={40000}>Short novel · about 160 pages (40,000 words)</option>
+                    <option value={80000}>Novel · about 320 pages (80,000 words)</option>
+                    <option value={110000}>Long novel · about 440 pages (110,000 words)</option>
                   </select>
                 </Field>
-              </div>
-              {provider !== 'openai' && <p className="muted">{provider === 'codex' ? 'Sign in with ChatGPT using codex login on this computer first. Your Codex plan limits apply.' : 'Placeholder output for exploring the workflow without a model connection.'}</p>}
+              ) : (
+                <Field label="How long should it be?" hint="A guide for planning, not a limit. You can change it later.">
+                  <select className="select" value={lifeWords} onChange={(e) => setLifeWords(Number(e.target.value))}>
+                    <option value={25000}>A family book · about 100 pages (25,000 words)</option>
+                    <option value={50000}>A memoir · about 200 pages (50,000 words)</option>
+                    <option value={80000}>A full autobiography · about 320 pages (80,000 words)</option>
+                  </select>
+                </Field>
+              )}
               {provider === 'openai' && <ApiKeyCard provider="openai" compact />}
-              <Field label="Folder" hint="Choose where your manuscript is saved on this computer.">
-                <input className="input" value={dir} onChange={(e) => setDir(e.target.value)} placeholder={`~/${kind === 'novel' ? 'Novels' : 'Books'}/${title.replace(/\s+/g, '-') || 'my-book'}`} />
-              </Field>
+              <details className="advanced">
+                <summary>More options</summary>
+                <div className="stack">
+                  <Field label="Where the AI comes from" hint={provider === 'codex' ? 'Sign in to ChatGPT with “codex login” on this computer first. Your plan’s limits apply.' : provider === 'offline' ? 'No AI and no cost: Quillgon fills in placeholder text so you can look around.' : 'The usual choice: you pay OpenAI for what you use.'}>
+                    <select className="select" value={provider} onChange={(e) => setProvider(e.target.value)}>
+                      <option value="openai">OpenAI, with your own key</option>
+                      <option value="codex">A ChatGPT plan, through Codex</option>
+                      <option value="offline">Practice mode (no AI)</option>
+                    </select>
+                  </Field>
+                  <Field label="Where to save it" hint={`Leave empty to save in ${kind === 'novel' ? 'Novels' : 'Books'} in your home folder.`}>
+                    <input className="input" value={dir} onChange={(e) => setDir(e.target.value)} placeholder={`~/${kind === 'novel' ? 'Novels' : 'Books'}/${title.replace(/\s+/g, '-') || 'my-book'}`} />
+                  </Field>
+                </div>
+              </details>
               <Button variant="primary" size="lg" disabled={!title.trim() || busy} onClick={create} icon={<Feather />}>
                 Create book
               </Button>
@@ -196,7 +199,7 @@ export function Welcome() {
                 </div>
               )}
               <div className="row">
-                <input className="input grow" value={openPath} onChange={(e) => setOpenPath(e.target.value)} placeholder="/path/to/book" onKeyDown={(e) => e.key === 'Enter' && openPath && open(openPath)} />
+                <input className="input grow" value={openPath} onChange={(e) => setOpenPath(e.target.value)} placeholder="The folder your book is in" aria-label="Folder of the book to open" onKeyDown={(e) => e.key === 'Enter' && openPath && open(openPath)} />
                 {window.quillgon?.chooseFolder ? (
                   <Button icon={<FolderOpen />} onClick={choose}>
                     Browse
@@ -211,7 +214,7 @@ export function Welcome() {
             <div className="card">
               <h3>Explore the sample</h3>
               <p className="muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>
-                <span className="serif" style={{ color: 'var(--text)' }}>The Tidekeeper’s Ledger</span> is a 12-scene Cornish mystery, already written. Change a fact and watch the ripple.
+                <span className="serif" style={{ color: 'var(--text)' }}>The Tidekeeper’s Ledger</span> is a short Cornish mystery, already written. A safe place to try things: change a detail and see what else in the story it affects.
               </p>
               <Button onClick={sample} disabled={busy} icon={<BookOpen />}>
                 Open the sample novella

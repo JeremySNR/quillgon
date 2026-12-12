@@ -4,7 +4,7 @@ import { get } from '../lib/api';
 import { useApp } from '../lib/app';
 import { useResumable } from '../lib/jobs';
 import type { Commit } from '../lib/types';
-import { ago, cx } from '../lib/util';
+import { ago, cx, plural } from '../lib/util';
 import { Button, Empty } from '../components/ui';
 import { ProseDiff } from '../components/diff';
 import { useConfirm } from '../components/confirm';
@@ -46,11 +46,11 @@ export function HistoryView({ id }: { id?: string }) {
 
   if (!p) return null;
   const revert = async (hash: string) => {
-    const ok = await confirm({ title: 'Revert this change?', message: 'A new commit undoes it; nothing is lost.', confirmLabel: 'Revert', danger: true });
+    const ok = await confirm({ title: 'Undo this change?', message: 'The undo is saved as a new change, so nothing is lost and you can undo it again.', confirmLabel: 'Undo this change', danger: true });
     if (!ok) return;
     try {
-      await job('/history/revert', { hash }, 'Revert');
-      toast({ kind: 'success', message: 'Change reverted' });
+      await job('/history/revert', { hash }, 'Undoing the change');
+      toast({ kind: 'success', message: 'Change undone' });
     } catch {
       // job() has already reported it
     }
@@ -62,7 +62,7 @@ export function HistoryView({ id }: { id?: string }) {
         <div className="page-head">
           <div>
             <h1>{compareBranch ? `What-if: ${compareBranch}` : 'History'}</h1>
-            <p className="sub">{compareBranch ? 'Scene by scene, how this what-if differs from main.' : 'Every accepted change is a commit. Revert anything; nothing is ever lost.'}</p>
+            <p className="sub">{compareBranch ? 'Scene by scene, how this what-if differs from the main version.' : 'Every change you accept is saved here. Undo any of them; nothing is ever lost.'}</p>
           </div>
           <div className="actions">
             {p.branches.all
@@ -85,17 +85,17 @@ export function HistoryView({ id }: { id?: string }) {
               {cmp.scenes.map((s) => (
                 <div className="card" key={s.id}>
                   <div className="card-head">
-                    <span className="mono faint">{s.id}</span>
+                    {p.scenes.some((x) => x.id === s.id) ? <span className="faint">Scene {p.scenes.findIndex((x) => x.id === s.id) + 1}</span> : <span className="faint">New scene</span>}
                     <h3>{p.scenes.find((x) => x.id === s.id)?.card.title}</h3>
-                    <span className="faint">main → {cmp.b}</span>
+                    <span className="faint">Main version → {cmp.b}</span>
                   </div>
                   {s.prose.a !== s.prose.b ? <ProseDiff before={body(s.prose.a)} after={body(s.prose.b)} /> : <pre className="patch">{s.card.b}</pre>}
                 </div>
               ))}
             </div>
           ) : (
-            <Empty icon={<GitBranch />} title="No scene differs yet">
-              Changes on {cmp.b} so far touch {cmp.files.length ? cmp.files.join(', ') : 'nothing'}.
+            <Empty icon={<GitBranch />} title="No scene is different yet">
+              {cmp.files.length ? `So far this what-if has changed ${plural(cmp.files.length, 'other part')} of the book, but no scenes.` : 'This what-if has not changed anything yet.'}
             </Empty>
           )
         ) : (
@@ -106,7 +106,6 @@ export function HistoryView({ id }: { id?: string }) {
                   <span className="node" />
                   <span>
                     <div className="msg">{c.message}</div>
-                    <div className="faint mono">{c.hash.slice(0, 7)}</div>
                   </span>
                   <span className="when">{ago(c.date)}</span>
                 </div>
@@ -119,11 +118,11 @@ export function HistoryView({ id }: { id?: string }) {
                     <GitCommitHorizontal size={16} />
                     <h3>{log.find((c) => c.hash === sel)?.message}</h3>
                     <Button size="sm" className="more" icon={<RotateCcw />} onClick={() => revert(sel)} disabled={!!reverting}>
-                      {reverting ? 'Reverting…' : 'Revert'}
+                      {reverting ? 'Undoing…' : 'Undo this change'}
                     </Button>
                   </div>
                   {log.find((c) => c.hash === sel)?.body && <pre className="patch" style={{ marginBottom: 12 }}>{log.find((c) => c.hash === sel)?.body}</pre>}
-                  <div className="faint" style={{ marginBottom: 8 }}>{patch.files.join(' · ')}</div>
+                  <div className="faint" style={{ marginBottom: 8 }} title={patch.files.join('\n')}>What changed · {plural(patch.files.length, 'file')}</div>
                   <pre className="patch">
                     {patch.patch.split('\n').slice(0, 800).map((l, i) => (
                       <div key={i} className={l.startsWith('+') && !l.startsWith('+++') ? 'a' : l.startsWith('-') && !l.startsWith('---') ? 'd' : l.startsWith('@@') ? 'h' : ''}>
@@ -133,7 +132,7 @@ export function HistoryView({ id }: { id?: string }) {
                   </pre>
                 </>
               ) : (
-                <p className="muted">Select a change.</p>
+                <p className="muted">Choose a saved change to see it.</p>
               )}
             </div>
           </div>

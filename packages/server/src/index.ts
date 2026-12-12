@@ -273,12 +273,15 @@ export class NovelServer {
     this.broadcast('job', job);
     const progress: JobProgress = (stage, detail = '', at) => {
       // Asked to stop: do it here if nothing is half-done, otherwise carry on to the next safe point.
+      // A report with no position (a step inside one item) keeps the position already known.
+      if (at) {
+        job.scene = at.scene;
+        job.done = at.done;
+        job.total = at.total;
+      }
       if (job.stopping && (at?.safe || stage === 'starting')) throw new JobStopped();
       job.stage = stage;
       if (!job.stopping) job.detail = detail;
-      job.scene = at?.scene;
-      job.done = at?.done;
-      job.total = at?.total;
       this.broadcast('job', job);
     };
     const run = inQueue

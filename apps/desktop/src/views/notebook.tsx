@@ -8,7 +8,7 @@ import { Button, ListEditor } from '../components/ui';
 const SECTIONS: { key: keyof Notebook; title: string; hint: string; placeholder: string }[] = [
   { key: 'voice', title: 'How you talk', hint: 'Learned from your sessions and your edits. Every draft follows it.', placeholder: 'Add how you talk' },
   { key: 'off_limits', title: 'Off limits', hint: 'The ghostwriter never raises these, in questions or in the book.', placeholder: 'Add a topic' },
-  { key: 'promises', title: 'Promised to come back to', hint: 'Put on future session agendas.', placeholder: 'Add a promise' },
+  { key: 'promises', title: 'Promised to come back to', hint: 'Added to the plan for future sessions.', placeholder: 'Add a promise' },
   { key: 'decisions', title: 'Settled', hint: 'Arguments you have had with the ghostwriter, and won. It will not reopen them.', placeholder: 'Add a decision' },
 ];
 
@@ -39,7 +39,7 @@ export function NotebookView() {
         <div className="page-head">
           <div>
             <h1>Ghostwriter’s notebook</h1>
-            <p className="sub">What your ghostwriter has learned about you and your book. Nothing about you is hidden in a prompt: edit anything here and it follows what you write.</p>
+            <p className="sub">What your ghostwriter has learned about you and your book. Nothing about you is kept out of sight: edit anything here and it follows what you write.</p>
           </div>
           <div className="actions">
             <Button variant="primary" icon={<Check />} disabled={!dirty} onClick={save}>

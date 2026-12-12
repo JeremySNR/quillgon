@@ -82,7 +82,7 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
       {has && !editing && (
         <div className="row">
           <span className="muted grow">
-            {status!.source === 'app' ? 'Saved on this computer and used for every book.' : `Using ${status!.variable} from the environment Quillgon was started in.`}
+            {status!.source === 'app' ? 'Saved on this computer and used for every book.' : `Using a key set up outside Quillgon on this computer (${status!.variable}).`}
           </span>
           <Button size="sm" onClick={() => setEditing(true)} disabled={busy}>
             Replace
@@ -123,11 +123,11 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
             </p>
           )}
           <p className="muted" style={{ margin: 0 }}>
-            Create a key at{' '}
+            An API key is a password that lets Quillgon use {label}’s AI on your account. Create one at{' '}
             <a href={WHERE[provider].url} target="_blank" rel="noreferrer">
               {WHERE[provider].host}
             </a>{' '}
-            and paste it here. It is checked with {label} first, kept only on this computer (never in your book), and works straight away. API use is billed by {label}, separately from any ChatGPT or Claude subscription.
+            and paste it here. It is checked with {label} first, kept only on this computer (never in your book), and works straight away. {label} bills for this use separately from any ChatGPT or Claude subscription.
           </p>
         </>
       )}
