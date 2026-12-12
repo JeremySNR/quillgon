@@ -77,6 +77,11 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   const s = store.scene(sceneId);
   const facts = output.facts;
   const diff = factsDiff(s.facts?.facts ?? [], facts);
+  // A writer left to find its own way is not held to the plan's route, only to where it ends
+  // and what comes out: a different route is not a departure.
+  const free = (store.project.book.writing?.plan_use ?? 'freely') === 'freely';
+  const ROUTE = /^(beats|mentions|unsaid|purpose|title|then|now)\b/;
+  if (free) output.contradictions = output.contradictions.filter((c) => !ROUTE.test(c.field));
   const contradictions = compareWithCard(s.card, output);
 
   // Snapshots at the end of this scene: state before + what the prose says changed. A

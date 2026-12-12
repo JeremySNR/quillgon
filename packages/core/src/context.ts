@@ -53,6 +53,8 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
     style_samples: pickSamples(p.style.samples, query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
     target_words: wordsPerScene(p),
+    plan_use: p.book.writing?.plan_use ?? 'freely',
+    place: p.locations.locations.find((l) => l.id === card.location)?.name ?? card.location,
     obligations: obligationsForScene(p, sceneId, order),
     style_rules: styleRules(p, { forWriter: true }),
   };

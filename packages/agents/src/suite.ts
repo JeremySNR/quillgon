@@ -25,6 +25,9 @@ export class ModelSuite implements AgentSuite {
     const book = this.ctx.book();
     // Planning agents see the author's notes and kept ideas; agents that write or check prose do not.
     const notes = PLANS.has(name);
+    // The writer gets its own short prompt and the book's intent, not the pipeline's rules: every
+    // instruction it is handed costs the scene something.
+    if (name === 'writer' && book.kind === 'novel') return [loadPrompt(name, this.ctx.projectDir), intentBlock(this.ctx.intent(), book, { notes })].join('\n\n---\n\n');
     return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book, { notes }), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
   }
 

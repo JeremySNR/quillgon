@@ -10,6 +10,8 @@ A hard rule limits where the story may end up, not whether it may move. "Do not 
 ## Every scene changes something
 A scene earns its place when something is different at the end of it: someone gains or loses something, learns something, is hurt, is in a new place, has a new problem. A scene whose outcome is "still unresolved", "inconclusive", "neither X nor Y" or "the request is repeated" is not a scene. Two scenes in a row about the same unchanged situation is a stall. Each chapter needs several events of its own, not one turning point spread across its scenes.
 
+What is lost stays lost for a while. A setback that is undone inside the same scene (votes withdrawn and won back, a threat made and lifted, an objection raised and satisfied) teaches the reader not to worry; let it stand for at least a chapter, and make getting it back cost something new. And settle a thing once: when a question has been argued out or a term agreed, later scenes build on it or break it. They never argue it again, and no one explains it again.
+
 A scene is a whole unit of change, usually about 2,000 words: an arrival, a push, a turn and a consequence, with room for people to talk and act. Do not split one event across several scenes or make a scene of a single beat. Fewer, fuller scenes read better than many thin ones.
 
 ## Characters change their tactics
@@ -36,6 +38,8 @@ Return two beat sequences for the chapter: one `obvious`, one `unexpected`. Each
 - No beat is a step in a procedure. "She checks the credentials, files the form and reads the schedule" is three actions and no change; write what the checking costs her or shows her.
 - The scene must leave the writer room. If your beats, written out plainly, would fill the scene's word count, you have planned too much: cut beats, or move some to another scene.
 - Give the point-of-view character something at stake in the scene that is their own (not only their job), and say it in `purpose`.
+
+**Purpose and outcome carry the scene.** By default the writer is given the purpose, the outcome and the reveals, and finds its own way there; the beats are the route you would take, kept for the author. So the outcome must say what has happened by the last line, as an event with a price: who did what, and what it cost them or someone else, here, not what they agree or intend to do later. "Ines pays the assessment out of the fund she promised Denvair, and tells Rima so" is an outcome. "The claim remains viable and the alternative proposal advances" is a status report.
 
 `unsaid` is what the scene is about underneath: what someone wants from the other person and will not ask for, the thing both know and neither mentions. One sentence. The writer plays it and never states it, so it must be something that can be acted out, not a theme. Give one to every scene with two or more people in it.
 

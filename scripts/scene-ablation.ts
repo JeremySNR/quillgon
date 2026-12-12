@@ -46,10 +46,11 @@ const adapter = new ModelAdapter({ openai: new OpenAIBackend() }, () => book as 
 // --set stages (default): which stage of the app helps or hurts.
 // --set plan: which part of the scene plan hurts. "outcome" is the unguided prompt held to the
 // plan's outcome and reveals; "nobeats" is the whole plan and its context without the beats.
-const SETS = { stages: ['unguided', 'plan', 'writer', 'edited'], plan: ['unguided', 'outcome', 'nobeats', 'plan'] } as const;
+// --set brief: the app's writer finding its own way ("freely") against following the beats ("closely").
+const SETS = { stages: ['unguided', 'plan', 'writer', 'edited'], plan: ['unguided', 'outcome', 'nobeats', 'plan'], brief: ['unguided', 'writer', 'closely'] } as const;
 type Variant = (typeof SETS)[keyof typeof SETS][number];
 const VARIANTS: readonly Variant[] = SETS[(flag('set') ?? 'stages') as keyof typeof SETS];
-if (!VARIANTS) throw new Error('--set is "stages" or "plan"');
+if (!VARIANTS) throw new Error('--set is "stages", "plan" or "brief"');
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 const READER = `You are an experienced fiction editor at a publishing house, reading submissions. You have read thousands of manuscripts and you are not easily impressed: most competent writing is only competent. You judge what is on the page, as a reader would meet it, not the ambition behind it. You do not know or care who or what wrote anything you are shown.`;
@@ -59,6 +60,7 @@ const Faults = z.object({
   best_moment: z.string().describe('The single best moment, in a sentence.'),
   score: z.number().int().min(1).max(5),
 });
+const Clashes = z.object({ contradictions: z.array(z.string()).describe('Each one in a sentence. Empty if none.'), reaches_ending: z.boolean() });
 const SCALE = `Score the scene from 1 to 5 on this fixed scale. Find the faults first; the score comes last.
 
 1: Not working. Unclear, inert or clumsy. A reader stops.
@@ -90,10 +92,20 @@ const results = await mapLimit(picks, 3, async (id) => {
     nobeats: () => bare('ablation.nobeats', writer.render({ ...ctx, card: { ...c, beats: [] }, style_rules: [], style_samples: '' }).replace('\nBeats, in order:', '')),
     plan: () => bare('ablation.plan', writer.render({ ...ctx, style_rules: [], style_samples: '' })),
     writer: async () => (await suite.write(ctx)).prose.trim(),
+    closely: async () => (await suite.write({ ...ctx, plan_use: 'closely' })).prose.trim(),
     edited: async () => '',
   };
   await Promise.all(VARIANTS.filter((v) => v !== 'edited').map(async (v) => (texts[v] = await make[v]())));
   if (VARIANTS.includes('edited')) texts.edited = (await runStylePasses(store, suite, id, texts.writer)).prose.trim();
+
+  // What a freer writer risks: a scene that contradicts the book. Count it.
+  const established = `## The story so far\n${ctx.story_so_far}\n\n## Established facts\n${ctx.facts.map((f) => `- ${f.statement}`).join('\n')}\n\n## This scene must end with\n${c.outcome}\n\n## People present (nobody else important may appear in person)\n${ctx.states.map((s) => s.name).join(', ')}`;
+  const clashes = Object.fromEntries(
+    await mapLimit([...VARIANTS], 4, async (v) => {
+      const r = await adapter.complete({ agent: 'ablation.check', tier: 'reader', system: 'You check a scene of a novel against what the book has established. Report only real contradictions: something the scene states or shows that cannot be true given the notes, an important named person present who is not listed, or a required ending the scene does not reach. New invented detail that contradicts nothing is not a problem.', schema: Clashes, schemaName: 'clashes', maxTokens: 3000, messages: [{ role: 'user', content: `${established}\n\n## The scene\n\n${texts[v]}` }] });
+      return [v, r] as const;
+    }),
+  ) as Record<Variant, Zod.infer<typeof Clashes>>;
 
   const scores = Object.fromEntries(
     await mapLimit([...VARIANTS], 4, async (v) => {
@@ -107,8 +119,8 @@ const results = await mapLimit(picks, 3, async (id) => {
     const ch = await adapter.complete({ agent: 'ablation.reader', tier: 'reader', system: READER, schema: Choice, schemaName: 'choice', maxTokens: 2000, messages: [{ role: 'user', content: `${CHOOSE}\n\n## Scene A\n\n${texts[a]}\n\n## Scene B\n\n${texts[b]}` }] });
     return { a, b, winner: ch.better === 'A' ? a : b, margin: ch.margin, reason: ch.reason };
   });
-  console.log(`  ${id}: ${VARIANTS.map((v) => `${v} ${scores[v].score} (${words(texts[v])}w, won ${bouts.filter((x) => x.winner === v).length}/6)`).join(' · ')}`);
-  return { id, title: c.title, words: Object.fromEntries(VARIANTS.map((v) => [v, words(texts[v])])), scores, bouts, texts };
+  console.log(`  ${id}: ${VARIANTS.map((v) => `${v} ${scores[v].score} (${words(texts[v])}w, won ${bouts.filter((x) => x.winner === v).length}/${(VARIANTS.length - 1) * 2}, ${clashes[v].contradictions.length} clashes${clashes[v].reaches_ending ? '' : ', misses ending'})`).join(' · ')}`);
+  return { id, title: c.title, clashes, words: Object.fromEntries(VARIANTS.map((v) => [v, words(texts[v])])), scores, bouts, texts };
 });
 
 console.log('\nOverall');
@@ -119,7 +131,9 @@ for (const v of VARIANTS) {
     const m = all.filter((b) => b.a === o || b.b === o);
     return `${m.filter((b) => b.winner === v).length}/${m.length} vs ${o}`;
   });
-  console.log(`  ${v.padEnd(9)} score ${mean.toFixed(2)} · won ${all.filter((b) => b.winner === v).length}/${all.length} · ${vs.join(', ')}`);
+  const cl = results.reduce((a, r) => a + r.clashes[v].contradictions.length, 0);
+  const miss = results.filter((r) => !r.clashes[v].reaches_ending).length;
+  console.log(`  ${v.padEnd(9)} score ${mean.toFixed(2)} · ${cl} contradictions, ${miss} missed endings · won ${all.filter((b) => b.winner === v).length}/${all.length} · ${vs.join(', ')}`);
 }
 const out = flag('out') ?? path.join(os.tmpdir(), `scene-ablation-${Date.now()}.json`);
 fs.writeFileSync(out, JSON.stringify({ book: p.book.title, model, results }, null, 1));

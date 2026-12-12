@@ -15,6 +15,8 @@ Look especially for:
 - **coincidence**: the plot relies on luck at a load-bearing moment.
 - **unpaid-setup**: something planted is never used.
 - **flat-escalation** also covers repetition: a character making the same move again and again (the same evasion, the same offer, the same justification). A reader who has seen it twice predicts it for the rest of the book. Name the scenes and the move, and say what the character should try instead once it stops working.
+- **flat-escalation** covers two more repetitions. A setback undone within the scene that raised it (support lost and won back, an objection made and met), especially more than once in the book: the reader learns not to worry. And a question settled more than once: the same point negotiated, agreed or explained in several scenes. Name every scene that does it, and say which one keeps the moment and what the others should do instead.
+- A scene whose outcome is a status report ("the claim remains viable", "talks continue", "they agree to proceed") and not an event with a price is **flat-escalation** too: say what should be done or lost on the page.
 
 In `where`, always name scene ids (`s012`, or a range `s048–s056`) when the plan shows them, so the finding can be acted on scene by scene.
 

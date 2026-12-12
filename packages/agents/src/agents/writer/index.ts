@@ -25,54 +25,46 @@ export const writer = {
   maxTokens: 32000,
   render: (i: z.infer<typeof WriterInput>) => {
     const c = i.card;
+    const name = (id: string) => i.states.find((s) => s.character === id)?.name ?? i.voices.find((v) => v.character === id)?.name ?? id;
+    const fact = (id: string) => i.facts.find((f) => f.id === id)?.statement ?? id;
+    const closely = i.plan_use === 'closely';
     const parts: string[] = [];
     // The author's pages come first: examples near the top carry the most weight.
     if (i.style_samples) parts.push(`# Pages by the author (the voice to write in)\n\n${i.style_samples}`);
-    parts.push(`# The manuscript: ${i.book.title}\n\nPoint of view: ${i.book.pov_mode}, ${i.book.tense} tense.`);
+    parts.push(`# ${i.book.title}\n\nPoint of view: ${i.book.pov_mode}, ${i.book.tense} tense.`);
     if (i.story_so_far) parts.push(`## The story so far\n${i.story_so_far}`);
     if (i.recent_cards.length) parts.push(`## The scenes just before\n${i.recent_cards.map((r) => `- ${r.title || r.id}: ${r.outcome}`).join('\n')}`);
     if (i.previous_tail) parts.push(`## How the previous scene ended\n${i.previous_tail}`);
+    // The brief is short on purpose. Handed the whole plan (beats, who knows what, voice notes,
+    // threads), the writer has its people confirm what is already settled; told only where the
+    // scene must end, it finds a cost and a choice. What the scene must not contradict is
+    // checked after it is written, not listed before.
+    const others = c.characters.filter((x) => x !== c.pov).map(name);
+    const must = [...i.obligations.plant.map((o) => `Set up, without drawing attention to it: ${o.description}`), ...i.obligations.pay.map((o) => `Pay off: ${o.description}`)];
     parts.push(
       [
         `## The next scene: ${c.title || c.id}`,
-        `- POV: ${c.pov}`,
-        `- Where: ${c.location}`,
-        `- When: ${c.time}`,
-        `- Purpose: ${c.purpose}`,
-        `- Characters present: ${c.characters.join(', ')}`,
-        `- Reveals (exactly these): ${c.reveals.join(', ') || 'nothing new'}`,
-        `- Who speaks of what: ${c.mentions.map((m) => `${m.character} → ${m.fact}`).join('; ') || 'none'}`,
-        `- Outcome: ${c.outcome}`,
-        ...(c.unsaid ? [`- What stays unsaid (play it, never state it): ${c.unsaid}`] : []),
-        ...(c.ending ? [`- Ends on: ${ENDS_ON[c.ending] ?? c.ending}`] : []),
-        '',
-        'Beats, in order:',
-        ...c.beats.map((b, n) => `${n + 1}. ${b}`),
+        `- Whose scene it is: ${name(c.pov)}`,
+        `- Where and when: ${i.place || c.location}${c.time ? `. ${c.time}` : ''}`,
+        ...(others.length ? [`- Also there: ${others.join(', ')}`] : []),
+        `- What it is for: ${c.purpose}`,
+        `- Where it must end up: ${c.outcome}`,
+        ...(c.reveals.length ? [`- What comes out in it: ${c.reveals.map(fact).join('; ')}`] : []),
+        ...must.map((m) => `- ${m}`),
+        ...(c.ending ? [`- Last thing on the page: ${ENDS_ON[c.ending] ?? c.ending}`] : []),
       ].join('\n'),
     );
-    if (i.facts.length) parts.push(`## Facts in play\n${i.facts.map((f) => `- \`${f.id}\`: ${f.statement}`).join('\n')}`);
+    if (closely) {
+      parts.push(['## The plan for this scene (follow it, in order)', ...c.beats.map((b, n) => `${n + 1}. ${b}`), ...(c.unsaid ? ['', `Underneath, never said aloud: ${c.unsaid}`] : [])].join('\n'));
+      const voiced = i.voices.filter((v) => v.voice.sample_lines.length);
+      if (voiced.length) parts.push(`## How they talk\n${voiced.map((v) => `- ${v.name}: ${v.voice.sample_lines.slice(0, 2).map((l) => `“${l}”`).join(' ')}`).join('\n')}`);
+    }
+    if (i.style_rules.length) parts.push(`## House style\n${i.style_rules.map((r) => `- ${r}`).join('\n')}`);
     parts.push(
-      `## Where everyone stands as the scene opens\n${i.states
-        .map((s) =>
-          s.snapshot
-            ? `- **${s.name}** knows: ${s.snapshot.knows.join(', ') || 'nothing yet'}; wants: ${s.snapshot.wants || 'none'}; feels: ${Object.entries(s.snapshot.feels).map(([k, v]) => `${v} toward ${k}`).join(', ') || 'none'}; at: ${s.snapshot.location ?? 'unknown'}`
-            : `- **${s.name}**: first appearance`,
-        )
-        .join('\n')}`,
+      closely
+        ? `Now write the scene “${c.title || c.id}”, about ${i.target_words} words, as the next pages of this novel.`
+        : `Now write the scene “${c.title || c.id}”, about ${i.target_words} words, as the next pages of this novel. How it gets to its end is yours to decide.`,
     );
-    parts.push(
-      `## Voices\n${i.voices
-        .map((v) => `### ${v.name}\nPatterns: ${v.voice.speech_patterns.join('; ')}\nSample lines: ${v.voice.sample_lines.map((l) => `“${l}”`).join(' ')}\nNot their way of talking: ${v.voice.avoid.join('; ')}\n${v.voice.notes}`)
-        .join('\n\n')}`,
-    );
-    if (i.threads.length) parts.push(`## Threads this scene touches\n${i.threads.map((t) => `- ${t.title || t.id} (${t.kind}): ${t.description}`).join('\n')}`);
-    const ob = i.obligations;
-    if (ob.plant.length) parts.push(`## Plant in this scene (setups the book must later pay off)\n${ob.plant.map((o) => `- [${o.kind}] ${o.description}`).join('\n')}`);
-    if (ob.pay.length) parts.push(`## Pay off in this scene\n${ob.pay.map((o) => `- [${o.kind}] ${o.description}`).join('\n')}`);
-    if (ob.keep_open.length) parts.push(`## Still open (keep alive, do not resolve)\n${ob.keep_open.map((o) => `- ${o.description}`).join('\n')}`);
-    if (i.style_rules.length) parts.push(`## Style sheet (checked by code)\n${i.style_rules.map((r) => `- ${r}`).join('\n')}`);
-    if (i.similar_scenes.length) parts.push(`## Ground already covered elsewhere in the book\n${i.similar_scenes.map((s) => `- ${s.id}: ${s.summary}`).join('\n')}`);
-    parts.push(`Now write the scene “${c.title || c.id}”, about ${i.target_words} words, as the next pages of this manuscript.`);
     return parts.join('\n\n');
   },
 };

@@ -193,8 +193,14 @@ export const Book = z.object({
        * the author's own taste (`quillgon eval calibrate`).
        */
       key_scene_drafts: z.number().int().min(1).max(4).default(1),
+      /**
+       * How the writer uses a scene plan. `freely`: it is told where the scene must end and what
+       * must come out, and finds its own way there; blind comparison found these scenes clearly
+       * better. `closely`: it also gets the plan's beats and follows them in order.
+       */
+      plan_use: z.enum(['freely', 'closely']).default('freely'),
     })
-    .default({ key_scene_drafts: 1 }),
+    .default({ key_scene_drafts: 1, plan_use: 'freely' }),
   /** Reasoning effort per agent, overriding DEFAULT_AGENT_EFFORT and the tier's. */
   efforts: z.partialRecord(AgentName, z.enum(['low', 'medium', 'high', 'xhigh', 'max'])).default({}),
   ripple: z
