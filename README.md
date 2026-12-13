@@ -121,6 +121,36 @@ A command palette for every scene, character and thread, focus mode, and **keybo
 </tr>
 </table>
 
+### 📏 Why the writing holds up: it is measured, not assumed
+
+Most AI writing tools are tuned by adding instructions until the output looks right to whoever wrote the prompt. Quillgon is tuned against a reader that is hard to please, and anything that does not survive a blind comparison is taken out.
+
+**A reader that does not flatter.** The usual AI "reader" gives every competent scene five out of five, which tells you nothing. Quillgon's tough reader (`scripts/tough-read.ts`, and the whole-book verdict in the app's Reader report) works the way an acquiring editor does:
+
+- It names the weakest line, where attention drifted and what it would cut **before** it scores, on a fixed scale where 3 means "a competent draft" and most competent scenes are a 3.
+- It is made to **choose**, blind and in both orders, between a scene from your book and a reference scene: published fiction on one side, the same model's unprompted scenes on the other. You cannot score well by being inoffensive.
+- It reads the **whole manuscript** once for what no single scene shows (a move repeated too often, a sagging middle, an ending that does not pay off the opening) and grades it out of 10, where 5 is a competent unpublished manuscript and 7 is publishable.
+- It is checked against itself: held-out published scenes and held-out unprompted scenes are scored as if they were books, so you can see what the reader's numbers are worth.
+
+**Every stage has to earn its place.** `scripts/scene-ablation.ts` writes the same scene of a finished book several ways and has the tough reader compare them blind. The result that reshaped the writer:
+
+| The same six scenes, written by | Scene score | Reaches the planned ending | Contradicts the book |
+| --- | :---: | :---: | :---: |
+| A writer made to follow the scene plan step by step | 3.7 | 6 of 6 | 2 times |
+| The model with no plan at all | 3.8 | **0 of 6** | 24 times |
+| **Quillgon's writer now: a short brief** | **4.0** | **6 of 6** | 2 times |
+
+The detailed plan and the long rulebook were making scenes worse (the previous writer, given both, averaged 3.3 on these scenes and lost every blind pairing against the model with no plan): handed everything the book knows, the model wrote people confirming what was already settled. With no plan it wrote livelier scenes that belonged to a different book. So the writer now gets a **short brief** (the story so far, what the scene is for, where it must end, what must come out) and finds its own way there, and everything the plan knows is used to **check the scene after it is written**, not to steer it beforehand. In blind pairs this writer beat the step-by-step one two times in three. If you have worked out a scene beat by beat and want it followed, one setting ("How the AI uses your scene plans") brings that back.
+
+**What that buys you, together with the story graph:**
+
+- **Scenes with a cost in them.** The brief asks for one thing above all: someone has to choose, risk or give up something on the page.
+- **A book that stays one book.** The scene lands where the plan needs it, setups are planted and paid off, and what each character knows is checked against the prose, across 20 scenes or 200.
+- **Plans that do not go slack.** The planner and its critic refuse the shapes that make a long story predictable: a setback undone in the scene that raised it, a question settled twice, a character making the same move a third time, an outcome that is a status report and not an event.
+- **A proofread across the whole book.** Scenes written one at a time drift between themselves: a deadline moves, someone who was "he" becomes "she", the same opening turns up six times. So the brief names the people present, the figures already fixed and how the last scenes opened, and when the book is written one read of all of it finds what still slipped and corrects only those scenes (`scripts/proof.ts`, and "Proofread the whole book" on the Reader report page). On the first book it was tried on, that moved the tough reader's grade from 5 to 6 and removed every continuity complaint.
+- **A plan revised until its check is satisfied.** The plan check's findings are sent back to the scenes they name, the plan is checked again, and it goes round once more if serious problems remain ("Revise the plan to fix these" in the app).
+- **Honest numbers.** A full short novel (20 scenes, about 40,000 words) builds end to end in about two hours for about $7 with the default models. Across the last three builds of the same book the tough reader scored the scenes 3.9 to 4.0 out of 5 (an unplanned scene by the same model scores 4.0, a published one 4.5) and graded the book 6 out of 10 each time: above a competent manuscript, short of publishable without an author's hand. What still holds it there is consistent and is told to you in the report: characters who argue in the same precise way, a few stock gestures, and too little of the private life behind the public choice.
+
 ### How it compares
 
 | | Chat-based AI writing | Quillgon |
@@ -133,6 +163,8 @@ A command palette for every scene, character and thread, focus mode, and **keybo
 | Your manuscript lives in plain files you own, under version control | ❌ | ✅ |
 | Generates a cover from the story itself | ❌ | ✅ |
 | Judges compare both orderings to cancel position bias | ❌ | ✅ |
+| A strict reader that must choose between your scene and published fiction, and grades the whole book | ❌ | ✅ |
+| Each stage of the pipeline is kept only if it wins a blind comparison | ❌ | ✅ |
 | Interviews you and ghostwrites your life story, without inventing it | ❌ | ✅ |
 
 ## 📸 Take the tour
@@ -246,13 +278,13 @@ flowchart LR
    3. **Plot points:** pin what must happen; the planner proposes the rest.
    4. **Structure:** pick one of **three** different act/chapter structures (expected, breaks an expectation, wild card). **Critique them first** runs a critic that looks for the shapes AI-planned stories fall into: one storyline, stakes that don't rise, everything resolving at once, a stated theme, a protagonist things happen to.
    5. **Scene cards:** pick one of **two** beat sequences per chapter. Cards record what each scene plants for later and what it pays off, **what stays unsaid** (what someone wants and will not say: the writer plays it and never states it) and **how the scene ends** (an action, a line, an image; a quiet realisation only sparingly). `quillgon critique --chapter <id>` checks a chapter's cards for the tells no line edit can remove: scenes that all end on someone coming to terms, nothing left unsaid, news that arrives as hearsay.
-   6. **Prose:** the writer drafts the scene as plain text and you watch it arrive. The draft is saved at once; the line edit and the read-back into the story then run side by side. The writer is shown a few of your sample pages (rotated, and chosen to differ from the scene in subject), the end of the previous scene and one-line summaries of similar scenes, never a list of banned phrases: naming a phrase to a model makes it likelier to appear, so those are caught by code afterwards and repaired.
+   6. **Prose:** the writer drafts the scene as plain text and you watch it arrive. It is given a short brief, not the whole plan: the story so far, how the last scene ended, what this scene is for, where it must end and what must come out in it, plus any setup to plant or pay off. How it gets there is the writer's to decide (blind tests found this gives clearly better scenes; **Settings → How the AI uses your scene plans** switches to following every step). The draft is saved at once; the line edit and the read-back into the story then run side by side, and the read-back is where the plan does its work: a scene that misses its outcome, reveals the wrong thing or has someone speak of what they cannot know is sent back to be fixed. The writer is shown a few of your sample pages if you have given any, never a list of banned phrases: naming a phrase to a model makes it likelier to appear, so those are caught by code afterwards and repaired.
 2. **Outline:** drag to reorder. If the new order breaks what characters know, you're offered a ripple.
 3. **Scene editor:** the card on the left (simple fields first, the rest under "More"), the prose on the right in a 66-character reading column. Banners show the sync state and tell you what to do next. Every word is checked against your style sheet as you type: broken rules are underlined, and the toolbar chip opens the list. **How predictable is this turn?** asks the model what it would have made happen here; if it guesses your turn, readers will too.
 4. **Ripple review:** the change, a blast-radius map of where it lands in the book, the affected scenes (conflicts pinned to the top), and card and prose diffs. Accept or reject each scene. Use `j`/`k` to move, `a`/`r` to decide, `⇧↵` to apply the round. Each applied round is one git commit, and you can revert the whole ripple.
 5. **Characters:** a scene-by-scene grid of what each person knows. Click a square to change it; the book is checked for knock-on effects.
 6. **Threads → Setups and payoffs:** the obligations ledger. Every clue, promise, question and Chekhov's gun, drawn across the book from where it is planted to where it pays off. The writer is told what to plant, what to pay off and what to keep open; extraction checks the prose actually did it; a setup that never pays off is flagged.
-7. **Reader report:** an engagement curve, confusion, runs of boredom, and every twist judged from both sides: was it guessed early, and did it feel fair looking back? Read the **outline** before any prose exists to catch a guessable twist when it's cheap to fix. The **plan check** runs the structural critic on the whole book.
+7. **Reader report:** an engagement curve, confusion, runs of boredom, and every twist judged from both sides: was it guessed early, and did it feel fair looking back? Read the **outline** before any prose exists to catch a guessable twist when it's cheap to fix. The **plan check** runs the structural critic on the whole book. After a full read it also gives a **verdict on the whole book**: the strongest and weakest thing in it, where it sags, whether the ending pays off the opening, what it repeats to its cost, and a strict grade out of 10.
 8. **Book covers:** generate a front cover from your story (title, genre, intent, characters, locations, opening scene cards; no finished draft needed), or pick an art style and add creative direction. Keep every version, check thumbnail readability, and download a 1600 × 2560 PNG sized for ebook stores. Uses OpenAI's GPT Image 2.5 Sunburst with separate API billing; see the [cover workflow, research and setup](docs/book-covers.md).
 9. **Settings → Style:** the style sheet (`style/style.yaml`) as dials. **Enforced** rules (spelling, quotes, dialogue tags, em dashes, semicolons, never-words, preferred words, sentence length) are checked by code on every word after every draft; deterministic ones are fixed outright, the rest go to a line editor that proposes span-level edits (for the style sheet, for the habits of machine prose, and for dialogue that has drifted from a character's voice sheet, in one pass), and an edit is kept only if code confirms it fixed something without breaking anything, or a judge prefers it in **both** orders. Edits that add a figure of speech or lengthen the scene are refused by code before any judge sees them, because model judges favour ornament. **Habits** (similes, lists of three, "not X but Y", sentences ending on an "-ing" phrase, stock physical reactions, even rhythm) are counted against human writing: your samples, plus anything you put in `style/reference/`. **Guided** rules (rhythm, dialogue share, adverbs, filter words) are measured and nudged. **Set the dials from these** measures your voice samples; **Learned from your edits** turns changes you keep making by hand into rules you can accept.
 
@@ -381,6 +413,23 @@ pnpm typecheck
 pnpm test:live      # live-model tests; needs QUILLGON_LIVE=1 and an API key
 ```
 
+Three scripts test the writing itself with live models (each prints its cost):
+
+```bash
+# Build a whole book from a concept file, through every gate, with no one at the keyboard
+npx tsx scripts/rebuild-from.ts scripts/concepts/quorum.md ~/Novels/Quorum --title Quorum
+
+# The tough reader: fault-first scores, blind bouts against reference scenes, a whole-book grade.
+# Reference scenes live outside the repo in ~/.quillgon/anchors (add your own published excerpts);
+# "prepare" builds a starter set from Project Gutenberg texts you have downloaded.
+npx tsx scripts/tough-read.ts prepare <folder-of-gutenberg-txt-files>
+npx tsx scripts/tough-read.ts read ~/Novels/Quorum --scenes 10 --bouts 3
+
+# Which stage helps and which hurts: the same scenes written several ways, compared blind
+npx tsx scripts/scene-ablation.ts ~/Novels/Quorum --work /tmp/quorum-copy --set brief
+npx tsx scripts/proof.ts ~/Novels/Quorum --copy /tmp/quorum-proofed   # proofread a copy; leave --copy out to fix the book itself
+```
+
 ### Evaluating prompt and model changes
 
 `quillgon eval` runs the frozen set in `evals/premises.yaml` (20 premises, each with a fixed intent) through every gate: plot points, structure, scene cards, then the opening, the turn and the ending (or every scene with `--all-scenes`), and the simulated reader. It scores each run with deterministic measures:
@@ -424,7 +473,7 @@ An offline run checks the plumbing only; the scores mean something with live mod
 | 7. UI views 1–3 | ✅ Browsed and edited in Chromium; also smoke-tested in Electron |
 | 8. UI views 4–6 | ✅ `scripts/e2e-ui.ts` completes the phase 5 ripple scenario entirely in the UI, accepting and rejecting individually |
 | Research additions | ✅ Obligations ledger (fixture ledger complete; dangling, early and out-of-order payoffs flagged; obligation changes ripple), style sheet (enforced spans, deterministic fixes, repair rounds rejected when they add violations or lose a both-ways judge, rules learned from edits), both-ways judging removes position bias, predictability test, outline reader with two-sided twist verdicts, idea stage (personas, dedupe, cliché flags, Snowflake expansion). See [docs/research.md](docs/research.md) |
-| 9. Full novel | ⏳ Needs live models: generate 80k+ words, then tune context scoping, caps and prompts against what breaks |
+| 9. Full novel | ✅ Short novels (20 scenes, about 38,000 words) built end to end with live models by `scripts/rebuild-from.ts`, read by the tough reader, and the writer reshaped by what it found (see “Why the writing holds up”). ⏳ An 80k+ word book has not been generated yet |
 
 <details>
 <summary><strong>Notes and deviations from the plan</strong></summary>

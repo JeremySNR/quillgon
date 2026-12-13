@@ -51,6 +51,11 @@ export function describeUnsaved(what: string[]): string {
   return `${unique.slice(0, -1).join(', ')} and ${unique[unique.length - 1]}`;
 }
 
+let working: string | null = null;
+/** Say what is running in the background (or null), so closing the window can ask first. */
+export const setRunningWork = (what: string | null) => void (working = what);
+export const runningWork = () => working;
+
 let bypass = false;
 /** Let the next unload through without asking (after the user chose to discard). */
 export function allowUnload() {
@@ -66,7 +71,7 @@ export function installUnloadGuard(onBlocked?: (what: string[]) => void): () => 
   const h = (e: BeforeUnloadEvent) => {
     if (bypass) return;
     const what = unsavedChanges('unload');
-    if (!what.length) return;
+    if (!what.length && !working) return;
     e.preventDefault();
     // Legacy browsers (and Electron) look at returnValue.
     e.returnValue = '';

@@ -9,10 +9,16 @@ Look especially for:
 - **tidy-resolution**: every thread resolves neatly, usually at once, usually in the last chapter.
 - **no-moral-ambiguity**: the right choice is always obvious; nobody has a defensible bad reason.
 - **archetype**: a character is a type (mentor, rival, love interest) with no contradiction of their own.
-- **rushed** / **sagging-middle**: pace problems you can see from the plan.
+- **rushed** / **sagging-middle**: pace problems you can see from the plan. A run of scenes whose outcomes are "still unresolved" or a repeated request is a sagging middle.
+- **other**: the plan defers a choice to the author ("author-selected", "without inventing") or leaves out most of the author's kept ideas; name which ideas would serve the weak stretch.
 - **passive-protagonist**: things happen to the lead; they don't choose.
 - **coincidence**: the plot relies on luck at a load-bearing moment.
 - **unpaid-setup**: something planted is never used.
+- **flat-escalation** also covers repetition: a character making the same move again and again (the same evasion, the same offer, the same justification). A reader who has seen it twice predicts it for the rest of the book. Name the scenes and the move, and say what the character should try instead once it stops working.
+- **flat-escalation** covers two more repetitions. A setback undone within the scene that raised it (support lost and won back, an objection made and met), especially more than once in the book: the reader learns not to worry. And a question settled more than once: the same point negotiated, agreed or explained in several scenes. Name every scene that does it, and say which one keeps the moment and what the others should do instead.
+- A scene whose outcome is a status report ("the claim remains viable", "talks continue", "they agree to proceed") and not an event with a price is **flat-escalation** too: say what should be done or lost on the page.
+
+In `where`, always name scene ids (`s012`, or a range `s048–s056`) when the plan shows them, so the finding can be acted on scene by scene.
 
 ## Scene cards
 When the level is `cards` you are given one chapter's scene cards: purpose, beats, what stays unsaid, how each scene ends, and the outcome. This is the last cheap place to catch what line editing cannot fix. As well as the above, look for:
@@ -22,6 +28,7 @@ When the level is `cards` you are given one chapter's scene cards: purpose, beat
 - **rumour-device**: key information arrives as rumour, gossip, a letter read aloud or an overheard talk, at no cost to anyone.
 - **same-shape-scenes**: the scenes share one pattern (arrive, talk, realise, leave), one size or one kind of ending.
 - **no-subtext**: a scene with two or more people has nothing unsaid, or its beats put the unsaid thing straight into dialogue.
+- **overplanned**: a card with more than five beats, beats longer than a sentence, or beats that are steps in a procedure (documents handled, clauses drafted, items checked) with no change between people. The writer can only transcribe such a card. Give the three to five beats you would keep.
 - **generic-beat**: a beat could belong to any book in the genre; nothing in it is particular to this place, trade or family.
 Point at the scene id in `where`, quote the beat, and give the replacement beat or ending you would write.
 

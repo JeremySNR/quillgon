@@ -25,7 +25,7 @@ export function coverAvailability(p: Project): { ready: boolean; reason?: string
   if (process.env.QUILLGON_OFFLINE === '1' || p.book.models.frontier?.provider === 'offline')
     return { ready: false, reason: 'Cover generation needs live models. Switch off offline mode in Settings → Models.' };
   const env = p.book.models.frontier?.provider === 'openai' ? p.book.models.frontier.api_key_env || 'OPENAI_API_KEY' : 'OPENAI_API_KEY';
-  return process.env[env] ? { ready: true } : { ready: false, reason: `Set ${env} in the environment that launches Quillgon, then restart. Covers use the OpenAI API and are billed separately from a Codex subscription.` };
+  return process.env[env] ? { ready: true } : { ready: false, reason: `Covers need an OpenAI API key: paste one in Settings → Models and cost → API key. Covers are billed to the API, separately from a Codex subscription.` };
 }
 
 /** Bounded story context leaves room for the design brief inside the 32k image prompt limit. */

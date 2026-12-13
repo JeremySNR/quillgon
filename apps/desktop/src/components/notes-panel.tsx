@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Check, Clock, MessageSquareText, Wand2, X } from 'lucide-react';
 import { post } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { MarginNote } from '../lib/types';
 import { cx } from '../lib/util';
 import { Badge, Button } from './ui';
@@ -10,9 +11,9 @@ import { fieldTarget, MicButton, useDictation } from './dictate';
 export const NOTE_KIND: Record<MarginNote['kind'], { label: string; badge: 'accent' | 'info' | 'warning' | 'outline' | 'danger' }> = {
   gap: { label: 'Gap', badge: 'accent' },
   versions: { label: 'Two versions', badge: 'info' },
-  thin: { label: 'Thin', badge: 'warning' },
-  voice: { label: 'Voice', badge: 'outline' },
-  source: { label: 'No source', badge: 'danger' },
+  thin: { label: 'Needs more', badge: 'warning' },
+  voice: { label: 'Your voice', badge: 'outline' },
+  source: { label: 'Not something you said', badge: 'danger' },
 };
 
 /**
@@ -120,12 +121,17 @@ function NoteCard({ scene, note, onJump, onChanged }: { scene: string; note: Mar
 export function ReviseBox({ scene }: { scene: string }) {
   const { project: p, job, go, refresh } = useApp();
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [localBusy, setBusy] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const textRef = useRef(text);
   textRef.current = text;
   const dictation = useDictation({ target: useMemo(() => fieldTarget(() => ref.current, () => textRef.current, setText), []), long: true });
   const chapter = p?.structure.acts.flatMap((a) => a.chapters).find((c) => c.scenes.includes(scene));
+  // A revision started before you left still shows; when it is ready, its changes open for review.
+  const running = useResumable(chapter ? `/life/chapters/${chapter.id}/revise` : null, { id: chapter?.id }, (j) => {
+    if (j.state === 'done' && chapter) void refresh().then(() => go('revision', chapter.id));
+  });
+  const busy = localBusy || !!running;
   if (!chapter || p?.book.life.pen === 'interviewer') return null;
   const revise = async () => {
     setBusy(true);

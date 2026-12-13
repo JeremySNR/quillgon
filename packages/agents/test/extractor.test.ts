@@ -30,6 +30,52 @@ describe('phase 3: extractor', () => {
     expect(total / 12).toBeGreaterThanOrEqual(0.9);
   });
 
+  it('counts what the prose shows a character already knew, not only what they learn', async () => {
+    const { store, engine } = await fixtureEngine();
+    const recalls = async () => ({
+      facts: [{ subject: 'mara', predicate: 'knows' as const, object: 'ink-mismatch', confidence: 1 }],
+      states: [{ character: 'mara', learns: [], forgets: [], location: null, wants: null, feels: {}, alive: true }],
+      timeline: [],
+      new_facts: [],
+      contradictions: [],
+    });
+    const r = await runExtraction(store, { ...engine.agents, extract: recalls } as any, 's05');
+    expect(r.states.mara.knows).toContain('ink-mismatch');
+  });
+
+  it('keeps what the card plans a character to know when the prose has them say it', async () => {
+    const { store, engine } = await fixtureEngine();
+    const card = store.scene('s05').card;
+    const planned = card.deltas.find((d) => d.learns.length)!;
+    const says = async () => ({
+      facts: [{ subject: planned.character, predicate: 'mentions' as const, object: planned.learns[0], confidence: 1 }],
+      states: [{ character: planned.character, learns: [], forgets: [], location: null, wants: null, feels: {}, alive: true }],
+      timeline: [],
+      new_facts: [],
+      contradictions: [],
+    });
+    const r = await runExtraction(store, { ...engine.agents, extract: says } as any, 's05');
+    expect(r.states[planned.character].knows).toContain(planned.learns[0]);
+  });
+
+  it('keeps the knowledge of a character the prose brings in who is not on the card', async () => {
+    const { store, engine } = await fixtureEngine();
+    const order = sceneOrder(store.project);
+    const card = store.scene('s05').card;
+    const [id, ch] = [...store.project.characters].find(([cid, c]) => !card.characters.includes(cid) && order.slice(0, order.indexOf('s05')).some((s) => c.state[s]?.knows.length))!;
+    const known = order.slice(0, order.indexOf('s05')).reverse().map((s) => ch.state[s]).find(Boolean)!.knows;
+    const walksIn = async () => ({
+      facts: [],
+      states: [{ character: id, learns: [], forgets: [], location: null, wants: null, feels: {}, alive: true }],
+      timeline: [],
+      new_facts: [],
+      contradictions: [],
+    });
+    const r = await runExtraction(store, { ...engine.agents, extract: walksIn } as any, 's05');
+    expect(r.states[id].knows).toEqual(expect.arrayContaining(known));
+    expect(known.length).toBeGreaterThan(0);
+  });
+
   it('a deliberately contradictory scene is flagged, not silently accepted', async () => {
     const { store, engine } = await fixtureEngine();
     // The prose of s05 now has Mara miss the ink entirely; the extractor reports it.

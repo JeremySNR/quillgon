@@ -25,8 +25,8 @@ export function Outline() {
   if (!p.structure.acts.length)
     return (
       <div className="page">
-        <Empty icon={<ListTree />} title="No outline yet" actions={<Button variant="primary" icon={<Hammer />} onClick={() => go('build', 'structure')}>Choose a structure</Button>}>
-          The outline appears once you pick an act and chapter structure. Start with your intent and plot points in Build.
+        <Empty icon={<ListTree />} title="No manuscript yet" actions={<Button variant="primary" icon={<Hammer />} onClick={() => go('build', 'structure')}>Choose a structure</Button>}>
+          Your manuscript appears here once you choose a structure of acts and chapters. Start with your book brief and turning points in Story planning.
         </Empty>
       </div>
     );
@@ -43,7 +43,7 @@ export function Outline() {
           message: n ? `Reordering affects ${plural(n, 'scene')}` : 'Scenes reordered',
           detail: n ? 'Some characters now talk about things before they learn them.' : undefined,
           action: n
-            ? { label: 'Review ripple', run: () => post('/ripple/start', { change: r.change }).then(() => go('ripple')) }
+            ? { label: 'See what else this affects', run: () => post('/ripple/start', { change: r.change }).then(() => go('ripple')) }
             : { label: 'Undo', run: () => put('/structure', { structure: rebuild(p.structure, prev) }).then(refresh) },
         });
       }
@@ -124,7 +124,7 @@ export function Outline() {
                         <span className="faint num">{words(c.scenes).toLocaleString('en')} w</span>
                         <Button size="sm" variant="ghost" iconOnly icon={<Plus />} tip="Add a scene to this chapter" onClick={() => addScene(c.id)} />
                       </div>
-                      {empty && <div className="faint" style={{ padding: '12px 16px' }}>No scenes yet. Plan cards in Build, or add one.</div>}
+                      {empty && <div className="faint" style={{ padding: '12px 16px' }}>No scenes yet. Plan them in Story planning, or add one.</div>}
                     </div>
                   </HeaderRow>
                 );
@@ -151,8 +151,8 @@ export function Outline() {
           <div className="banner warning" style={{ marginTop: 16 }}>
             <AlertTriangle />
             <div className="banner-body">
-              <span className="banner-title">Scenes not placed in the outline</span>
-              <span>{p.unplaced.join(', ')}</span>
+              <span className="banner-title">Scenes not placed in any chapter</span>
+              <span>{p.unplaced.map((id) => byId.get(id)?.card.title || 'Untitled').join(', ')}</span>
             </div>
           </div>
         )}
@@ -196,12 +196,12 @@ function SceneRow({ s, p, last, selected, onSelect, onOpen, onMove }: { s: Scene
       }}
       tabIndex={0}
       role="button"
-      aria-label={`${s.id} ${c.title}`}
+      aria-label={`Scene ${s.index + 1}: ${c.title}`}
     >
       <button className="handle" {...attributes} {...listeners} aria-label={`Drag ${c.title}`} onClick={(e) => e.stopPropagation()}>
         <GripVertical />
       </button>
-      <span className="sid mono">{s.id}</span>
+      <span className="sid mono">{s.index + 1}</span>
       <span className="stitle">
         {pov && <Avatar id={pov.id} name={pov.bio.name} />}
         <button className="scene-title-link" onClick={(e) => { e.stopPropagation(); onOpen(); }}>{c.title || 'Untitled'}</button>
@@ -222,7 +222,7 @@ function SceneRow({ s, p, last, selected, onSelect, onOpen, onMove }: { s: Scene
             {s.issues.length + s.contradictions.length}
           </Badge>
         )}
-        {c.lock !== 'none' && <Lock size={13} className="faint" aria-label={`${c.lock} locked`} />}
+        {c.lock !== 'none' && <Lock size={13} className="faint" aria-label={c.lock === 'card' ? 'Plan locked' : c.lock === 'prose' ? 'Text locked' : 'Plan and text locked'} />}
         <span className="faint num" style={{ fontSize: 'var(--fs-caption)', minWidth: 40, textAlign: 'right' }}>
           {s.words ? `${s.words} w` : ''}
         </span>

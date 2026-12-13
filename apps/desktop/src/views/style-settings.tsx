@@ -21,8 +21,8 @@ export function StyleSettings() {
   const { value: sheet, set: setSheet, dirty } = sheetDraft;
   const { value: samples, set: setSamples } = samplesDraft;
   const { value: banned, set: setBanned } = bannedDraft;
-  useUnsavedChanges(dirty, 'style dials');
-  useUnsavedChanges(samplesDraft.dirty || bannedDraft.dirty, 'voice samples and banned patterns');
+  useUnsavedChanges(dirty, 'style settings');
+  useUnsavedChanges(samplesDraft.dirty || bannedDraft.dirty, 'writing samples and banned phrases');
   const [fit, setFit] = useState<{ fingerprint: Fingerprint; suggested: StyleSheet } | null>(null);
   const [learned, setLearned] = useState<{ edits: number; suggestions: RuleSuggestion[] } | null>(null);
   useEffect(() => {
@@ -30,12 +30,12 @@ export function StyleSettings() {
   }, [p?.style.sheet]);
 
   const set = <K extends keyof StyleSheet>(k: K, v: StyleSheet[K]) => setSheet((cur) => ({ ...cur, [k]: v }));
-  const saveSheet = async (next = sheet, msg = 'Style dials saved') => {
+  const saveSheet = async (next = sheet, msg = 'Style settings saved') => {
     try {
       // Keep the server's normalised copy so the draft is clean once the refresh lands.
       setSheet(await put<StyleSheet>('/style/sheet', { sheet: next }));
     } catch (e) {
-      toast({ kind: 'error', message: 'Style dials not saved', detail: (e as Error).message });
+      toast({ kind: 'error', message: 'Style settings not saved', detail: (e as Error).message });
       return;
     }
     markSaved();
@@ -48,7 +48,7 @@ export function StyleSettings() {
       const r = await post<Record<string, { enforced: number; guided: number }>>('/style/check-all');
       const scenes = Object.values(r);
       const bad = scenes.filter((s) => s.enforced).length;
-      toast({ kind: bad ? 'warning' : 'success', message: bad ? `${plural(bad, 'scene')} break a rule` : `All ${plural(scenes.length, 'scene')} hold to the sheet`, detail: bad ? 'They are flagged on the dashboard and underlined in the editor.' : undefined });
+      toast({ kind: bad ? 'warning' : 'success', message: bad ? `${plural(bad, 'scene')} break a rule` : `All ${plural(scenes.length, 'scene')} follow your style settings`, detail: bad ? 'They are flagged on the dashboard and underlined in the editor.' : undefined });
       refresh();
     } catch (e) {
       fail('Could not check the book')(e);
@@ -64,8 +64,8 @@ export function StyleSettings() {
     <div className="stack lg">
       <div className="card">
         <div className="card-head">
-          <h3>Style dials</h3>
-          <span className="muted grow">Saved to style/style.yaml.</span>
+          <h3>Style settings</h3>
+          <span className="muted grow">Enforced rules are fixed for you. Guided ones are aimed for.</span>
           <Button size="sm" variant="ghost" icon={<ScanText />} onClick={checkAll}>
             Check the whole book
           </Button>
@@ -121,7 +121,7 @@ export function StyleSettings() {
           <Dial label="Filter words" hint="“She saw”, “he felt”, “she noticed”.">
             <Num value={sheet.filter_words_per_1000_max} onChange={(v) => set('filter_words_per_1000_max', v)} suffix="per 1,000 words at most" />
           </Dial>
-          <Dial label="Repair rounds" hint="Line-edit rounds after each draft. Each is kept only if it fixes something without breaking anything.">
+          <Dial label="Tidying rounds" hint="How many times the wording is tidied after each draft. A round is kept only if it fixes something without breaking anything.">
             <Segmented value={String(sheet.repair_passes) as '0'} onChange={(v) => set('repair_passes', Number(v))} options={['0', '1', '2', '3', '4'].map((n) => ({ value: n as '0', label: n }))} />
           </Dial>
         </div>
@@ -134,13 +134,13 @@ export function StyleSettings() {
           </Field>
         </div>
         <div style={{ marginTop: 14 }}>
-          <Field label="Guidance" hint="Rules only a reader can judge. The writer and the line editor are told; a judge checks.">
+          <Field label="Guidance" hint="Rules only a reader can judge. The AI is told to follow them when writing and tidying, and a separate check reports on them.">
             <ListEditor items={sheet.guidance} onChange={(v) => set('guidance', v)} numbered={false} placeholder="Feeling carried in objects and gestures, never named" />
           </Field>
         </div>
         <div className="btn-row" style={{ marginTop: 16 }}>
           <Button variant="primary" icon={<Check />} onClick={() => saveSheet()} disabled={!dirty}>
-            Save dials
+            Save style settings
           </Button>
           {dirty && (
             <Button variant="ghost" onClick={sheetDraft.reset}>
@@ -157,7 +157,7 @@ export function StyleSettings() {
               <GraduationCap size={16} style={{ verticalAlign: -2, marginRight: 6 }} />
               Learned from your edits
             </h3>
-            <span className="muted">{plural(learned.edits, 'hand edit')} so far</span>
+            <span className="muted">{plural(learned.edits, 'edit')} of your own so far</span>
           </div>
           {learned.suggestions.length ? (
             <div className="list">
@@ -182,19 +182,19 @@ export function StyleSettings() {
 
       <div className="card stack">
         <div className="card-head" style={{ marginBottom: 0 }}>
-          <h3>Voice samples</h3>
+          <h3>Writing samples</h3>
           <Button size="sm" icon={<FingerprintIcon />} onClick={fitSamples} disabled={!samples.trim()}>
-            Set the dials from these
+            Set the style from these
           </Button>
         </div>
-        <p className="muted">A few paragraphs written the way the book should sound. Your own writing works best. The writer matches them, and the dials can be measured from them.</p>
+        <p className="muted">A few paragraphs written the way the book should sound. Your own writing works best. The AI matches them, and the style settings can be measured from them.</p>
         <textarea className="textarea prose" rows={12} value={samples} onChange={(e) => setSamples(e.target.value)} />
-        {fit && <FitResult fit={fit} current={sheet} onUse={() => (setSheet(fit.suggested), setFit(null), saveSheet(fit.suggested, 'Dials set from your samples'))} onClose={() => setFit(null)} />}
+        {fit && <FitResult fit={fit} current={sheet} onUse={() => (setSheet(fit.suggested), setFit(null), saveSheet(fit.suggested, 'Style set from your samples'))} onClose={() => setFit(null)} />}
       </div>
       <div className="card stack">
-        <h3>Banned patterns</h3>
+        <h3>Banned phrases</h3>
         <p className="muted">
-          One per list item. Plain phrases match whole words; <span className="mono">/regex/</span> for patterns; add <span className="mono">(max 2 per scene)</span> to allow a few. Checked mechanically after every write, and underlined in the editor.
+          One per list item. Plain phrases match whole words. Add <span className="mono">(max 2 per scene)</span> to allow a few. Advanced: write <span className="mono">/a pattern/</span> between slashes (a regular expression). Checked automatically each time a scene is written, and underlined in the editor.
         </p>
         <textarea className="textarea mono" rows={14} value={banned} onChange={(e) => setBanned(e.target.value)} style={{ fontSize: 12.5 }} />
       </div>
@@ -206,15 +206,15 @@ export function StyleSettings() {
             try {
               await put('/style', { samples, banned });
             } catch (e) {
-              toast({ kind: 'error', message: 'Samples and patterns not saved', detail: (e as Error).message });
+              toast({ kind: 'error', message: 'Samples and banned phrases not saved', detail: (e as Error).message });
               return;
             }
             markSaved();
-            toast({ kind: 'success', message: 'Samples and patterns saved' });
+            toast({ kind: 'success', message: 'Samples and banned phrases saved' });
             refresh();
           }}
         >
-          Save samples and patterns
+          Save samples and banned phrases
         </Button>
       </div>
     </div>
@@ -226,7 +226,7 @@ function Dial({ label, enforced, hint, children }: { label: string; enforced?: b
     <div className={cx('dial', enforced && 'enforced')}>
       <div className="dial-label">
         <span>{label}</span>
-        <span className={cx('dial-kind', enforced ? 'enforced' : 'guided')} title={enforced ? 'Checked by code on every word; repaired before you see the draft' : 'Measured and nudged; reported, never blocking'}>
+        <span className={cx('dial-kind', enforced ? 'enforced' : 'guided')} title={enforced ? 'Checked automatically and fixed before you see the draft' : 'Aimed for and reported, but never forced'}>
           {enforced ? 'Enforced' : 'Guided'}
         </span>
         {hint && <div className="faint dial-hint">{hint}</div>}
@@ -316,11 +316,11 @@ function FitResult({ fit, current, onUse, onClose }: { fit: { fingerprint: Finge
             </tbody>
           </table>
           <Button variant="primary" icon={<Check />} onClick={onUse} style={{ alignSelf: 'flex-start' }}>
-            Use these dials
+            Use these settings
           </Button>
         </>
       ) : (
-        <p className="muted">Your dials already match your samples.</p>
+        <p className="muted">Your style settings already match your samples.</p>
       )}
     </div>
   );

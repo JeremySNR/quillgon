@@ -14,8 +14,8 @@ export function styleRules(p: Project, opts: { forWriter?: boolean } = {}): stri
   if (s.quotes !== 'any') r.push(`Dialogue in ${s.quotes} quotation marks.`);
   if (s.dialogue_tags === 'said-only') r.push('Dialogue tags: "said" or "asked" only, or no tag. Never whispered, hissed, exclaimed and the like.');
   if (s.dialogue_tags === 'simple') r.push('Dialogue tags: plain verbs only (said, asked, told, called, replied, whispered, shouted).');
-  if (s.em_dashes === 'ban') r.push('No em dashes.');
-  if (s.em_dashes === 'limit') r.push(`Em dashes sparingly: at most ${s.em_dashes_per_1000} per 1,000 words.`);
+  // Agents never write em dashes, whatever the sheet allows; the sheet's setting checks the author's own prose.
+  r.push('No em dashes.');
   if (s.semicolons === 'ban') r.push('No semicolons.');
   if (s.semicolons === 'dialogue-only') r.push('No semicolons in narration.');
   if (s.exclamations === 'ban') r.push('No exclamation marks.');

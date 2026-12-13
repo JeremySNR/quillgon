@@ -9,7 +9,7 @@ import { fieldTarget, MicButton, useDictation, type DictateResponse } from '../c
 type Voice = Book['voice'];
 
 const LEVELS: { value: Voice['cleanup']; label: string; hint: string }[] = [
-  { value: 'verbatim', label: 'Verbatim', hint: 'Exactly what you said, with spacing and capitals fixed.' },
+  { value: 'verbatim', label: 'Word for word', hint: 'Exactly what you said, with spacing and capitals fixed.' },
   { value: 'light', label: 'Light', hint: 'Fillers, stutters and "no wait" corrections removed. Your words otherwise.' },
   { value: 'polished', label: 'Polished', hint: 'Loose sentences tightened as well. Never adds a fact or a name.' },
 ];
@@ -28,7 +28,7 @@ export function VoiceSettings() {
     try {
       await put('/book', { book: { voice: v } });
       markSaved();
-      toast({ kind: 'success', message: 'Voice settings saved' });
+      toast({ kind: 'success', message: 'Dictation settings saved' });
       refresh();
     } catch (e) {
       toast({ kind: 'error', message: 'Not saved', detail: (e as Error).message });
@@ -39,7 +39,7 @@ export function VoiceSettings() {
       <div className="card stack">
         <div className="card-head">
           <Mic size={16} />
-          <h3 className="grow">Speech recogniser</h3>
+          <h3 className="grow">Speaking to type</h3>
           {status.ready ? <Badge kind="success">Ready</Badge> : <Badge kind="warning">Not set up</Badge>}
         </div>
         {status.ready ? (
@@ -47,36 +47,36 @@ export function VoiceSettings() {
             {status.local ? <HardDrive size={15} /> : <Cloud size={15} />}
             <span>
               {status.provider === 'offline'
-                ? 'Offline placeholder: recordings are not really transcribed. Choose a recogniser to dictate for real.'
+                ? 'Practice mode: recordings are not really turned into text. Choose a service below to dictate for real.'
                 : status.local
-                  ? `whisper.cpp on this computer (${status.model}). Your voice never leaves it.`
-                  : `OpenAI ${status.model}. Audio is sent to OpenAI to be transcribed.`}
+                  ? `Runs on this computer (${status.model}). Your voice never leaves it.`
+                  : `Uses OpenAI (${status.model}). Your recordings are sent to OpenAI to be turned into text.`}
             </span>
           </p>
         ) : (
           <p className="muted">{status.reason}</p>
         )}
         <div className="grid-3">
-          <Field label="Recogniser">
+          <Field label="Turn speech into text with">
             <select className="select" value={v.provider} onChange={(e) => setV({ ...v, provider: e.target.value as Voice['provider'] })}>
               <option value="auto">Automatic (this computer first)</option>
-              <option value="local">whisper.cpp on this computer</option>
+              <option value="local">This computer (whisper.cpp)</option>
               <option value="openai">OpenAI</option>
-              <option value="offline">Offline placeholder</option>
+              <option value="offline">Practice mode (no AI, placeholder text)</option>
             </select>
           </Field>
-          <Field label="Model" hint="Empty for the default (gpt-4o-mini-transcribe).">
+          <Field label="Model (advanced)" hint="Leave empty unless you know you need a different one.">
             <input className="input" value={v.model} placeholder="gpt-4o-mini-transcribe" onChange={(e) => setV({ ...v, model: e.target.value })} />
           </Field>
-          <Field label="Language" hint="Two letters, e.g. en. Empty to detect.">
+          <Field label="Language" hint="Two letters, such as en. Leave empty to detect it.">
             <input className="input" value={v.language} maxLength={5} onChange={(e) => setV({ ...v, language: e.target.value.trim() })} />
           </Field>
         </div>
         <details className="muted">
-          <summary>Run it on this computer with whisper.cpp</summary>
+          <summary>Advanced: run it on this computer with whisper.cpp</summary>
           <p>
             Build <span className="mono">whisper-cli</span> from github.com/ggml-org/whisper.cpp and download a model such as <span className="mono">ggml-large-v3-turbo-q5_0.bin</span>. Then start Quillgon with{' '}
-            <span className="mono">QUILLGON_WHISPER_CMD=/path/to/whisper-cli</span> and <span className="mono">QUILLGON_WHISPER_MODEL=/path/to/model.bin</span> set. Automatic then uses it before any cloud service.
+            <span className="mono">QUILLGON_WHISPER_CMD=/path/to/whisper-cli</span> and <span className="mono">QUILLGON_WHISPER_MODEL=/path/to/model.bin</span> set. Automatic then uses it before any online service.
           </p>
         </details>
       </div>
@@ -94,7 +94,7 @@ export function VoiceSettings() {
           <h3 className="grow">Words to spell right</h3>
           <span className="faint">plus {people} names from your book</span>
         </div>
-        <p className="muted">Everyone in the book and every place is already on the list. Add family names, nicknames and words a recogniser would get wrong.</p>
+        <p className="muted">Everyone in the book and every place is already on the list. Add family names, nicknames and words that are easy to mishear.</p>
         <ListEditor items={v.dictionary} onChange={(dictionary) => setV({ ...v, dictionary: dictionary.map((d) => d.trim()).filter((d, i, a) => d || i === a.length - 1) })} placeholder="Add a word" numbered={false} />
       </div>
 
@@ -125,8 +125,8 @@ function TryIt() {
       <textarea ref={ref} className="textarea" rows={4} value={text} onChange={(e) => setText(e.target.value)} aria-label="Dictation test" placeholder="Press Dictate, say a sentence with a name in it, then stop." />
       {last && (
         <p className="muted">
-          Heard: “{last.raw}” · {last.seconds.toFixed(1)} s · {last.level}
-          {last.flags.length ? ` · tidy-up refused: ${last.flags.join('; ')}` : ''}
+          Heard: “{last.raw}” · {last.seconds.toFixed(1)} s · {LEVELS.find((l) => l.value === last.level)?.label ?? last.level}
+          {last.flags.length ? ` · not tidied: ${last.flags.join('; ')}` : ''}
         </p>
       )}
     </div>

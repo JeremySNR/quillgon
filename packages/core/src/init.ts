@@ -20,7 +20,7 @@ Add "(max N per scene)" to allow a few.
 - "shivers down"
 - "a sense of"
 - negation-pivot: /\\bnot (?:just|only|merely) [\\w\\s]+?, but\\b/i
-- em-dash: /—/ (max 3 per scene)
+- em-dash: /—/
 `;
 
 export const DEFAULT_SAMPLES = `# Voice samples

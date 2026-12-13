@@ -28,12 +28,13 @@ import {
 import { del, post, put, runJob, subscribe } from '../lib/api';
 import { errorMessage, useApp } from '../lib/app';
 import { useUnsavedChanges } from '../lib/unsaved';
+import { useResumable } from '../lib/jobs';
 import { useConfirm } from '../components/confirm';
 import { useProseAutosave } from '../hooks/use-prose-autosave';
 import { useSceneDetail } from '../hooks/use-scene-detail';
 import { useStyleCheck } from '../hooks/use-style-check';
-import type { ExtractionResult, Fact, ImpactResult, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
-import { factLabel, firstName, keys, loadPref, plural, savePref } from '../lib/util';
+import type { ExtractionResult, Fact, ImpactResult, Job, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
+import { factLabel, firstName, keys, loadPref, plural, savePref, isMac } from '../lib/util';
 import { Avatar, Badge, Button, Chip, Dialog, Empty, Field, ListEditor, StatusBadge, SyncBadge, TagSelect, Working } from '../components/ui';
 import { ProseEditor, bannedRegexes, type EditorApi, type StyleMark } from '../components/prose-editor';
 import { MicButton, useDictation, useHoldToTalk, type DictationTarget } from '../components/dictate';
@@ -47,7 +48,8 @@ type ProseReview = { title: string; before: string; after: string; summary?: str
 export function SceneEditor({ id }: { id: string }) {
   const { project: p, go, toast, refresh, markSaved, markSaveFailed, fail, focus, setFocus, jobs } = useApp();
   const confirm = useConfirm();
-  const [busy, setBusy] = useState<string | null>(null);
+  const closely = p?.book.writing?.plan_use === 'closely';
+  const [localBusy, setBusy] = useState<string | null>(null);
   const [impact, setImpact] = useState<{ result: ImpactResult; change: any } | null>(null);
   const [review, setReview] = useState<ProseReview | null>(null);
   const [facts, setFacts] = useState<ExtractionResult['diff'] | null>(null);
@@ -86,13 +88,13 @@ export function SceneEditor({ id }: { id: string }) {
     },
     onError: (e, key, retry) => {
       const message = errorMessage(e);
-      markSaveFailed(`Prose for ${key} not saved: ${message}`);
+      markSaveFailed(`Scene text not saved: ${message}`);
       const gone = key !== id || !mounted.current;
       if (failureShown.current && !gone) return;
       failureShown.current = true;
       toast({
         kind: 'error',
-        message: gone ? `Your last edits to ${key} were not saved` : 'Your latest edits are not saved',
+        message: gone ? 'Your last edits to the scene you just left were not saved' : 'Your latest edits are not saved',
         detail: gone ? message : `${message}. The text is kept here and saving retries when you type.`,
         action: { label: 'Retry', run: () => void retry() },
       });
@@ -101,10 +103,79 @@ export function SceneEditor({ id }: { id: string }) {
 
   const { detail, setDetail, card, setCard, cardDirty, load, accept, discardCard, loadError } = useSceneDetail(id, { refreshKey: p?.scenes, prose });
   setDetailRef.current = setDetail;
-  useUnsavedChanges(cardDirty, 'scene card edits');
+  useUnsavedChanges(cardDirty, 'scene plan edits');
   // Typing not yet confirmed by the server (waiting, in flight or failed) blocks closing the
   // window; in-app navigation saves it on unmount instead of asking.
-  useUnsavedChanges(prose.hasUnsaved, 'scene prose', { inApp: false, flush: prose.flush });
+  useUnsavedChanges(prose.hasUnsaved, 'scene text', { inApp: false, flush: prose.flush });
+
+  type StyleResult = { before: string; after: string; report: { voiceFlags: unknown[]; autoFixes: number; habits?: { message: string }[]; enforcedBefore: number; enforcedAfter: number; rounds: { kept: boolean; applied: number; why: string }[] } };
+  const reviewRevision = (r: { before: string; after: string }) =>
+    setReview({
+      title: 'Revise the text to match the plan',
+      before: r.before,
+      after: r.after,
+      apply: async (text) => {
+        await runJob(`/scenes/${id}/accept-prose`, { body: text });
+        toast({ kind: 'success', message: 'Text updated', detail: 'What changed in the story has been noted.' });
+      },
+    });
+  const reviewStyle = (r: StyleResult) => {
+    const kept = r.report.rounds.filter((x) => x.kept);
+    setReview({
+      title: 'Tidied wording',
+      before: r.before,
+      after: r.after,
+      summary: [
+        r.report.voiceFlags.length && plural(r.report.voiceFlags.length, 'fix to how a character speaks', 'fixes to how characters speak'),
+        r.report.autoFixes && `${plural(r.report.autoFixes, 'automatic fix', 'automatic fixes')}`,
+        `${plural(kept.reduce((n, x) => n + x.applied, 0), 'wording change')} kept${r.report.rounds.some((x) => !x.kept) ? ` (${r.report.rounds.find((x) => !x.kept)!.why})` : ''}`,
+        `style rules broken: ${r.report.enforcedBefore} → ${r.report.enforcedAfter}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      apply: async (text) => {
+        await runJob(`/scenes/${id}/accept-prose`, { body: text });
+      },
+    });
+  };
+  // Work on this scene carries on if you leave it. Coming back shows it still running, and a result
+  // that finished while you were away is picked up here (when this page is awaiting it, it does that itself).
+  const reloadScene = () => (void load(), refresh());
+  const done = (j: Job) => j.state === 'done' && !localBusy;
+  const writing = useResumable(`/scenes/${id}/write`, undefined, reloadScene);
+  const revising = useResumable(`/scenes/${id}/regenerate`, undefined, (j) => {
+    if (done(j) && j.about?.mode !== 'fresh') reviewRevision(j.result as { before: string; after: string });
+    reloadScene();
+  });
+  const styling = useResumable(`/scenes/${id}/style`, undefined, (j) => {
+    if (done(j)) reviewStyle(j.result as StyleResult);
+    reloadScene();
+  });
+  const reading = useResumable(`/scenes/${id}/reconcile`, undefined, (j) => {
+    const r = j.result as { presentationOnly: boolean; diff: ExtractionResult['diff'] } | undefined;
+    if (done(j) && r && !r.presentationOnly) setFacts(r.diff);
+    reloadScene();
+  });
+  const accepting = useResumable(`/scenes/${id}/accept-prose`, undefined, reloadScene);
+  // A whole-chapter or whole-book write that has reached this scene: it is being written
+  // right now, by a job started somewhere else.
+  const elsewhere = jobs.find((j) => j.state === 'running' && j.scene === id && !j.path?.startsWith(`/scenes/${id}/`));
+  const wasElsewhere = useRef(false);
+  useEffect(() => {
+    if (wasElsewhere.current && !elsewhere) reloadScene();
+    wasElsewhere.current = !!elsewhere;
+  }, [!!elsewhere]);
+  const running = writing ?? revising ?? styling ?? reading ?? accepting ?? elsewhere;
+  // Once the draft is saved it belongs in the editor, also for a write this page did not start.
+  const polishing = running?.stage === 'polish';
+  useEffect(() => {
+    if (!polishing) return;
+    setLiveDraft(null);
+    void load();
+  }, [polishing]);
+  const busy =
+    localBusy ??
+    (elsewhere ? 'Writing' : writing ? 'Writing' : revising ? (revising.about?.mode === 'fresh' ? 'Rewriting' : 'Revising') : styling ? 'Tidying the wording' : reading ? 'Noting what changed in the story' : accepting ? 'Noting what changed in the story' : null);
 
   const styleReport = useStyleCheck(prose.text, p?.style.sheet);
   const styleMarks = useMemo<StyleMark[]>(() => (styleReport?.violations ?? []).filter((v) => v.end > v.start).map((v) => ({ from: v.start, to: v.end, kind: v.kind, message: v.message })), [styleReport]);
@@ -138,10 +209,10 @@ export function SceneEditor({ id }: { id: string }) {
       markSaved();
       const others = r.impact.impacts.filter((i) => i.scene !== id && i.hop <= 2);
       if (others.length) setImpact({ result: r.impact, change: r.change });
-      else toast({ kind: 'success', message: 'Card saved', detail: r.scene.prose ? 'No other scene is affected.' : undefined });
+      else toast({ kind: 'success', message: 'Scene plan saved', detail: r.scene.prose ? 'No other scene is affected.' : undefined });
       refresh();
     } catch (e) {
-      toast({ kind: 'error', message: 'Card not saved', detail: errorMessage(e) });
+      toast({ kind: 'error', message: 'Scene plan not saved', detail: errorMessage(e) });
     }
   }, [accept, card, cardDirty, id, markSaved, refresh, toast]);
 
@@ -189,7 +260,7 @@ export function SceneEditor({ id }: { id: string }) {
       </div>
     );
 
-  const job = jobs[jobs.length - 1];
+  const sceneNumber = (sid: string) => p.scenes.findIndex((s) => s.id === sid) + 1;
   const sync = detail.sync.state;
   const chars = p.characters;
   const name = (cid: string) => firstName(chars, cid);
@@ -212,24 +283,25 @@ export function SceneEditor({ id }: { id: string }) {
   };
   /** Jobs read the prose from disk: make sure it has what is on screen first. */
   const saveProseFirst = async () => {
-    if (!(await prose.flush())) throw new Error('Your latest prose edits could not be saved, so nothing was run');
+    if (!(await prose.flush())) throw new Error('Your latest edits could not be saved, so nothing was started');
   };
 
   const write = () =>
     withBusy('Writing', async () => {
       await saveProseFirst();
       // Once the draft is saved it is in the editor, while the line edit and read-back carry on.
-      const r = await runJob<{ words: number; contradictions: unknown[]; superseded?: boolean }>(`/scenes/${id}/write`, {}, (j) => {
+      const r = await runJob<{ words: number; contradictions: unknown[]; fixed?: string[]; superseded?: boolean }>(`/scenes/${id}/write`, {}, (j) => {
         if (j.stage === 'polish') {
           setLiveDraft(null);
           void load();
         }
       });
       setLiveDraft(null);
+      const fixedNote = r.fixed?.length ? ` The writer fixed ${r.fixed.length === 1 ? 'a problem' : `${r.fixed.length} problems`} in its first draft.` : '';
       toast({
         kind: r.contradictions.length ? 'warning' : 'success',
         message: `Wrote ${r.words} words`,
-        detail: r.superseded ? 'You edited the draft while it was being polished, so your version was kept.' : r.contradictions.length ? 'The prose disagrees with the card in places; see the flags.' : 'Line edit and read-back done.',
+        detail: r.superseded ? 'You edited the draft while it was being polished, so your version was kept.' : (r.contradictions.length ? 'The text disagrees with the scene plan in places. See the warning above the text.' : 'The wording has been tidied and what changed in the story has been noted.') + fixedNote,
       });
     });
 
@@ -237,51 +309,26 @@ export function SceneEditor({ id }: { id: string }) {
     withBusy(mode === 'fresh' ? 'Rewriting' : 'Revising', async () => {
       await saveProseFirst();
       const r = await runJob<{ before: string; after: string }>(`/scenes/${id}/regenerate`, { mode });
-      if (mode === 'fresh') return void toast({ kind: 'success', message: 'Scene rewritten from its card' });
-      setReview({
-        title: 'Revise prose to match the card',
-        before: r.before,
-        after: r.after,
-        apply: async (text) => {
-          await runJob(`/scenes/${id}/accept-prose`, { body: text });
-          toast({ kind: 'success', message: 'Prose updated and read back into the story' });
-        },
-      });
+      if (mode === 'fresh') return void toast({ kind: 'success', message: 'Scene rewritten from its plan' });
+      reviewRevision(r);
     });
 
   const style = () =>
-    withBusy('Style passes', async () => {
+    withBusy('Tidying the wording', async () => {
       await saveProseFirst();
-      const r = await runJob<{ before: string; after: string; report: { voiceFlags: unknown[]; autoFixes: number; habits?: { message: string }[]; enforcedBefore: number; enforcedAfter: number; rounds: { kept: boolean; applied: number; why: string }[] } }>(`/scenes/${id}/style`);
-      const kept = r.report.rounds.filter((x) => x.kept);
-      setReview({
-        title: 'Style passes',
-        before: r.before,
-        after: r.after,
-        summary: [
-          r.report.voiceFlags.length && plural(r.report.voiceFlags.length, 'voice fix', 'voice fixes'),
-          r.report.autoFixes && `${plural(r.report.autoFixes, 'automatic fix', 'automatic fixes')}`,
-          `${plural(kept.reduce((n, x) => n + x.applied, 0), 'line edit')} kept${r.report.rounds.some((x) => !x.kept) ? ` (${r.report.rounds.find((x) => !x.kept)!.why})` : ''}`,
-          `style rules broken: ${r.report.enforcedBefore} → ${r.report.enforcedAfter}`,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        apply: async (text) => {
-          await runJob(`/scenes/${id}/accept-prose`, { body: text });
-        },
-      });
+      reviewStyle(await runJob<StyleResult>(`/scenes/${id}/style`));
     });
 
   const readBack = () =>
-    withBusy('Reading back', async () => {
+    withBusy('Noting what changed in the story', async () => {
       await saveProseFirst();
       const r = await runJob<{ presentationOnly: boolean; diff: ExtractionResult['diff'] }>(`/scenes/${id}/reconcile`);
-      if (r.presentationOnly) toast({ kind: 'success', message: 'Wording only', detail: 'Nothing in the story changed. The scene is in sync.' });
+      if (r.presentationOnly) toast({ kind: 'success', message: 'Wording only', detail: 'Nothing in the story changed. The scene matches its plan.' });
       else setFacts(r.diff);
     });
 
   const acceptFacts = () =>
-    withBusy('Updating card', async () => {
+    withBusy('Updating the scene plan', async () => {
       await post(`/scenes/${id}/accept-facts`);
       setFacts(null);
       go('ripple');
@@ -290,7 +337,7 @@ export function SceneEditor({ id }: { id: string }) {
   const setLock = (lock: SceneCard['lock']) =>
     withBusy('Locking', async () => {
       await post(`/scenes/${id}/status`, { lock, ...(lock === 'both' ? { status: 'locked' } : card.status === 'locked' ? { status: 'approved' } : {}) });
-      toast({ kind: 'success', message: lock === 'none' ? 'Unlocked' : 'Locked', detail: lock === 'none' ? undefined : 'Ripples will raise a conflict here instead of changing it.' });
+      toast({ kind: 'success', message: lock === 'none' ? 'Unlocked' : 'Locked', detail: lock === 'none' ? undefined : 'Knock-on changes will ask you about this scene instead of changing it.' });
     });
 
   const approve = () =>
@@ -300,8 +347,8 @@ export function SceneEditor({ id }: { id: string }) {
 
   const remove = async () => {
     const ok = await confirm({
-      title: `Delete ${id}?`,
-      message: `“${card.title || 'Untitled scene'}” will be removed. Other scenes that depend on it will be offered a ripple.`,
+      title: 'Delete this scene?',
+      message: `“${card.title || 'Untitled scene'}” will be removed. You will then be shown any other scenes this affects.`,
       confirmLabel: 'Delete scene',
       danger: true,
     });
@@ -311,11 +358,11 @@ export function SceneEditor({ id }: { id: string }) {
       prose.discard();
       const r = await del<{ ripple?: unknown; impact?: ImpactResult }>(`/scenes/${id}?ripple=1`);
       discardCard();
-      toast({ kind: 'info', message: `Deleted ${id}` });
+      toast({ kind: 'info', message: `Deleted “${card.title || 'Untitled scene'}”` });
       await refresh();
       go(r.ripple ? 'ripple' : 'outline');
     } catch (e) {
-      toast({ kind: 'error', message: `Could not delete ${id}`, detail: errorMessage(e) });
+      toast({ kind: 'error', message: 'Could not delete the scene', detail: errorMessage(e) });
     }
   };
 
@@ -324,11 +371,11 @@ export function SceneEditor({ id }: { id: string }) {
   return (
     <div className={`editor ${focus ? 'focus' : ''} ${inspector ? 'inspector-open' : ''} ${p.life && detail.prose && notesOpen && !focus ? 'notes-open' : ''}`}>
       {/* ---------------- card */}
-      <aside className="card-pane" id="scene-inspector" aria-label="Scene card" hidden={!inspector || focus}>
-        <div className="inspector-title"><span>Scene details</span><Button size="sm" variant="ghost" iconOnly icon={<X />} tip="Close scene details" onClick={() => { setInspector(false); savePref('sceneInspector', false); }} /></div>
+      <aside className="card-pane" id="scene-inspector" aria-label="Scene plan" hidden={!inspector || focus}>
+        <div className="inspector-title"><span>Scene plan</span><Button size="sm" variant="ghost" iconOnly icon={<X />} tip="Close the scene plan" onClick={() => { setInspector(false); savePref('sceneInspector', false); }} /></div>
         <div className="card-pane-inner">
           <div className="row">
-            <span className="mono faint">{id}</span>
+            <span className="faint">Scene {sceneNumber(id)}</span>
             <StatusBadge status={card.status} lock={card.lock} />
             <span className="grow" />
             <Button size="sm" variant="ghost" iconOnly icon={<Trash2 />} tip="Delete scene" onClick={remove} />
@@ -354,7 +401,7 @@ export function SceneEditor({ id }: { id: string }) {
             </>
           )}
           <div className="grid-2">
-            <Field label="Point of view">
+            <Field label="Told from whose point of view">
               <select className="select" value={card.pov} onChange={(e) => set('pov', e.target.value)}>
                 {chars.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -384,8 +431,8 @@ export function SceneEditor({ id }: { id: string }) {
           <Field label="Purpose" hint="Why this scene exists.">
             <textarea className="textarea" rows={2} value={card.purpose} onChange={(e) => set('purpose', e.target.value)} style={{ minHeight: 0, fieldSizing: 'content' } as React.CSSProperties} />
           </Field>
-          <Field label="Beats">
-            <ListEditor items={card.beats} onChange={(v) => set('beats', v)} placeholder="Add beat" />
+          <Field label="What happens, step by step" hint={closely ? undefined : 'A suggested route. The writer works towards the outcome below and may take a different way there; to have it follow these steps, change “How the AI uses your scene plans” in Settings.'}>
+            <ListEditor items={card.beats} onChange={(v) => set('beats', v)} placeholder="Add step" />
           </Field>
           <Field label="Outcome">
             <textarea className="textarea" rows={2} value={card.outcome} onChange={(e) => set('outcome', e.target.value)} style={{ minHeight: 0, fieldSizing: 'content' } as React.CSSProperties} />
@@ -414,7 +461,7 @@ export function SceneEditor({ id }: { id: string }) {
 
           <details className="more">
             <summary>
-              <ChevronRight /> People, threads and facts
+              <ChevronRight /> People, threads and who knows what
             </summary>
             <div className="stack">
               <Field label="Characters present">
@@ -423,10 +470,10 @@ export function SceneEditor({ id }: { id: string }) {
               <Field label="Threads touched">
                 <TagSelect value={card.threads_touched} options={p.threads.map((t) => ({ id: t.id, label: t.title || t.id }))} onChange={(v) => set('threads_touched', v)} />
               </Field>
-              <Field label="Plot points staged">
+              <Field label="Plot points in this scene">
                 <TagSelect value={card.plot_points} options={p.plotPoints.map((x) => ({ id: x.id, label: x.title || x.id }))} onChange={(v) => set('plot_points', v)} />
               </Field>
-              <Field label="Reveals" hint="Facts that become known in this scene.">
+              <Field label="Reveals" hint="What comes to light in this scene.">
                 <TagSelect value={card.reveals} options={factOpts} onChange={(v) => set('reveals', v)} />
               </Field>
               <Field label="Who speaks of what" hint="A character can only mention what they know.">
@@ -441,7 +488,7 @@ export function SceneEditor({ id }: { id: string }) {
                         ))}
                       </select>
                       <select className="select grow" value={m.fact} onChange={(e) => set('mentions', card.mentions.map((x, j) => (j === i ? { ...x, fact: e.target.value } : x)))}>
-                        {!p.facts.some((f) => f.id === m.fact) && <option value={m.fact}>{m.fact}</option>}
+                        {!p.facts.some((f) => f.id === m.fact) && <option value={m.fact}>{factLabel(p.facts, m.fact)}</option>}
                         {factOpts.map((f) => (
                           <option key={f.id} value={f.id}>
                             {f.label}
@@ -465,7 +512,7 @@ export function SceneEditor({ id }: { id: string }) {
           {cardDirty && (
             <div className="decision-bar">
               <Button variant="primary" icon={<Check />} kbd={keys('S')} onClick={saveCard}>
-                Save card
+                Save scene plan
               </Button>
               <Button variant="ghost" icon={<Undo2 />} onClick={discardCard}>
                 Discard
@@ -485,37 +532,37 @@ export function SceneEditor({ id }: { id: string }) {
             {words.toLocaleString('en')} words
           </span>
           {styleReport && (
-            <button className={`style-chip ${styleReport.enforced ? 'bad' : 'ok'}`} onClick={() => setStyleOpen(!styleOpen)} aria-expanded={styleOpen} title="Checked against your style sheet">
+            <button className={`style-chip ${styleReport.enforced ? 'bad' : 'ok'}`} onClick={() => setStyleOpen(!styleOpen)} aria-expanded={styleOpen} title="Checked against your writing style">
               <SpellCheck size={13} />
-              {styleReport.enforced ? `${styleReport.enforced} to fix` : 'Style clean'}
-              {styleReport.guided > 0 && <span className="faint">· {styleReport.guided} notes</span>}
+              {styleReport.enforced ? `${styleReport.enforced} to fix` : 'No style problems'}
+              {styleReport.guided > 0 && <span className="faint">· {plural(styleReport.guided, 'suggestion')}</span>}
             </button>
           )}
           <span className="grow" />
-          {!proseLocked && <MicButton dictation={dictation} hint="hold Alt+D" />}
+          {!proseLocked && <MicButton dictation={dictation} hint={isMac ? "hold ⌥D" : "hold Alt+D"} />}
           {detail.prose && !p.life ? (
             <>
-              <Button size="sm" variant="ghost" icon={<ScanText />} onClick={readBack} disabled={!!busy} tip="Extract facts from my edit">
-                <span className="btn-text">Read back</span>
+              <Button size="sm" variant="ghost" icon={<ScanText />} onClick={readBack} disabled={!!busy} tip="Note what my edits changed in the story, so the rest of the book knows">
+                <span className="btn-text">Check what changed</span>
               </Button>
               <Button size="sm" variant="ghost" icon={<Sparkles />} onClick={style} disabled={!!busy || proseLocked}>
-                Style passes
+                Tidy the wording
               </Button>
-              <Button size="sm" variant="ghost" icon={<RefreshCw />} onClick={() => regenerate('minimal')} disabled={!!busy || proseLocked} tip="Change only what the card change needs">
-                <span className="btn-text">Revise to card</span>
+              <Button size="sm" variant="ghost" icon={<RefreshCw />} onClick={() => regenerate('minimal')} disabled={!!busy || proseLocked} tip="Change only what the new plan needs">
+                <span className="btn-text">Revise to match the plan</span>
               </Button>
             </>
           ) : null}
           <Button size="sm" variant="ghost" icon={card.status === 'approved' ? <BookOpenCheck /> : <Check />} onClick={approve} disabled={!!busy || card.status === 'locked'}>
             {card.status === 'approved' ? 'Approved' : 'Approve'}
           </Button>
-          <Button size="sm" variant="ghost" iconOnly icon={card.lock === 'none' ? <LockOpen /> : <Lock />} tip={card.lock === 'none' ? 'Lock card and prose' : 'Unlock'} onClick={() => setLock(card.lock === 'none' ? 'both' : 'none')} disabled={!!busy} />
+          <Button size="sm" variant="ghost" iconOnly icon={card.lock === 'none' ? <LockOpen /> : <Lock />} tip={card.lock === 'none' ? 'Lock this scene so nothing changes its plan or text' : 'Unlock'} onClick={() => setLock(card.lock === 'none' ? 'both' : 'none')} disabled={!!busy} />
           {p.life && detail.prose && (
             <Button size="sm" variant="ghost" icon={<MessageSquareText />} aria-expanded={notesOpen && !focus} onClick={() => setNotesOpen(!notesOpen)}>
               Notes{notes.some((n) => n.status === 'open') ? ` (${notes.filter((n) => n.status === 'open').length})` : ''}
             </Button>
           )}
-          <Button size="sm" variant="ghost" icon={<PanelRight />} aria-expanded={inspector && !focus} aria-controls="scene-inspector" onClick={() => { const next = focus || !inspector; if (focus) setFocus(false); setInspector(next); savePref('sceneInspector', next); }}>Scene details{cardDirty ? ' •' : ''}</Button>
+          <Button size="sm" variant="ghost" icon={<PanelRight />} aria-expanded={inspector && !focus} aria-controls="scene-inspector" onClick={() => { const next = focus || !inspector; if (focus) setFocus(false); setInspector(next); savePref('sceneInspector', next); }}>Scene plan{cardDirty ? ' •' : ''}</Button>
           <Button size="sm" variant="ghost" iconOnly icon={focus ? <Minimize2 /> : <Maximize2 />} tip="Focus mode" kbd={keys('.')} onClick={() => setFocus(!focus)} />
         </div>
         <div className="prose-scroll">
@@ -537,7 +584,7 @@ export function SceneEditor({ id }: { id: string }) {
               ))}
             </div>
 
-            {busy && <div style={{ marginBottom: 20 }}><Working job={job} fallback={busy} /></div>}
+            {busy && <div style={{ marginBottom: 20 }}><Working job={running} fallback={busy} /></div>}
             {busy && liveDraft ? (
               <div className="prose-readonly" aria-live="off" aria-label="The scene as it is being written">
                 {liveDraft.split(/\n\s*\n/).map((para, i) => (
@@ -550,20 +597,20 @@ export function SceneEditor({ id }: { id: string }) {
               <div className="banner warning">
                 <AlertTriangle />
                 <div className="banner-body">
-                  <span className="banner-title">The prose disagrees with its card</span>
+                  <span className="banner-title">The text disagrees with its plan</span>
                   <ul style={{ margin: 0, paddingLeft: 18 }}>
                     {detail.facts.contradictions.map((c, i) => (
                       <li key={i}>
-                        Card: {c.card_says}. Prose: {c.prose_says}.
+                        Plan: {c.card_says}. Text: {c.prose_says}.
                       </li>
                     ))}
                   </ul>
                   <div className="btn-row">
                     <Button size="sm" onClick={() => regenerate('minimal')} disabled={!!busy || proseLocked} icon={<Wand2 />}>
-                      Fix the prose
+                      Fix the text
                     </Button>
                     <Button size="sm" variant="ghost" onClick={readBack} disabled={!!busy}>
-                      Update the card instead
+                      Update the plan instead
                     </Button>
                   </div>
                 </div>
@@ -575,12 +622,14 @@ export function SceneEditor({ id }: { id: string }) {
                 icon={<PenLine />}
                 title="This scene hasn’t been written yet"
                 actions={
-                  <Button variant="primary" icon={<Wand2 />} onClick={write} disabled={!!busy || !card.beats.length}>
+                  <Button variant="primary" icon={<Wand2 />} onClick={write} disabled={!!busy || !(card.beats.length || card.outcome)}>
                     Write this scene
                   </Button>
                 }
               >
-                {card.beats.length ? `The writer will follow the ${plural(card.beats.length, 'beat')} on the card. You will see the draft as it is written; the line edit and the read-back into the story follow. Or just start typing.` : 'Add some beats to the card first, or just start typing.'}
+                {card.beats.length || card.outcome
+                  ? `${closely ? `The writer will follow the ${plural(card.beats.length, 'step')} in the scene plan.` : 'The writer will work towards the outcome in the scene plan and find its own way there.'} You will see the draft as it is written. After that the wording is tidied and what changed in the story is noted. Or just start typing.`
+                  : 'Give the scene plan an outcome first, or just start typing.'}
               </Empty>
             ) : null}
             {prose.error && (
@@ -598,7 +647,7 @@ export function SceneEditor({ id }: { id: string }) {
               </div>
             )}
             {styleOpen && styleReport && <StylePanel report={styleReport} onJump={(v) => setJump({ from: v.start, to: v.end })} onClose={() => setStyleOpen(false)} onSettings={() => go('settings', 'style')} />}
-            <ProseEditor value={prose.text} onChange={prose.edit} banned={banned} readOnly={proseLocked} marks={marks} jump={jump} onReady={(api) => (editorApi.current = api)} placeholder={detail.prose ? undefined : 'Or start writing, or hold Alt+D and talk…'} />
+            <ProseEditor value={prose.text} onChange={prose.edit} banned={banned} readOnly={proseLocked} marks={marks} jump={jump} onReady={(api) => (editorApi.current = api)} placeholder={detail.prose ? undefined : `Or start writing, or hold ${isMac ? '⌥D' : 'Alt+D'} and talk…`} />
           </div>
         </div>
       </section>
@@ -606,15 +655,15 @@ export function SceneEditor({ id }: { id: string }) {
 
       {impact && (
         <Dialog
-          title="This change reaches other scenes"
+          title="This change affects other scenes"
           onClose={() => setImpact(null)}
           footer={
             <>
               <Button variant="ghost" onClick={() => setImpact(null)}>
                 Not now
               </Button>
-              <Button variant="primary" icon={<Waves />} onClick={() => post('/ripple/start', { change: impact.change }).then(() => (setImpact(null), go('ripple')), fail('Could not start the ripple'))}>
-                Review the ripple
+              <Button variant="primary" icon={<Waves />} onClick={() => post('/ripple/start', { change: impact.change }).then(() => (setImpact(null), go('ripple')), fail('Could not work out the knock-on changes'))}>
+                See knock-on changes
               </Button>
             </>
           }
@@ -625,10 +674,10 @@ export function SceneEditor({ id }: { id: string }) {
               .filter((i) => i.scene !== id)
               .map((i) => (
                 <div key={i.scene} className="list-item" style={{ cursor: 'default' }}>
-                  <span className="hop">HOP {i.hop}</span>
+                  <span className="hop">{i.hop <= 1 ? 'Directly affected' : 'Indirectly affected'}</span>
                   <span className="grow">
                     <div className="primary-text">
-                      <span className="mono faint">{i.scene}</span> {p.scenes.find((s) => s.id === i.scene)?.card.title}
+                      <span className="faint">Scene {sceneNumber(i.scene)}</span> {p.scenes.find((s) => s.id === i.scene)?.card.title}
                     </div>
                     <div className="secondary-text">{i.reasons[0]}</div>
                   </span>
@@ -636,7 +685,7 @@ export function SceneEditor({ id }: { id: string }) {
                 </div>
               ))}
           </div>
-          <p className="faint" style={{ marginTop: 12 }}>Nothing changes until you accept each proposal.</p>
+          <p className="faint" style={{ marginTop: 12 }}>Nothing changes until you accept each suggested change.</p>
         </Dialog>
       )}
 
@@ -644,7 +693,7 @@ export function SceneEditor({ id }: { id: string }) {
 
       {facts && (
         <Dialog
-          title="Your edit changed these facts"
+          title="Your edit changed what the story has established"
           onClose={() => setFacts(null)}
           footer={
             <>
@@ -652,12 +701,12 @@ export function SceneEditor({ id }: { id: string }) {
                 Not yet
               </Button>
               <Button variant="primary" icon={<Waves />} onClick={acceptFacts} disabled={!!busy}>
-                Update the card and review the ripple
+                Update the plan and see knock-on changes
               </Button>
             </>
           }
         >
-          <p className="muted" style={{ marginBottom: 16 }}>Reading your prose back into the story found changes to what is true. Accepting updates this scene’s card, and then shows you every other scene that depends on it.</p>
+          <p className="muted" style={{ marginBottom: 16 }}>Your edits changed what is true in the story. Accepting updates the plan for this scene, and then shows you every other scene that depends on it.</p>
           <FactList title="No longer true" facts={facts.removed} kind="del" name={name} glossary={p.facts} />
           <FactList title="Now true" facts={facts.added} kind="ins" name={name} glossary={p.facts} />
         </Dialog>
@@ -689,8 +738,8 @@ function SyncBanner({ state, busy, onReadBack, onRevise, onFresh, onKeep, cardDi
       <div className="banner info">
         <PenLine />
         <div className="banner-body">
-          <span className="banner-title">Unsaved card changes</span>
-          <span>Save the card to see which other scenes this affects. Nothing is rewritten without your say-so.</span>
+          <span className="banner-title">Unsaved changes to the scene plan</span>
+          <span>Save the scene plan to see which other scenes this affects. Nothing is rewritten without your say-so.</span>
         </div>
       </div>
     );
@@ -699,11 +748,11 @@ function SyncBanner({ state, busy, onReadBack, onRevise, onFresh, onKeep, cardDi
       <div className="banner info">
         <ScanText />
         <div className="banner-body">
-          <span className="banner-title">You’ve edited the prose</span>
-          <span>Read it back so the rest of the book knows what changed. Wording-only edits are reconciled instantly.</span>
+          <span className="banner-title">You edited the text</span>
+          <span>Check what changed so the rest of the book knows. Edits that only change the wording are dealt with straight away.</span>
           <div className="btn-row">
             <Button size="sm" variant="primary" onClick={onReadBack} disabled={busy} icon={<ScanText />}>
-              Read back my edits
+              Check what changed
             </Button>
           </div>
         </div>
@@ -714,14 +763,14 @@ function SyncBanner({ state, busy, onReadBack, onRevise, onFresh, onKeep, cardDi
       <div className="banner warning">
         <AlertTriangle />
         <div className="banner-body">
-          <span className="banner-title">The card changed after this prose was written</span>
-          <span>Revise the prose to match (smallest change, shown as a diff), rewrite it, or keep it as is.</span>
+          <span className="banner-title">Plan changed since this was written</span>
+          <span>Revise the text to match (the smallest change, shown to you before anything is replaced), rewrite it, or keep it as it is.</span>
           <div className="btn-row">
             <Button size="sm" variant="primary" onClick={onRevise} disabled={busy} icon={<Wand2 />}>
               Revise to match
             </Button>
             <Button size="sm" onClick={onFresh} disabled={busy}>
-              Rewrite from the card
+              Rewrite from the plan
             </Button>
             <Button size="sm" variant="ghost" onClick={onKeep} disabled={busy}>
               They already match
@@ -735,14 +784,14 @@ function SyncBanner({ state, busy, onReadBack, onRevise, onFresh, onKeep, cardDi
       <div className="banner danger">
         <AlertTriangle />
         <div className="banner-body">
-          <span className="banner-title">Both the card and the prose changed</span>
-          <span>Generation is paused for this scene until you choose which one is right.</span>
+          <span className="banner-title">Plan and text both changed</span>
+          <span>Writing is paused for this scene until you choose which one is right.</span>
           <div className="btn-row">
             <Button size="sm" onClick={onReadBack} disabled={busy}>
-              The prose is right
+              The text is right
             </Button>
             <Button size="sm" onClick={onRevise} disabled={busy}>
-              The card is right
+              The plan is right
             </Button>
           </div>
         </div>
@@ -771,7 +820,7 @@ function KnowledgePanel({ detail, name, facts, onOpen }: { detail: SceneDetail; 
                 after.map((f) => (
                   <span key={f} className={`chip ${before.has(f) ? '' : 'new'}`} style={{ '--h': before.has(f) ? 60 : 150 } as React.CSSProperties} title={factLabel(facts, f)}>
                     {!before.has(f) && '+ '}
-                    {f}
+                    {factLabel(facts, f).length > 60 ? factLabel(facts, f).slice(0, 58) + '…' : factLabel(facts, f)}
                   </span>
                 ))
               ) : (
@@ -817,7 +866,7 @@ export function ProseReviewDialog({ review, onClose, onDone }: { review: ProseRe
                 await review.apply(review.after);
                 onDone();
               } catch (e) {
-                fail('Could not apply the revision')(e);
+                fail('Could not make the change')(e);
               } finally {
                 setBusy(false);
               }
@@ -837,9 +886,9 @@ export function ProseReviewDialog({ review, onClose, onDone }: { review: ProseRe
 export { CardDiff };
 
 const RULE: Record<string, string> = {
-  never: 'Never list',
+  never: 'Never do',
   prefer: 'Preferred word',
-  banned: 'Banned pattern',
+  banned: 'Banned wording',
   spelling: 'Spelling',
   'em-dash': 'Em dashes',
   semicolon: 'Semicolons',
@@ -853,7 +902,7 @@ const RULE: Record<string, string> = {
   adverb: 'Adverbs',
   'filter-word': 'Filter words',
   rhythm: 'Rhythm',
-  'dialogue-share': 'Dialogue share',
+  'dialogue-share': 'Amount of dialogue',
   'paragraph-length': 'Paragraph length',
 };
 
@@ -866,11 +915,11 @@ function StylePanel({ report, onJump, onClose, onSettings }: { report: StyleRepo
     <div className="style-panel">
       <div className="row">
         <strong className="grow">
-          {report.enforced ? `${plural(report.enforced, 'rule')} broken` : 'Every enforced rule holds'}
-          {report.guided > 0 && <span className="faint" style={{ fontWeight: 400 }}> · {plural(report.guided, 'softer note')}</span>}
+          {report.enforced ? `${plural(report.enforced, 'rule')} broken` : 'No style rules broken'}
+          {report.guided > 0 && <span className="faint" style={{ fontWeight: 400 }}> · {plural(report.guided, 'suggestion')}</span>}
         </strong>
         <Button size="sm" variant="ghost" onClick={onSettings}>
-          Style dials
+          Writing style settings
         </Button>
         <Button size="sm" variant="ghost" iconOnly icon={<X />} tip="Close" onClick={onClose} />
       </div>
@@ -889,7 +938,7 @@ function StylePanel({ report, onJump, onClose, onSettings }: { report: StyleRepo
               v.end > v.start ? (
                 <button key={i} className="style-hit" onClick={() => onJump(v)} title={v.message}>
                   {v.text.length > 40 ? v.text.slice(0, 38) + '…' : v.text}
-                  {v.fix !== undefined && <span className="faint"> → {v.fix || '∅'}</span>}
+                  {v.fix !== undefined && <span className="faint"> → {v.fix || 'remove'}</span>}
                 </button>
               ) : (
                 <span key={i} className="faint" style={{ fontSize: 'var(--fs-label)' }}>
@@ -921,10 +970,10 @@ function LedgerFields({ card, onChange }: { card: SceneCard; onChange: <K extend
           Setups and payoffs
         </span>
         <Button size="sm" variant="ghost" onClick={() => go('threads', 'ledger')}>
-          Ledger
+          See all
         </Button>
       </div>
-      <Field label="Plants">
+      <Field label="Sets up">
         <TagSelect value={card.sets_up} options={opts} onChange={(v) => onChange('sets_up', v)} placeholder="Add a setup…" />
       </Field>
       <Field label="Pays off">
@@ -932,7 +981,7 @@ function LedgerFields({ card, onChange }: { card: SceneCard; onChange: <K extend
       </Field>
       {open.length > 0 && (
         <div className="faint" style={{ fontSize: 'var(--fs-label)', lineHeight: 1.5 }}>
-          Still open here, not to be resolved yet: {open.slice(0, 4).map((o) => o.description).join('; ')}
+          Set up earlier and not to be paid off yet: {open.slice(0, 4).map((o) => o.description).join('; ')}
           {open.length > 4 ? ` and ${open.length - 4} more` : ''}.
         </div>
       )}

@@ -5,6 +5,7 @@ import { analyseImpact } from '../impact.js';
 import { Pipeline } from './pipeline.js';
 import { Ripple } from './ripple.js';
 import { runContinuity } from '../quality/continuity.js';
+import { runProof } from '../quality/proof.js';
 import { runVoiceReport } from '../quality/voice.js';
 import { runReader } from '../quality/reader.js';
 import { estimate } from './estimate.js';
@@ -14,9 +15,10 @@ import { LifeBook } from './lifebook.js';
 import { critiquePlan, critiqueAlternatives, critiqueCards, predictability } from './critics.js';
 import { runStyleCheck } from '../style-report.js';
 import type { StructureAlternative } from '../agents/contracts.js';
-import { sceneOrder } from '../project.js';
+import { sceneOrder, stateBefore } from '../project.js';
 import type { StateSnapshot } from '../schemas/index.js';
 import { uniq } from '../util.js';
+import { repairBook, type Repair } from '../invariants.js';
 
 /** One object the CLI and server hold: the store, the agents, and every pipeline. */
 export class Engine {
@@ -73,6 +75,18 @@ export class Engine {
       return !!c && (c.deltas.some((d) => d.character === character && d.learns.includes(f)) || (c.reveals.includes(f) && c.characters.includes(character)));
     };
     const forgets = (sid: string, f: string) => !!this.store.project.scenes.get(sid)?.card.deltas.some((d) => d.character === character && d.forgets.includes(f));
+    // Knowledge they had before this scene and lose in it is forgotten here: say so on the
+    // card, or the knowledge rule would put it back.
+    const priorly = new Set(stateBefore(this.store.project, character, scene)?.snapshot.knows ?? []);
+    const forgotten = removed.filter((f) => priorly.has(f));
+    const card = this.store.project.scenes.get(scene)?.card;
+    if (card && forgotten.length) {
+      const has = card.deltas.some((d) => d.character === character);
+      const deltas = has
+        ? card.deltas.map((d) => (d.character === character ? { ...d, forgets: uniq([...d.forgets, ...forgotten]), learns: d.learns.filter((f) => !forgotten.includes(f)) } : d))
+        : [...card.deltas, { character, learns: [], forgets: forgotten }];
+      this.store.saveCard({ ...card, deltas });
+    }
     const open = { removed: new Set(removed), added: new Set(added) };
     for (const sid of order.slice(order.indexOf(scene) + 1)) {
       for (const f of [...open.removed]) if (teaches(sid, f)) open.removed.delete(f);
@@ -85,11 +99,19 @@ export class Engine {
     return { kind: 'state', character, scene, before, after: next };
   }
 
+  /** Apply the book's hard rules (see invariants.ts) and commit any repairs. */
+  async repair(): Promise<Repair[]> {
+    const repairs = repairBook(this.store);
+    const scenes = [...new Set(repairs.map((r) => r.scene))];
+    if (repairs.length) await this.store.commit(`Repair: restored knowledge lost in ${scenes.length > 3 ? `${scenes.length} scenes (${scenes[0]} to ${scenes[scenes.length - 1]})` : scenes.join(', ')}`);
+    return repairs;
+  }
+
   impact(change: Change) {
     return analyseImpact(this.store.project, change, this.store.index);
   }
 
-  startRipple(change: Change, opts?: { hopLimit?: number; roundCap?: number }) {
+  startRipple(change: Change, opts?: { hopLimit?: number; roundCap?: number; instruction?: string }) {
     return Ripple.start(this.store, this.agents, change, opts);
   }
 
@@ -107,6 +129,11 @@ export class Engine {
 
   reader(opts?: Parameters<typeof runReader>[2]) {
     return runReader(this.store, this.agents, opts);
+  }
+
+  /** Read the whole written book for slips between scenes and fix them. */
+  proof(opts?: Parameters<typeof runProof>[2]) {
+    return runProof(this.store, this.agents, opts);
   }
 
   estimate() {

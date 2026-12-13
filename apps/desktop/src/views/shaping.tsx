@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, FilePenLine, Lock, LockOpen, Mic, PenLine, Sparkles, X } from 'lucide-react';
 import { get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { Chapter } from '../lib/types';
 import { cx, plural } from '../lib/util';
 import { Badge, Button, Field, Segmented, Working } from '../components/ui';
@@ -50,8 +51,11 @@ export function Shaping() {
   const [rows, setRows] = useState<ChapterRow[] | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [about, setAbout] = useState(p?.intent.premise ?? '');
-  const [busy, setBusy] = useState<string | null>(null);
+  const [localBusy, setBusy] = useState<string | null>(null);
   const load = useCallback(() => get<{ chapters: ChapterRow[]; proposal: Proposal | null }>('/life/chapters').then((r) => (setRows(r.chapters), setProposal(r.proposal)), fail('Could not load the chapters')), [fail]);
+  // Proposing carries on if you leave; coming back shows it, and the proposal when it lands.
+  const proposing = useResumable('/life/shape/propose', undefined, (j) => j.result && setProposal(j.result as Proposal));
+  const busy = localBusy ?? (proposing ? 'propose' : null);
   const premise = p?.intent.premise ?? '';
   useEffect(() => void load(), [load, p?.structure, p?.life?.stories.length]);
   useEffect(() => setAbout(premise), [premise]);
@@ -61,13 +65,14 @@ export function Shaping() {
   const title = (id: string) => stories.find((s) => s.id === id)?.title ?? id;
   const unplaced = stories.filter((s) => s.status !== 'cut' && !rows?.some((c) => c.stories.includes(s.id)));
   const saveLife = (patch: Partial<typeof life>) => put('/life/settings', { life: patch }).then(refresh, fail('Not saved'));
-  const run = async (key: string, fn: () => Promise<unknown>) => {
+  const run = async (key: string, fn: () => Promise<unknown>, problem = 'Could not update the chapter') => {
     setBusy(key);
     try {
       await fn();
       await load();
-    } catch {
-      // reported by job()
+    } catch (e) {
+      // A job has already reported its own failure; fail() shows anything else and never repeats.
+      fail(problem)(e);
     } finally {
       setBusy(null);
     }
@@ -127,20 +132,20 @@ export function Shaping() {
           ))}
         </div>
         <div className="row" style={{ marginTop: 12 }}>
-          <Button icon={<Sparkles />} disabled={!stories.length || !!busy} onClick={() => run('propose', () => job<Proposal>('/life/shape/propose', { shape: life.shape }, 'Proposing chapters').then(setProposal))}>
+          <Button icon={<Sparkles />} disabled={!stories.length || !!busy} onClick={() => run('propose', () => job<Proposal>('/life/shape/propose', { shape: life.shape }, 'Proposing chapters').then(setProposal), 'Could not work out the chapters')}>
             {rows?.length ? 'Propose chapters again' : 'Propose chapters'}
           </Button>
           {!stories.length && <span className="muted small">Chapters come from stories. Start with a session.</span>}
         </div>
-        {busy === 'propose' && <Working fallback="Reading your stories" />}
+        {busy === 'propose' && <Working job={proposing} fallback="Reading your stories" />}
         {proposal && (
           <div className="card stack proposal" style={{ marginTop: 12 }}>
             <div className="card-head">
               <h3 className="grow">Proposed: {SHAPES.find((s) => s.value === proposal.shape)?.label ?? proposal.shape}</h3>
-              <Button size="sm" variant="ghost" icon={<X />} onClick={() => post('/life/shape/discard').then(() => setProposal(null))}>
+              <Button size="sm" variant="ghost" icon={<X />} onClick={() => post('/life/shape/discard').then(() => setProposal(null), fail('Could not discard the proposal'))}>
                 Discard
               </Button>
-              <Button size="sm" variant="primary" icon={<Check />} onClick={() => run('accept', () => post('/life/shape/accept').then(refresh))}>
+              <Button size="sm" variant="primary" icon={<Check />} onClick={() => run('accept', () => post('/life/shape/accept').then(refresh), 'Could not use these chapters')}>
                 Use these chapters
               </Button>
             </div>
@@ -199,7 +204,7 @@ export function Shaping() {
                   </div>
                   {COLUMNS.map((c, k) => (
                     <div key={c.stage} role="cell" className={cx('cell', k < at && 'past')}>
-                      {k === at && <ChapterToken row={r} pen={life.pen} busy={busy === r.id} onRun={(fn) => run(r.id, fn)} go={go} job={job} refresh={refresh} />}
+                      {k === at && <ChapterToken row={r} pen={life.pen} busy={busy === r.id} onRun={(fn) => run(r.id, fn)} reload={load} go={go} job={job} refresh={refresh} />}
                     </div>
                   ))}
                 </div>
@@ -236,11 +241,13 @@ export function Shaping() {
   );
 }
 
-function ChapterToken({ row, pen, busy, onRun, go, job, refresh }: { row: ChapterRow; pen: string; busy: boolean; onRun: (fn: () => Promise<unknown>) => void; go: (v: any, id?: string) => void; job: <T>(path: string, body?: unknown, label?: string) => Promise<T>; refresh: () => Promise<void> }) {
+function ChapterToken({ row, pen, busy, onRun, reload, go, job, refresh }: { row: ChapterRow; pen: string; busy: boolean; onRun: (fn: () => Promise<unknown>) => void; reload: () => void; go: (v: any, id?: string) => void; job: <T>(path: string, body?: unknown, label?: string) => Promise<T>; refresh: () => Promise<void> }) {
   const draft = () => onRun(() => job(`/life/chapters/${row.id}/draft`, {}, 'Drafting the chapter').then(refresh));
   const open = () => row.scenes[0] && go('scene', row.scenes[0]);
   const canDraft = pen !== 'interviewer' && row.stories.length > 0;
-  if (busy) return <span className="tok gw">Working…</span>;
+  // A draft started before you left still shows as working, and the row moves on when it is done.
+  const drafting = useResumable(`/life/chapters/${row.id}/draft`, { id: row.id }, () => (refresh(), reload()));
+  if (busy || drafting) return <span className="tok gw">Working…</span>;
   switch (row.stage) {
     case 'gathering':
       return (

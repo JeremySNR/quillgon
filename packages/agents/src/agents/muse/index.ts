@@ -8,7 +8,7 @@ export const museDiverge = defineAgent({
   output: DivergeOutput,
   render: (i) =>
     [
-      `# Diverge — think as ${i.persona}`,
+      `# Diverge: think as ${i.persona}`,
       `## Seed\n${i.seed}`,
       i.genre ? `Genre: ${i.genre}` : '',
       `Kinds wanted: ${i.kinds.join(', ')}. Give ${i.k} candidates.`,
@@ -28,7 +28,7 @@ export const museExpand = defineAgent({
   maxTokens: 16000,
   render: (i) =>
     [
-      `# Expand — step: ${i.step}`,
+      `# Expand, step: ${i.step}`,
       `## Seed\n${i.seed}`,
       i.kept.length ? json('Kept ideas', i.kept) : '',
       i.logline ? `## Chosen logline\n${i.logline}` : '',
@@ -59,6 +59,9 @@ export const museTalk = defineAgent({
   input: TalkInput,
   output: TalkOutput,
   maxTokens: 12000,
+  // A conversation turn: quick and cheap beats deep. Diverge and Expand keep the muse's tier.
+  tier: 'small',
+  effort: 'medium',
   render: (i) => {
     const b = i.board;
     const line = (label: string, v: string) => `${label}: ${v || '(not yet)'}`;

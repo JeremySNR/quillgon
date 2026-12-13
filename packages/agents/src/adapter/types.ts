@@ -54,6 +54,9 @@ export interface UsageRecord {
   ok: boolean;
   /** Why the call failed, when ok is false. */
   error?: string;
+  /** The reasoning effort the call ended at, and the one it started at when lowered. */
+  effort?: string;
+  lowered_from?: string;
 }
 
 export class RefusalError extends Error {
@@ -78,5 +81,17 @@ export class BackendError extends Error {
   constructor(message: string, public transient: boolean, public retryAfterMs?: number, public status?: number) {
     super(message);
     this.name = 'BackendError';
+  }
+}
+
+/**
+ * The response hit the output-token limit. Not transient: the same request fails the same
+ * way. `visible` is false when hidden reasoning used up the whole budget before any answer
+ * was written; the adapter then retries at a lower effort. The tokens were still billed.
+ */
+export class OutputLimitError extends BackendError {
+  constructor(message: string, public visible: boolean, public usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; model: string }) {
+    super(message, false);
+    this.name = 'OutputLimitError';
   }
 }

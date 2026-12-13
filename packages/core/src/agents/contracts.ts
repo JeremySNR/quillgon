@@ -120,11 +120,18 @@ export const CardsInput = z.object({
   obligations: z.array(Obligation).default([]),
   previous_cards: z.array(SceneCard),
   words_per_scene: z.number(),
+  /** What each main character has done in earlier scenes, so the cards do not repeat their moves. */
+  moves: z.array(z.object({ character: Id, name: z.string(), so_far: z.array(z.string()) })).default([]),
+  /** Problems found in a first attempt at these cards, for the second. */
+  revise: z.array(z.string()).default([]),
 });
 export type CardsInput = z.infer<typeof CardsInput>;
 
 export const CardDraft = SceneCard.omit({ status: true, lock: true });
 export type CardDraft = z.infer<typeof CardDraft>;
+
+/** How much a scene card may plan. Past this the writer is transcribing, not writing. */
+export const BEATS = { max: 6, words: 180 };
 
 export const CardsOutput = z.object({
   alternatives: z
@@ -133,7 +140,12 @@ export const CardsOutput = z.object({
         label: z.string(),
         kind: z.enum(['obvious', 'unexpected']),
         rationale: z.string(),
-        cards: z.array(CardDraft).min(1),
+        // A card is a brief, not a draft: a long list of beats leaves the writer nothing to do but transcribe.
+        cards: z
+          .array(CardDraft)
+          .min(1)
+          .refine((cards) => cards.every((c) => c.beats.length <= BEATS.max), { message: `A scene card has at most ${BEATS.max} beats (aim for 3 to 5). Merge steps of one procedure into a single beat, or drop them.` })
+          .refine((cards) => cards.every((c) => c.beats.join(' ').split(/\s+/).length <= BEATS.words), { message: `A scene card's beats come to at most ${BEATS.words} words in all (aim for about 100): one sentence a beat. Move figures, clauses and names into new_facts.` }),
         new_facts: z.array(z.object({ id: Id, statement: z.string() })).default([]),
         new_locations: z.array(z.object({ id: Id, name: z.string(), description: z.string().default('') })).default([]),
         /** Setups this chapter plants; reference them from cards' sets_up / pays_off. */
@@ -180,6 +192,16 @@ export const WriterInput = z.object({
   /** Scenes that resemble this one, as one-line summaries: what has already been done. */
   similar_scenes: z.array(z.object({ id: Id, summary: z.string() })),
   target_words: z.number(),
+  /** Whether the writer finds its own way to the outcome or follows the beats (book.writing.plan_use). */
+  plan_use: z.enum(['freely', 'closely']).default('freely'),
+  /** The scene's place and the people in it, by name. */
+  place: z.string().default(''),
+  /** Who is in the scene: what must not drift between scenes (who they are, he or she) and one line on how each talks. */
+  people: z.array(z.object({ name: z.string(), role: z.string().default(''), pronoun: z.string().default(''), talks: z.string().default('') })).default([]),
+  /** Figures and dates the book has already fixed that the people present know. */
+  fixed: z.array(z.string()).default([]),
+  /** How the scenes just before opened, so this one opens another way. */
+  openings: z.array(z.string()).default([]),
   obligations: z
     .object({
       plant: z.array(Obligation).default([]),
@@ -270,6 +292,7 @@ export const EditCategory = z.enum([
   'lack-of-specificity',
   'awkward-word-choice',
   'tense-inconsistency',
+  'over-choreography',
   'style-rule',
   'voice',
 ]);
@@ -329,6 +352,10 @@ export const ReaderLogEntry = z.object({
   expects: z.string(),
   confusions: z.array(z.object({ id: z.string(), text: z.string() })).default([]),
   resolved_confusions: z.array(z.string()).default([]),
+  /** Where attention drifted in this scene, and why. Empty if it never did. Asked before the score, so the score has to answer to it. */
+  dipped: z.string().optional(),
+  /** What the reader would have skipped. Empty if nothing. */
+  would_cut: z.string().optional(),
   engagement: z.number().int().min(1).max(5),
   predictions: z.array(z.string()).default([]),
   /** When asked: looking back, did this scene's reveal feel fair (1-5)? */
@@ -356,6 +383,50 @@ export type ReaderInput = z.infer<typeof ReaderInput>;
 
 export const ReaderOutput = ReaderLogEntry.omit({ scene: true });
 export type ReaderOutput = z.infer<typeof ReaderOutput>;
+
+/** The whole manuscript, read once for what no single scene shows. */
+export const BookVerdictInput = z.object({ title: z.string(), manuscript: z.string(), words: z.number().int() });
+export type BookVerdictInput = z.infer<typeof BookVerdictInput>;
+
+export const BookVerdict = z.object({
+  /** Moves, images, phrases or scene shapes the book repeats to its cost; each says what and roughly where. */
+  repetition: z.array(z.string()).default([]),
+  /** The stretch where the book sags, and why; empty if none. */
+  sag: z.string().default(''),
+  /** Whether the ending pays off the opening and the central question. */
+  ending: z.string(),
+  strongest: z.string(),
+  weakest: z.string(),
+  /** 1 to 10: 5 is a competent unpublished manuscript, 7 publishable, 9 a book people press on friends. */
+  grade: z.number().int().min(1).max(10),
+});
+export type BookVerdict = z.infer<typeof BookVerdict>;
+
+// ------------------------------------------------------------------ proofread (the whole book at once)
+
+/** Every scene in order, read in one go for what slips between them. */
+export const ProofInput = z.object({
+  title: z.string(),
+  people: z.array(z.object({ name: z.string(), pronoun: z.string().default(''), role: z.string().default('') })).default([]),
+  scenes: z.array(z.object({ id: Id, title: z.string().default(''), prose: z.string() })),
+});
+export type ProofInput = z.infer<typeof ProofInput>;
+
+export const ProofSlip = z.object({
+  /** The scene to change. */
+  scene: Id,
+  /** inconsistency: this scene disagrees with another about a fact. repeat: this scene reuses a move the book has already used to its cost. */
+  kind: z.enum(['inconsistency', 'repeat']),
+  /** The words in this scene that are wrong or repeated, exactly as written. */
+  quote: z.string().default(''),
+  problem: z.string(),
+  /** What to change, as an instruction a line editor can carry out in this scene alone. */
+  fix: z.string(),
+});
+export type ProofSlip = z.infer<typeof ProofSlip>;
+
+export const ProofOutput = z.object({ slips: z.array(ProofSlip).default([]) });
+export type ProofOutput = z.infer<typeof ProofOutput>;
 
 // ------------------------------------------------------------------ continuity (model-assisted)
 
@@ -410,6 +481,7 @@ export const ShapeFinding = z.object({
     'same-shape-scenes',
     'no-subtext',
     'generic-beat',
+    'overplanned',
     'other',
   ]),
   where: z.string(),
@@ -869,6 +941,10 @@ export interface AgentSuite {
   reviseCard(input: ReviseCardInput): Promise<ReviseCardOutput>;
   reviseProse(input: ReviseProseInput): Promise<ProseOutput>;
   read(input: ReaderInput): Promise<ReaderOutput>;
+  /** The whole book read in one go: repetition, sag, the ending, and a grade. Optional: a suite without it gives no verdict. */
+  verdict?(input: BookVerdictInput): Promise<BookVerdict>;
+  /** The whole book read in one go for slips between scenes. Optional: a suite without it finds none. */
+  proof?(input: ProofInput): Promise<ProofOutput>;
   continuity(input: ContinuityInput): Promise<ContinuityOutput>;
   judge(input: JudgeInput): Promise<JudgeOutput>;
   critique(input: CritiqueInput): Promise<CritiqueOutput>;

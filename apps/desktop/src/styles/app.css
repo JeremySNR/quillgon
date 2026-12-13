@@ -131,6 +131,14 @@ p { margin: 0; }
 .statusbar .item { display: inline-flex; align-items: center; gap: 6px; }
 .statusbar .item svg { width: 12px; height: 12px; }
 .statusbar .grow { flex: 1; }
+.statusbar button.item { font: inherit; color: inherit; background: none; border: 0; padding: 2px 4px; margin: 0 -4px; border-radius: var(--r-s); cursor: pointer; }
+.statusbar button.item:hover { background: var(--surface-hover); color: var(--text-2); }
+.issues-head { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: var(--s-2); }
+.issue-row { align-items: flex-start; text-align: left; }
+.list-item.issue-row .primary-text, .list-item.issue-row .secondary-text { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.issue + .issue { border-top: 1px solid var(--border); padding-top: var(--s-2); margin-top: var(--s-2); }
+.issue-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0 var(--s-2) 0 calc(var(--s-2) + 22px); }
+.issue-help { white-space: normal; overflow-wrap: anywhere; font-size: var(--fs-caption); color: var(--text-3); padding: var(--s-1) var(--s-2) 0 calc(var(--s-2) + 22px); line-height: 1.45; }
 .statusbar .job { color: var(--text-2); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
 .pulse { animation: pulse 1.4s var(--ease-in-out) infinite; }
@@ -622,6 +630,7 @@ del, .del { background: var(--danger-bg); color: inherit; opacity: .8; text-deco
 
 .welcome { height: 100%; overflow-y: auto; display: grid; place-items: center; padding: var(--s-8) var(--s-5); background: radial-gradient(1200px 600px at 50% -10%, var(--accent-subtle), transparent 60%), var(--bg); -webkit-app-region: drag; }
 .welcome > * { -webkit-app-region: no-drag; }
+.welcome-theme { position: fixed; top: var(--s-4); right: var(--s-4); display: flex; align-items: center; gap: var(--s-2); }
 .welcome-inner { width: min(860px, 100%); }
 .welcome h1 { font-family: var(--font-prose); font-size: 48px; letter-spacing: -0.025em; font-weight: 600; text-align: center; }
 .welcome .tag { text-align: center; color: var(--text-2); font-size: 17px; margin: var(--s-3) auto var(--s-8); max-width: 52ch; font-family: var(--font-prose); line-height: 1.5; }
@@ -831,4 +840,81 @@ del, .del { background: var(--danger-bg); color: inherit; opacity: .8; text-deco
   .two-col { grid-template-columns: 1fr; }
   .review { grid-template-columns: 260px 1fr; }
   .review .origin { display: none; }
+}
+
+/* ------------------------------------------------------------------ work in progress */
+
+.working .working-text { flex: 1; min-width: 0; }
+.working .detail { overflow-wrap: anywhere; }
+.working-bar { height: 4px; border-radius: 2px; background: var(--accent-subtle); margin-top: var(--s-2); overflow: hidden; max-width: 420px; }
+.working-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+.working .btn { flex: none; }
+.working .btn svg, .activity .btn svg { width: 11px; height: 11px; fill: currentColor; }
+
+.activity { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 4px 2px 2px; border: 1px solid var(--accent-subtle); border-radius: 999px; background: var(--accent-subtle); }
+.activity-main { display: flex; align-items: center; gap: 8px; min-width: 0; height: 26px; padding: 0 8px; border: 0; background: none; color: var(--text); font: inherit; font-size: 11px; border-radius: 999px; cursor: pointer; }
+.activity-main:disabled { cursor: default; }
+.activity-main:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.activity-main .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
+.activity-name { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.activity-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.activity .faint { white-space: nowrap; }
+.activity .btn.sm { --h: 24px; border-radius: 999px; }
+@media (max-width: 1180px) { .activity-name { max-width: 130px; } }
+
+/* Scene plans, chapter by chapter: a list of chapters beside the chapter being planned. */
+.cards-step { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .cards-step { grid-template-columns: minmax(0, 1fr); } .cards-step > .card.tight { position: static !important; } }
+.secondary-text.wrap { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; }
+.alt > .badge { justify-self: start; align-self: flex-start; width: fit-content; }
+
+.job-error { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-m); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); }
+.job-error > svg { width: 16px; height: 16px; flex: none; color: var(--danger); margin-top: 2px; }
+.job-error-text { flex: 1; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.job-error-text strong { display: block; font-weight: 600; }
+.job-error .btn { flex: none; }
+.toast .msg { min-width: 0; overflow-wrap: anywhere; }
+
+.plain-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; line-height: 1.5; }
+
+/* ------------------------------------------------------------------ fit at every window size */
+
+/* The sidebar's menu scrolls on its own, so the last items are never hidden behind the footer. */
+.sidebar .brand, .sidebar .book-switch, .sidebar-search, .sidebar-foot { flex: none; }
+.nav { min-height: 0; }
+
+/* Build steps: names shorten with an ellipsis; when there is no room for all six, the row scrolls. */
+.stepper { overflow-x: auto; scrollbar-width: none; }
+.stepper::-webkit-scrollbar { display: none; }
+.step .step-name { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) {
+  .step { gap: 8px; padding: 10px 8px; }
+  .step .step-desc { display: none; }
+}
+
+.history-split { display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .history-split { grid-template-columns: minmax(0, 1fr); } }
+.patch { max-width: 100%; overflow-wrap: anywhere; }
+
+.dial { grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); }
+.dial > * { min-width: 0; }
+
+/* Options most people never need, folded away. */
+.advanced > summary { cursor: pointer; color: var(--text-2); font-size: var(--fs-label); padding: 4px 0; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.advanced > summary::-webkit-details-marker { display: none; }
+.advanced > summary::before { content: '›'; display: inline-block; transition: transform .15s; }
+.advanced[open] > summary::before { transform: rotate(90deg); }
+.advanced > summary:hover { color: var(--text); }
+.advanced > .stack { margin-top: var(--s-3); }
+
+/* Long headings shorten instead of pushing their card wider; control rows wrap. */
+.card-head { min-width: 0; flex-wrap: wrap; }
+.card-head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card-head .btn { flex: none; }
+.dial .row { flex-wrap: wrap; }
+
+/* Narrower windows: each step's number sits above its name, so all seven names fit in full. */
+@media (max-width: 1280px) {
+  .step { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 4px; }
+  .step .step-name { font-size: 12px; white-space: normal; line-height: 1.25; }
 }

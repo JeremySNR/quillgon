@@ -18,6 +18,7 @@ import type {
   PlotPoint,
   ProseMeta,
   ReaderReport,
+  ProofReport,
   RippleData,
   RippleItem,
   SceneCard,
@@ -64,6 +65,7 @@ export type {
   PlotPoint,
   ProseMeta,
   ReaderReport,
+  ProofReport,
   RippleData,
   RippleItem,
   SceneCard,
@@ -177,8 +179,18 @@ export interface Snapshot {
   critique: { ran_at: string; findings: number } | null;
   issues: { severity: 'error' | 'warning'; file: string; path: string; message: string }[];
   continuity: { mechanical: ContinuityIssue[]; model: ContinuityIssue[]; ran_at: string | null };
+  /** The system's own last week: failed, lowered and slow model calls, and what it repaired or fixed itself. */
+  health: {
+    calls: number;
+    failed: HealthEvent[];
+    lowered: HealthEvent[];
+    slow: HealthEvent[];
+    repairs: HealthEvent[];
+    fixes: HealthEvent[];
+    counts: { failed: number; lowered: number; slow: number; repairs: number; fixes: number };
+  };
   voice: { ran_at: string; warnings: number } | null;
-  reader: { id: string; ran_at: string; mean: number; predictions: number; confusions: number; boredom: { from: string; to: string; scenes: string[] }[] } | null;
+  reader: { id: string; ran_at: string; mode: 'prose' | 'outline'; mean: number; predictions: number; confusions: number; boredom: { from: string; to: string; scenes: string[] }[] } | null;
   ripple: { id: string; description: string; state: string; round: number; cap: number; counts: Record<string, number> } | null;
   proposals: string[];
   branches: { current: string; all: string[] };
@@ -200,12 +212,32 @@ export interface SceneDetail {
   notes: MarginNote[];
 }
 
+export interface HealthEvent {
+  ts: string;
+  agent?: string;
+  scene?: string;
+  message: string;
+}
+
 export interface Job {
   id: string;
   name: string;
-  state: 'running' | 'done' | 'error' | 'gone';
+  /** `stopped`: you asked it to stop and it did, keeping what was finished. */
+  state: 'running' | 'done' | 'error' | 'stopped' | 'gone';
   stage: string;
   detail: string;
+  /** The scene being worked on right now, and how far through a run of items the job is. */
+  scene?: string;
+  done?: number;
+  total?: number;
+  /** It can be stopped between items; and whether that has been asked. */
+  stoppable?: boolean;
+  stopping?: boolean;
+  /** When the server started it (ms since the epoch). */
+  started?: number;
+  /** The API path that started it ("/pipeline/propose-cards") and the request's short fields. */
+  path?: string;
+  about?: Record<string, string | number | boolean>;
   result?: unknown;
   error?: string;
 }

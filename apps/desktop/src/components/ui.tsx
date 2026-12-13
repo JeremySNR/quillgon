@@ -1,8 +1,10 @@
-import { Children, cloneElement, isValidElement, useId, useRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
-import { Check, CircleDashed, Lock, Plus, X } from 'lucide-react';
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Check, CircleAlert, CircleDashed, Lock, Plus, Square, X } from 'lucide-react';
 import { cx, hue } from '../lib/util';
 import type { Job, SyncState } from '../lib/types';
 import { useEscape, useFocusTrap } from '../lib/layers';
+import { stopJob } from '../lib/api';
+import { elapsedText, jobHint, stageName } from '../lib/job-labels';
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>;
@@ -72,18 +74,18 @@ export function Avatar({ id, name, size }: { id: string; name: string; size?: 'l
 }
 
 const SYNC_LABEL: Record<SyncState, string> = {
-  in_sync: 'In sync',
-  card_ahead: 'Card ahead',
-  prose_ahead: 'Prose edited',
-  conflict: 'Conflict',
-  unwritten: 'Not written',
+  in_sync: 'Matches its plan',
+  card_ahead: 'Plan changed since this was written',
+  prose_ahead: 'You edited the text',
+  conflict: 'Plan and text both changed',
+  unwritten: 'Not written yet',
 };
 const SYNC_HELP: Record<SyncState, string> = {
-  in_sync: 'Card and prose agree',
-  card_ahead: 'The card changed after the prose was written',
-  prose_ahead: 'The prose was edited and has not been read back into the story',
-  conflict: 'Both the card and the prose changed; resolve before generating',
-  unwritten: 'No prose yet',
+  in_sync: 'The text matches the plan for this scene',
+  card_ahead: 'The plan for this scene changed after the text was written',
+  prose_ahead: 'You edited the text. Use “Check what changed” so the rest of the book knows',
+  conflict: 'Both the plan and the text changed. Choose which one is right before writing more',
+  unwritten: 'No text yet',
 };
 export function SyncBadge({ state, compact }: { state: SyncState; compact?: boolean }) {
   return (
@@ -102,7 +104,7 @@ export function StatusBadge({ status, lock }: { status: string; lock?: string })
       {status === 'draft' && <Badge>Draft</Badge>}
       {(status === 'locked' || (lock && lock !== 'none')) && (
         <Badge kind="info" icon={<Lock />}>
-          {lock && lock !== 'none' && lock !== 'both' ? `${lock} locked` : 'Locked'}
+          {lock && lock !== 'none' && lock !== 'both' ? (lock === 'card' ? 'Plan locked' : 'Text locked') : 'Locked'}
         </Badge>
       )}
     </span>
@@ -120,34 +122,86 @@ export function Empty({ icon, title, children, actions }: { icon: ReactNode; tit
   );
 }
 
+/**
+ * Something is being worked on: what, which part, how far, and for how long. A job that can be
+ * stopped between items offers Stop; one that says nothing of its own says how long it
+ * usually takes, so a long quiet wait does not look stuck.
+ */
 export function Working({ job, fallback }: { job?: Job | null; fallback?: string }) {
+  // Counts up, so coming back to a long job shows it is still going and for how long.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const ms = job?.started ? Date.now() - job.started : 0;
+  const elapsed = ms >= 5000 ? elapsedText(ms) : '';
+  const hint = job ? jobHint(job) : undefined;
+  const counted = job?.total && job.total > 1 ? { done: job.done ?? 0, total: job.total } : null;
   return (
     <div className="working" role="status" aria-live="polite">
       <span className="spinner" />
-      <div>
-        <div className="stage">{job ? stageName(job.stage, job.name) : fallback ?? 'Working…'}</div>
-        {job?.detail && <div className="detail">{job.detail}</div>}
+      <div className="working-text">
+        <div className="stage">{job ? (job.stage === 'starting' && fallback ? fallback : stageName(job.stage, job.name)) : fallback ?? 'Working…'}</div>
+        {(job?.detail || elapsed) && <div className="detail">{[job?.detail, elapsed && `running for ${elapsed}`].filter(Boolean).join(' · ')}</div>}
+        {hint && <div className="detail">{hint}</div>}
+        {counted && (
+          <div className="working-bar" role="progressbar" aria-valuemin={0} aria-valuemax={counted.total} aria-valuenow={counted.done} aria-label={`${counted.done} of ${counted.total} done`}>
+            <span style={{ width: `${Math.round((counted.done / counted.total) * 100)}%` }} />
+          </div>
+        )}
       </div>
+      {job?.stoppable && <StopButton job={job} />}
     </div>
   );
 }
 
-const STAGES: Record<string, string> = {
-  write: 'Writing',
-  polish: 'Polishing the draft',
-  banned: 'Checking the style sheet',
-  humanise: 'Line edit',
-  judge: 'Judging',
-  extract: 'Reading back into the graph',
-  propose: 'Reviewing affected scenes',
-  prose: 'Revising prose',
-  apply: 'Applying round',
-  read: 'Reading as a first reader',
-  continuity: 'Checking continuity',
-  cards: 'Planning scene cards',
-  starting: 'Starting',
-};
-export const stageName = (stage: string, name?: string) => STAGES[stage] ?? STAGES[name ?? ''] ?? stage;
+/** Stop a job between items. It finishes the item it is on, so nothing is left half-written. */
+export function StopButton({ job, compact }: { job: Job; compact?: boolean }) {
+  const [asked, setAsked] = useState(false);
+  const stopping = asked || !!job.stopping;
+  return (
+    <button
+      type="button"
+      className={cx('btn sm', compact && 'ghost')}
+      disabled={stopping}
+      title="Finishes the step it is on, then stops. Everything already done is kept."
+      onClick={(e) => {
+        e.stopPropagation();
+        setAsked(true);
+        stopJob(job.id).catch(() => setAsked(false));
+      }}
+    >
+      <Square /> {stopping ? 'Stopping…' : 'Stop'}
+    </button>
+  );
+}
+
+export { stageName };
+
+/**
+ * Work that did not finish, shown where it was started and kept until it is retried or
+ * dismissed: what went wrong in plain words, and a way to try again.
+ */
+export function JobError({ failure, onRetry, onDismiss }: { failure?: { message: string; technical?: string } | null; onRetry?: () => void; onDismiss?: () => void }) {
+  if (!failure) return null;
+  return (
+    <div className="job-error" role="alert">
+      <CircleAlert />
+      <div className="job-error-text">
+        <strong>That didn’t finish</strong>
+        <div title={failure.technical}>{failure.message}</div>
+      </div>
+      {onRetry && (
+        <Button size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+      {onDismiss && <Button size="sm" variant="ghost" iconOnly icon={<X />} tip="Dismiss" onClick={onDismiss} />}
+    </div>
+  );
+}
+
 
 export function Dialog({ title, onClose, children, footer, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   return (

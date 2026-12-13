@@ -161,9 +161,11 @@ export function applyTalk(board: IdeaBoard, out: TalkOutput): { board: IdeaBoard
   for (const person of out.cast) {
     const prev = b.cast.find((c) => c.id === person.id);
     if (!prev) {
-      if (!person.name?.trim()) continue;
+      // An unnamed first-person narrator is still a person: name them from their id until the author does.
+      if (!person.name?.trim() && !person.role?.trim()) continue;
       const next: CastSketch = { id: person.id, name: '', role: '', want: '', need: '', wound: '', lie: '', arc: '' };
       for (const k of CAST_FIELDS) next[k] = person[k]?.trim() ?? '';
+      next.name ||= person.id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
       changes.push({ path: `cast:${person.id}`, label: `Added ${next.name}`, before: null, after: next });
       b = { ...b, cast: [...b.cast, next] };
       continue;

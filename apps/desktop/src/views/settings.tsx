@@ -6,15 +6,16 @@ import type { Book } from '../lib/types';
 import { loadPref, money, savePref } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
 import { StyleSettings } from './style-settings';
+import { ApiKeyCard } from '../components/api-key';
 import { VoiceSettings } from './voice-settings';
 import { DEFAULT_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT } from '@quillgon/core/schemas';
 
 const TABS = [
   { id: 'book', label: 'Book', icon: BookOpen },
-  { id: 'models', label: 'Models and cost', icon: Cpu },
+  { id: 'models', label: 'AI and cost', icon: Cpu },
   { id: 'style', label: 'Style', icon: Type },
-  { id: 'voice', label: 'Voice', icon: Mic },
-  { id: 'prompts', label: 'Agent prompts', icon: ScrollText },
+  { id: 'voice', label: 'Dictation', icon: Mic },
+  { id: 'prompts', label: 'AI instructions (advanced)', icon: ScrollText },
   { id: 'appearance', label: 'Appearance', icon: Palette },
 ] as const;
 
@@ -169,17 +170,23 @@ function ModelSettings() {
   const tier = (t: (typeof TIERS)[number]) => ({ ...DEFAULT_MODELS[t], ...(b.models[t] ?? {}) });
   const setTier = (t: (typeof TIERS)[number], patch: object) => setB({ ...b, models: { ...b.models, [t]: { ...tier(t), ...patch } } });
   const offline = tier('frontier').provider === 'offline';
+  const usesAnthropic = TIERS.some((t) => tier(t).provider === 'anthropic');
+  // One dial for thinking time; "custom" when the models have been set one by one.
+  const base = (t: (typeof TIERS)[number]) => ((tier(t).provider === 'codex' ? CODEX_MODELS : DEFAULT_MODELS)[t] as { effort?: string }).effort ?? 'medium';
+  const thinking = TIERS.every((t) => (tier(t).effort ?? 'medium') === base(t)) ? 'standard' : TIERS.every((t) => tier(t).effort === 'low') ? 'low' : TIERS.every((t) => tier(t).effort === 'high') ? 'high' : 'custom';
   return (
     <div className="stack lg">
+      <ApiKeyCard provider="openai" />
+      {usesAnthropic && <ApiKeyCard provider="anthropic" />}
       <div className="card stack">
         <div className="row">
-          <h3 className="grow">Models by tier</h3>
+          <h3 className="grow">Where the AI comes from</h3>
           <Segmented
             value={offline ? 'offline' : TIERS.every((t) => tier(t).provider === 'codex') ? 'codex' : TIERS.every((t) => tier(t).provider === 'openai') ? 'live' : 'custom'}
             options={[
-              { value: 'live', label: 'OpenAI API' },
-              { value: 'codex', label: 'Codex subscription' },
-              { value: 'offline', label: 'Offline' },
+              { value: 'live', label: 'OpenAI, your own key' },
+              { value: 'codex', label: 'ChatGPT plan (Codex)' },
+              { value: 'offline', label: 'Practice mode' },
             ]}
             onChange={(v) => {
               const models = Object.fromEntries(TIERS.map((t) => [t, v === 'offline' ? { provider: 'offline', model: 'offline', price_in: 0, price_out: 0 } : v === 'codex' ? CODEX_MODELS[t] : DEFAULT_MODELS[t]]));
@@ -187,10 +194,51 @@ function ModelSettings() {
             }}
           />
         </div>
-        <p className="muted">OpenAI Responses API is the default. Set OPENAI_API_KEY before launching Quillgon; API usage is billed separately from ChatGPT. For Codex subscription, run <code>codex login</code> and sign in with ChatGPT on this computer. Plan limits and model access apply. A blank Codex model uses your account default. Subscription token counts are logged; $0 means no API charge, not unlimited use.</p>
+        <p className="muted">
+          {offline
+            ? 'Practice mode uses no AI and costs nothing: Quillgon fills in placeholder text so you can look around.'
+            : TIERS.every((t) => tier(t).provider === 'codex')
+              ? 'Uses your ChatGPT plan. Sign in first by running “codex login” on this computer. Your plan’s limits apply, and nothing is charged per use.'
+              : 'The usual choice. Quillgon uses the OpenAI key above, and you pay OpenAI for what you use.'}
+        </p>
+        {!offline && (
+          <Field label="How hard the AI thinks" hint="More thorough takes longer and costs more. Standard suits most books.">
+            <Segmented
+              value={thinking}
+              options={[
+                { value: 'low', label: 'Quicker' },
+                { value: 'standard', label: 'Standard' },
+                { value: 'high', label: 'More thorough' },
+                ...(thinking === 'custom' ? [{ value: 'custom', label: 'Your own settings' }] : []),
+              ]}
+              onChange={(v) => {
+                if (v === 'custom') return;
+                const models = Object.fromEntries(TIERS.map((t) => [t, { ...tier(t), effort: v === 'standard' ? ((tier(t).provider === 'codex' ? CODEX_MODELS : DEFAULT_MODELS)[t] as { effort?: string }).effort : v }]));
+                setB({ ...b, models: { ...b.models, ...models } as Book['models'] });
+              }}
+            />
+          </Field>
+        )}
+        <Field
+          label="How the AI uses your scene plans"
+          hint={(b.writing?.plan_use ?? 'freely') === 'freely' ? 'The AI is told what the scene is for, where it must end and what comes out in it, and finds its own way there. In our tests this gave clearly better scenes.' : 'The AI follows the steps in each scene plan, in order. Choose this if you have worked out the steps yourself and want them kept.'}
+        >
+          <Segmented
+            value={b.writing?.plan_use ?? 'freely'}
+            options={[
+              { value: 'freely', label: 'Finds its own way' },
+              { value: 'closely', label: 'Follows every step' },
+            ]}
+            onChange={(v) => setB({ ...b, writing: { ...b.writing, plan_use: v as 'freely' | 'closely' } })}
+          />
+        </Field>
         {offline && <div className="banner warning" style={{ marginBottom: 0 }}><Cpu /><div className="banner-body"><span className="banner-title">Offline models</span><span>Placeholder output for trying the app. No API calls, no cost.</span></div></div>}
-        {!offline &&
-          TIERS.map((t) => {
+        {!offline && (
+        <details className="advanced">
+          <summary>Advanced: choose the models yourself</summary>
+          <div className="stack">
+          <p className="muted">Quillgon uses four models: its strongest for planning and writing, a middle one for tidying and note-taking, a small one for quick checks, and one for the test reader. Change these only if you know the model you want. Prices are in dollars per million tokens and are used for the cost estimates.</p>
+        {TIERS.map((t) => {
             const m = tier(t);
             return (
               <div key={t} className="grid-3" style={{ gridTemplateColumns: '100px 1.4fr 1fr 1fr 1fr', alignItems: 'end' }}>
@@ -227,7 +275,7 @@ function ModelSettings() {
                     <Field label="Base URL">
                       <input className="input mono" value={m.base_url ?? ''} onChange={(e) => setTier(t, { base_url: e.target.value })} placeholder="https://api.example.com/v1" />
                     </Field>
-                    <Field label="Key variable">
+                    <Field label="Key variable (advanced)" hint="Leave blank to use the key above. Only the name of an environment variable goes here, never the key.">
                       <input className="input mono" value={m.api_key_env ?? ''} onChange={(e) => setTier(t, { api_key_env: e.target.value })} placeholder={m.provider === 'anthropic' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY'} />
                     </Field>
                   </>
@@ -235,9 +283,8 @@ function ModelSettings() {
               </div>
             );
           })}
-        {!offline && (
           <>
-            <div className="section-title">Which tier each agent uses</div>
+            <div className="section-title">Which model each job uses</div>
             <div className="grid-3">
               {AGENTS.map((a) => (
                 <Field key={a} label={a}>
@@ -292,10 +339,12 @@ function ModelSettings() {
               </Field>
             </div>
           </>
+          </div>
+        </details>
         )}
         <div>
           <Button variant="primary" icon={<Check />} onClick={() => save(() => put('/book', { book: b }))}>
-            Save models
+            Save
           </Button>
         </div>
       </div>
@@ -307,7 +356,7 @@ function ModelSettings() {
         <table className="table" style={{ boxShadow: 'none' }}>
           <thead>
             <tr>
-              <th>Pending work</th>
+              <th>Still to do</th>
               <th>Model</th>
               <th style={{ textAlign: 'right' }}>Calls</th>
               <th style={{ textAlign: 'right' }}>Estimate</th>

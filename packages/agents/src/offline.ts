@@ -382,16 +382,20 @@ export class OfflineSuite implements AgentSuite {
     const edits: LineEditOutput['edits'] = [];
     const seen = new Set<string>();
     const removable = [...banned_hits.map((h) => ({ text: h.text, rule: 'banned' })), ...violations.filter((v) => ['never', 'adverb', 'banned', 'em-dash', 'exclamation'].includes(v.rule))];
+    // Each edit is found in the text as the edits before it leave it, as they are applied in order.
+    let text = prose;
     for (const h of removable) {
       if (!h.text || seen.has(h.text)) continue;
       seen.add(h.text);
       // Widen to a unique span: the hit plus the following space.
-      const at = prose.indexOf(h.text);
+      const at = text.indexOf(h.text);
       if (at < 0) continue;
-      const find = prose.slice(Math.max(0, at - 12), at + h.text.length + 1);
-      if (prose.indexOf(find) !== prose.lastIndexOf(find)) continue;
+      const find = text.slice(Math.max(0, at - 12), at + h.text.length + 1);
+      if (text.indexOf(find) !== text.lastIndexOf(find)) continue;
       const replacement = h.text === '—' ? ', ' : h.text === '!' ? '.' : '';
-      edits.push({ find, replace: find.replace(h.text + ' ', replacement ? replacement + ' ' : '').replace(h.text, replacement), category: 'style-rule', reason: `${h.rule}: ${h.text}` });
+      const replace = find.replace(h.text + ' ', replacement ? replacement + ' ' : '').replace(h.text, replacement);
+      edits.push({ find, replace, category: 'style-rule', reason: `${h.rule}: ${h.text}` });
+      text = text.slice(0, Math.max(0, at - 12)) + replace + text.slice(Math.max(0, at - 12) + find.length);
     }
     return { edits };
   }
@@ -482,6 +486,11 @@ export class OfflineSuite implements AgentSuite {
 
   async continuity() {
     return { contradictions: [] };
+  }
+
+  /** Offline there is nobody to read the whole book: no slips. */
+  async proof() {
+    return { slips: [] };
   }
 
   /** Offline judge: prefers the tighter version when the two are close in length. */
@@ -687,7 +696,7 @@ export class ScriptedSuite extends OfflineSuite {
   constructor(overrides: Partial<AgentSuite> = {}) {
     super();
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;
-    for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
+    for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'proof', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
       const base = (overrides[m] as ((i: unknown, o?: unknown) => Promise<unknown>) | undefined) ?? (self[m].bind(this) as (i: unknown, o?: unknown) => Promise<unknown>);
       (self as Record<string, (i: unknown, o?: unknown) => Promise<unknown>>)[m] = (i: unknown, o?: unknown) => {
         this.calls.push({ method: m, input: i });

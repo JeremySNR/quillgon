@@ -69,7 +69,7 @@ export function ProseEditor({
   useEffect(() => {
     if (!host.current) return;
     const decorators = banned.map(
-      (re) => new MatchDecorator({ regexp: new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), decoration: Decoration.mark({ class: 'cm-banned', attributes: { title: 'Banned pattern' } }) }),
+      (re) => new MatchDecorator({ regexp: new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), decoration: Decoration.mark({ class: 'cm-banned', attributes: { title: 'Wording you have banned' } }) }),
     );
     const bannedPlugin = ViewPlugin.fromClass(
       class {
@@ -100,10 +100,10 @@ export function ProseEditor({
           EditorView.lineWrapping,
           EditorState.readOnly.of(!!readOnly),
           EditorView.editable.of(!readOnly),
-          ph(placeholder ?? 'Write, or generate this scene from its card…'),
+          ph(placeholder ?? 'Write, or have this scene written from its plan…'),
           bannedPlugin,
           marksField,
-          EditorView.contentAttributes.of({ 'aria-label': 'Scene prose', spellcheck: 'true' }),
+          EditorView.contentAttributes.of({ 'aria-label': 'Scene text', spellcheck: 'true' }),
           EditorView.updateListener.of((u) => u.docChanged && onChangeRef.current(u.state.doc.toString())),
         ],
       }),

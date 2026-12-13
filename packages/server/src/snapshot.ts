@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import {
   costSummary,
   latestReaderReport,
+  bookHealth,
   mechanicalContinuity,
   obligationIssues,
+  openIssues,
   readStyleStatus,
   Ripple,
   sceneOrder,
@@ -22,14 +24,23 @@ export function excerpt(text: string, n = 220): string {
   return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)) + '…';
 }
 
+/** The last week of the system's own health, newest first, a few of each. */
+function health(store: GraphStore) {
+  const h = bookHealth(store);
+  const recent = <T extends { ts: string }>(xs: T[]) => [...xs].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 8);
+  return { calls: h.calls, failed: recent(h.failed), lowered: recent(h.lowered), slow: recent(h.slow), repairs: recent(h.repairs), fixes: recent(h.fixes), counts: { failed: h.failed.length, lowered: h.lowered.length, slow: h.slow.length, repairs: h.repairs.length, fixes: h.fixes.length } };
+}
+
 /** Everything the UI needs to render the shell and the overview screens, in one payload. */
 export async function projectSnapshot(engine: Engine) {
   const store = engine.store;
   const p = store.project;
   const order = sceneOrder(p);
   const places = scenePlaces(p);
-  const mech = mechanicalContinuity(p);
-  const latestContinuity = readJson<{ ran_at: string; model: ContinuityIssue[] }>(store, 'continuity-latest.json');
+  // Issues the author dismissed as not a problem stay out of every count.
+  const mech = openIssues(store, mechanicalContinuity(p));
+  const latest = readJson<{ ran_at: string; model: ContinuityIssue[] }>(store, 'continuity-latest.json');
+  const latestContinuity = latest ? { ...latest, model: openIssues(store, latest.model ?? []) } : null;
   const issuesByScene = new Map<string, ContinuityIssue[]>();
   for (const i of [...mech, ...(latestContinuity?.model ?? [])]) issuesByScene.set(i.scene, [...(issuesByScene.get(i.scene) ?? []), i]);
   const reader = latestReaderReport(store);
@@ -93,9 +104,10 @@ export async function projectSnapshot(engine: Engine) {
     critique: critique ? { ran_at: critique.ran_at, findings: critique.findings.length + critique.mechanical.length } : null,
     issues: store.issues,
     continuity: { mechanical: mech, model: latestContinuity?.model ?? [], ran_at: latestContinuity?.ran_at ?? null },
+    health: health(store),
     voice: voice ? { ran_at: voice.ran_at, warnings: voice.warnings } : null,
     reader: reader
-      ? { id: reader.id, ran_at: reader.ran_at, mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }
+      ? { id: reader.id, ran_at: reader.ran_at, mode: reader.mode ?? 'prose', mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }
       : null,
     ripple: ripple?.summary() ?? null,
     proposals: engine.pipeline.proposals.list(),

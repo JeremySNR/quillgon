@@ -15,6 +15,9 @@ import {
   initProject,
   loadProject,
   mechanicalContinuity,
+  bookHealth,
+  openIssues,
+  repairBook,
   partitionImpacts,
   paths,
   PlotPoint,
@@ -45,11 +48,14 @@ import {
   type RippleItem,
 } from '@quillgon/core';
 import { createSuite, suiteMode } from '@quillgon/agents';
+// Keys saved in the app (Settings → Models and cost) work from the command line too.
+import { loadSavedKeys } from '@quillgon/server/keys';
 import { diffLines, diffWords } from 'diff';
 import { parseArgs } from './args.js';
 
 // ------------------------------------------------------------------ args & output
 
+loadSavedKeys();
 const { flags, args } = parseArgs(process.argv.slice(2));
 const cmd = args.shift() ?? 'help';
 const yes = !!flags.yes;
@@ -634,6 +640,36 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const r = await e.continuity({ progress });
       for (const i of [...r.mechanical, ...r.model]) say(`${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.kind}: ${i.message}`);
       say(r.mechanical.length + r.model.length ? '' : green('✓ No continuity issues.'));
+    },
+  },
+
+  doctor: {
+    help: 'doctor [--fix] [--days N]   How the system is doing: failed, lowered and slow model calls, its own repairs and fixes, and anything the rules would still repair (--fix applies it)',
+    async run() {
+      const store = GraphStore.open(projectDir(), { noIndex: true });
+      const h = bookHealth(store, { days: Number(flags.days) || 7 });
+      const when = (ts: string) => dim(ts.slice(0, 16).replace('T', ' '));
+      const at = (e: { scene?: string }) => (e.scene ? ` ${e.scene}` : '');
+      say(bold(`Model calls since ${h.since.slice(0, 10)}: ${h.calls}`));
+      for (const e of h.failed) say(`  ${red('● failed')} ${when(e.ts)} ${e.agent}${at(e)}: ${e.message}`);
+      for (const e of h.lowered) say(`  ${yellow('● lowered')} ${when(e.ts)} ${e.agent}${at(e)}: ${e.message}`);
+      for (const e of h.slow) say(`  ${yellow('● slow')} ${when(e.ts)} ${e.agent}${at(e)}: ${e.message}`);
+      if (!h.failed.length && !h.lowered.length && !h.slow.length) say(green('  ✓ No failed, lowered or slow calls.'));
+      say(bold(`\nRepairs and fixes the system made: ${h.repairs.length + h.fixes.length}`));
+      for (const e of [...h.repairs, ...h.fixes]) say(`  ${dim('·')} ${when(e.ts)}${at(e)} ${e.message}`);
+      const issues = openIssues(store, mechanicalContinuity(store.project));
+      say(bold(`\nOpen continuity issues: ${issues.length}`));
+      for (const i of issues) say(`  ${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.message}`);
+      if (h.pending.length) {
+        say(bold(`\nThe rules would repair ${h.pending.length} snapshot(s):`));
+        for (const r of h.pending) say(`  ${r.character} ${r.scene}: restore ${r.restored.join(', ')}`);
+        if (flags.fix) {
+          repairBook(store);
+          await store.commit(`Repair: restored knowledge lost in ${[...new Set(h.pending.map((r) => r.scene))].join(', ')}`);
+          say(green('  ✓ Repaired and committed.'));
+        } else say(dim('  Run with --fix to apply (opening the book in the app does the same).'));
+      }
+      if (h.failed.length || issues.length || (h.pending.length && !flags.fix)) process.exitCode = 1;
     },
   },
 

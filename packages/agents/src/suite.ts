@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, type AgentName, type AgentSuite, type Book, type Intent, type StructureKind } from '@quillgon/core';
 import type { ModelAdapter } from './adapter/structured.js';
+import { undashAll } from './adapter/dashes.js';
 import * as A from './agents/index.js';
 import { builtinPrompt, intentBlock, loadPrompt, type AgentDef } from './agents/define.js';
 
@@ -10,6 +11,8 @@ export interface SuiteContext {
   book: () => Book;
   intent: () => Intent;
 }
+
+const PLANS = new Set<AgentName>(['planner', 'critic', 'muse']);
 
 /** The real agent suite: every call goes through the model adapter with validated output. */
 export class ModelSuite implements AgentSuite {
@@ -20,7 +23,12 @@ export class ModelSuite implements AgentSuite {
 
   private system(name: AgentName): string {
     const book = this.ctx.book();
-    return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
+    // Planning agents see the author's notes and kept ideas; agents that write or check prose do not.
+    const notes = PLANS.has(name);
+    // The writer gets its own short prompt and the book's intent, not the pipeline's rules: every
+    // instruction it is handed costs the scene something.
+    if (name === 'writer' && book.kind === 'novel') return [loadPrompt(name, this.ctx.projectDir), intentBlock(this.ctx.intent(), book, { notes })].join('\n\n---\n\n');
+    return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book, { notes }), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
   }
 
   private tier(name: AgentName) {
@@ -34,10 +42,13 @@ export class ModelSuite implements AgentSuite {
 
   private async run<I, O>(def: AgentDef<I, O>, input: I, scene?: string): Promise<O> {
     const parsed = def.input.parse(input);
+    // A book's own routing wins; else the task's own tier and effort; else the agent's defaults.
+    const book = this.ctx.book();
+    const routed = book.agents[def.name];
     return this.adapter.complete({
       agent: `${def.name}.${def.task}`,
-      tier: this.tier(def.name),
-      effort: this.effort(def.name),
+      tier: routed ?? def.tier ?? DEFAULT_AGENT_TIERS[def.name],
+      effort: book.efforts?.[def.name] ?? (routed ? undefined : def.effort) ?? DEFAULT_AGENT_EFFORT[def.name],
       system: this.system(def.name),
       messages: [{ role: 'user', content: def.render(parsed) }],
       schema: def.output,
@@ -88,7 +99,8 @@ export class ModelSuite implements AgentSuite {
       onText: stream ? (d) => stream.push(d) : undefined,
       onRestart: stream ? () => stream.reset() : undefined,
     });
-    const out = A.parseWriterText(text);
+    // Prose skips the structured path, so it gets the same em-dash backstop here.
+    const out = undashAll(A.parseWriterText(text));
     if (!out.prose) throw new Error('writer.write: the model returned no prose');
     opts.onText?.(out.prose);
     return out;
@@ -98,7 +110,9 @@ export class ModelSuite implements AgentSuite {
   reviseCard: AgentSuite['reviseCard'] = (i) => this.run(A.reviseCard, i, i.card.id);
   reviseProse: AgentSuite['reviseProse'] = (i) => this.run(A.reviseProse, i, i.new_card.id);
   read: AgentSuite['read'] = (i) => this.run(A.reader, i, i.scene);
+  verdict: NonNullable<AgentSuite['verdict']> = (i) => this.run(A.readerVerdict, i);
   continuity: AgentSuite['continuity'] = (i) => this.run(A.continuity, i, i.b.id);
+  proof: NonNullable<AgentSuite['proof']> = (i) => this.run(A.proof, i);
   judge: AgentSuite['judge'] = (i) => this.run(A.judge, i);
   critique: AgentSuite['critique'] = (i) => this.run(A.critic, i);
   sampleTurns: AgentSuite['sampleTurns'] = (i) => this.run(A.sampler, i);

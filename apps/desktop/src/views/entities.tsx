@@ -7,6 +7,8 @@ import { factLabel, hue, plural } from '../lib/util';
 import { Avatar, Badge, Button, Chip, Drawer, Empty, Field, ListEditor, Segmented } from '../components/ui';
 import { Ledger } from './ledger';
 
+const THREAD_STATUS: Record<string, string> = { planned: 'Planned', open: 'Open', 'paid-off': 'Paid off', dropped: 'Dropped' };
+
 /** After an edit that has an impact, offer the ripple. */
 function useRippleOffer() {
   const { toast, go, refresh } = useApp();
@@ -18,7 +20,7 @@ function useRippleOffer() {
       kind: 'warning',
       message: `${saved}: ${plural(n, 'scene')} affected`,
       detail: r.impact!.description,
-      action: { label: 'Review ripple', run: () => post('/ripple/start', { change: r.change }).then(() => go('ripple')) },
+      action: { label: 'See what else this affects', run: () => post('/ripple/start', { change: r.change }).then(() => go('ripple')) },
     });
   };
 }
@@ -36,7 +38,7 @@ export function Threads({ id }: { id?: string }) {
   if (!p) return null;
   const order = p.scenes.map((s) => s.id);
   const life = !!p.life;
-  const kindLabel: Record<string, string> = life ? { mystery: 'Question', arc: 'Theme', 'setup-payoff': 'Motif', relationship: 'Relationship' } : { mystery: 'Mystery', arc: 'Arc', 'setup-payoff': 'Setup → payoff', relationship: 'Relationship' };
+  const kindLabel: Record<string, string> = life ? { mystery: 'Question', arc: 'Theme', 'setup-payoff': 'Motif', relationship: 'Relationship' } : { mystery: 'Mystery', arc: 'Arc', 'setup-payoff': 'Setup and payoff', relationship: 'Relationship' };
   return (
     <div className="page">
       <div className="page-inner wide">
@@ -63,13 +65,13 @@ export function Threads({ id }: { id?: string }) {
           <Ledger onOffer={offer} />
         ) : !p.threads.length ? (
           <Empty icon={<Spline />} title={life ? 'No themes yet' : 'No threads yet'}>
-            {life ? 'Add the things your book keeps returning to, and mark the scenes where each comes back.' : 'Threads come from the structure you pick in Build, or you can add your own.'}
+            {life ? 'Add the things your book keeps returning to, and mark the scenes where each comes back.' : 'Threads come from the structure you pick in Story planning, or you can add your own.'}
           </Empty>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Thread</th>
+                <th>{life ? 'Theme' : 'Thread'}</th>
                 <th>Kind</th>
                 <th>Set up</th>
                 <th>Paid off</th>
@@ -90,12 +92,12 @@ export function Threads({ id }: { id?: string }) {
                     <td>{t.setup_scene ? <SceneLink id={t.setup_scene} /> : <span className="faint">—</span>}</td>
                     <td>{t.payoff_scene ? <SceneLink id={t.payoff_scene} /> : <span className="faint">—</span>}</td>
                     <td>
-                      <Badge kind={t.status === 'paid-off' ? 'success' : t.status === 'dropped' ? 'danger' : t.status === 'open' ? 'accent' : 'outline'}>{t.status}</Badge>
+                      <Badge kind={t.status === 'paid-off' ? 'success' : t.status === 'dropped' ? 'danger' : t.status === 'open' ? 'accent' : 'outline'}>{THREAD_STATUS[t.status] ?? t.status}</Badge>
                     </td>
                     <td>
                       <div className="strip" style={{ '--h': hue(t.id) } as React.CSSProperties} aria-label={`Touches ${touched.size} scenes`}>
-                        {order.map((s) => (
-                          <span key={s} className={`${touched.has(s) ? 'on' : ''} ${s === t.setup_scene || s === t.payoff_scene ? 'end' : ''}`} title={s} />
+                        {order.map((s, i) => (
+                          <span key={s} className={`${touched.has(s) ? 'on' : ''} ${s === t.setup_scene || s === t.payoff_scene ? 'end' : ''}`} title={`Scene ${i + 1}`} />
                         ))}
                       </div>
                     </td>
@@ -113,10 +115,11 @@ export function Threads({ id }: { id?: string }) {
 
 function SceneLink({ id }: { id: string }) {
   const { project: p, go } = useApp();
-  const s = p?.scenes.find((x) => x.id === id);
+  const n = p?.scenes.findIndex((x) => x.id === id) ?? -1;
+  const s = p?.scenes[n];
   return (
     <a href={`#/scene/${id}`} onClick={(e) => (e.stopPropagation(), e.preventDefault(), go('scene', id))}>
-      <span className="mono faint">{id}</span> {s?.card.title}
+      {n >= 0 && <span className="faint">Scene {n + 1}</span>} {s?.card.title}
     </a>
   );
 }
@@ -132,9 +135,9 @@ function ThreadDrawer({ thread, onClose }: { thread: Thread; onClose: () => void
     offer(r, isNew ? 'Thread added' : 'Thread saved');
     onClose();
   };
-  const sceneOpts = p!.scenes.map((s) => (
+  const sceneOpts = p!.scenes.map((s, i) => (
     <option key={s.id} value={s.id}>
-      {s.id} {s.card.title}
+      Scene {i + 1}: {s.card.title}
     </option>
   ));
   return (
@@ -161,7 +164,7 @@ function ThreadDrawer({ thread, onClose }: { thread: Thread; onClose: () => void
             <select className="select" value={t.kind} onChange={(e) => setT({ ...t, kind: e.target.value as Thread['kind'] })}>
               <option value="mystery">Mystery</option>
               <option value="arc">Arc</option>
-              <option value="setup-payoff">Setup → payoff</option>
+              <option value="setup-payoff">Setup and payoff</option>
               <option value="relationship">Relationship</option>
             </select>
           </Field>
@@ -192,18 +195,18 @@ function ThreadDrawer({ thread, onClose }: { thread: Thread; onClose: () => void
           </Field>
         </div>
         {t.beats.length > 0 && (
-          <Field label="Beats along the way">
+          <Field label="Steps along the way">
             <div className="list">
               {t.beats.map((b, i) => (
                 <div className="list-item" key={i} style={{ cursor: 'default' }}>
-                  <span className="mono faint">{b.scene}</span>
+                  {p!.scenes.some((s) => s.id === b.scene) && <span className="faint">Scene {p!.scenes.findIndex((s) => s.id === b.scene) + 1}</span>}
                   <span className="grow">{b.note}</span>
                 </div>
               ))}
             </div>
           </Field>
         )}
-        {!isNew && <p className="faint">Saving checks which scenes depend on this thread and offers a ripple if any do.</p>}
+        {!isNew && <p className="faint">Saving checks which scenes depend on this thread and offers to show the knock-on changes if any do.</p>}
       </div>
     </Drawer>
   );
@@ -220,7 +223,7 @@ export function Characters({ id }: { id?: string }) {
     return (
       <div className="page">
         <Empty icon={<Users />} title={p.life ? 'No people yet' : 'No characters yet'}>
-          {p.life ? 'People are filed from your sessions as you mention them.' : 'The cast comes with the structure you pick in Build.'}
+          {p.life ? 'People are filed from your sessions as you mention them.' : 'The cast comes with the structure you pick in Story planning.'}
         </Empty>
       </div>
     );
@@ -233,7 +236,7 @@ export function Characters({ id }: { id?: string }) {
             <p className="sub">
               {p.life
                 ? 'The real people in the book: how they relate to you, whether they are living, how they are named, and whether they know they are in it.'
-                : 'Who they are, how they sound, and what they know when. Click any square in the grid to change what someone knows at that point; the book will be checked for knock-on effects.'}
+                : 'Who they are, how they sound, and what they know when. Click any square in the grid to change what someone knows at that point; the book will be checked for knock-on changes.'}
             </p>
           </div>
         </div>
@@ -285,7 +288,7 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
     const cur = at.get(scene)?.snap ?? { knows: [], wants: '', feels: {}, location: null, alive: true };
     const knows = cur.knows.includes(fact) ? cur.knows.filter((f) => f !== fact) : [...cur.knows, fact];
     const r = await put(`/characters/${c.id}/state/${scene}`, { snapshot: { ...cur, knows } });
-    offer(r, `${c.bio.name.split(' ')[0]} ${cur.knows.includes(fact) ? 'no longer knows' : 'now knows'} this at ${scene}`);
+    offer(r, `${c.bio.name.split(' ')[0]} ${cur.knows.includes(fact) ? 'no longer knows' : 'now knows'} this by the end of scene ${order.indexOf(scene) + 1}`);
   };
 
   const timeline = order.filter((s) => c.state[s]);
@@ -321,7 +324,7 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
         </div>
         <div className="card">
           <div className="card-head">
-            <h3>Voice</h3>
+            <h3>{p!.life ? 'How they talked' : 'How they speak'}</h3>
           </div>
           <div className="stack">
             {c.voice.speech_patterns.length > 0 && <div className="muted">{c.voice.speech_patterns.join(' · ')}</div>}
@@ -345,9 +348,9 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
             <thead>
               <tr>
                 <th />
-                {order.map((s) => (
-                  <th key={s} className="mono" style={{ color: present.has(s) ? 'var(--text-2)' : undefined }}>
-                    {s}
+                {order.map((s, i) => (
+                  <th key={s} className="mono" title={`Scene ${i + 1}`} style={{ color: present.has(s) ? 'var(--text-2)' : undefined }}>
+                    {i + 1}
                   </th>
                 ))}
               </tr>
@@ -364,7 +367,7 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
                     const cls = knows ? (before ? 'k' : 'learn') : present.has(s) ? '' : 'none';
                     return (
                       <td key={s} className={cls}>
-                        {present.has(s) && <button aria-label={`${knows ? 'Forget' : 'Learn'} at ${s}`} title={`${s}: ${knows ? 'knows' : 'does not know'} — click to change`} onClick={() => toggle(s, f)} />}
+                        {present.has(s) && <button aria-label={`${knows ? 'Forget' : 'Learn'} in scene ${i + 1}`} title={`Scene ${i + 1}: ${knows ? 'knows' : 'does not know'}. Click to change.`} onClick={() => toggle(s, f)} />}
                       </td>
                     );
                   })}
@@ -373,7 +376,7 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
             </tbody>
           </table>
         ) : (
-          <p className="muted">No knowledge recorded yet. It fills in as scenes are written and read back.</p>
+          <p className="muted">Nothing recorded yet. It fills in as scenes are written and checked for what changed.</p>
         )}
       </div>}
 
@@ -388,7 +391,7 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
               const sc = p!.scenes.find((x) => x.id === s);
               return (
                 <button key={s} className="list-item" onClick={() => go('scene', s)}>
-                  <span className="mono faint" style={{ width: 40 }}>{s}</span>
+                  <span className="mono faint" style={{ width: 40 }} title={`Scene ${order.indexOf(s) + 1}`}>{order.indexOf(s) + 1}</span>
                   <span className="grow">
                     <div className="primary-text">{sc?.card.title}</div>
                     <div className="secondary-text row" style={{ gap: 12 }}>
@@ -407,10 +410,10 @@ function CharacterDetail({ c, onEdit }: { c: CharacterEntry; onEdit: () => void 
                   <span className="end">
                     {Object.entries(snap.feels).slice(0, 3).map(([o, v]) => (
                       <span key={o} className="row faint" style={{ gap: 4, fontSize: 'var(--fs-caption)' }}>
-                        <Heart size={11} /> {v} → {o}
+                        <Heart size={11} /> {v} → {p!.characters.find((x) => x.id === o)?.bio.name ?? o}
                       </span>
                     ))}
-                    {!snap.alive && <Badge kind="danger" icon={<Skull />}>dead</Badge>}
+                    {!snap.alive && <Badge kind="danger" icon={<Skull />}>Dead</Badge>}
                   </span>
                 </button>
               );
@@ -473,7 +476,7 @@ function CharacterDrawer({ c, onClose }: { c: CharacterEntry; onClose: () => voi
             Cancel
           </Button>
           <Button variant="primary" icon={<Waves />} onClick={save}>
-            Save and check impact
+            Save and check knock-on changes
           </Button>
         </>
       }
@@ -537,11 +540,11 @@ function CharacterDrawer({ c, onClose }: { c: CharacterEntry; onClose: () => voi
             <ListEditor items={bio.goals} onChange={(goals) => setBio({ ...bio, goals })} numbered={false} />
           </Field>
         )}
-        <div className="section-title">{life ? 'How they talked' : 'Voice sheet'}</div>
+        <div className="section-title">{life ? 'How they talked' : 'How they speak'}</div>
         <Field label="Speech patterns">
           <ListEditor items={voice.speech_patterns} onChange={(speech_patterns) => setVoice({ ...voice, speech_patterns })} numbered={false} />
         </Field>
-        <Field label="Sample lines" hint="Real lines in their voice. The voice checker compares dialogue against these.">
+        <Field label="Sample lines" hint="Lines they would really say. Their dialogue is checked against these.">
           <ListEditor items={voice.sample_lines} onChange={(sample_lines) => setVoice({ ...voice, sample_lines })} numbered={false} />
         </Field>
         <Field label="Never says or does">

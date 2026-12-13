@@ -1,7 +1,16 @@
 import OpenAI from 'openai';
 import type { Backend, RawRequest, RawResponse } from './types.js';
-import { BackendError, RefusalError } from './types.js';
+import { BackendError, OutputLimitError, RefusalError } from './types.js';
 import { nativeSchema } from './schema.js';
+
+/**
+ * How long a stream may go silent before it counts as stalled. Hidden reasoning sends no
+ * events, so this allows the whole output budget at a slow 40 tokens a second, and never
+ * less than ten minutes.
+ */
+export function idleLimitMs(maxTokens: number): number {
+  return Math.max(10 * 60_000, maxTokens * 25);
+}
 
 /** OpenAI's native Responses API; the compatible Chat Completions adapter is separate. */
 export class OpenAIBackend implements Backend {
@@ -12,48 +21,79 @@ export class OpenAIBackend implements Backend {
   async call(req: RawRequest): Promise<RawResponse> {
     const variable = req.config.api_key_env || 'OPENAI_API_KEY';
     const apiKey = process.env[variable];
-    if (!apiKey) throw new Error(`Set ${variable} in the environment that launches Quillgon, then restart. Or select Codex subscription in Settings → Models.`);
+    if (!apiKey) throw new Error(`No OpenAI API key yet. Paste one in Settings → Models and cost → API key, or choose Codex subscription there.`);
     const baseURL = req.config.base_url || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
     const key = `${baseURL}|${variable}|${apiKey.length}:${apiKey.slice(-6)}`;
     let client = this.clients.get(key);
     if (!client) this.clients.set(key, (client = new OpenAI({ apiKey, baseURL })));
     const schema = req.jsonSchema ? nativeSchema(req.jsonSchema) : undefined;
-    const response = await client.responses.create({
-      model: req.config.model,
-      instructions: req.system,
-      input: req.messages,
-      max_output_tokens: req.maxTokens,
-      ...(req.config.effort ? { reasoning: { effort: req.config.effort } } : {}),
-      store: false,
-      // No format at all for prose: the model writes free text.
-      ...(req.jsonSchema ? { text: { format: schema ? { type: 'json_schema' as const, name: req.schemaName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64), strict: true, schema } : { type: 'json_object' as const } } } : {}),
-      stream: true,
-    });
+    // A rejected key is not worth retrying: say where to fix it.
+    const rejectedKey = (e: unknown) =>
+      (e as { status?: number })?.status === 401 ? new BackendError(`OpenAI did not accept the API key ending ${apiKey.slice(-4)}. Paste a new one in Settings → Models and cost → API key.`, false) : e;
+    let response;
+    try {
+      response = await client.responses.create({
+        model: req.config.model,
+        instructions: req.system,
+        input: req.messages,
+        max_output_tokens: req.maxTokens,
+        ...(req.config.effort ? { reasoning: { effort: req.config.effort } } : {}),
+        store: false,
+        // No format at all for prose: the model writes free text.
+        ...(req.jsonSchema ? { text: { format: schema ? { type: 'json_schema' as const, name: req.schemaName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64), strict: true, schema } : { type: 'json_object' as const } } } : {}),
+        stream: true,
+      });
+    } catch (e) {
+      throw rejectedKey(e);
+    }
     let final: OpenAI.Responses.Response | undefined;
-    for await (const event of response) {
-      if (event.type === 'response.output_text.delta' && req.onText) req.onText(event.delta);
-      if (event.type === 'response.completed' || event.type === 'response.incomplete' || event.type === 'response.failed') final = event.response;
-      // A failure mid-stream is not retried by the SDK; the adapter retries it.
-      if (event.type === 'error') throw new BackendError(`OpenAI: ${event.message}`, true);
+    // A stream that stops sending would otherwise wait forever: abort it, and let the
+    // adapter retry it like a dropped connection.
+    const idle = idleLimitMs(req.maxTokens);
+    let stalled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => ((stalled = true), response.controller?.abort()), idle);
+    };
+    try {
+      arm();
+      for await (const event of response) {
+        arm();
+        if (event.type === 'response.output_text.delta' && req.onText) req.onText(event.delta);
+        if (event.type === 'response.completed' || event.type === 'response.incomplete' || event.type === 'response.failed') final = event.response;
+        // A failure mid-stream is not retried by the SDK; the adapter retries it.
+        if (event.type === 'error') throw new BackendError(`OpenAI: ${event.message}`, true);
+      }
+    } catch (e) {
+      if (stalled) throw new BackendError(`OpenAI sent nothing for ${Math.round(idle / 60_000)} minutes; the connection stalled.`, true);
+      throw e;
+    } finally {
+      clearTimeout(timer);
     }
     if (!final) throw new BackendError('OpenAI response ended before completion.', true);
     for (const item of final.output) {
       if (item.type !== 'message') continue;
       for (const content of item.content) if (content.type === 'refusal') throw new RefusalError(null, content.refusal);
     }
+    const text = final.output.filter((item) => item.type === 'message').flatMap((item) => item.content).filter((content) => content.type === 'output_text').map((content) => content.text).join('');
+    const cached = final.usage?.input_tokens_details?.cached_tokens ?? 0;
+    const usage = { inputTokens: (final.usage?.input_tokens ?? 0) - cached, cacheReadTokens: cached, outputTokens: final.usage?.output_tokens ?? 0, model: final.model };
     if (final.status === 'incomplete') {
-      // Usually the output limit: retrying the same request would fail the same way.
       const reason = final.incomplete_details?.reason ?? 'unknown reason';
-      throw new BackendError(`OpenAI response incomplete (${reason})${reason === 'max_output_tokens' ? ': the scene needs more output tokens than allowed; lower the effort for this tier or shorten the scene' : ''}`, false);
+      if (reason === 'max_output_tokens') {
+        const visible = text.trim().length > 0;
+        throw new OutputLimitError(
+          visible
+            ? 'OpenAI response incomplete (max_output_tokens): the answer was longer than the output limit allows'
+            : 'OpenAI response incomplete (max_output_tokens): the model spent the whole output limit thinking and wrote no answer',
+          visible,
+          usage,
+        );
+      }
+      throw new BackendError(`OpenAI response incomplete (${reason})`, false);
     }
     if (final.status !== 'completed') throw new BackendError(`OpenAI response ${final.status}: ${final.error?.message ?? 'try again'}`, final.status === 'failed');
-    const cached = final.usage?.input_tokens_details.cached_tokens ?? 0;
-    return {
-      text: final.output.filter((item) => item.type === 'message').flatMap((item) => item.content).filter((content) => content.type === 'output_text').map((content) => content.text).join(''),
-      inputTokens: (final.usage?.input_tokens ?? 0) - cached,
-      cacheReadTokens: cached,
-      outputTokens: final.usage?.output_tokens ?? 0,
-      model: final.model,
-    };
+    return { text, ...usage };
   }
 }

@@ -3,6 +3,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
@@ -28,7 +29,16 @@ import {
   RevertConflictError,
   assertRef,
   sceneOrder,
+  mentionTerms,
+  scenesMentioning,
+  dismissIssue,
+  fixInstruction,
+  fixScene,
+  issueKey,
+  keepProse,
+  mechanicalContinuity,
   type Change,
+  type ContinuityIssue,
   type ReaderReport,
   type StructureAlternative,
 } from '@quillgon/core';
@@ -37,6 +47,7 @@ import { projectSnapshot, sceneDetail } from './snapshot.js';
 import { exportManuscript } from './export.js';
 import { coverAvailability, coverImage, CoverOptions, generateCover, listCovers } from './covers.js';
 import { DictateRequest, dictate, voiceStatus } from './dictation.js';
+import { KeyError, isKeyProvider, keyStatus, loadSavedKeys, removeKey, saveKey } from './keys.js';
 
 type Handler = (ctx: Ctx) => Promise<unknown> | unknown;
 interface Ctx {
@@ -47,16 +58,56 @@ interface Ctx {
   server: NovelServer;
 }
 
+/** The request a job was started from, so a page that comes back can find its job again. */
+const jobOrigin = new AsyncLocalStorage<{ path: string; body: Record<string, unknown>; params: Record<string, string> }>();
+
+/** Short scalar fields of the request (chapter, scene, message...), for matching a job to a page. */
+function aboutRequest(body: Record<string, unknown>, params: Record<string, string>): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = { ...params };
+  for (const [k, v] of Object.entries(body)) {
+    if (typeof v === 'number' || typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string' && v.length <= 4000) out[k] = v;
+  }
+  return out;
+}
+
 interface Job {
   id: string;
   name: string;
-  state: 'running' | 'done' | 'error';
+  /** The API path that started it ("/pipeline/propose-cards") and its request's short fields. */
+  path?: string;
+  about?: Record<string, string | number | boolean>;
+  /** A page has received its result. Until then a page that comes back can still collect it. */
+  seen?: boolean;
+  /** `stopped`: the author asked it to stop, and it did at the next safe point. */
+  state: 'running' | 'done' | 'error' | 'stopped';
   stage: string;
   detail: string;
+  /** The scene being worked on right now, and how far through a run of items the job is. */
+  scene?: string;
+  done?: number;
+  total?: number;
+  /** This kind of job has points where it can stop and lose nothing. */
+  stoppable?: boolean;
+  /** Asked to stop; it will at the next safe point. */
+  stopping?: boolean;
   result?: unknown;
   error?: string;
   started: number;
 }
+
+/** Thrown inside a job at a safe point after the author asked it to stop. */
+class JobStopped extends Error {
+  readonly stopped = true;
+  constructor() {
+    super('Stopped');
+  }
+}
+
+type JobProgress = (stage: string, detail?: string, at?: { scene?: string; done?: number; total?: number; safe?: boolean }) => void;
+
+/** Jobs with safe stopping points: between scenes, between chapters. */
+const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof']);
 
 /** A non-JSON response body (a recording). */
 class Binary {
@@ -69,7 +120,8 @@ export class HttpError extends Error {
   }
 }
 
-const RECENT = path.join(os.homedir(), '.quillgon', 'recent.json');
+/** Recently opened books. QUILLGON_HOME moves it (the tests do, so they never touch the author's list). */
+const recentFile = () => path.join(process.env.QUILLGON_HOME || path.join(os.homedir(), '.quillgon'), 'recent.json');
 const MAX_BODY = 20 * 1024 * 1024;
 const TOKEN_HEADER = 'x-quillgon-token';
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -98,6 +150,8 @@ export class NovelServer {
   private routes: { method: string; pattern: RegExp; keys: string[]; handler: Handler; open: boolean }[] = [];
   private clients = new Set<http.ServerResponse>();
   private jobs = new Map<string, Job>();
+  /** Each running job's request (path and body), to attach a repeat request to it. */
+  private jobKeys = new Map<string, string>();
   private watcher: fs.FSWatcher | null = null;
   private quietUntil = 0;
   private reloadTimer: NodeJS.Timeout | null = null;
@@ -113,6 +167,7 @@ export class NovelServer {
   constructor(private opts: ServerOptions = {}) {
     this.token = opts.token || process.env.QUILLGON_TOKEN || randomBytes(24).toString('base64url');
     this.allowedOrigins = new Set(opts.allowedOrigins ?? []);
+    loadSavedKeys();
     this.http = http.createServer((req, res) => this.handle(req, res));
     this.register();
   }
@@ -149,6 +204,8 @@ export class NovelServer {
       this.broadcast('store', e);
     });
     this.watch(abs);
+    // Books written before a rule existed are repaired when they open.
+    void engine.repair().catch((e) => console.error('repair failed:', (e as Error).message));
     rememberRecent(abs, store.book.title, store.book.kind);
     this.broadcast('reloaded', { opened: abs });
     return engine;
@@ -190,18 +247,41 @@ export class NovelServer {
   }
 
   /** Run a long operation in the background; progress and completion go out over SSE. */
-  job(name: string, fn: (progress: (stage: string, detail?: string) => void) => Promise<unknown>, opts: { queue?: boolean } = {}): { job: string } {
+  job(name: string, fn: (progress: JobProgress) => Promise<unknown>, opts: { queue?: boolean } = {}): { job: string } {
+    const origin = jobOrigin.getStore();
+    const key = origin ? `${origin.path}|${JSON.stringify(origin.body)}` : null;
+    // The same request again while it is still running (a page that came back, a second
+    // click) attaches to the running job instead of starting another.
+    if (key) for (const j of this.jobs.values()) if (j.state === 'running' && this.jobKeys.get(j.id) === key) return { job: j.id };
     const id = `${name}-${randomUUID().slice(0, 8)}`;
+    if (key) this.jobKeys.set(id, key);
     // Store jobs share one store, index and repo, so they queue; independent ones (queue: false) don't.
     const inQueue = opts.queue !== false;
     const queued = inQueue && this.active > 0;
-    const job: Job = { id, name, state: 'running', stage: queued ? 'queued' : 'starting', detail: queued ? 'Waiting for the current job to finish' : '', started: Date.now() };
+    const job: Job = {
+      id,
+      name,
+      ...(origin ? { path: origin.path, about: aboutRequest(origin.body, origin.params) } : {}),
+      state: 'running',
+      stage: queued ? 'queued' : 'starting',
+      detail: queued ? `Waiting for “${this.runningLabel()}” to finish` : '',
+      started: Date.now(),
+      ...(STOPPABLE.has(name) ? { stoppable: true } : {}),
+    };
     this.jobs.set(id, job);
     if (inQueue) this.active++;
     this.broadcast('job', job);
-    const progress = (stage: string, detail = '') => {
+    const progress: JobProgress = (stage, detail = '', at) => {
+      // Asked to stop: do it here if nothing is half-done, otherwise carry on to the next safe point.
+      // A report with no position (a step inside one item) keeps the position already known.
+      if (at) {
+        job.scene = at.scene;
+        job.done = at.done;
+        job.total = at.total;
+      }
+      if (job.stopping && (at?.safe || stage === 'starting')) throw new JobStopped();
       job.stage = stage;
-      job.detail = detail;
+      if (!job.stopping) job.detail = detail;
       this.broadcast('job', job);
     };
     const run = inQueue
@@ -217,7 +297,7 @@ export class NovelServer {
         job.result = result;
       })
       .catch((e: Error) => {
-        job.state = 'error';
+        job.state = e instanceof JobStopped ? 'stopped' : 'error';
         job.error = e.message;
       })
       .finally(() => {
@@ -228,10 +308,53 @@ export class NovelServer {
           this.pendingReload = null;
           this.externalReload(file);
         }
-        // Keep finished jobs a while for late pollers.
-        setTimeout(() => this.jobs.delete(id), 10 * 60_000).unref();
+        this.jobKeys.delete(id);
+        // Keep finished jobs a while for late pollers, and a result no page has collected
+        // yet for longer: someone who left mid-job may come back hours later.
+        setTimeout(() => job.seen && this.jobs.delete(id), 10 * 60_000).unref();
+        setTimeout(() => this.jobs.delete(id), 6 * 3_600_000).unref();
       });
     return { job: id };
+  }
+
+  /** What the job at the head of the queue is doing, for the one waiting behind it. */
+  private runningLabel(): string {
+    const j = [...this.jobs.values()].find((x) => x.state === 'running' && x.stage !== 'queued');
+    return j?.detail || j?.name || 'the current job';
+  }
+
+  /** Ask a job to stop at its next safe point (between scenes or chapters). */
+  stopJob(id: string): boolean {
+    const j = this.jobs.get(id);
+    if (!j || j.state !== 'running' || !j.stoppable) return false;
+    j.stopping = true;
+    j.detail = j.stage === 'queued' ? 'Stopping' : 'Finishing this step, then stopping';
+    this.broadcast('job', j);
+    return true;
+  }
+
+  /** The prose of a scene, sent to the editor as it is written, a few times a second. */
+  private streamer() {
+    const state = new Map<string, { last: number; pending: string | null; timer: NodeJS.Timeout | null }>();
+    return (scene: string, text: string | null) => {
+      const s = state.get(scene) ?? { last: 0, pending: null, timer: null };
+      state.set(scene, s);
+      if (text === null) {
+        if (s.timer) clearTimeout(s.timer);
+        state.delete(scene);
+        this.broadcast('draft', { scene, text: null });
+        return;
+      }
+      s.pending = text;
+      if (!s.timer)
+        s.timer = setTimeout(() => {
+          s.timer = null;
+          if (s.pending === null) return;
+          s.last = Date.now();
+          this.broadcast('draft', { scene, text: s.pending });
+          s.pending = null;
+        }, Math.max(0, 150 - (Date.now() - s.last)));
+    };
   }
 
   // ------------------------------------------------------------------ routing
@@ -303,7 +426,7 @@ export class NovelServer {
         if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'request body must be a JSON object');
         if (!r.open && !this.engine) throw new HttpError(409, 'no project is open');
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
-        const out = await r.handler({ params, query: url.searchParams, body, engine: this.engine!, server: this });
+        const out = await jobOrigin.run({ path: url.pathname.replace(/^\/api/, ''), body, params }, () => r.handler({ params, query: url.searchParams, body, engine: this.engine!, server: this }));
         if (Buffer.isBuffer(out)) {
           res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store', ...(url.searchParams.has('download') ? { 'content-disposition': 'attachment; filename="book-cover.png"' } : {}) });
           return void res.end(out);
@@ -357,6 +480,31 @@ export class NovelServer {
 
     // --- app & projects
     r('GET', '/api/health', ({ server }) => ({ ok: true, open: server.engine?.store.dir ?? null, recent: recent() }), true);
+    // --- API keys: one place for the author's keys, kept on this computer, never in a book
+    r('GET', '/api/keys', () => keyStatus(), true);
+    r(
+      'PUT',
+      '/api/keys/:provider',
+      async ({ params, body }) => {
+        if (!isKeyProvider(params.provider)) throw new HttpError(404, `unknown provider ${params.provider}`);
+        try {
+          return await saveKey(params.provider, String(body.key ?? ''));
+        } catch (e) {
+          if (e instanceof KeyError) throw new HttpError(400, e.message);
+          throw e;
+        }
+      },
+      true,
+    );
+    r(
+      'DELETE',
+      '/api/keys/:provider',
+      ({ params }) => {
+        if (!isKeyProvider(params.provider)) throw new HttpError(404, `unknown provider ${params.provider}`);
+        return removeKey(params.provider);
+      },
+      true,
+    );
     r('POST', '/api/open', ({ body, server }) => (server.assertIdle('open another book'), server.open(body.dir), { ok: true }), true);
     r(
       'POST',
@@ -404,6 +552,14 @@ export class NovelServer {
       },
       true,
     );
+    // What is running now: a page that was reloaded or came back finds its work here.
+    r('GET', '/api/jobs', ({ server, query }) => [...server.jobs.values()].filter((j) => (query.has('finished') ? j.state !== 'running' && !j.seen : j.state === 'running')), true);
+    r('POST', '/api/jobs/:id/seen', ({ params, server }) => {
+      const j = server.jobs.get(params.id);
+      if (j) j.seen = true;
+      return { ok: true };
+    }, true);
+    r('POST', '/api/jobs/:id/stop', ({ params, server }) => ({ ok: server.stopJob(params.id) }), true);
     r('GET', '/api/jobs/:id', ({ params, server }) => server.jobs.get(params.id) ?? { id: params.id, state: 'gone' }, true);
 
     r('GET', '/api/project', ({ engine }) => projectSnapshot(engine));
@@ -564,31 +720,20 @@ export class NovelServer {
     r('POST', '/api/scenes/:id/mark-in-sync', ({ engine, params }) => (engine.store.markInSync(params.id), sceneDetail(engine.store, params.id)));
     r('POST', '/api/scenes/:id/write', ({ engine, params, server }) =>
       server.job('write', (progress) => {
-        // The prose goes to the editor as it is written, a few times a second.
-        let last = 0;
-        let pending: string | null = null;
-        let timer: NodeJS.Timeout | null = null;
-        const flush = () => {
-          timer = null;
-          if (pending === null) return;
-          last = Date.now();
-          server.broadcast('draft', { scene: params.id, text: pending });
-          pending = null;
-        };
-        const onText = (text: string) => {
-          pending = text;
-          if (!timer) timer = setTimeout(flush, Math.max(0, 150 - (Date.now() - last)));
-        };
+        const stream = server.streamer();
         return engine.pipeline
-          .writeScene(params.id, { progress, onText })
-          .then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style, drafts: r.drafts, superseded: r.superseded }))
-          .finally(() => {
-            if (timer) clearTimeout(timer);
-            server.broadcast('draft', { scene: params.id, text: null });
-          });
+          .writeScene(params.id, { progress: (stage, detail) => progress(stage, detail, { scene: params.id }), onText: (t) => stream(params.id, t) })
+          .then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style, fixed: r.fixed, drafts: r.drafts, superseded: r.superseded }))
+          .finally(() => stream(params.id, null));
       }),
     );
-    r('POST', '/api/scenes/:id/regenerate', ({ engine, params, body, server }) => server.job('regenerate', () => engine.pipeline.regenerate(params.id, body.mode === 'fresh' ? 'fresh' : 'minimal', body.change)));
+    r('POST', '/api/scenes/:id/regenerate', ({ engine, params, body, server }) => server.job('regenerate', (progress) => {
+        const stream = server.streamer();
+        return engine.pipeline
+          .regenerate(params.id, body.mode === 'fresh' ? 'fresh' : 'minimal', body.change, { progress: (stage, detail) => progress(stage, detail, { scene: params.id }), onText: (t) => stream(params.id, t) })
+          .finally(() => stream(params.id, null));
+      }),
+    );
     r('POST', '/api/scenes/:id/accept-prose', ({ engine, params, body, server }) => server.job('accept-prose', () => engine.pipeline.acceptProse(params.id, String(body.body)).then((ex) => ({ contradictions: ex.contradictions }))));
     r('POST', '/api/scenes/:id/reconcile', ({ engine, params, server }) =>
       server.job('reconcile', async () => {
@@ -670,7 +815,9 @@ export class NovelServer {
       const prev = engine.store.project.characters.get(params.id);
       engine.store.saveCharacter({ bio: { ...(prev?.bio ?? {}), ...body.bio, id: params.id }, voice: body.voice ?? prev?.voice });
       const field = body.voice && prev && JSON.stringify(body.voice) !== JSON.stringify(prev.voice) ? 'voice' : 'bio';
-      const change: Change = { kind: 'character', character: params.id, field };
+      // Say what changed, so a ripple can tell the revisers ("now named Jordan") and find every mention.
+      const now = engine.store.project.characters.get(params.id)?.bio;
+      const change: Change = { kind: 'character', character: params.id, field, ...(field === 'bio' && prev && now ? { before: prev.bio, after: now } : {}) };
       return { change, impact: prev ? analyseImpact(engine.store.project, change, engine.store.index) : null };
     });
     r('PUT', '/api/characters/:id/state/:scene', ({ engine, params, body }) => {
@@ -684,13 +831,36 @@ export class NovelServer {
 
     // --- impact & ripples
     r('POST', '/api/impact', ({ engine, body }) => analyseImpact(engine.store.project, body.change, engine.store.index));
-    r('POST', '/api/ripple/start', async ({ engine, body }) => (await engine.startRipple(body.change, body.options)).data);
+    r('POST', '/api/ripple/start', async ({ engine, body }) => (await engine.startRipple(body.change, { ...body.options, instruction: body.instruction })).data);
+    // A change described in words, reaching every scene that mentions the terms (or the character).
+    const noteTerms = (engine: Engine, body: { character?: unknown; terms?: unknown }) => {
+      const character = typeof body.character === 'string' && body.character ? body.character : undefined;
+      const bio = character ? engine.store.project.characters.get(character)?.bio : undefined;
+      if (character && !bio) throw new HttpError(404, `no character "${character}"`);
+      const given = Array.isArray(body.terms) ? body.terms.map(String).map((t) => t.trim()).filter(Boolean) : [];
+      return { character, terms: given.length ? given : bio ? mentionTerms(bio) : [] };
+    };
+    r('POST', '/api/ripple/scan', ({ engine, body }) => {
+      const { character, terms } = noteTerms(engine, body);
+      const p = engine.store.project;
+      const hits = scenesMentioning(p, terms);
+      const scenes = sceneOrder(p).filter((s) => hits.has(s) || (character && p.scenes.get(s)!.card.characters.includes(character)));
+      return { terms, scenes: scenes.map((s) => ({ scene: s, title: p.scenes.get(s)!.card.title, term: hits.get(s) ?? null })) };
+    });
+    r('POST', '/api/ripple/change', async ({ engine, body }) => {
+      const text = String(body.text ?? '').trim();
+      if (!text) throw new HttpError(400, 'Say what should change.');
+      const { character, terms } = noteTerms(engine, body);
+      if (!terms.length && !character) throw new HttpError(400, 'Say which character, or which words, the change is about.');
+      return (await engine.startRipple({ kind: 'note', text, terms, ...(character ? { character } : {}) })).data;
+    });
+    r('PUT', '/api/ripple/instruction', ({ engine, body }) => (rip(engine).setInstruction(String(body.text ?? '')), rip(engine).data));
     r('GET', '/api/ripple', ({ engine }) => Ripple.current(engine.store, engine.agents)?.data ?? null);
     r('GET', '/api/ripples', ({ engine }) => Ripple.list(engine.store).map((d) => ({ id: d.id, created: d.created, description: d.description, state: d.state, rounds: d.rounds.length })));
     r('GET', '/api/ripples/:id', ({ engine, params }) => Ripple.load(engine.store, engine.agents, params.id).data);
     const rip = (engine: Engine, id?: string) => {
       const x = id ? Ripple.load(engine.store, engine.agents, id) : Ripple.current(engine.store, engine.agents);
-      if (!x) throw new HttpError(404, 'no ripple in progress');
+      if (!x) throw new HttpError(404, 'There are no knock-on changes in progress');
       return x;
     };
     r('POST', '/api/ripple/propose', ({ engine, body, server }) => server.job('propose', async (progress) => (await rip(engine).propose(body.scene, progress), rip(engine).data)));
@@ -744,20 +914,14 @@ export class NovelServer {
     r('POST', '/api/pipeline/reject-plot-point', ({ engine, body }) => (pl(engine).rejectPlotPoint(body.id), { ok: true }));
     r('POST', '/api/pipeline/finish-plot-points', async ({ engine }) => (await pl(engine).finishPlotPoints(), { ok: true }));
     r('POST', '/api/pipeline/propose-structures', ({ engine, body, server }) => server.job('structures', () => pl(engine).proposeStructures({ more: !!body.more })));
-    r('POST', '/api/pipeline/pick-structure', async ({ engine, body }) => pl(engine).pickStructure(Number(body.index)));
+    // A job, not a plain request: choosing a structure writes the cast's voice sheets, a model call.
+    r('POST', '/api/pipeline/pick-structure', ({ engine, body, server }) => server.job('pick-structure', () => pl(engine).pickStructure(Number(body.index)).then((alt) => ({ label: alt.label }))));
     r('POST', '/api/pipeline/propose-cards', ({ engine, body, server }) => server.job('cards', () => pl(engine).proposeCards(body.chapter)));
     r('POST', '/api/pipeline/pick-cards', async ({ engine, body }) => ({ scenes: await pl(engine).pickCards(body.chapter, Number(body.index)) }));
     r('POST', '/api/pipeline/default-cards', ({ engine, server }) => server.job('cards', (progress) => pl(engine).defaultCards(progress)));
-    r('POST', '/api/pipeline/write-chapter', ({ engine, body, server }) => server.job('write', (progress) => pl(engine).writeChapter(body.chapter, { progress }).then((r) => r.map((x) => ({ scene: x.scene, words: x.words, contradictions: x.extraction.contradictions.length })))));
+    r('POST', '/api/pipeline/write-chapter', ({ engine, body, server }) => server.job('write', (progress) => pl(engine).writeChapter(body.chapter, { progress, onText: server.streamer() }).then((r) => r.map((x) => ({ scene: x.scene, words: x.words, contradictions: x.extraction.contradictions.length, fixed: x.fixed.length })))));
     r('POST', '/api/pipeline/write-all', ({ engine, server }) =>
-      server.job('write', async (progress) => {
-        const out: { scene: string; words: number }[] = [];
-        for (const ch of pl(engine).chapters()) {
-          if (ch.scenes.every((s) => engine.store.scene(s).prose)) continue;
-          for (const r of await pl(engine).writeChapter(ch.id, { progress })) out.push({ scene: r.scene, words: r.words });
-        }
-        return out;
-      }),
+      server.job('write', (progress) => pl(engine).writeAll({ progress, onText: server.streamer() }).then((rs) => rs.map((r) => ({ scene: r.scene, words: r.words })))),
     );
     r('POST', '/api/pipeline/approve', async ({ engine, body }) => (pl(engine).approve(body.scenes), await engine.store.commit(`Approve ${body.scenes.join(', ')}`), { ok: true }));
 
@@ -819,6 +983,13 @@ export class NovelServer {
 
     // --- plan-level critics
     r('POST', '/api/critique', ({ engine, server }) => server.job('critique', () => engine.critique()));
+    r('POST', '/api/critique/revise', ({ engine, server }) =>
+      server.job('revise-plan', async (progress) => {
+        const first = JSON.parse(engine.store.readReport('critique-latest.json') ?? 'null') ?? (await engine.critique());
+        const out = await pl(engine).revisePlan(first, () => engine.critique(), { progress });
+        return { critique: out.critique, rounds: out.rounds, changed: [...new Set(out.revisions.filter((x) => x.changed).map((x) => x.scene))] };
+      }),
+    );
     r('POST', '/api/critique/cards/:chapter', ({ engine, params, server }) => server.job('critique', () => engine.critiqueCards(params.chapter)));
     r('GET', '/api/reports/critique', ({ engine }) => JSON.parse(engine.store.readReport('critique-latest.json') ?? 'null'));
     r('POST', '/api/pipeline/critique-structures', ({ engine, server }) =>
@@ -854,7 +1025,36 @@ export class NovelServer {
     // --- quality
     r('POST', '/api/quality/reader', ({ engine, body, server }) => server.job('reader', (progress) => engine.reader({ act: body.act, mode: body.mode === 'outline' ? 'outline' : 'prose', progress })));
     r('POST', '/api/quality/continuity', ({ engine, body, server }) => server.job('continuity', (progress) => engine.continuity({ model: body.model !== false, progress })));
+    r('POST', '/api/quality/proof', ({ engine, server }) => server.job('proof', (progress) => engine.proof({ progress })));
     r('POST', '/api/quality/voice', async ({ engine }) => engine.voice());
+
+    // --- issues: dismiss, keep the prose (the plan changes), or keep the plan (rewrite the scene)
+    const findIssue = (engine: Engine, body: { scene?: unknown; message?: unknown }): ContinuityIssue => {
+      const key = issueKey({ scene: String(body.scene ?? ''), message: String(body.message ?? '') });
+      const model = (JSON.parse(engine.store.readReport('continuity-latest.json') ?? '{}').model ?? []) as ContinuityIssue[];
+      const issue = [...mechanicalContinuity(engine.store.project), ...model].find((i) => issueKey(i) === key);
+      if (!issue) throw new HttpError(404, 'That issue is no longer open.');
+      return issue;
+    };
+    r('POST', '/api/issues/dismiss', async ({ engine, body }) => {
+      dismissIssue(engine.store, findIssue(engine, body));
+      return { ok: true };
+    });
+    r('POST', '/api/issues/keep-prose', async ({ engine, body }) => {
+      const issue = findIssue(engine, body);
+      keepProse(engine.store, issue);
+      await engine.store.commit(`${issue.scene}: keep the prose; ${issue.character} learns ${issue.fact} here`);
+      return { ok: true };
+    });
+    r('POST', '/api/issues/rewrite', ({ engine, body, server }) => {
+      const issue = findIssue(engine, body);
+      return server.job('fix', async (progress) => {
+        await fixScene(engine.store, engine.agents, issue.scene, [fixInstruction(engine.store.project, issue)], progress);
+        await engine.store.commit(`${issue.scene}: rewrite to fix "${issue.message}"`);
+        const still = mechanicalContinuity(engine.store.project).some((i) => issueKey(i) === issueKey(issue));
+        return { fixed: !still };
+      });
+    });
     r('GET', '/api/reports/reader', ({ engine }) =>
       engine.store
         .listReports('reader-')
@@ -871,6 +1071,10 @@ export class NovelServer {
       return JSON.parse(t);
     });
     r('GET', '/api/reports/reader/:id/markdown', ({ engine, params }) => ({ markdown: readerMarkdown(JSON.parse(engine.store.readReport(`reader-${params.id}.json`)!)) }));
+    r('GET', '/api/reports/proof', ({ engine }) => {
+      const last = engine.store.listReports('proof-').filter((f) => f.endsWith('.json')).sort().pop();
+      return last ? JSON.parse(engine.store.readReport(last)!) : null;
+    });
     r('GET', '/api/reports/voice', ({ engine }) => JSON.parse(engine.store.readReport('voice-latest.json') ?? 'null'));
     r('GET', '/api/reports/inconsistencies', ({ engine }) => ({ markdown: engine.store.readReport('known-inconsistencies.md') ?? '' }));
     r('GET', '/api/estimate', ({ engine }) => engine.estimate());
@@ -995,7 +1199,7 @@ function expandHome(p: string) {
 
 function recent(): { dir: string; title: string; opened: string; kind?: string }[] {
   try {
-    return (JSON.parse(fs.readFileSync(RECENT, 'utf8')) as { dir: string; title: string; opened: string; kind?: string }[]).filter((r) => fs.existsSync(path.join(r.dir, 'book.yaml')));
+    return (JSON.parse(fs.readFileSync(recentFile(), 'utf8')) as { dir: string; title: string; opened: string; kind?: string }[]).filter((r) => fs.existsSync(path.join(r.dir, 'book.yaml')));
   } catch {
     return [];
   }
@@ -1004,8 +1208,8 @@ function recent(): { dir: string; title: string; opened: string; kind?: string }
 function rememberRecent(dir: string, title: string, kind: string) {
   const list = [{ dir, title, kind, opened: new Date().toISOString() }, ...recent().filter((r) => r.dir !== dir)].slice(0, 12);
   try {
-    fs.mkdirSync(path.dirname(RECENT), { recursive: true });
-    fs.writeFileSync(RECENT, JSON.stringify(list, null, 2));
+    fs.mkdirSync(path.dirname(recentFile()), { recursive: true });
+    fs.writeFileSync(recentFile(), JSON.stringify(list, null, 2));
   } catch {
     // not fatal
   }
@@ -1022,3 +1226,4 @@ export function hasPandoc(): boolean {
 
 export { projectSnapshot, sceneDetail };
 export { exportManuscript, manuscriptMarkdown } from './export.js';
+export { loadSavedKeys, keyStatus } from './keys.js';

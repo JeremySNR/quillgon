@@ -1,10 +1,12 @@
 import { z, type ZodType } from 'zod';
 import { DEFAULT_MODELS, type Book, type ModelConfig, type ModelTier } from '@quillgon/core';
+import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
+import { BackendError, OutputLimitError, RefusalError, SchemaFailure } from './types.js';
+import { stripInventedNulls } from './schema.js';
+import { undashAll } from './dashes.js';
 
 type Effort = NonNullable<ModelConfig['effort']>;
-import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
-import { BackendError, RefusalError, SchemaFailure } from './types.js';
-import { stripInventedNulls } from './schema.js';
+type Timing = Pick<UsageRecord, 'ms' | 'effort' | 'lowered_from'>;
 
 export interface CompleteOptions<T> {
   agent: string;
@@ -15,7 +17,7 @@ export interface CompleteOptions<T> {
   schemaName: string;
   maxTokens?: number;
   scene?: string;
-  /** Reasoning effort for this call, overriding the tier's. */
+  /** Reasoning effort for this call, overriding the tier's (only for models that take one). */
   effort?: Effort;
 }
 
@@ -69,6 +71,9 @@ export function formatZodError(e: z.ZodError): string {
     .map((i) => `- ${i.path.map(String).join('.') || '(root)'}: ${i.message}`)
     .join('\n');
 }
+
+/** One step down, for a call whose reasoning used up its output limit. */
+const LOWER_EFFORT: Partial<Record<NonNullable<ModelConfig['effort']>, ModelConfig['effort']>> = { max: 'xhigh', xhigh: 'high', high: 'medium', medium: 'low' };
 
 const TRANSIENT_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504, 529]);
 const TRANSIENT_CODES = new Set(['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE', 'EAI_AGAIN', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT']);
@@ -162,7 +167,7 @@ export class ModelAdapter {
     if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
     const started = Date.now();
     const log = (res: RawResponse | null, error?: string) =>
-      this.log({ agent: opts.agent, tier: opts.tier, scene: opts.scene }, config, res?.model ?? config.model, res?.inputTokens ?? 0, res?.outputTokens ?? 0, 1, !error, res?.cacheWriteTokens ?? 0, res?.cacheReadTokens ?? 0, error, Date.now() - started);
+      this.log({ agent: opts.agent, tier: opts.tier, scene: opts.scene }, config, res?.model ?? config.model, res?.inputTokens ?? 0, res?.outputTokens ?? 0, 1, !error, res?.cacheWriteTokens ?? 0, res?.cacheReadTokens ?? 0, error, { ms: Date.now() - started, ...(config.effort ? { effort: config.effort } : {}) });
     try {
       // A retry after a dropped stream starts the text again, so the listener is told to start over.
       const res = await this.call(backend, { config, system: opts.system, messages: opts.messages, schemaName: opts.agent, maxTokens: opts.maxTokens ?? 32000, onText: opts.onText }, opts.onRestart);
@@ -176,8 +181,9 @@ export class ModelAdapter {
   }
 
   async complete<T>(opts: CompleteOptions<T>): Promise<T> {
-    const config = this.configFor(opts.tier, opts.effort);
-    const started = Date.now();
+    const base = this.configFor(opts.tier);
+    // Only models that already take an effort get a different one.
+    let config = { ...base, ...(opts.effort && base.effort ? { effort: opts.effort } : {}) };
     const backend = this.backends[config.provider];
     if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
     const jsonSchema = z.toJSONSchema(opts.schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>;
@@ -191,9 +197,28 @@ export class ModelAdapter {
     let cacheR = 0;
     let model = config.model;
     let attempt = 0;
+    const started = Date.now();
+    const startEffort = config.effort;
+    const timing = () => ({ ms: Date.now() - started, ...(config.effort ? { effort: config.effort } : {}), ...(config.effort !== startEffort && startEffort ? { lowered_from: startEffort } : {}) });
     try {
       for (attempt = 1; attempt <= 3; attempt++) {
-        const res = await this.call(backend, { config, system, messages, jsonSchema, schemaName: opts.schemaName, maxTokens: opts.maxTokens ?? 32000 });
+        let res: RawResponse;
+        try {
+          res = await this.call(backend, { config, system, messages, jsonSchema, schemaName: opts.schemaName, maxTokens: opts.maxTokens ?? 32000 });
+        } catch (e) {
+          if (!(e instanceof OutputLimitError)) throw e;
+          // Billed even though it failed. Reasoning shares the output limit, so the same
+          // request at a lower effort leaves more room for the answer.
+          inTok += e.usage.inputTokens;
+          outTok += e.usage.outputTokens;
+          cacheR += e.usage.cacheReadTokens;
+          model = e.usage.model || model;
+          const lower = config.effort && LOWER_EFFORT[config.effort];
+          if (!lower) throw e;
+          config = { ...config, effort: lower };
+          attempt--;
+          continue;
+        }
         inTok += res.inputTokens;
         outTok += res.outputTokens;
         cacheW += res.cacheWriteTokens ?? 0;
@@ -210,8 +235,8 @@ export class ModelAdapter {
         }
         const r = opts.schema.safeParse(parsed);
         if (r.success) {
-          this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR, undefined, Date.now() - started);
-          return r.data;
+          this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR, undefined, timing());
+          return undashAll(r.data);
         }
         lastError = formatZodError(r.error);
         messages.push(
@@ -221,14 +246,14 @@ export class ModelAdapter {
       }
     } catch (e) {
       // A backend failure part-way (after earlier attempts were billed) is still logged.
-      this.log(opts, config, model, inTok, outTok, Math.max(attempt, 1), false, cacheW, cacheR, (e as Error).message, Date.now() - started);
+      this.log(opts, config, model, inTok, outTok, Math.max(attempt, 1), false, cacheW, cacheR, (e as Error).message, timing());
       throw e;
     }
-    this.log(opts, config, model, inTok, outTok, 3, false, cacheW, cacheR, lastError, Date.now() - started);
+    this.log(opts, config, model, inTok, outTok, 3, false, cacheW, cacheR, lastError, timing());
     throw new SchemaFailure(opts.agent, 3, lastError, lastText);
   }
 
-  private log(opts: { agent: string; tier: ModelTier; scene?: string }, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string, ms?: number) {
+  private log(opts: { agent: string; tier: ModelTier; scene?: string }, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string, timing: Timing = {}) {
     const pin = config.price_in ?? 0;
     // Cache prices differ by model (reads are 0.025x to 0.1x input): configurable per tier,
     // with the common 1.25x write / 0.1x read as the fallback.
@@ -248,9 +273,9 @@ export class ModelAdapter {
       ...(cacheW || cacheR ? { cache_write_tokens: cacheW, cache_read_tokens: cacheR } : {}),
       cost_usd: Math.round(cost * 1e6) / 1e6,
       attempts,
-      ...(ms !== undefined ? { ms } : {}),
       ok,
       ...(error ? { error: error.slice(0, 500) } : {}),
+      ...timing,
     });
   }
 }

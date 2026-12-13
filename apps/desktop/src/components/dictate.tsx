@@ -160,7 +160,7 @@ export type Dictation = ReturnType<typeof useDictation>;
 /** The record button: a red pill with a level meter while listening. */
 export function MicButton({ dictation, label = 'Dictate', hint, compact }: { dictation: Dictation; label?: string; hint?: string; compact?: boolean }) {
   const { state, level, toggle, ready, reason, local } = dictation;
-  const tip = !ready ? reason ?? 'Set up a speech recogniser in Settings → Voice' : state === 'listening' ? 'Stop and insert' : `${label}${hint ? ` (${hint})` : ''}${local ? ' · stays on this computer' : ''}`;
+  const tip = !ready ? reason ?? 'Set up dictation in Settings first' : state === 'listening' ? 'Stop and insert' : `${label}${hint ? ` (${hint})` : ''}${local ? ' · stays on this computer' : ''}`;
   return (
     <Tooltip label={tip}>
       <button

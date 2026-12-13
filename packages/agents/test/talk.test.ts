@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyTalk, Engine, IdeaBoard, initProject, revertTalk, TalkOutput } from '@quillgon/core';
-import { museTalk, OfflineSuite, ScriptedSuite } from '../src/index.js';
+import { applyTalk, Book, Engine, IdeaBoard, initProject, Intent, revertTalk, TalkOutput, type ModelTier } from '@quillgon/core';
+import { ModelAdapter, ModelSuite, museTalk, OfflineSuite, ScriptedSuite } from '../src/index.js';
 
 const reply = (p: Partial<TalkOutput> = {}) => TalkOutput.parse({ reply: 'Go on.', ...p });
 
@@ -94,6 +94,11 @@ describe('talking it through: applying a turn to the board', () => {
     const blank = applyTalk(settled, reply({ themes: [''], never: ['  '], open: [''] }));
     expect(blank.board).toMatchObject({ themes: ['inheritance'], never: ['Never explain the watering'], open: [] });
     expect(blank.changes.map((c) => c.label)).toEqual(['Still open updated']);
+  });
+
+  it('keeps an unnamed narrator, named from their id, but not an empty person', () => {
+    const { board: b } = applyTalk(board, reply({ cast: [{ id: 'the-narrator', role: 'Thawed customer' }, { id: 'nobody' }] }));
+    expect(b.cast.map((c) => [c.id, c.name, c.role])).toEqual([['ines', 'Ines', 'protagonist'], ['the-narrator', 'The narrator', 'Thawed customer']]);
   });
 });
 
@@ -213,5 +218,26 @@ describe('talking it through: offline and prompt', () => {
     expect(text).not.toMatch(/b-1/);
     expect(text).toMatch(/\*\*You:\*\* Who\?\n\(The author undid/);
     expect(text).toMatch(/## The author says \(about the character Teo \(id teo\)\)\nHe is lying\./);
+  });
+});
+
+describe('talking it through: model routing', () => {
+  async function talkOnce(agents: Record<string, ModelTier>) {
+    const book = Book.parse({ title: 'T', agents });
+    const requests: { model: string; effort?: string }[] = [];
+    const adapter = new ModelAdapter(
+      { openai: { provider: 'openai', async call(req) { requests.push({ model: req.config.model, effort: req.config.effort }); return { text: '{"reply":"Go on."}', inputTokens: 1, outputTokens: 1, model: req.config.model }; } } },
+      () => book,
+      () => {},
+    );
+    const suite = new ModelSuite(adapter, { book: () => book, intent: () => Intent.parse({}) });
+    await suite.talk({ board: IdeaBoard.parse({}), history: [], message: 'A glasshouse', focus: null });
+    return requests[0];
+  }
+
+  it('talks on the small tier at medium effort, unless the book routes the muse itself', async () => {
+    expect(museTalk.tier).toBe('small');
+    expect(await talkOnce({})).toEqual({ model: 'gpt-6-luna', effort: 'medium' });
+    expect(await talkOnce({ muse: 'frontier' })).toEqual({ model: 'gpt-6.1-sol', effort: 'high' });
   });
 });

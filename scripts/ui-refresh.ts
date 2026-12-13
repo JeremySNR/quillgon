@@ -22,7 +22,7 @@ const seed = GraphStore.open(dir, { noIndex: true });
 await seed.repo.init();
 await seed.checkpoint('Sample manuscript');
 seed.close();
-const server = new NovelServer({ staticDir: path.join(root, 'apps/desktop/dist') });
+const server = new NovelServer({ staticDir: process.env.QUILLGON_UI_DIST ?? path.join(root, 'apps/desktop/dist') });
 const base = `http://127.0.0.1:${await server.listen(0)}`;
 const browser = await chromium.launch({ executablePath: chromePath(), args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
@@ -56,27 +56,27 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(out, 'welcome.png') });
   // Open through the UI, then continue to an actual scene.
-  await page.getByPlaceholder('/path/to/book').fill(dir);
+  await page.getByPlaceholder('The folder your book is in').fill(dir);
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await page.getByRole('button', { name: 'Continue writing', exact: true }).click();
   await page.waitForSelector('.cm-content');
   assert.ok(page.url().endsWith('/scene/s01'));
-  await page.getByRole('button', { name: 'Scene details', exact: true }).click();
-  assert.ok(await page.getByRole('complementary', { name: 'Scene card' }).isVisible());
+  await page.getByRole('button', { name: 'Scene plan', exact: true }).click();
+  assert.ok(await page.getByRole('complementary', { name: 'Scene plan' }).isVisible());
   await page.getByRole('button', { name: 'Focus mode', exact: true }).click();
   await until(async () => (await page.locator('.app').getAttribute('class'))!.includes('focus'), 'focus mode');
-  await page.getByRole('button', { name: 'Scene details', exact: true }).click();
-  assert.ok(await page.getByRole('complementary', { name: 'Scene card' }).isVisible());
-  await page.getByRole('button', { name: 'Close scene details' }).click();
+  await page.getByRole('button', { name: 'Scene plan', exact: true }).click();
+  assert.ok(await page.getByRole('complementary', { name: 'Scene plan' }).isVisible());
+  await page.getByRole('button', { name: 'Close the scene plan' }).click();
 
   const original = (await api('GET', '/scenes/s01')).prose.body;
   const marker = 'A quiet moment before the tide turns.';
-  await page.getByRole('textbox', { name: 'Scene prose' }).click();
+  await page.getByRole('textbox', { name: 'Scene text' }).click();
   await page.keyboard.press('Control+End');
   await page.keyboard.type(`\n\n${marker}`);
   await until(async () => (await api('GET', '/scenes/s01')).prose.body.includes(marker), 'autosave reaches API');
   await page.reload();
-  await page.getByRole('textbox', { name: 'Scene prose' }).click();
+  await page.getByRole('textbox', { name: 'Scene text' }).click();
   // CodeMirror virtualizes off-screen paragraphs; scroll to the edited passage.
   await page.keyboard.press('Control+End');
   await until(async () => (await page.locator('.cm-content').textContent())!.includes(marker), 'saved prose after reload');
@@ -87,7 +87,7 @@ try {
   await page.getByRole('button', { name: 'Switch to dark theme', exact: true }).click();
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
   await page.getByPlaceholder('Search scenes, characters, threads, or type a command…').fill('Short Weight');
   await page.keyboard.press('Enter');
   await until(async () => (await page.locator('.scene-heading').textContent()) === 'Short Weight', 'command palette navigation');
@@ -108,10 +108,10 @@ try {
     ['ledger', 'threads/ledger'], ['reader', 'reader'], ['settings', 'settings/style'], ['history', 'history'],
   ]) await capture(name, route);
   await capture('editor', 'scene/s04');
-  await page.getByRole('button', { name: 'Scene details', exact: true }).click();
+  await page.getByRole('button', { name: 'Scene plan', exact: true }).click();
   await page.mouse.move(0, 0);
   await page.screenshot({ path: path.join(out, 'editor-details.png') });
-  await page.getByRole('button', { name: 'Close scene details' }).click();
+  await page.getByRole('button', { name: 'Close the scene plan' }).click();
 
   for (const width of [900, 390]) {
     await page.setViewportSize({ width, height: 844 });

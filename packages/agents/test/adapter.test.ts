@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { Book } from '@quillgon/core';
-import { extractJson, ModelAdapter, RecordReplayBackend, SchemaFailure, strictify, type Backend, type RawRequest, type UsageRecord } from '../src/index.js';
+import { extractJson, ModelAdapter, RecordReplayBackend, SchemaFailure, strictify, undash, undashAll, type Backend, type RawRequest, type UsageRecord } from '../src/index.js';
 
 const book = Book.parse({ title: 'T' });
 
@@ -81,5 +81,26 @@ describe('phase 3: model adapter', () => {
     const rep = new ModelAdapter({ openai: new RecordReplayBackend(dir, 'replay') }, () => book);
     expect(await rep.complete(opts)).toEqual({ answer: 'recorded', score: 2 });
     await expect(rep.complete({ ...opts, messages: [{ role: 'user', content: 'other' }] })).rejects.toThrow(/no recording/);
+  });
+});
+
+describe('no em dashes from any agent', () => {
+  it('rewrites em dashes and spaced en dashes as ordinary punctuation', () => {
+    expect(undash('The clause is the hinge — though it could feel cheap.')).toBe('The clause is the hinge, though it could feel cheap.');
+    expect(undash('She paused—then ran—and kept running.')).toBe('She paused, then ran, and kept running.');
+    expect(undash('"I don\'t—" she said.')).toBe('"I don\'t…" she said.');
+    expect(undash('—And then nothing.')).toBe('And then nothing.');
+    expect(undash('What does it cost—?')).toBe('What does it cost?');
+    expect(undash('Pages 10–12, a – b')).toBe('Pages 10–12, a, b');
+  });
+
+  it('leaves fields that quote the author verbatim alone', () => {
+    const out = undashAll({ reply: 'Yes — go on', edits: [{ find: 'old—text', replace: 'new—text' }], quote: 'a—b', quotes: [{ text: 'c—d' }], verbatim: ['e—f'] });
+    expect(out).toEqual({ reply: 'Yes, go on', edits: [{ find: 'old—text', replace: 'new, text' }], quote: 'a—b', quotes: [{ text: 'c—d' }], verbatim: ['e—f'] });
+  });
+
+  it('the adapter never returns one', async () => {
+    const a = new ModelAdapter({ openai: backend(['{"answer":"yes — mostly","score":4}']) }, () => book, () => {});
+    expect(await a.complete({ agent: 'reader.read', tier: 'frontier', system: 'S', messages: [{ role: 'user', content: 'Q' }], schema: Out, schemaName: 'reader.read' })).toEqual({ answer: 'yes, mostly', score: 4 });
   });
 });

@@ -53,9 +53,52 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
     style_samples: pickSamples(p.style.samples, query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
     target_words: wordsPerScene(p),
+    plan_use: p.book.writing?.plan_use ?? 'freely',
+    place: p.locations.locations.find((l) => l.id === card.location)?.name ?? card.location,
+    people: [...speaking].filter((c) => p.characters.has(c)).map((c) => {
+      const ch = p.characters.get(c)!;
+      return { name: ch.bio.name, role: ch.bio.role ?? '', pronoun: pronounOf(ch.bio), talks: ch.voice.speech_patterns[0] ?? '' };
+    }),
+    fixed: fixedFigures(facts.map((f) => f.statement)),
+    openings: order
+      .slice(Math.max(0, idx - 6), idx)
+      .map((id) => firstSentence(p.scenes.get(id)?.prose?.body ?? ''))
+      .filter(Boolean),
     obligations: obligationsForScene(p, sceneId, order),
     style_rules: styleRules(p, { forWriter: true }),
   };
+}
+
+/** "he", "she" or "they" as the character's own sheet uses it; empty when the sheet does not say. */
+export function pronounOf(bio: object): string {
+  const text = Object.values(bio)
+    .flat()
+    .filter((v) => typeof v === 'string')
+    .join(' ')
+    .toLowerCase();
+  const n = (re: RegExp) => (text.match(re) ?? []).length;
+  const counts: [string, number][] = [
+    ['he', n(/\b(he|him|his|himself)\b/g)],
+    ['she', n(/\b(she|her|hers|herself)\b/g)],
+    ['they', n(/\b(they|them|their|themself|themselves)\b/g)],
+  ];
+  counts.sort((a, b) => b[1] - a[1]);
+  // Other people are named in a sheet too, so the lead has to be clear.
+  return counts[0][1] >= 2 && counts[0][1] >= counts[1][1] * 2 ? counts[0][0] : '';
+}
+
+const FIGURE = /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty|sixty|hundred|thousand|million|monday|tuesday|wednesday|thursday|friday|saturday|sunday|days?|weeks?|months?|years?|hours?|minutes?|deadline|expires?)\b/i;
+
+/** The facts that carry a number or a date: what slips between scenes when it is not in front of the writer. The newest win when there are many. */
+export function fixedFigures(statements: string[], limit = 14): string[] {
+  return statements.filter((s) => FIGURE.test(s)).slice(-limit);
+}
+
+function firstSentence(prose: string): string {
+  const para = prose.trim().split(/\n\s*\n/)[0] ?? '';
+  const m = para.match(/^.*?[.!?](?=\s|$)/s);
+  const s = (m ? m[0] : para).replace(/\s+/g, ' ').trim();
+  return s.length > 200 ? `${s.slice(0, 200)}…` : s;
 }
 
 export interface DialogueLine {

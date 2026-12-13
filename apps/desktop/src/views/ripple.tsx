@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, CircleSlash, Eye, Lock, LockOpen, PenLine, RotateCcw, Undo2, Waves, X, Wand2, Play, Plus, AlertTriangle, CheckCircle2, Hourglass } from 'lucide-react';
-import { get, post } from '../lib/api';
+import { get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { RippleData, RippleItem, SceneCard } from '../lib/types';
 import { ago, cx, factLabel, firstName, plural } from '../lib/util';
 import { Badge, Button, Dialog, Empty, Field, Kbd, ListEditor, Working } from '../components/ui';
@@ -21,6 +22,15 @@ const STATUS: Record<string, { label: string; kind?: 'success' | 'warning' | 'da
   error: { label: 'Error', kind: 'danger' },
 };
 
+/** The state of a scene's text during a review, in plain words. */
+const PROSE_STATUS: Record<string, string> = {
+  pending: 'Text to revise',
+  proposed: 'New text proposed',
+  accepted: 'New text accepted',
+  rejected: 'Text kept as it is',
+  locked: 'Text locked',
+};
+
 function severity(it: RippleItem): string {
   if (it.status === 'conflict') return 'var(--danger)';
   if (it.status === 'accepted' || it.status === 'no_change' || it.status === 'resolved') return 'var(--success)';
@@ -29,11 +39,11 @@ function severity(it: RippleItem): string {
 }
 
 export function RippleReview() {
-  const { project: p, go, toast, refresh, jobs, fail } = useApp();
+  const { project: p, go, toast, refresh, fail } = useApp();
   const confirm = useConfirm();
   const [data, setData] = useState<RippleData | null | undefined>(undefined);
   const [sel, setSel] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [localBusy, setBusy] = useState<string | null>(null);
   const [past, setPast] = useState<{ id: string; created: string; description: string; state: string; rounds: number }[]>([]);
   const [proseMode, setProseMode] = useState<'inline' | 'side'>('inline');
   const [editing, setEditing] = useState<SceneCard | null>(null);
@@ -44,7 +54,7 @@ export function RippleReview() {
     if (!d) setPast(await get('/ripples'));
   }, []);
   useEffect(() => {
-    load().catch(fail('Could not load the ripple'));
+    load().catch(fail('Could not load the knock-on changes'));
   }, [load, fail, p?.ripple?.round]);
 
   const round = data?.rounds[data.rounds.length - 1];
@@ -72,39 +82,53 @@ export function RippleReview() {
     [load, refresh, fail],
   );
   const { job: runJob } = useApp();
+  // Ripple work carries on if you leave this page; coming back shows it running and reloads when it ends.
+  const reloadRipple = () => (void load().catch(() => undefined), refresh());
+  const proposing = useResumable('/ripple/propose', undefined, reloadRipple);
+  const proposingProse = useResumable('/ripple/propose-prose', undefined, reloadRipple);
+  const applying = useResumable('/ripple/apply', undefined, reloadRipple);
+  const reverting = useResumable('/ripple/revert', undefined, reloadRipple);
+  const running = proposing ?? proposingProse ?? applying ?? reverting;
+  const busy = localBusy ?? (proposing ? 'Review' : proposingProse ? 'Text revision' : applying ? 'Apply' : reverting ? 'Undo' : null);
 
   const accept = (scene: string, card?: SceneCard) => act('Accept', () => post('/ripple/accept', { scene, card }));
   const reject = (scene: string) => act('Reject', () => post('/ripple/reject', { scene }));
   const proposeOne = (scene?: string) => act('Review', () => runJob('/ripple/propose', { scene }, 'Review'));
-  const proposeProse = (scene?: string) => act('Prose', () => runJob('/ripple/propose-prose', { scene }, 'Prose revision'));
-  const acceptProse = (scene: string) => act('Accept prose', () => post('/ripple/accept-prose', { scene }));
-  const rejectProse = (scene: string) => act('Reject prose', () => post('/ripple/reject-prose', { scene }));
+  const proposeProse = (scene?: string) => act('Text revision', () => runJob('/ripple/propose-prose', { scene }, 'Text revision'));
+  const acceptProse = (scene: string) => act('Accept text', () => post('/ripple/accept-prose', { scene }));
+  const rejectProse = (scene: string) => act('Reject text', () => post('/ripple/reject-prose', { scene }));
   const resolve = (scene: string, resolution: string) =>
     act('Resolve', async () => {
       if (resolution === 'revert') {
-        await runJob('/ripple/revert', {}, 'Revert');
-        toast({ kind: 'success', message: 'The original change was reverted' });
+        await runJob('/ripple/revert', {}, 'Undo');
+        toast({ kind: 'success', message: 'The original change was undone' });
         return;
       }
       return post('/ripple/resolve', { scene, resolution });
     });
   const apply = () =>
     act('Apply', async () => {
-      const d = await runJob<RippleData>('/ripple/apply', {}, 'Apply round');
+      const d = await runJob<RippleData>('/ripple/apply', {}, 'Apply this step');
       toast({
         kind: d.state === 'capped' ? 'warning' : 'success',
-        message: d.state === 'done' ? 'Ripple complete' : d.state === 'capped' ? 'Stopped at the cascade cap' : `Round ${d.rounds.length - 1} committed`,
-        detail: d.state === 'reviewing' ? `The accepted changes reach ${plural(d.rounds[d.rounds.length - 1].items.length, 'more scene')}. Round ${d.rounds.length} is ready.` : undefined,
+        message: d.state === 'done' ? 'Knock-on changes complete' : d.state === 'capped' ? 'Stopped at the step limit' : `Step ${d.rounds.length - 1} saved`,
+        detail: d.state === 'reviewing' ? `The accepted changes affect ${plural(d.rounds[d.rounds.length - 1].items.length, 'more scene')}. Step ${d.rounds.length} is ready.` : undefined,
       });
       return d.state === 'reviewing' ? d : undefined;
     });
 
+  // "scene 12" for a scene id: its place in the book, never the raw id.
+  const sceneName = (id: string | null | undefined, cap = false) => {
+    const i = p ? p.scenes.findIndex((s) => s.id === id) : -1;
+    return i < 0 ? (cap ? 'A scene' : 'a scene') : `${cap ? 'Scene' : 'scene'} ${i + 1}`;
+  };
+
   const blockers = useMemo(() => {
     const out: string[] = [];
     for (const it of items) {
-      if (['pending', 'proposed', 'error'].includes(it.status)) out.push(`${it.scene}: card ${it.status === 'pending' ? 'not reviewed' : it.status}`);
-      if (it.status === 'conflict') out.push(`${it.scene}: conflict`);
-      if (it.prose.status === 'pending' || it.prose.status === 'proposed') out.push(`${it.scene}: prose ${it.prose.status === 'pending' ? 'not revised' : 'awaiting decision'}`);
+      if (['pending', 'proposed', 'error'].includes(it.status)) out.push(`${sceneName(it.scene, true)}: ${it.status === 'pending' ? 'plan not reviewed' : it.status === 'proposed' ? 'plan change awaiting your decision' : 'plan review failed'}`);
+      if (it.status === 'conflict') out.push(`${sceneName(it.scene, true)}: locked, needs your decision`);
+      if (it.prose.status === 'pending' || it.prose.status === 'proposed') out.push(`${sceneName(it.scene, true)}: ${it.prose.status === 'pending' ? 'text not revised' : 'new text awaiting your decision'}`);
     }
     return out;
   }, [items]);
@@ -143,14 +167,14 @@ export function RippleReview() {
 
   const revertRipple = async (id?: string) => {
     const ok = await confirm({
-      title: id ? 'Revert this ripple?' : 'Revert everything?',
-      message: id ? 'Every change this ripple made is undone, including the original edit. A new commit records the revert; nothing is lost.' : 'The original change and everything this ripple applied are undone. A new commit records the revert; nothing is lost.',
-      confirmLabel: 'Revert',
+      title: id ? 'Undo these knock-on changes?' : 'Undo everything?',
+      message: id ? 'Every change made here is undone, including the original edit. The undo is kept in History as a saved change, so nothing is lost.' : 'The original change and everything applied since are undone. The undo is kept in History as a saved change, so nothing is lost.',
+      confirmLabel: 'Undo',
       danger: true,
     });
     if (!ok) return;
-    if (id) await runJob('/ripple/revert', { id }, 'Revert').then(load, () => undefined);
-    else await act('Revert', () => runJob('/ripple/revert', {}, 'Revert'));
+    if (id) await runJob('/ripple/revert', { id }, 'Undo').then(load, () => undefined);
+    else await act('Undo', () => runJob('/ripple/revert', {}, 'Undo'));
   };
 
   if (!p) return null;
@@ -160,13 +184,14 @@ export function RippleReview() {
     return (
       <div className="page">
         <div className="page-inner">
-          <Empty icon={<Waves />} title="No ripple in progress" actions={<Button icon={<Eye />} onClick={() => go('outline')}>Open the outline</Button>}>
-            A ripple starts when you change something the rest of the book depends on: a scene card, what a character knows, a thread, a plot point, or the order of scenes. You’ll review every proposed change here before anything is rewritten.
+          <Empty icon={<Waves />} title="No knock-on changes to review" actions={<Button icon={<Eye />} onClick={() => go('outline')}>Open the manuscript</Button>}>
+            Knock-on changes come up when you change something the rest of the book depends on: a scene plan, who knows what, a thread, a turning point, or the order of scenes. Or describe a change below. You’ll review every proposed change here before anything is rewritten.
           </Empty>
+          <ChangeAcrossBook onStarted={(d) => setData(d)} />
           {past.length > 0 && (
             <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
               <div className="card-head">
-                <h3>Past ripples</h3>
+                <h3>Past knock-on changes</h3>
               </div>
               <div className="list">
                 {past.slice(0, 12).map((r) => (
@@ -175,12 +200,12 @@ export function RippleReview() {
                     <span className="grow">
                       <div className="primary-text" style={{ fontWeight: 400 }}>{r.description}</div>
                       <div className="secondary-text">
-                        {r.state} · {plural(r.rounds, 'round')} · {ago(r.created)}
+                        {r.state === 'done' ? 'Finished' : r.state === 'reverted' ? 'Undone' : r.state === 'capped' ? 'Stopped at the step limit' : 'Stopped early'} · {plural(r.rounds, 'step')} · {ago(r.created)}
                       </div>
                     </span>
                     {r.state === 'done' && (
                       <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => void revertRipple(r.id)}>
-                        Revert
+                        Undo
                       </Button>
                     )}
                   </div>
@@ -193,7 +218,6 @@ export function RippleReview() {
     );
 
   const names = (id: string) => firstName(p.characters, id);
-  const job = jobs[jobs.length - 1];
   const pendingCards = items.filter((i) => i.status === 'pending').length;
   const pendingProse = items.filter((i) => i.prose.status === 'pending').length;
 
@@ -204,6 +228,7 @@ export function RippleReview() {
         <div>
           <div className="section-title">The change</div>
           <p style={{ fontSize: 15, lineHeight: 1.5 }} className="serif">{data.description}</p>
+          <InstructionBox key={data.id} value={data.instruction ?? ''} reviewed={items.some((i) => i.status !== 'pending' && i.kind === 'card')} onSaved={setData} />
         </div>
         <div className="blast-wrap">
           <BlastRadius
@@ -219,8 +244,8 @@ export function RippleReview() {
         </div>
         <div className="stack" style={{ gap: 8 }}>
           <div className="row">
-            <span className="label">Round {round!.n}</span>
-            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>of at most {data.roundCap}</span>
+            <span className="label">Step {round!.n}</span>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>of up to {data.roundCap}</span>
           </div>
           <div className="round-meter" aria-hidden>
             {Array.from({ length: data.roundCap }, (_, i) => (
@@ -228,7 +253,7 @@ export function RippleReview() {
             ))}
           </div>
           <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>
-            Hop limit {data.hopLimit}. Accepted card changes can reach further scenes in the next round.
+            {data.hopLimit > 1 ? 'Covers scenes directly and indirectly affected.' : 'Covers directly affected scenes only.'} Accepted plan changes can affect more scenes in the next step.
           </span>
         </div>
         <div className="stack" style={{ gap: 8 }}>
@@ -239,32 +264,32 @@ export function RippleReview() {
           )}
           {pendingProse > 0 && (
             <Button icon={<PenLine />} onClick={() => proposeProse()} disabled={!!busy}>
-              Revise prose for {plural(pendingProse, 'scene')}
+              Revise the text for {plural(pendingProse, 'scene')}
             </Button>
           )}
           <Button variant="primary" icon={<Play />} onClick={apply} disabled={!!busy || blockers.length > 0} title={blockers.join('\n')}>
-            Apply round {round!.n} <Kbd>⇧↵</Kbd>
+            Apply step {round!.n} <Kbd>⇧↵</Kbd>
           </Button>
-          {blockers.length > 0 && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{plural(blockers.length, 'decision')} left before this round can be applied.</span>}
+          {blockers.length > 0 && <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{plural(blockers.length, 'decision')} left before this step can be applied.</span>}
         </div>
-        {busy && <Working job={job} fallback={busy} />}
+        {busy && <Working job={running} fallback={busy} />}
         {data.state === 'capped' && (
           <div className="banner warning">
             <AlertTriangle />
             <div className="banner-body">
-              <span className="banner-title">Stopped at the cascade cap</span>
-              <span>Still inconsistent: {data.remaining.map((r) => r.scene).join(', ')}</span>
+              <span className="banner-title">Stopped at the step limit</span>
+              <span>Still inconsistent: {data.remaining.map((r) => sceneName(r.scene)).join(', ')}</span>
             </div>
           </div>
         )}
         {round!.listed.length > 0 && (
           <div className="stack" style={{ gap: 6 }}>
             <div className="section-title">Possibly related</div>
-            <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: -6 }}>Similar scenes beyond the hop limit. Not proposed unless you include them.</span>
+            <span className="faint" style={{ fontSize: 'var(--fs-caption)', marginTop: -6 }}>Similar scenes that are not clearly affected. They are left alone unless you include them.</span>
             {round!.listed.map((l) => (
               <div key={l.scene} className="row" style={{ justifyContent: 'space-between' }}>
                 <span>
-                  <span className="mono faint">{l.scene}</span> {p.scenes.find((s) => s.id === l.scene)?.card.title}
+                  <span className="faint">{sceneName(l.scene, true)}</span> {p.scenes.find((s) => s.id === l.scene)?.card.title}
                 </span>
                 <Button size="sm" variant="ghost" icon={<Plus />} onClick={() => act('Include', () => post('/ripple/expand', { scene: l.scene }))}>
                   Include
@@ -276,9 +301,9 @@ export function RippleReview() {
         <span className="grow" />
         <div className="stack" style={{ gap: 6 }}>
           <Button variant="ghost" size="sm" icon={<RotateCcw />} onClick={() => void revertRipple()}>
-            Revert everything
+            Undo everything
           </Button>
-          <Button variant="ghost" size="sm" icon={<X />} onClick={() => act('Abandon', () => post('/ripple/abandon').then(() => undefined))}>
+          <Button variant="ghost" size="sm" icon={<X />} onClick={() => act('Stop', () => post('/ripple/abandon').then(() => undefined))}>
             Stop reviewing (keep what’s applied)
           </Button>
         </div>
@@ -297,14 +322,14 @@ export function RippleReview() {
             <span className="sev" style={{ background: severity(it) }} />
             <span style={{ minWidth: 0 }}>
               <div className="t">
-                <span className="mono faint">{it.scene}</span> {it.title}
+                <span className="faint">{sceneName(it.scene, true)}</span> {it.title}
               </div>
-              <div className="r">{it.kind === 'origin' ? 'Your edit; prose must follow' : it.reasons[0]}</div>
+              <div className="r">{it.kind === 'origin' ? 'Your edit; the text needs to follow' : it.reasons[0]}</div>
             </span>
             <span className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
               <Badge kind={STATUS[it.status]?.kind}>{it.kind === 'origin' ? 'Your edit' : STATUS[it.status]?.label}</Badge>
-              {it.prose.status !== 'none' && <span className="hop">PROSE {it.prose.status.toUpperCase()}</span>}
-              {it.prose.status === 'none' && <span className="hop">HOP {it.hop}</span>}
+              {it.prose.status !== 'none' && <span className="hop">{(PROSE_STATUS[it.prose.status] ?? it.prose.status).toUpperCase()}</span>}
+              {it.prose.status === 'none' && <span className="hop">{it.hop <= 1 ? 'DIRECTLY AFFECTED' : 'INDIRECTLY AFFECTED'}</span>}
             </span>
           </button>
         ))}
@@ -333,8 +358,8 @@ export function RippleReview() {
             onOpen={() => go('scene', item.scene)}
           />
         ) : (
-          <Empty icon={<CheckCircle2 />} title="Nothing to review in this round">
-            Apply the round to commit it.
+          <Empty icon={<CheckCircle2 />} title="Nothing to review in this step">
+            Apply the step to save it.
           </Empty>
         )}
       </section>
@@ -375,8 +400,7 @@ function ItemDetail(props: {
   return (
     <div style={{ maxWidth: 760 }}>
       <div className="row" style={{ marginBottom: 6 }}>
-        <span className="mono faint">{it.scene}</span>
-        <span className="hop">HOP {it.hop}</span>
+        <span className="hop">{it.hop <= 1 ? 'DIRECTLY AFFECTED' : 'INDIRECTLY AFFECTED'}</span>
         <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>{Math.round(it.confidence * 100)}% confidence</span>
         <span className="grow" />
         <Button size="sm" variant="ghost" icon={<Eye />} onClick={props.onOpen}>
@@ -397,7 +421,7 @@ function ItemDetail(props: {
           <div className="banner danger">
             <Lock />
             <div className="banner-body">
-              <span className="banner-title">This scene is locked ({it.conflict?.lock})</span>
+              <span className="banner-title">This scene is locked ({it.conflict?.lock === 'card' ? 'its plan' : it.conflict?.lock === 'prose' ? 'its text' : 'its plan and its text'})</span>
               <span>The change contradicts it, but it won’t be touched without your permission.</span>
             </div>
           </div>
@@ -406,21 +430,21 @@ function ItemDetail(props: {
               <LockOpen />
               <span>
                 <div className="ot">Unlock and include it</div>
-                <div className="od">The reviser proposes a change for this scene like any other.</div>
+                <div className="od">Quillgon proposes a change for this scene like any other.</div>
               </span>
             </button>
             <button className="option" onClick={() => props.onResolve('keep')} disabled={busy}>
               <Lock />
               <span>
                 <div className="ot">Keep it as it is</div>
-                <div className="od">Record the inconsistency in reports/known-inconsistencies.md and move on.</div>
+                <div className="od">Make a note of the inconsistency and move on.</div>
               </span>
             </button>
             <button className="option" onClick={() => props.onResolve('revert')} disabled={busy}>
               <Undo2 />
               <span>
-                <div className="ot">Revert the original change</div>
-                <div className="od">Undo the edit that started this ripple. Nothing else changes.</div>
+                <div className="ot">Undo the original change</div>
+                <div className="od">Undo the edit that started these knock-on changes. Nothing else changes.</div>
               </span>
             </button>
           </div>
@@ -432,7 +456,7 @@ function ItemDetail(props: {
           <Hourglass />
           <div className="banner-body">
             <span className="banner-title">Not reviewed yet</span>
-            <span>The reviser reads the change, why this scene was flagged, and its card, then proposes the smallest fix, or says nothing needs to change.</span>
+            <span>Quillgon reads the change, why this scene is affected, and the plan for this scene, then proposes the smallest fix, or says nothing needs to change.</span>
             <div className="btn-row">
               <Button size="sm" variant="primary" icon={<Wand2 />} onClick={props.onPropose} disabled={busy}>
                 Review this scene
@@ -446,7 +470,7 @@ function ItemDetail(props: {
         <div className="banner danger">
           <AlertTriangle />
           <div className="banner-body">
-            <span className="banner-title">The reviser failed</span>
+            <span className="banner-title">The review of this scene failed</span>
             <span className="mono">{it.error}</span>
             <div className="btn-row">
               <Button size="sm" onClick={props.onPropose} disabled={busy}>
@@ -475,7 +499,7 @@ function ItemDetail(props: {
           <Lock />
           <div className="banner-body">
             <span className="banner-title">Kept locked</span>
-            <span>The inconsistency will be recorded when the round is applied.</span>
+            <span>The inconsistency will be noted when this step is applied.</span>
           </div>
         </div>
       )}
@@ -483,7 +507,7 @@ function ItemDetail(props: {
       {it.card?.after && it.status !== 'no_change' && (
         <div className="card flat" style={{ marginBottom: 20 }}>
           <div className="card-head" style={{ marginBottom: it.card.justification && it.kind !== 'origin' ? 6 : undefined }}>
-            <h3>{it.kind === 'origin' ? 'Your edit to the card' : 'Proposed card'}</h3>
+            <h3>{it.kind === 'origin' ? 'Your edit to the scene plan' : 'Proposed scene plan'}</h3>
           </div>
           {it.card.justification && it.kind !== 'origin' && <p className="muted" style={{ marginBottom: 12 }}>{it.card.justification}</p>}
           <CardDiff before={it.card.before} after={it.card.after} facts={facts} names={names} />
@@ -516,7 +540,7 @@ function ItemDetail(props: {
       )}
       {(it.status === 'accepted' || it.status === 'rejected') && it.kind === 'card' && it.prose.status !== 'accepted' && (
         <div className="row" style={{ marginBottom: 16 }}>
-          <span className="muted">{it.status === 'accepted' ? 'Card accepted.' : 'Card rejected; this scene stays as it is.'}</span>
+          <span className="muted">{it.status === 'accepted' ? 'Plan change accepted.' : 'Plan change rejected; this scene stays as it is.'}</span>
           <Button size="sm" variant="ghost" icon={<Undo2 />} onClick={props.onReopen} disabled={busy}>
             Undo
           </Button>
@@ -526,11 +550,11 @@ function ItemDetail(props: {
       {it.prose.status !== 'none' && (
         <div style={{ marginTop: 12 }}>
           <div className="section-title">
-            Prose <span className="grow" />
+            The text <span className="grow" />
             {it.prose.status === 'proposed' && (
               <span className="segmented">
                 <button aria-pressed={props.proseMode === 'inline'} onClick={() => props.setProseMode('inline')}>
-                  Inline
+                  One column
                 </button>
                 <button aria-pressed={props.proseMode === 'side'} onClick={() => props.setProseMode('side')}>
                   Side by side
@@ -542,27 +566,27 @@ function ItemDetail(props: {
             <div className="banner info">
               <PenLine />
               <div className="banner-body">
-                <span className="banner-title">The prose needs to follow the card</span>
-                <span>The writer changes only the passages the card change touches, and you see it as a diff.</span>
+                <span className="banner-title">The text needs to follow the plan</span>
+                <span>Quillgon rewrites only the passages the plan change affects, and shows you exactly what changed.</span>
                 <div className="btn-row">
                   <Button size="sm" variant="primary" icon={<Wand2 />} onClick={props.onProposeProse} disabled={busy}>
-                    Revise the prose
+                    Revise the text
                   </Button>
                   <Button size="sm" variant="ghost" onClick={props.onRejectProse} disabled={busy}>
-                    Keep the prose as is
+                    Keep the text as it is
                   </Button>
                 </div>
               </div>
             </div>
           )}
-          {it.prose.status === 'locked' && <p className="muted">The prose is locked, so the card will move ahead of it.</p>}
+          {it.prose.status === 'locked' && <p className="muted">The text is locked, so the plan will change without it.</p>}
           {it.prose.status === 'proposed' && it.prose.after !== null && (
             <>
               {it.prose.summary && <p className="muted" style={{ marginBottom: 12 }}>{it.prose.summary}</p>}
               {props.proseMode === 'inline' ? <ProseDiff before={it.prose.before} after={it.prose.after} /> : <ProseSideBySide before={it.prose.before} after={it.prose.after} />}
               <div className="decision-bar">
                 <Button variant="success" icon={<Check />} kbd="A" onClick={props.onAcceptProse} disabled={busy}>
-                  Accept prose
+                  Accept the new text
                 </Button>
                 <Button variant="danger" icon={<X />} kbd="R" onClick={props.onRejectProse} disabled={busy}>
                   Reject
@@ -572,13 +596,13 @@ function ItemDetail(props: {
           )}
           {it.prose.status === 'accepted' && (
             <p className={cx('row')} style={{ color: 'var(--success)' }}>
-              <CheckCircle2 size={15} /> Prose accepted. It will be written and read back into the story when the round is applied.
+              <CheckCircle2 size={15} /> New text accepted. It will be saved, and what changed in the story noted, when this step is applied.
             </p>
           )}
-          {it.prose.status === 'rejected' && <p className="muted">Prose kept as it is; the scene will show “card ahead” until you revise it.</p>}
+          {it.prose.status === 'rejected' && <p className="muted">Text kept as it is; the scene will show “Plan changed since this was written” until you revise it.</p>}
         </div>
       )}
-      {it.kind === 'card' && it.status === 'no_change' && <p className="faint">Mentions checked: {it.card?.before.mentions.map((m) => `${names(m.character)} → ${factLabel(facts, m.fact)}`).join('; ') || 'none'}</p>}
+      {it.kind === 'card' && it.status === 'no_change' && <p className="faint">Checked who knows what: {it.card?.before.mentions.map((m) => `${names(m.character)} → ${factLabel(facts, m.fact)}`).join('; ') || 'none'}</p>}
     </div>
   );
 }
@@ -587,7 +611,7 @@ function EditCardDialog({ card, onClose, onSave }: { card: SceneCard; onClose: (
   const [c, setC] = useState(card);
   return (
     <Dialog
-      title={`Edit the proposal for ${card.id}`}
+      title={`Edit the proposal for “${card.title || 'Untitled scene'}”`}
       onClose={onClose}
       footer={
         <>
@@ -604,7 +628,7 @@ function EditCardDialog({ card, onClose, onSave }: { card: SceneCard; onClose: (
         <Field label="Purpose">
           <textarea className="textarea" value={c.purpose} onChange={(e) => setC({ ...c, purpose: e.target.value })} />
         </Field>
-        <Field label="Beats">
+        <Field label="What happens, step by step">
           <ListEditor items={c.beats} onChange={(beats) => setC({ ...c, beats })} />
         </Field>
         <Field label="Outcome">
@@ -612,5 +636,107 @@ function EditCardDialog({ card, onClose, onSave }: { card: SceneCard; onClose: (
         </Field>
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * The author's instruction for this change. Every proposal is made from it, so it is asked for
+ * before reviewing: "Della calls him Jordan from the scene where she finds him."
+ */
+function InstructionBox({ value, reviewed, onSaved }: { value: string; reviewed: boolean; onSaved: (d: RippleData) => void }) {
+  const { fail } = useApp();
+  const [text, setText] = useState(value);
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    try {
+      onSaved(await put<RippleData>('/ripple/instruction', { text }));
+    } catch (e) {
+      fail('Could not save the instruction')(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="stack" style={{ gap: 6, marginTop: 10 }}>
+      <Field label="How should the book change?" hint={reviewed ? 'Scenes already reviewed keep their proposals; review them again to use a new instruction.' : 'Optional, and best said before you review. Every scene is revised from it, the text included.'}>
+        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Della names him Jordan when she finds him, then uses his name in the lines she addresses to him. Elsewhere he stays “her brother-in-law”." />
+      </Field>
+      {text.trim() !== value.trim() && (
+        <div>
+          <Button size="sm" onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : 'Save instruction'}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Describe a change in words and find every scene it touches, with nothing edited first. */
+function ChangeAcrossBook({ onStarted }: { onStarted: (d: RippleData) => void }) {
+  const { project: p, fail, toast } = useApp();
+  const [text, setText] = useState('');
+  const [character, setCharacter] = useState('');
+  const [terms, setTerms] = useState('');
+  const [found, setFound] = useState<{ terms: string[]; scenes: { scene: string; title: string; term: string | null }[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const body = useMemo(() => ({ character: character || undefined, terms: terms.split(',').map((t) => t.trim()).filter(Boolean) }), [character, terms]);
+  // Show which scenes it reaches as the character or words change.
+  useEffect(() => {
+    if (!body.character && !body.terms.length) return setFound(null);
+    const t = setTimeout(() => post<NonNullable<typeof found>>('/ripple/scan', body).then(setFound, () => setFound(null)), 300);
+    return () => clearTimeout(t);
+  }, [body]);
+  const pick = (id: string) => {
+    setCharacter(id);
+    setTerms('');
+  };
+  const start = async () => {
+    setBusy(true);
+    try {
+      const d = await post<RippleData>('/ripple/change', { text, ...body });
+      toast({ kind: 'success', message: `${plural(d.rounds[0]?.items.length ?? 0, 'scene')} to review` });
+      onStarted(d);
+    } catch (e) {
+      fail('Could not start the change')(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!p) return null;
+  return (
+    <div className="card stack" style={{ maxWidth: 720, margin: '0 auto 24px' }}>
+      <div className="card-head">
+        <h3>Change something across the book</h3>
+        <span className="muted">Say what should change. Every scene that mentions it is reviewed, plan and text, and you accept or reject each one.</span>
+      </div>
+      <Field label="What should change?">
+        <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Her brother-in-law is called Jordan. Della names him when she finds him and uses the name when she speaks to him." />
+      </Field>
+      <Field label="Who is it about?" hint="Finds every scene that mentions them by name, alias or relationship.">
+        <select className="input" value={character} onChange={(e) => pick(e.target.value)}>
+          <option value="">Nobody in particular</option>
+          {p.characters.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.bio.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Words to look for" hint={found?.terms.length && !terms.trim() ? `Looking for: ${found.terms.join(', ')}. Type your own to replace them (comma separated).` : 'Comma separated.'}>
+        <input className="input" value={terms} onChange={(e) => setTerms(e.target.value)} placeholder={found?.terms.join(', ') || 'e.g. brother-in-law, Jordan'} />
+      </Field>
+      {found && (
+        <p className="muted" style={{ fontSize: 'var(--fs-caption)' }}>
+          {found.scenes.length ? `Affects ${plural(found.scenes.length, 'scene')}: ${found.scenes.map((x) => x.title).join(', ')}` : 'No scene mentions that.'}
+        </p>
+      )}
+      <div>
+        <Button variant="primary" icon={<Waves />} onClick={start} disabled={busy || !text.trim() || !found?.scenes.length}>
+          {busy ? 'Starting…' : 'See what this affects'}
+        </Button>
+      </div>
+    </div>
   );
 }

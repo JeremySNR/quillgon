@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { get, post, runJob, subscribe } from './api';
+import { get, JobStoppedError, post, runJob, subscribe } from './api';
+import { stageName } from './job-labels';
+import { plainError, technicalDetail } from './errors';
 import type { Job, Snapshot } from './types';
-import { allowUnload, describeUnsaved, flushUnsaved, installUnloadGuard, unsavedChanges } from './unsaved';
+import { allowUnload, describeUnsaved, flushUnsaved, installUnloadGuard, runningWork, setRunningWork, unsavedChanges } from './unsaved';
 import { useConfirm } from '../components/confirm';
 
-export type View = 'dashboard' | 'build' | 'outline' | 'scene' | 'ripple' | 'threads' | 'characters' | 'reader' | 'covers' | 'history' | 'settings' | 'sessions' | 'timeline' | 'notebook' | 'share' | 'revision';
+export type View = 'books' | 'dashboard' | 'build' | 'outline' | 'scene' | 'ripple' | 'threads' | 'characters' | 'reader' | 'covers' | 'history' | 'settings' | 'sessions' | 'timeline' | 'notebook' | 'share' | 'revision';
 export interface Route {
   view: View;
   id?: string;
@@ -16,6 +18,19 @@ export interface Toast {
   message: string;
   detail?: string;
   action?: { label: string; run: () => void };
+  /** The technical text behind a plain message, shown on hover. */
+  technical?: string;
+  /** Stay until dismissed. Errors always do. */
+  sticky?: boolean;
+}
+
+/** Work that did not finish, kept until it is retried or dismissed, for the page that started it. */
+export interface Failure {
+  path: string;
+  about?: Record<string, unknown>;
+  message: string;
+  technical?: string;
+  at: number;
 }
 
 interface AppState {
@@ -31,6 +46,10 @@ interface AppState {
   jobs: Job[];
   /** Run a background job with status-bar progress and error toasts. */
   job: <T = any>(path: string, body?: unknown, label?: string) => Promise<T>;
+  /** Jobs that failed and have not been retried or dismissed, newest last. */
+  failures: Failure[];
+  noteFailure: (f: Omit<Failure, 'at'>) => void;
+  clearFailure: (path: string) => void;
   savedAt: number | null;
   markSaved: () => void;
   /** Set when an autosave failed (cleared by the next successful save). */
@@ -134,6 +153,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return data.state === 'running' ? [...rest, data] : rest;
         });
       }
+      // Events missed while away (a reload, a dropped connection): ask what is running now.
+      if (type === 'hello' || type === 'reconnected') get<Job[]>('/jobs').then(setJobs, () => undefined);
       if (type === 'store' || type === 'reloaded' || type === 'reconnected') {
         if (refreshTimer.current) clearTimeout(refreshTimer.current);
         refreshTimer.current = window.setTimeout(refresh, 250);
@@ -167,7 +188,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (t: Omit<Toast, 'id'>) => {
       const id = ++seq.current;
       setToasts((ts) => [...ts.slice(-3), { ...t, id }]);
-      window.setTimeout(() => dismiss(id), t.action ? 6500 : t.kind === 'error' ? 8000 : 3500);
+      // An error stays until it is read and dismissed; news with something to click stays a while.
+      if (t.kind !== 'error' && !t.sticky) window.setTimeout(() => dismiss(id), t.action ? 12000 : t.kind === 'warning' ? 8000 : 5000);
     },
     [dismiss],
   );
@@ -176,23 +198,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (message: string) => (e: unknown) => {
       if (isReported(e)) return;
       markReported(e);
-      toast({ kind: 'error', message, detail: errorMessage(e) });
+      const raw = errorMessage(e);
+      toast({ kind: 'error', message, detail: plainError(raw), technical: technicalDetail(raw) });
     },
     [toast],
   );
 
+  const [failures, setFailures] = useState<Failure[]>([]);
+  const clearFailure = useCallback((path: string) => setFailures((fs) => (fs.some((f) => f.path === path) ? fs.filter((f) => f.path !== path) : fs)), []);
+  const noteFailure = useCallback((f: Omit<Failure, 'at'>) => setFailures((fs) => [...fs.filter((x) => x.path !== f.path), { ...f, message: plainError(f.message), technical: technicalDetail(f.message), at: Date.now() }]), []);
+
   const job = useCallback(
     async <T,>(path: string, body: unknown = {}, label?: string): Promise<T> => {
+      clearFailure(path);
       try {
         return await runJob<T>(path, body);
       } catch (e) {
-        fail(label ? `${label} failed` : 'Something went wrong')(e);
+        if (!(e instanceof JobStoppedError)) noteFailure({ path, about: body as Record<string, unknown>, message: errorMessage(e) });
+        if (e instanceof JobStoppedError) {
+          markReported(e);
+          toast({ kind: 'info', message: 'Stopped', detail: 'Everything finished before you stopped it is kept.' });
+        } else fail(label ? `${label} didn’t finish` : 'Something went wrong')(e);
         throw e;
       } finally {
         refresh();
       }
     },
-    [fail, refresh],
+    [fail, refresh, toast, clearFailure, noteFailure],
   );
 
   // Last-resort reporting: a promise nobody caught still reaches the user as a toast.
@@ -220,20 +252,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 await flushUnsaved();
                 const left = unsavedChanges('unload');
                 if (left.length && !(await confirmLeave(left, 'close'))) return;
+                // Closing quits the app, and the work with it.
+                const busy = runningWork();
+                if (busy && !(await confirm({ title: 'Quillgon is still working', message: `${busy} Closing now stops it. Anything already finished is kept.`, confirmLabel: 'Close and stop', cancelLabel: 'Keep working', danger: true }))) return;
                 allowUnload();
                 window.close();
               })()
           : undefined,
       ),
-    [confirmLeave],
+    [confirmLeave, confirm],
   );
+
+  // What is running, for the question asked before the window closes.
+  useEffect(() => setRunningWork(jobs.length ? `${stageName(jobs[jobs.length - 1].stage, jobs[jobs.length - 1].name)}${jobs[jobs.length - 1].detail ? ` (${jobs[jobs.length - 1].detail})` : ''}.` : null), [jobs]);
 
   const markSaved = useCallback(() => (setSavedAt(Date.now()), setSaveProblem(null)), []);
   const markSaveFailed = useCallback((message: string | null) => setSaveProblem(message), []);
 
   const value = useMemo<AppState>(
-    () => ({ project, loading, openDir, route, go, refresh, toast, toasts, dismiss, jobs, job, savedAt, markSaved, saveProblem, markSaveFailed, fail, palette, setPalette, focus, setFocus }),
-    [project, loading, openDir, route, go, refresh, toast, toasts, dismiss, jobs, job, savedAt, markSaved, saveProblem, markSaveFailed, fail, palette, focus],
+    () => ({ project, loading, openDir, route, go, refresh, toast, toasts, dismiss, jobs, job, failures, noteFailure, clearFailure, savedAt, markSaved, saveProblem, markSaveFailed, fail, palette, setPalette, focus, setFocus }),
+    [project, loading, openDir, route, go, refresh, toast, toasts, dismiss, jobs, job, failures, noteFailure, clearFailure, savedAt, markSaved, saveProblem, markSaveFailed, fail, palette, focus],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -30,18 +30,18 @@ import { Badge, Button, SyncBadge } from '../components/ui';
 
 export const STAGES = [
   { id: 'idea', name: 'Idea', desc: 'Find the story', icon: Sparkles },
-  { id: 'intent', name: 'Intent', desc: 'What the book is', icon: Lightbulb },
-  { id: 'plot-points', name: 'Plot points', desc: 'What must happen', icon: ListChecks },
+  { id: 'intent', name: 'Book brief', desc: 'What the book is', icon: Lightbulb },
+  { id: 'plot-points', name: 'Turning points', desc: 'What must happen', icon: ListChecks },
   { id: 'structure', name: 'Structure', desc: 'Acts and chapters', icon: Layers },
-  { id: 'cards', name: 'Scene cards', desc: 'Beats per scene', icon: BookText },
-  { id: 'prose', name: 'Prose', desc: 'Write the scenes', icon: PenLine },
-  { id: 'complete', name: 'Review', desc: 'Read it as a reader', icon: Telescope },
+  { id: 'cards', name: 'Scene plans', desc: 'What happens in each scene', icon: BookText },
+  { id: 'prose', name: 'Writing', desc: 'Write the scenes', icon: PenLine },
+  { id: 'complete', name: 'Review', desc: 'Try it on a test reader', icon: Telescope },
 ] as const;
 
 export function Stepper({ stage, onPick, current }: { stage: string; onPick: (id: string) => void; current?: string }) {
   const at = STAGES.findIndex((s) => s.id === stage);
   return (
-    <nav className="stepper" aria-label="Pipeline">
+    <nav className="stepper" aria-label="Story planning steps">
       {STAGES.map((s, i) => {
         const done = i < at || (stage === 'complete' && i === at);
         const locked = i > at;
@@ -79,16 +79,16 @@ function lifeNext(p: Snapshot): { label: string; stage: string; view: Parameters
 
 function nextStep(p: Snapshot): { label: string; view: Parameters<ReturnType<typeof useApp>['go']>[0]; id?: string } {
   if (p.life) return lifeNext(p);
-  if (p.ripple) return { label: 'Continue the ripple review', view: 'ripple' };
+  if (p.ripple) return { label: 'Review the knock-on changes', view: 'ripple' };
   const conflict = p.scenes.find((s) => s.sync === 'conflict');
-  if (conflict) return { label: `Resolve ${conflict.id}`, view: 'scene', id: conflict.id };
+  if (conflict) return { label: `Resolve scene ${conflict.index + 1}`, view: 'scene', id: conflict.id };
   switch (p.book.stage) {
     case 'idea':
       return { label: 'Find your story', view: 'build', id: 'idea' };
     case 'intent':
       return { label: 'Describe your book', view: 'build', id: 'intent' };
     case 'plot-points':
-      return { label: 'Pin your plot points', view: 'build', id: 'plot-points' };
+      return { label: 'Choose your turning points', view: 'build', id: 'plot-points' };
     case 'structure':
       return { label: 'Choose a structure', view: 'build', id: 'structure' };
     case 'cards':
@@ -96,7 +96,7 @@ function nextStep(p: Snapshot): { label: string; view: Parameters<ReturnType<typ
     case 'prose':
       return { label: 'Write the scenes', view: 'build', id: 'prose' };
     default:
-      return p.reader ? { label: 'Open the reader report', view: 'reader' } : { label: 'Run the first reader', view: 'reader' };
+      return p.reader ? { label: 'Open the reader report', view: 'reader' } : { label: 'Run the test reader', view: 'reader' };
   }
 }
 
@@ -109,9 +109,14 @@ export function Dashboard() {
   if (!p) return null;
 
   const next = nextStep(p);
+  // " · Scene 12" for a scene id, or nothing when the scene is unknown.
+  const sceneName = (id?: string | null) => {
+    const s = p.scenes.find((x) => x.id === id);
+    return s ? ` · Scene ${s.index + 1}` : '';
+  };
   const attention: { icon: React.ReactNode; title: string; sub: string; onClick: () => void; badge?: React.ReactNode }[] = [];
   if (p.ripple)
-    attention.push({ icon: <Waves size={16} style={{ color: 'var(--accent)' }} />, title: 'A ripple is waiting for review', sub: p.ripple.description, onClick: () => go('ripple'), badge: <Badge kind="accent">Round {p.ripple.round}</Badge> });
+    attention.push({ icon: <Waves size={16} style={{ color: 'var(--accent)' }} />, title: 'Knock-on changes are waiting for your review', sub: p.ripple.description, onClick: () => go('ripple'), badge: <Badge kind="accent">Step {p.ripple.round}</Badge> });
   if (p.life) {
     for (const c of p.structure.acts.flatMap((a) => a.chapters)) {
       const n = p.scenes.filter((s) => c.scenes.includes(s.id)).reduce((k, s) => k + s.notes, 0);
@@ -121,15 +126,15 @@ export function Dashboard() {
     if (queued) attention.push({ icon: <Mic size={16} style={{ color: 'var(--accent)' }} />, title: `${plural(queued, 'question')} for your next session`, sub: p.life.questions.find((q) => q.status === 'queued' && !q.ask)?.text ?? '', onClick: () => go('sessions') });
   }
   for (const s of p.scenes.filter((s) => s.sync === 'conflict' || (!p.life && (s.sync === 'card_ahead' || s.sync === 'prose_ahead'))))
-    attention.push({ icon: <FileWarning size={16} style={{ color: s.sync === 'conflict' ? 'var(--danger)' : 'var(--warning)' }} />, title: `${s.id} ${s.card.title}`, sub: s.sync === 'prose_ahead' ? 'Your edits have not been read back into the story' : s.sync === 'card_ahead' ? 'The card changed after the prose was written' : 'Card and prose both changed', onClick: () => go('scene', s.id), badge: <SyncBadge state={s.sync} compact /> });
+    attention.push({ icon: <FileWarning size={16} style={{ color: s.sync === 'conflict' ? 'var(--danger)' : 'var(--warning)' }} />, title: `Scene ${s.index + 1}: ${s.card.title}`, sub: s.sync === 'prose_ahead' ? 'You edited the text. Open the scene to check what changed' : s.sync === 'card_ahead' ? 'Plan changed since this was written' : 'Plan and text both changed', onClick: () => go('scene', s.id), badge: <SyncBadge state={s.sync} compact /> });
   for (const s of p.scenes.filter((s) => s.contradictions.length))
-    attention.push({ icon: <AlertTriangle size={16} style={{ color: 'var(--warning)' }} />, title: `${s.id}: prose disagrees with its card`, sub: s.contradictions.map((c) => c.card_says).join('; '), onClick: () => go('scene', s.id) });
+    attention.push({ icon: <AlertTriangle size={16} style={{ color: 'var(--warning)' }} />, title: `Scene ${s.index + 1}: the text disagrees with its plan`, sub: s.contradictions.map((c) => c.card_says).join('; '), onClick: () => go('scene', s.id) });
   for (const i of [...p.continuity.mechanical, ...p.continuity.model].slice(0, 6))
-    attention.push({ icon: <CircleAlert size={16} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)' }} />, title: i.message, sub: `Continuity · ${i.scene}`, onClick: () => i.scene && go('scene', i.scene) });
+    attention.push({ icon: <CircleAlert size={16} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)' }} />, title: i.message, sub: `Continuity${sceneName(i.scene)}`, onClick: () => i.scene && go('scene', i.scene) });
   for (const i of p.life ? [] : p.obligationIssues.filter((x) => x.severity !== 'low').slice(0, 4))
-    attention.push({ icon: <Link2 size={16} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)' }} />, title: i.message, sub: `Setups and payoffs · ${i.scene}`, onClick: () => go('threads', 'ledger') });
+    attention.push({ icon: <Link2 size={16} style={{ color: i.severity === 'high' ? 'var(--danger)' : 'var(--warning)' }} />, title: i.message, sub: `Setups and payoffs${sceneName(i.scene)}`, onClick: () => go('threads', 'ledger') });
   for (const s of p.scenes.filter((s) => s.style?.enforced).slice(0, 4))
-    attention.push({ icon: <SpellCheck size={16} style={{ color: 'var(--warning)' }} />, title: `${s.id}: ${plural(s.style!.enforced, 'style rule')} broken`, sub: 'The line editor could not fix these; they are underlined in the scene', onClick: () => go('scene', s.id) });
+    attention.push({ icon: <SpellCheck size={16} style={{ color: 'var(--warning)' }} />, title: `Scene ${s.index + 1}: ${plural(s.style!.enforced, 'style rule')} broken`, sub: 'Tidying the wording could not fix these; they are underlined in the scene', onClick: () => go('scene', s.id) });
   for (const e of p.issues.filter((i) => i.severity === 'error').slice(0, 4))
     attention.push({ icon: <CircleAlert size={16} style={{ color: 'var(--danger)' }} />, title: e.message, sub: `${e.file}${e.path ? ` › ${e.path}` : ''}`, onClick: () => go('settings') });
 
@@ -196,7 +201,7 @@ export function Dashboard() {
             <div className="editor-notes">{attention.length ? attention.slice(0, 4).map((a, i) => <button key={i} onClick={a.onClick}>{a.icon}<span><strong>{a.title}</strong><small>{a.sub}</small></span><ArrowRight size={14} /></button>) : <div className="notes-clear"><ShieldCheck size={20} /><strong>Everything is in harmony.</strong><p>No conflicts or continuity issues to review.</p></div>}</div>
             {attention.length > 4 && <details className="more-notes"><summary>Show {attention.length - 4} more notes</summary>{attention.slice(4).map((a, i) => <button key={i} onClick={a.onClick}>{a.title}<ArrowRight size={14} /></button>)}</details>}
             <div className="next-step"><span className="eyebrow">NEXT IN YOUR PROCESS</span><h3>{p.life ? lifeNext(p).stage : STAGES.find(s => s.id === p.book.stage)?.name || 'Review'}</h3><p>Move your story one step closer to its final draft.</p><Button variant="ghost" onClick={() => go(next.view, next.id)}>{next.label}<ArrowRight size={14} /></Button></div>
-            <div className="desk-tools"><button onClick={() => go('reader')}><Activity size={16} /><span>Reader report</span><strong>{p.reader ? `${p.reader.mean.toFixed(1)} / 5` : 'Not run'}</strong></button>{p.life ? <button onClick={() => go('share')}><ShieldCheck size={16} /><span>Before you share</span><ArrowRight size={14} /></button> : <button onClick={() => go('threads', 'ledger')}><Link2 size={16} /><span>Setups & payoffs</span><strong>{p.obligations.filter(o => o.payoff_scene).length} / {p.obligations.length}</strong></button>}<button onClick={() => go('settings', 'style')}><SpellCheck size={16} /><span>Writing style</span><ArrowRight size={14} /></button><button onClick={() => go('settings', 'models')}><Coins size={16} /><span>Model spend</span><strong>{money(p.costs.total_usd)}</strong></button></div>
+            <div className="desk-tools"><button onClick={() => go('reader')}><Activity size={16} /><span>Reader report</span><strong>{p.reader ? `${p.reader.mean.toFixed(1)} / 5` : 'Not run'}</strong></button>{p.life ? <button onClick={() => go('share')}><ShieldCheck size={16} /><span>Before you share</span><ArrowRight size={14} /></button> : <button onClick={() => go('threads', 'ledger')}><Link2 size={16} /><span>Setups & payoffs</span><strong>{p.obligations.filter(o => o.payoff_scene).length} / {p.obligations.length}</strong></button>}<button onClick={() => go('settings', 'style')}><SpellCheck size={16} /><span>Writing style</span><ArrowRight size={14} /></button><button onClick={() => go('settings', 'models')}><Coins size={16} /><span>AI cost so far</span><strong>{money(p.costs.total_usd)}</strong></button></div>
           </aside>
         </div>
       </div>

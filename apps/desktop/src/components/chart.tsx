@@ -40,7 +40,7 @@ export function EngagementChart({
   const step = points.length > 1 ? iw / (points.length - 1) : iw;
   return (
     <div style={{ position: 'relative' }}>
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Reader engagement by scene">
+      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The test reader’s interest, scene by scene">
         <defs>
           <linearGradient id="area-grad" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity=".22" />
@@ -66,7 +66,6 @@ export function EngagementChart({
               {v}
             </text>
           ))}
-          {points.map((p, i) => (points.length <= 24 || i % Math.ceil(points.length / 24) === 0 ? <text key={p.id} x={x(i)} y={H - 10} textAnchor="middle">{p.id}</text> : null))}
         </g>
         {actStarts.map((a, k) => (
           <g key={a.id}>
@@ -100,16 +99,14 @@ export function EngagementChart({
             onClick={() => onSelect?.(p.id)}
             onKeyDown={(e) => e.key === 'Enter' && onSelect?.(p.id)}
           >
-            <title>{`${p.id} ${p.label}: ${p.value}/5`}</title>
+            <title>{`${p.label}: interest ${p.value} out of 5`}</title>
           </circle>
         ))}
       </svg>
       {hover !== null && points[hover] && (
         <div className="chart-tip" style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(points[hover].value) / H) * 100}%` }}>
-          <strong>
-            <span className="mono faint">{points[hover].id}</span> {points[hover].label}
-          </strong>
-          <div className="muted">Engagement {points[hover].value} / 5</div>
+          <strong>{points[hover].label}</strong>
+          <div className="muted">Interest {points[hover].value} out of 5</div>
         </div>
       )}
     </div>

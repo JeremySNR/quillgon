@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { GitBranch, GitCommitHorizontal, RotateCcw, Spline } from 'lucide-react';
 import { get } from '../lib/api';
 import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
 import type { Commit } from '../lib/types';
-import { ago, cx } from '../lib/util';
+import { ago, cx, plural } from '../lib/util';
 import { Button, Empty } from '../components/ui';
 import { ProseDiff } from '../components/diff';
 import { useConfirm } from '../components/confirm';
@@ -25,13 +26,16 @@ export function HistoryView({ id }: { id?: string }) {
   const [patch, setPatch] = useState<{ files: string[]; patch: string } | null>(null);
   const [cmp, setCmp] = useState<Compare | null>(null);
   const compareBranch = id?.startsWith('compare:') ? id.slice(8) : null;
+  // A revert carries on if you leave; coming back shows it running and reloads the log when it ends.
+  const [reverted, setReverted] = useState(0);
+  const reverting = useResumable('/history/revert', undefined, () => setReverted((n) => n + 1));
 
   useEffect(() => {
     get<Commit[]>('/history?limit=200').then((l) => {
       setLog(l);
       if (!compareBranch) setSel(id && l.some((c) => c.hash === id) ? id : (l[0]?.hash ?? null));
     }, fail('Could not load the history'));
-  }, [p?.totals.words, p?.ripple?.round, id]);
+  }, [p?.totals.words, p?.ripple?.round, id, reverted]);
   useEffect(() => {
     if (sel) get(`/history/${sel}`).then(setPatch, fail('Could not load that change'));
   }, [sel]);
@@ -42,11 +46,11 @@ export function HistoryView({ id }: { id?: string }) {
 
   if (!p) return null;
   const revert = async (hash: string) => {
-    const ok = await confirm({ title: 'Revert this change?', message: 'A new commit undoes it; nothing is lost.', confirmLabel: 'Revert', danger: true });
+    const ok = await confirm({ title: 'Undo this change?', message: 'The undo is saved as a new change, so nothing is lost and you can undo it again.', confirmLabel: 'Undo this change', danger: true });
     if (!ok) return;
     try {
-      await job('/history/revert', { hash }, 'Revert');
-      toast({ kind: 'success', message: 'Change reverted' });
+      await job('/history/revert', { hash }, 'Undoing the change');
+      toast({ kind: 'success', message: 'Change undone' });
     } catch {
       // job() has already reported it
     }
@@ -58,7 +62,7 @@ export function HistoryView({ id }: { id?: string }) {
         <div className="page-head">
           <div>
             <h1>{compareBranch ? `What-if: ${compareBranch}` : 'History'}</h1>
-            <p className="sub">{compareBranch ? 'Scene by scene, how this what-if differs from main.' : 'Every accepted change is a commit. Revert anything; nothing is ever lost.'}</p>
+            <p className="sub">{compareBranch ? 'Scene by scene, how this what-if differs from the main version.' : 'Every change you accept is saved here. Undo any of them; nothing is ever lost.'}</p>
           </div>
           <div className="actions">
             {p.branches.all
@@ -81,45 +85,44 @@ export function HistoryView({ id }: { id?: string }) {
               {cmp.scenes.map((s) => (
                 <div className="card" key={s.id}>
                   <div className="card-head">
-                    <span className="mono faint">{s.id}</span>
+                    {p.scenes.some((x) => x.id === s.id) ? <span className="faint">Scene {p.scenes.findIndex((x) => x.id === s.id) + 1}</span> : <span className="faint">New scene</span>}
                     <h3>{p.scenes.find((x) => x.id === s.id)?.card.title}</h3>
-                    <span className="faint">main → {cmp.b}</span>
+                    <span className="faint">Main version → {cmp.b}</span>
                   </div>
                   {s.prose.a !== s.prose.b ? <ProseDiff before={body(s.prose.a)} after={body(s.prose.b)} /> : <pre className="patch">{s.card.b}</pre>}
                 </div>
               ))}
             </div>
           ) : (
-            <Empty icon={<GitBranch />} title="No scene differs yet">
-              Changes on {cmp.b} so far touch {cmp.files.length ? cmp.files.join(', ') : 'nothing'}.
+            <Empty icon={<GitBranch />} title="No scene is different yet">
+              {cmp.files.length ? `So far this what-if has changed ${plural(cmp.files.length, 'other part')} of the book, but no scenes.` : 'This what-if has not changed anything yet.'}
             </Empty>
           )
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 20, alignItems: 'start' }}>
+          <div className="history-split">
             <div className="card tight" style={{ maxHeight: 'calc(100vh - 220px)', overflowY: 'auto' }}>
               {log.map((c) => (
                 <div key={c.hash} className={cx('timeline-commit', c.message.startsWith('Ripple') && 'ripple')} style={sel === c.hash ? { background: 'var(--accent-subtle)' } : undefined} onClick={() => setSel(c.hash)} role="button" tabIndex={0}>
                   <span className="node" />
                   <span>
                     <div className="msg">{c.message}</div>
-                    <div className="faint mono">{c.hash.slice(0, 7)}</div>
                   </span>
                   <span className="when">{ago(c.date)}</span>
                 </div>
               ))}
             </div>
-            <div className="card">
+            <div className="card" style={{ minWidth: 0 }}>
               {patch && sel ? (
                 <>
                   <div className="card-head">
                     <GitCommitHorizontal size={16} />
                     <h3>{log.find((c) => c.hash === sel)?.message}</h3>
-                    <Button size="sm" className="more" icon={<RotateCcw />} onClick={() => revert(sel)}>
-                      Revert
+                    <Button size="sm" className="more" icon={<RotateCcw />} onClick={() => revert(sel)} disabled={!!reverting}>
+                      {reverting ? 'Undoing…' : 'Undo this change'}
                     </Button>
                   </div>
                   {log.find((c) => c.hash === sel)?.body && <pre className="patch" style={{ marginBottom: 12 }}>{log.find((c) => c.hash === sel)?.body}</pre>}
-                  <div className="faint" style={{ marginBottom: 8 }}>{patch.files.join(' · ')}</div>
+                  <div className="faint" style={{ marginBottom: 8 }} title={patch.files.join('\n')}>What changed · {plural(patch.files.length, 'file')}</div>
                   <pre className="patch">
                     {patch.patch.split('\n').slice(0, 800).map((l, i) => (
                       <div key={i} className={l.startsWith('+') && !l.startsWith('+++') ? 'a' : l.startsWith('-') && !l.startsWith('---') ? 'd' : l.startsWith('@@') ? 'h' : ''}>
@@ -129,7 +132,7 @@ export function HistoryView({ id }: { id?: string }) {
                   </pre>
                 </>
               ) : (
-                <p className="muted">Select a change.</p>
+                <p className="muted">Choose a saved change to see it.</p>
               )}
             </div>
           </div>
