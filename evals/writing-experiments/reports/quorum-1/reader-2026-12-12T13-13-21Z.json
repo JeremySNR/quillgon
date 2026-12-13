@@ -1,0 +1,864 @@
+{
+  "id": "2026-12-12T13-13-21Z",
+  "ran_at": "2026-12-12T13:13:21.292Z",
+  "scope": "book",
+  "mode": "prose",
+  "twists": [
+    {
+      "scene": "s002",
+      "what": "The accession registry requires forty separate countersignatures for the forty Reach worlds' credential files.; Calloway successfully lodges valid accession credentials for all forty Reach worlds.; Sava Edrin chairs the eleven-world Ice Haulers' Compact and conditions its support on dependable access to the Reach's comet fields.; Calloway will negotiate comet-field access but refuses transfer of the fields' existing community ownership.; Ines arranges a next-day negotiation including Compact water users and authorised representatives of the comet fields' existing owners.",
+      "guessed": {
+        "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+        "guessed_in": "s001",
+        "fact": "reach-ownership-limit",
+        "statement": "Calloway will negotiate comet-field access but refuses transfer of the fields' existing community ownership.",
+        "revealed_in": "s002",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s003",
+      "what": "Nera attends the water negotiation under her elected records-custodian mandate to identify outstanding judgments against Reach assets.; The comet-field ownership registers document community property and existing harvesting and facility rights that an exclusive Compact concession would displace.; Independent audits show that the Compact cannot afford another season of water purchases exposed to speculative prices.; The negotiators agree to develop a jointly owned harvesting authority preserving community field ownership, with guaranteed deliveries, local employment and a producer price floor.; Certified wartime judgments could support attachment of Reach participants' harvesting-authority revenues upon accession, undermining delivery and reconstruction guarantees.; Voluntary postponement of collection by association claimants requires a recorded association decision, not its chair's assurance, and cannot waive outsiders' claims.; The association's archive keys are held by virtue of elected custody rather than personal ownership, including the key held by Ines as chair.; pays off: Can the Compact obtain dependable water without stripping the Reach communities of ownership?",
+      "guessed": {
+        "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+        "guessed_in": "s001",
+        "fact": "reach-community-use-registers",
+        "statement": "The comet-field ownership registers document community property and existing harvesting and facility rights that an exclusive Compact concession would displace.",
+        "revealed_in": "s003",
+        "early_by": 2,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s004",
+      "what": "Ten days before the vote, Ossul suspends preparations for its population-wide consensus after the accession address reaches it as a victor's grant of capitulation.; The translation chain loses the reciprocal civic marker of a word meaning settled and substitutes its military status form, turning an equal settlement into capitulation.; The published approval record shows that the government authorised the intermediate address text and reuse of a military glossary; the final translator followed that approved chain.; Rejected border petitions seek detention reasons and access to civilian review; the replies state that assurances in an accession address cannot bind operational commanders.; After Lio refuses a reassuring replacement address, Ines assigns him to draft enforceable civilian notice and review provisions for treaty negotiations, marking unresolved questions of authority.",
+      "guessed": null,
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s005",
+      "what": "Oru administers Ossul's population-wide consensus and cannot personally pledge its Assembly vote.; Ossul will consider a complete, publicly authenticated treaty through ninety-six uninterrupted hours of population-wide deliberation; supporting evidence may arrive during that period, but any textual amendment restarts it.; Mina publishes the full translation provenance and government approval record rather than assigning sole blame to the translators.; Mina publicly announces that the complete treaty must be authenticated four full days before the Assembly vote, leaving six days to finish drafting when the requirement is announced.",
+      "guessed": null,
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s006",
+      "what": "Vell submits authenticated sensor records of military-grade power systems aboard a Reach civilian convoy and requests authority to seize and inspect it.; Calloway identifies the convoy as converted wartime hulls serving displaced families, but the sensor signatures alone do not establish the systems' current use.; Morrow authorises inspection limited to convoy identity, declared cargo and detected power installations, restricts use of disclosed civilian route information and prohibits force except in self-defence.; At Lio's insistence, the inspection decision record acknowledges that Vell will determine what constitutes a threat before the capital can supervise his response.; Lio inserts recognition of qualified civilian inspectors under civilian traffic regulations into the developing treaty's transport safeguards, including access to findings and submission of technical verification.",
+      "guessed": null,
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s007",
+      "what": "The disclosure order in Ines's case permits supervised access to relevant armistice records once public service documents establish her relationship to Teo and his ship's service.; Ines files Teo's posting record and death notice in the searchable public court record to establish entitlement to armistice disclosure.; Ines and Nera secure a supervised armistice archive appointment for seven days before the accession vote.; The proposed compensation forms require a claimant accepting payment to declare the matter satisfied; Nera refuses to certify them.; Nera opens a public claimant-opposition schedule with her own signed objection and requires individual permission for further entries.",
+      "guessed": {
+        "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+        "guessed_in": "s001",
+        "fact": "armistice-archive-appointment",
+        "statement": "Ines and Nera secure a supervised armistice archive appointment for seven days before the accession vote.",
+        "revealed_in": "s007",
+        "early_by": 6,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s008",
+      "what": "The armistice convoy register and transfer index show that missing convoy records were moved into the Pellas inquiry.; The sealed Pellas inquiry concerns the deliberate destruction of civilian reservoirs on that Reach world.; The authenticated instrument sealing the Pellas inquiry bears Adaeze Morrow's wartime judicial signature.; pays off: Publishing Teo's service papers has bought a dated appointment to inspect the armistice archive.",
+      "guessed": null,
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s009",
+      "what": "Calloway supplies an authenticated Reach duplicate of suppressed findings establishing deliberate destruction of civilian reservoirs on Pellas by Concord forces.; Calloway admits that he knew Morrow had signed the Pellas sealing instrument before Ines confronted him.; Morrow says the original Pellas seal protected witnesses during prisoner exchanges.; Morrow admits maintaining the Pellas seal after the witness danger passed to protect negotiations and the Concord's standing.; Morrow orders Ines to keep the Pellas discovery inside the accession talks until admission is secured.; Ines retains the authenticated Concord sealing instrument and Reach findings rather than returning either disclosure copy to government custody.",
+      "guessed": {
+        "prediction": "The target-identification extract will complicate Ines's understanding of Calloway's responsibility for Teo's death without simply clearing him.",
+        "guessed_in": "s007",
+        "fact": "calloway-knew-pellas-sealer",
+        "statement": "Calloway admits that he knew Morrow had signed the Pellas sealing instrument before Ines confronted him.",
+        "revealed_in": "s009",
+        "early_by": 2,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s010",
+      "what": "Ines proposes briefing friendly delegations on Pellas before releasing the evidence generally.; Ines refuses containment and tells Morrow that authenticated Pellas evidence will be published with or without her sworn cooperation.; Morrow gives sworn testimony distinguishing the original protection of witnesses from her later politically motivated maintenance of secrecy.; Mina rejects privileged advance briefings and releases the authenticated Pellas evidence and Morrow's testimony simultaneously to all three hundred member worlds.; Government supporters suspend accession commitments after the Pellas disclosure.; pays off: What will Ines do with authenticated Pellas evidence after Morrow orders her to contain it?",
+      "guessed": {
+        "prediction": "Morrow will defend the seal as protection for witnesses or the peace process, leaving Ines to choose between loyalty to her and pursuing disclosure.",
+        "guessed_in": "s008",
+        "fact": "morrow-sworn-pellas-disclosure",
+        "statement": "Morrow gives sworn testimony distinguishing the original protection of witnesses from her later politically motivated maintenance of secrecy.",
+        "revealed_in": "s010",
+        "early_by": 2,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s011",
+      "what": "Nera secures admission of individually authorised claimant statements intact, without substituting a government summary or implying collective consent.; Sava refuses to base Compact support on personal assurances from Morrow's office.; The Assembly leaves Morrow in office but transfers treaty negotiations to a cross-party group, retaining Ines for her technical command of the coalition.; At Nera's insistence, the new negotiating mandate requires the settlement to account publicly for Concord as well as Reach conduct.",
+      "guessed": null,
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s012",
+      "what": "The draft harvesting authority is jointly owned by Reach community cooperatives and Compact water utilities, preserves community field titles and provides guaranteed deliveries, local employment, a producer price floor and independently audited pricing.; Calloway proposes an exclusive scheduled compensation fund financed by a fixed six-billion-unit Concord appropriation and graduated Reach general-revenue contributions, replacing covered judgments and proceedings rather than charging comet-field deliveries.; The proposed settlement protects fully disclosed wartime command actions and their disclosed official concealment from individual civil and criminal proceedings on both sides; concealed offences and new border violations remain prosecutable.; The proposal creates an independently administered public truth commission with compulsory evidence and testimony, equal Concord and Reach nominations, a jointly selected chair and no serving officials among its commissioners.; Morrow's disclosed maintenance of the Pellas seal would receive the same conditional protection as other covered official concealment.; pays off: Can the Compact obtain dependable water without stripping the Reach communities of ownership?",
+      "guessed": {
+        "prediction": "The Compact will insist on consequences for interrupted water deliveries, and securing those guarantees will require concessions from someone besides Calloway.",
+        "guessed_in": "s002",
+        "fact": "harvesting-authority-commercial-terms",
+        "statement": "The draft harvesting authority is jointly owned by Reach community cooperatives and Compact water utilities, preserves community field titles and provides guaranteed deliveries, local employment, a producer price floor and independently audited pricing.",
+        "revealed_in": "s012",
+        "early_by": 10,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s013",
+      "what": "Calloway submits an authenticated signed order proving that he personally authorised the wartime strike on Teo's ship.; Calloway commits in writing to sworn truth-commission testimony about the strike but does not admit criminal liability.; After seeing Calloway's strike order, Ines initially refuses the proposed settlement that would extinguish her case.; civil only settlement rejected; Nera drafts protections allowing scheduled compensation without endorsement of immunity, surrender of a claimant's account or official description as satisfied; Ines carries them back to negotiations without yet endorsing the package.; Nera begins a formal association resolution opposing the package, reserving adoption to a recorded association decision.; pays off: Nera refuses a declaration of satisfaction and opens a public opposition record that cannot honestly be counted as endorsement.",
+      "guessed": {
+        "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+        "guessed_in": "s001",
+        "fact": "ines-initial-settlement-refusal",
+        "statement": "After seeing Calloway's strike order, Ines initially refuses the proposed settlement that would extinguish her case.",
+        "revealed_in": "s013",
+        "early_by": 12,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s014",
+      "what": "The completed settlement incorporates compensation without endorsement or declarations of satisfaction and requires preservation of contested truth-commission accounts, while still replacing covered judgments and proceedings.; Four days before the vote, Ines publicly endorses the completed settlement without claiming the war-families association's blessing.; The war-families association removes Ines as elected chair by a recorded vote conducted by Nera.; Nera files the association's adopted opposition and individually authorised entries, including members who support compensation payments but reject immunity.",
+      "guessed": null,
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s015",
+      "what": "Ines restores 139 non-Compact commitments to the completed treaty, leaving Ossul as the indispensable prospective 140th non-Compact supporter.; Sava pledges all eleven Compact worlds to the unchanged completed package, bringing pledged support to 150 without Ossul.; Lio records his opposition to immunity, declines to resign and continues working on publication and civilian safeguards.; Lio verifies that the final treaty retains qualified civilian inspection and technical verification under civilian traffic regulations and excludes concealed offences and new violations from immunity.; At 09:00 four days before the vote, Oru transmits the complete authenticated treaty to Ossul's entire population and starts ninety-six hours of deliberation; any textual amendment would restart the process.; pays off: Lio has won an assignment to turn rejected border petitions into usable civilian safeguards; those protections must become more than another draft.",
+      "guessed": null,
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s016",
+      "what": "At 09:00 two days before the vote, Halcyon receives Vell's authenticated report of detention over undeclared military power couplings, an approaching Reach patrol and an inspection deadline fifteen hours away.; Serein Anchorage is within local escorted transit range and has an available Deyran inspection team qualified under civilian traffic regulations to certify military-derived equipment in civilian power systems.; At 10:00 two days before the vote, Morrow and Calloway transmit matching orders delegating immediate technical safety decisions to Serein's civilian inspectors, limiting both forces and requiring release on certification and corresponding patrol withdrawal.",
+      "guessed": {
+        "prediction": "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote.",
+        "guessed_in": "s005",
+        "fact": "matching-local-safety-orders",
+        "statement": "At 10:00 two days before the vote, Morrow and Calloway transmit matching orders delegating immediate technical safety decisions to Serein's civilian inspectors, limiting both forces and requiring release on certification and corresponding patrol withdrawal.",
+        "revealed_in": "s016",
+        "early_by": 11,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s017",
+      "what": "Serein's inspectors verify that installed military-capable couplings sustain overloaded civilian life support and certify civilian transit after inventorying and sealing the spare couplings.; Before his deadline, Vell accepts civilian certification and releases the convoy while recording his continuing security objection; the Reach patrol withdraws under its matching order.; pays off: Vell retains immediate threat discretion, while Lio has planted civilian technical verification as a possible alternative.; pays off: Lio has won an assignment to turn rejected border petitions into usable civilian safeguards; those protections must become more than another draft.",
+      "guessed": {
+        "prediction": "Vell will raise a security objection despite civilian certification, testing whether he accepts that an objection alone cannot justify continued detention.",
+        "guessed_in": "s016",
+        "fact": "convoy-release-with-security-objection",
+        "statement": "Before his deadline, Vell accepts civilian certification and releases the convoy while recording his continuing security objection; the Reach patrol withdraws under its matching order.",
+        "revealed_in": "s017",
+        "early_by": 1,
+        "score": 1
+      },
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s018",
+      "what": "The day before the vote, Mina publishes the authenticated detention, orders, inspection and withdrawal sequence together with the original permissive order and its recorded threat discretion.; Compact technical auditors independently verify the frontier evidence and seal chain, after which Sava confirms all eleven worlds remain pledged to the unchanged treaty.; ossul public immunity objection; ines public immunity answer; ossul submission entered deliberation",
+      "guessed": {
+        "prediction": "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+        "guessed_in": "s007",
+        "fact": "ossul-public-immunity-objection",
+        "statement": "ossul public immunity objection",
+        "revealed_in": "s018",
+        "early_by": 11,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s019",
+      "what": "ossul immunity objection answered publicly; At 09:00 on vote morning, Ossul completes its population-wide process and binds Oru to support the authenticated unchanged treaty, giving Ines 140 non-Compact supporters.; Ines refuses wavering supporters' requests for private claimant exemptions because changing the authenticated treaty would lose Ossul's indispensable vote.; Nera obtains formal Assembly receipt for the adopted association opposition and individually authorised schedule, preserving opposition rather than unanimous war-family endorsement in the accession record.; All eleven Compact worlds support the unchanged package, and the Assembly enacts Reach admission and its accompanying settlement by 151 votes to 149.; The enacted settlement extinguishes covered judgments and proceedings, including Ines's case against Calloway, without a judicial determination of their merits.; pays off: Ines finally has a hearing date for her claim over Teo's death; the reader expects to learn whether she reaches that courtroom.; pays off: Can Ines turn 140 possible supporters into the 151 votes required without bargaining privately over her case?; pays off: Can the Compact obtain dependable water without stripping the Reach communities of ownership?; pays off: How can the water authority guarantee deliveries and protect reconstruction income while certified wartime claims remain enforceable?; pays off: Ossul requires a complete treaty frozen for ninety-six hours, making any late textual concession capable of destroying its participation.; pays off: Nera refuses a declaration of satisfaction and opens a public opposition record that cannot honestly be counted as endorsement.",
+      "guessed": {
+        "prediction": "Morrow's supporters will demand that she step aside, forcing Ines to choose between defending her leadership and preserving the accession vote.",
+        "guessed_in": "s010",
+        "fact": "vote-morning-exemptions-refused",
+        "statement": "Ines refuses wavering supporters' requests for private claimant exemptions because changing the authenticated treaty would lose Ossul's indispensable vote.",
+        "revealed_in": "s019",
+        "early_by": 9,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s020",
+      "what": "The morning after accession, Ines collects the court's formal dismissal, which records statutory extinction of her case without a determination on its merits.; Following the association's written request, Ines returns its archive keys to Nera, who records the transfer and resumes checking the loan register without offering reconciliation.; The morning after accession, Calloway's authenticated sworn testimony concerning his strike order reaches Ines, who forwards it to truth-commission intake without a personal reply.; Reach benefit applications are rejected under r01 for unrecognised pre-accession residence, s04 for service outside a recognised Concord scheme and c02 for contributions lacking reciprocal recognition, despite supporting records.; Existing emergency benefits authority permits preservation of filing dates and expedited review but cannot itself grant recognition of prior Reach service or contributions.; Interim recognition of Reach service and contributions requires agreement from the worlds administering the affected benefit schemes; Ines begins a separate approval tally and the staff divide the calls.; pays off: Ines holds an association archive key only through elected office, not through her role in building the archive.; pays off: Calloway promises sworn testimony about his strike order without offering an admission of criminal liability.; pays off: The replacement negotiating mandate promises a settlement that publicly accounts for Concord as well as Reach wartime conduct.",
+      "guessed": {
+        "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+        "guessed_in": "s001",
+        "fact": "ines-formal-dismissal-collected",
+        "statement": "The morning after accession, Ines collects the court's formal dismissal, which records statutory extinction of her case without a determination on its merits.",
+        "revealed_in": "s020",
+        "early_by": 19,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    }
+  ],
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "log": [
+    {
+      "believes": "Ines has twelve days to secure an accession majority, but even the 140 possible supporters are not firm, and the eleven-world bloc wants access she cannot yet promise. She is also suing Calloway over her brother's wartime death and must now receive Calloway's delegation under an explicit restriction against private deals involving the case. Lio wants the government's promises to mean something for his vulnerable home colony, and nobody has answered his security question yet.",
+      "expects": "Ines will meet Calloway's delegation with her brother's case hanging over the conversation. Lio's speech questions will force the staff to confront what protection they can actually provide during the eighteen-hour exchange of messages.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+        "A frontier emergency will happen while the capital is waiting for messages, making Lio's unanswered question about protection painfully concrete.",
+        "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access."
+      ],
+      "fairness": null,
+      "scene": "s001"
+    },
+    {
+      "believes": "All forty Reach worlds now have valid accession credentials lodged, but the Compact's eleven votes still depend on a dependable water agreement. Calloway can negotiate supply, not give away the communities' fields, and Ines has arranged a meeting with the owners and water users rather than promising something he cannot deliver.",
+      "expects": "Tomorrow's negotiation will get into delivery failures and enforcement, with Sava demanding protection that lasts beyond the vote. I expect Ines to struggle with treating Calloway as a necessary negotiating partner while her case against him remains unresolved.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 4,
+      "predictions": [
+        "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded earlier.",
+        "A frontier emergency will happen while the capital is waiting for messages, making Lio's unanswered question about protection painfully concrete.",
+        "The Compact will insist on consequences for interrupted water deliveries, and securing those guarantees will require concessions from someone besides Calloway."
+      ],
+      "fairness": 5,
+      "scene": "s002"
+    },
+    {
+      "believes": "They have found a possible water deal that preserves the communities' ownership, but existing wartime judgments could drain the money needed to make it dependable. Ines chairs the claimants' association, yet she cannot promise away its members' rights or treat its files as her own, and Nera is making sure that distinction stays on the record.",
+      "expects": "Ines will have to put an actual postponement proposal before the claimants while finding out which outside creditors could still seize the revenues. Sava will withhold her votes until the delivery funding is protected.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "Some claimants will refuse a postponement, forcing Ines to seek a broader political protection for reconstruction revenues that also limits rights she personally values.",
+        "A frontier emergency will happen while the capital is waiting for messages, making Lio's unanswered question about protection painfully concrete."
+      ],
+      "fairness": 5,
+      "scene": "s003"
+    },
+    {
+      "believes": "Ossul has suspended its preparations because the government's approved translation chain turned a promise of equal membership into terms imposed by a conqueror. Lio has also forced Ines to confront that correcting the speech will not give border residents enforceable rights, and she has agreed to send actual safeguard provisions to the treaty negotiators.",
+      "expects": "The negotiators will resist provisions that limit operational commanders, while Ines has to persuade Ossul that the government means equality despite its own published wording. Lio will have to identify who can enforce civilian review, not just write a right to request it.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "Some claimants will refuse a postponement, forcing Ines to seek broader protection for reconstruction revenues that also limits rights she personally values.",
+        "A frontier emergency will expose the gap between the government's assurances and its power over operational commanders, making Lio's proposed safeguards immediately consequential.",
+        "Ossul will require a concrete commitment to equal legal protections before restarting its consensus preparations."
+      ],
+      "fairness": 4,
+      "scene": "s004"
+    },
+    {
+      "believes": "Mina has put the government's responsibility for the translation error on the public record rather than blaming the final translator. Oru cannot promise Ossul's vote, and its population needs four uninterrupted days with a complete treaty, so the government now has only six days to settle terms it is still struggling to negotiate.",
+      "expects": "Ines and the negotiators will have to reconcile the water guarantees, creditors' rights and civilian protections against the newly published deadline. I expect someone to propose leaving a difficult commitment outside the treaty, which will raise the question of whether it is genuinely supporting material or a concealed change.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote.",
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "Some claimants will refuse a postponement, forcing Ines to seek broader protection for reconstruction revenues that also limits rights she personally values."
+      ],
+      "fairness": 5,
+      "scene": "s005"
+    },
+    {
+      "believes": "Vell has real evidence of military equipment, but not proof that the convoy is a military threat. Morrow has authorised a narrowly limited inspection, and Calloway has supplied restricted records without surrendering the civilian route network. They all know Vell will still decide for himself what counts as self-defence, while Lio is trying to give civilian verification a place in the treaty.",
+      "expects": "The next report from Vell will arrive too late for the capital to change his initial decisions. I expect the proposed civilian inspection rights, especially equal recognition for Reach inspectors, to meet resistance as the deadline for Ossul's complete text approaches.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Vell will invoke self-defence during the inspection, believing he has obeyed the order, and the recorded warning will make it impossible for Morrow to claim the risk was unforeseen.",
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote.",
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "Some claimants will refuse a postponement, forcing Ines to seek broader protection for reconstruction revenues that also limits rights she personally values."
+      ],
+      "fairness": 5,
+      "scene": "s006"
+    },
+    {
+      "believes": "Ines has made Teo's service records and death notice public to secure access to the records behind the strike that killed him. Meanwhile, the compensation paperwork asks claimants to declare their cases satisfied, not merely accept payment, and Nera has publicly objected rather than let Ines rush it into consultation.",
+      "expects": "The archive visit will reveal what Calloway's command believed it was targeting. Before then, Ines will have to get the compensation forms corrected while facing claimants who now have a public place to register their opposition.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "The target-identification extract will complicate Ines's understanding of Calloway's responsibility for Teo's death without simply clearing him.",
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote."
+      ],
+      "fairness": 5,
+      "scene": "s007"
+    },
+    {
+      "believes": "The records behind the strike that killed Teo were transferred into a sealed inquiry about the deliberate destruction of civilian reservoirs on Pellas. Morrow signed the sealing order as a wartime judicial official, but Ines still does not know what the evidence says or why it was sealed. She has secured authenticated proof of that connection and asked Calloway for the corresponding Reach records without offering anything in exchange.",
+      "expects": "Ines will ask Morrow why she sealed the inquiry, while Calloway's response may give her a second route to evidence her own government has withheld. I expect Nera to keep insisting they distinguish what the documents prove from what Ines fears they mean.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Morrow will defend the seal as protection for witnesses or the peace process, leaving Ines to choose between loyalty to her and pursuing disclosure.",
+        "The missing target-identification extract will complicate Calloway's responsibility for Teo's death without simply clearing him.",
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote."
+      ],
+      "fairness": 4,
+      "scene": "s008"
+    },
+    {
+      "believes": "The authenticated findings establish that Concord forces deliberately destroyed civilian reservoirs, and Morrow admits she kept that secret for political reasons after the witnesses were safe. Calloway knew about her involvement and withheld it, but has now helped Ines retain the documents. Ines has left without agreeing to Morrow's order to keep quiet until admission is secured.",
+      "expects": "Ines will consult Nera about what she can do with the documents, especially given their connection to her case. Morrow will demand an explicit commitment to silence, and Calloway will have to explain why he waited to tell Ines what he knew.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will refuse unconditional secrecy and demand a binding disclosure commitment, putting her position in Morrow's government at risk.",
+        "The missing target-identification extract will complicate Calloway's responsibility for Teo's death without simply clearing him.",
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote."
+      ],
+      "fairness": 5,
+      "scene": "s009"
+    },
+    {
+      "believes": "Ines has defied Morrow and made the Pellas evidence public, but she still wanted to protect the vote by giving friendly delegations a head start. Mina refused that advantage, Morrow admitted her responsibility on the record, and supporters are now suspending their accession commitments ahead of an urgent hearing.",
+      "expects": "The urgent visitor will bring another consequence of the disclosure. Ines and Morrow will have to face the hearing while trying to keep condemnation of the Concord's actions from becoming a reason to deny Reach membership.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Morrow's supporters will demand that she step aside, forcing Ines to choose between defending her leadership and preserving the accession vote.",
+        "A suspended delegation will demand an enforceable disclosure or accountability measure as its price for returning to the accession coalition.",
+        "The missing target-identification extract will complicate Calloway's responsibility for Teo's death without simply clearing him.",
+        "Ines will be asked to sacrifice collection on her own claim against Calloway to secure the water agreement and accession votes.",
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote."
+      ],
+      "fairness": 5,
+      "scene": "s010"
+    },
+    {
+      "believes": "Morrow remains First Speaker, but she no longer controls the accession negotiations, and Ines now answers to a cross-party group. Nera has kept individual claimants' refusals intact and secured a requirement for public accounting by both sides without promising support for the settlement. Sava still needs enforceable water guarantees, and personal assurances from Morrow are no longer worth anything to her.",
+      "expects": "Ines will have to turn these new instructions into an agreement while getting decisions from a group that may disagree internally. Protecting water-delivery funds from judgments looks like the next immediate fight, with Nera insisting that neither consultation nor compensation counts as consent.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "The eventual agreement will protect water-delivery revenues from collection without securing every claimant's consent, forcing Ines to support a restriction that also affects her own claim.",
+        "The reciprocal public-account requirement will expose further Concord wrongdoing and draw resistance from members of the new negotiating group.",
+        "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote."
+      ],
+      "fairness": 5,
+      "scene": "s011"
+    },
+    {
+      "believes": "They have worked out a water agreement that protects community ownership and gives the Compact dependable deliveries, but its financing and political support are still conditional. Calloway has explicitly tied accession to reciprocal immunity, even though criminal immunity is not needed to protect water revenues. Ines's hearing and Morrow's liability would both disappear under that bargain, in exchange for compensation and compulsory public disclosure.",
+      "expects": "Ines will take the published package to the suspended delegations and face Nera's opposition to ending individual proceedings without consent. I expect the scope of immunity, rather than the water schedule itself, to become the hardest obstacle to securing the remaining votes.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will ultimately support the settlement and lose her hearing over Teo's death, despite having demonstrated that criminal immunity is a political price rather than a requirement for dependable water.",
+        "Nera will oppose compulsory claims replacement even if the compensation fund is adequately financed, leaving her and Ines divided over the final agreement.",
+        "The commission's compulsory disclosure will expose further Concord wrongdoing that some of the returning supporters would rather leave buried.",
+        "A border emergency will force a dispute over whether a commander's actions fall outside the settlement's wartime protections, putting the exclusion for new violations to an immediate test."
+      ],
+      "fairness": 5,
+      "scene": "s012"
+    },
+    {
+      "believes": "Calloway personally authorised the strike on Teo's ship, and he will testify about it without admitting it was criminal. Ines has demonstrated that immunity is a political condition of accession, not necessary to finance the water agreement, but she has not accepted that price. Nera has secured protections against treating compensation as consent while preparing her own formal opposition to removing claimants' hearings.",
+      "expects": "Ines will present both versions to the cross-party group and face pressure to accept Calloway's condition. Nera will seek a recorded association vote against the settlement, making it impossible to claim that the revised payment forms have won claimants over.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will ultimately support the broader settlement and lose her scheduled hearing over Teo's death, knowing that preserving it was financially possible but politically incompatible with securing accession.",
+        "Nera will remain opposed even if Ines secures every proposed payment protection, leaving them divided without either pretending the other has misunderstood the bargain.",
+        "Calloway's sworn evidence will explain his reasons for ordering the strike without settling whether it was lawful.",
+        "A border emergency will put the exclusion for new violations to an immediate test."
+      ],
+      "fairness": 5,
+      "scene": "s013"
+    },
+    {
+      "believes": "Ines has publicly chosen the broader settlement, knowing the money could work without criminal immunity but Calloway will not accept accession without it. The association has removed her as chair and formally opposed the loss of proceedings, while making clear that members can accept compensation without endorsing the bargain. Nera has preserved those distinctions rather than letting either side claim everyone's support.",
+      "expects": "Ines will take the package back into the accession negotiations without the association's backing. I expect its published opposition, and her removal, to become something wavering delegates demand she answer for.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ines will secure accession through the broader settlement and lose her scheduled hearing over Teo's death, despite knowing a funded settlement without criminal immunity was possible.",
+        "Nera will remain opposed through the vote, and Ines will not regain her position as association chair simply because accession succeeds.",
+        "A border emergency will put the exclusion for new violations to an immediate test."
+      ],
+      "fairness": 5,
+      "scene": "s014"
+    },
+    {
+      "believes": "Ines has secured 150 pledges for the completed treaty, but still needs Ossul, whose population now has exactly four days to deliberate without any amendment restarting the clock. Lio opposes immunity and is staying to do his job, including verifying real civilian safeguards, while Ines is answering objections without pretending compensation or the commission replaces a hearing.",
+      "expects": "A border emergency will arrive during Ossul's deliberation, and Lio will try to use the existing inspection and verification provisions because changing the treaty would run out the clock. Ossul's public questions will force Ines to keep defending the immunity bargain in plain terms.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "A border emergency will require Lio to put the civilian-verification provisions into practice without amending the treaty, while a commander still claims immediate threat authority.",
+        "Ossul will supply the decisive support for accession, and Ines will lose her hearing over Teo's death under the settlement she helped secure.",
+        "Nera and Lio will remain opposed to immunity even if accession succeeds, and their continued participation will not become an endorsement of the bargain."
+      ],
+      "fairness": 5,
+      "scene": "s015"
+    },
+    {
+      "believes": "The border emergency has arrived, and waiting for instructions from the capital would run out Vell's deadline. Lio has found qualified civilian inspectors who can act locally, and Morrow and Calloway have sent matching orders that let certification release the convoy without another round of permission. The treaty remains unchanged, so Ossul's deliberation can continue.",
+      "expects": "The orders and credentials will enter Ossul's evidence record while everyone waits to learn whether the commanders comply. I expect Vell's retained authority over an immediate threat to become the next point of dispute.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Vell will raise a security objection despite civilian certification, testing whether he accepts that an objection alone cannot justify continued detention.",
+        "Ossul will supply the decisive support for accession, and Ines will lose her hearing over Teo's death under the settlement she helped secure.",
+        "Nera and Lio will remain opposed to immunity even if accession succeeds, and their continued participation will not become an endorsement of the bargain."
+      ],
+      "fairness": 5,
+      "scene": "s016"
+    },
+    {
+      "believes": "The inspectors have shown that the installed couplings are keeping overcrowded civilian ships habitable, while controlling the undeclared spares with documented seals. Vell still considers the equipment a security risk, but he accepts the limits of his authority and releases the convoy; the Reach patrol also withdraws without abandoning its objection.",
+      "expects": "The complete record will reach Halcyon and become evidence in Ossul's deliberation. Ines will have a concrete example of the civilian safeguards working, but she will still have to defend immunity on its own terms.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ossul will supply the decisive support for accession, and Ines will lose her hearing over Teo's death under the settlement she helped secure.",
+        "Nera and Lio will remain opposed to immunity even if accession succeeds, and their continued participation will not become an endorsement of the bargain.",
+        "Ines will use the convoy's release to demonstrate that the treaty can protect civilians, without claiming that this justifies taking away the claimants' hearings."
+      ],
+      "fairness": 5,
+      "scene": "s017"
+    },
+    {
+      "believes": "The convoy's release has survived independent checking, and all eleven Compact worlds are keeping their pledges, but nobody is claiming this settles the wider border danger. Ines has publicly defended taking away her own hearing without pretending compensation makes the families agree, and Ossul now has her answer and their opposition together while its vote remains undecided.",
+      "expects": "Ossul will finish deliberating on the unchanged treaty, and Ines will reach the vote without knowing whether her honest account of the bargain has secured the final support. I expect the public record to make it harder for Morrow or anyone else to describe accession as an uncomplicated victory.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Ossul will supply the decisive support for accession, and Ines will lose her hearing over Teo's death under the settlement she helped secure.",
+        "Nera and Lio will remain opposed to immunity even if accession succeeds, and their continued participation will not become an endorsement of the bargain.",
+        "The successful inspection will help secure accession, but the government's original grant of undefined threat discretion will remain part of the public reckoning rather than being erased by the convoy's release."
+      ],
+      "fairness": 5,
+      "scene": "s018"
+    },
+    {
+      "believes": "Accession has passed by 151 to 149, with Ossul and all eleven Compact worlds supporting the unchanged settlement. Ines has secured peace at the cost of her own hearing, and Nera is helping claimants obtain compensation while keeping their opposition to immunity on the public record. No court has declared the covered acts lawful, but the settlement has taken away the proceedings that could have judged them.",
+      "expects": "I expect the staff to return to work on implementing the agreement and handling the next problem, while Ines faces the absence of the hearing that was only five days away. Nera will keep helping families without allowing the government to turn that help into an endorsement.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Nera will remain opposed to immunity and will not reconcile politically with Ines simply because accession passed.",
+        "Calloway will give sworn testimony, but it will not provide Ines with the judgment she gave up.",
+        "The next crisis will require Ines and the staff to keep working before she has had time to absorb the loss of her hearing."
+      ],
+      "fairness": 5,
+      "scene": "s019"
+    },
+    {
+      "believes": "Ines has lost her hearing and her place in the association without getting a judgment or reconciliation in return; Calloway's sworn testimony goes to the commission, not into a personal exchange. Accession has also left Reach residents facing benefit rules that reject the very histories their documents establish, so the staff are back asking individual worlds for agreements they cannot simply order.",
+      "expects": "The benefits negotiations will meet resistance over recognising Reach service and contributions. Ines will keep doing the work while her dismissed case and Calloway's unread account remain things the work cannot settle.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "engagement": 5,
+      "predictions": [
+        "Nera will continue helping claimants without reconciling politically with Ines or treating accession as justification for immunity.",
+        "Calloway's testimony will explain his strike order without giving Ines the legal judgment she surrendered.",
+        "Some administering worlds will demand concessions before recognising Reach service or contributions, making accession the beginning of another round of bargaining rather than equal treatment by itself."
+      ],
+      "fairness": 5,
+      "scene": "s020"
+    }
+  ],
+  "engagement": [
+    {
+      "scene": "s001",
+      "title": "Eleven Empty Spaces",
+      "engagement": 5
+    },
+    {
+      "scene": "s002",
+      "title": "Forty Signatures",
+      "engagement": 4
+    },
+    {
+      "scene": "s003",
+      "title": "The Fourth Claim",
+      "engagement": 5
+    },
+    {
+      "scene": "s004",
+      "title": "The Wrong Form of Settled",
+      "engagement": 5
+    },
+    {
+      "scene": "s005",
+      "title": "Six Days to Finish",
+      "engagement": 5
+    },
+    {
+      "scene": "s006",
+      "title": "Except in Self-Defence",
+      "engagement": 5
+    },
+    {
+      "scene": "s007",
+      "title": "The Satisfaction Box",
+      "engagement": 5
+    },
+    {
+      "scene": "s008",
+      "title": "The Transfer Column",
+      "engagement": 5
+    },
+    {
+      "scene": "s009",
+      "title": "Both Copies",
+      "engagement": 5
+    },
+    {
+      "scene": "s010",
+      "title": "No Advance Copies",
+      "engagement": 5
+    },
+    {
+      "scene": "s011",
+      "title": "Enter the Whole Statement",
+      "engagement": 5
+    },
+    {
+      "scene": "s012",
+      "title": "An Income That Can Be Promised",
+      "engagement": 5
+    },
+    {
+      "scene": "s013",
+      "title": "Receipt Is Not Satisfaction",
+      "engagement": 5
+    },
+    {
+      "scene": "s014",
+      "title": "Not on Our Behalf",
+      "engagement": 5
+    },
+    {
+      "scene": "s015",
+      "title": "09:00",
+      "engagement": 5
+    },
+    {
+      "scene": "s016",
+      "title": "Fifteen Hours",
+      "engagement": 5
+    },
+    {
+      "scene": "s017",
+      "title": "Fit for Civilian Transit",
+      "engagement": 5
+    },
+    {
+      "scene": "s018",
+      "title": "The First Order Too",
+      "engagement": 5
+    },
+    {
+      "scene": "s019",
+      "title": "The Hearings Will Not Happen",
+      "engagement": 5
+    },
+    {
+      "scene": "s020",
+      "title": "The Next Tally",
+      "engagement": 5
+    }
+  ],
+  "mean_engagement": 4.95,
+  "confusions": [],
+  "predictions": [
+    {
+      "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+      "guessed_in": "s001",
+      "fact": "reach-ownership-limit",
+      "statement": "Calloway will negotiate comet-field access but refuses transfer of the fields' existing community ownership.",
+      "revealed_in": "s002",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+      "guessed_in": "s001",
+      "fact": "reach-community-use-registers",
+      "statement": "The comet-field ownership registers document community property and existing harvesting and facility rights that an exclusive Compact concession would displace.",
+      "revealed_in": "s003",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+      "guessed_in": "s001",
+      "fact": "armistice-archive-appointment",
+      "statement": "Ines and Nera secure a supervised armistice archive appointment for seven days before the accession vote.",
+      "revealed_in": "s007",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "The target-identification extract will complicate Ines's understanding of Calloway's responsibility for Teo's death without simply clearing him.",
+      "guessed_in": "s007",
+      "fact": "calloway-knew-pellas-sealer",
+      "statement": "Calloway admits that he knew Morrow had signed the Pellas sealing instrument before Ines confronted him.",
+      "revealed_in": "s009",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will defend the seal as protection for witnesses or the peace process, leaving Ines to choose between loyalty to her and pursuing disclosure.",
+      "guessed_in": "s008",
+      "fact": "pellas-original-witness-protection",
+      "statement": "Morrow says the original Pellas seal protected witnesses during prisoner exchanges.",
+      "revealed_in": "s009",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will defend the seal as protection for witnesses or the peace process, leaving Ines to choose between loyalty to her and pursuing disclosure.",
+      "guessed_in": "s008",
+      "fact": "morrow-sworn-pellas-disclosure",
+      "statement": "Morrow gives sworn testimony distinguishing the original protection of witnesses from her later politically motivated maintenance of secrecy.",
+      "revealed_in": "s010",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Compact will insist on consequences for interrupted water deliveries, and securing those guarantees will require concessions from someone besides Calloway.",
+      "guessed_in": "s002",
+      "fact": "harvesting-authority-commercial-terms",
+      "statement": "The draft harvesting authority is jointly owned by Reach community cooperatives and Compact water utilities, preserves community field titles and provides guaranteed deliveries, local employment, a producer price floor and independently audited pricing.",
+      "revealed_in": "s012",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will defend the seal as protection for witnesses or the peace process, leaving Ines to choose between loyalty to her and pursuing disclosure.",
+      "guessed_in": "s008",
+      "fact": "morrow-disclosed-concealment-covered",
+      "statement": "Morrow's disclosed maintenance of the Pellas seal would receive the same conditional protection as other covered official concealment.",
+      "revealed_in": "s012",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+      "guessed_in": "s001",
+      "fact": "ines-initial-settlement-refusal",
+      "statement": "After seeing Calloway's strike order, Ines initially refuses the proposed settlement that would extinguish her case.",
+      "revealed_in": "s013",
+      "early_by": 12,
+      "score": 0.5
+    },
+    {
+      "prediction": "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+      "guessed_in": "s007",
+      "fact": "claimant-nonendorsement-revisions",
+      "statement": "Nera drafts protections allowing scheduled compensation without endorsement of immunity, surrender of a claimant's account or official description as satisfied; Ines carries them back to negotiations without yet endorsing the package.",
+      "revealed_in": "s013",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote.",
+      "guessed_in": "s005",
+      "fact": "matching-local-safety-orders",
+      "statement": "At 10:00 two days before the vote, Morrow and Calloway transmit matching orders delegating immediate technical safety decisions to Serein's civilian inspectors, limiting both forces and requiring release on certification and corresponding patrol withdrawal.",
+      "revealed_in": "s016",
+      "early_by": 11,
+      "score": 0.5
+    },
+    {
+      "prediction": "Vell will raise a security objection despite civilian certification, testing whether he accepts that an objection alone cannot justify continued detention.",
+      "guessed_in": "s016",
+      "fact": "convoy-release-with-security-objection",
+      "statement": "Before his deadline, Vell accepts civilian certification and releases the convoy while recording his continuing security objection; the Reach patrol withdraws under its matching order.",
+      "revealed_in": "s017",
+      "early_by": 1,
+      "score": 1
+    },
+    {
+      "prediction": "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+      "guessed_in": "s007",
+      "fact": "ossul-public-immunity-objection",
+      "statement": "ossul public immunity objection",
+      "revealed_in": "s018",
+      "early_by": 11,
+      "score": 0.5
+    },
+    {
+      "prediction": "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+      "guessed_in": "s007",
+      "fact": "ines-public-immunity-answer",
+      "statement": "ines public immunity answer",
+      "revealed_in": "s018",
+      "early_by": 11,
+      "score": 0.5
+    },
+    {
+      "prediction": "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote.",
+      "guessed_in": "s005",
+      "fact": "ossul-submission-entered-deliberation",
+      "statement": "ossul submission entered deliberation",
+      "revealed_in": "s018",
+      "early_by": 13,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow's supporters will demand that she step aside, forcing Ines to choose between defending her leadership and preserving the accession vote.",
+      "guessed_in": "s010",
+      "fact": "vote-morning-exemptions-refused",
+      "statement": "Ines refuses wavering supporters' requests for private claimant exemptions because changing the authenticated treaty would lose Ossul's indispensable vote.",
+      "revealed_in": "s019",
+      "early_by": 9,
+      "score": 0.5
+    },
+    {
+      "prediction": "Nera will remain opposed through the vote, and Ines will not regain her position as association chair simply because accession succeeds.",
+      "guessed_in": "s014",
+      "fact": "association-opposition-assembly-receipt",
+      "statement": "Nera obtains formal Assembly receipt for the adopted association opposition and individually authorised schedule, preserving opposition rather than unanimous war-family endorsement in the accession record.",
+      "revealed_in": "s019",
+      "early_by": 5,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+      "guessed_in": "s001",
+      "fact": "accession-enacted-151-149",
+      "statement": "All eleven Compact worlds support the unchanged package, and the Assembly enacts Reach admission and its accompanying settlement by 151 votes to 149.",
+      "revealed_in": "s019",
+      "early_by": 18,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+      "guessed_in": "s001",
+      "fact": "covered-proceedings-extinguished-without-merits",
+      "statement": "The enacted settlement extinguishes covered judgments and proceedings, including Ines's case against Calloway, without a judicial determination of their merits.",
+      "revealed_in": "s019",
+      "early_by": 18,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+      "guessed_in": "s001",
+      "fact": "ines-formal-dismissal-collected",
+      "statement": "The morning after accession, Ines collects the court's formal dismissal, which records statutory extinction of her case without a determination on its merits.",
+      "revealed_in": "s020",
+      "early_by": 19,
+      "score": 0.5
+    },
+    {
+      "prediction": "Nera will remain opposed even if Ines secures every proposed payment protection, leaving them divided without either pretending the other has misunderstood the bargain.",
+      "guessed_in": "s013",
+      "fact": "association-archive-keys-returned",
+      "statement": "Following the association's written request, Ines returns its archive keys to Nera, who records the transfer and resumes checking the loan register without offering reconciliation.",
+      "revealed_in": "s020",
+      "early_by": 7,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+      "guessed_in": "s001",
+      "fact": "calloway-sworn-testimony-forwarded",
+      "statement": "The morning after accession, Calloway's authenticated sworn testimony concerning his strike order reaches Ines, who forwards it to truth-commission intake without a personal reply.",
+      "revealed_in": "s020",
+      "early_by": 19,
+      "score": 0.5
+    },
+    {
+      "prediction": "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+      "guessed_in": "s007",
+      "fact": "interim-benefits-world-approvals",
+      "statement": "Interim recognition of Reach service and contributions requires agreement from the worlds administering the affected benefit schemes; Ines begins a separate approval tally and the staff divide the calls.",
+      "revealed_in": "s020",
+      "early_by": 13,
+      "score": 0.5
+    }
+  ],
+  "boredom": []
+}

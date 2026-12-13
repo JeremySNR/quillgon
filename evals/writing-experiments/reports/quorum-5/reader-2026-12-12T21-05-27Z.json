@@ -1,0 +1,1066 @@
+{
+  "id": "2026-12-12T21-05-27Z",
+  "ran_at": "2026-12-12T21:05:27.862Z",
+  "scope": "book (outline)",
+  "mode": "outline",
+  "twists": [
+    {
+      "scene": "s002",
+      "what": "Ines's brother Teo died aboard a picket ship in the war's final year; Sereth Calloway signed his death notice.; Retired Reach admiral Sereth Calloway arrives as the Reach's principal admission negotiator.; The families have booked witness-preparation hours in the Public Evidence Room, which Mara refuses to surrender to administration business.; Ines misses her own witness-preparation slot when she leaves the families' meeting to begin work with Calloway.",
+      "guessed": {
+        "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+        "guessed_in": "s001",
+        "fact": "families-booked-preparation-hours",
+        "statement": "The families have booked witness-preparation hours in the Public Evidence Room, which Mara refuses to surrender to administration business.",
+        "revealed_in": "s002",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s003",
+      "what": "Rusk rejects transport subsidies because future Assemblies can cancel appropriations; the Compact demands an enforceable twenty-five-year supply from Reach comet fields.; Calloway presents settlement ration schedules showing that unrestricted comet extraction would deprive rationed Reach reconstruction settlements of water.; Ines, Rusk and Calloway commission a limited twenty-five-year comet concession with protected Reach domestic reserves and royalties paid directly to affected settlements.; Rusk accepts the limited concession framework but pledges no Compact votes before the Reach civilian legislature approves it.; After Ines tries to use the concession's progress in vote calls, Rusk requires her issued negotiating summary to state that no Compact vote has been promised.",
+      "guessed": null,
+      "fairness": 3,
+      "verdict": "good"
+    },
+    {
+      "scene": "s004",
+      "what": "Morrow's welcome address reaches Ossin with a phrase meaning submission to a household's owner.; Ten days before the vote, Ossin withdraws its presumed support, reducing Ines's commitments from 143 to 142.; Only a fresh four-day deliberation of Ossin's whole population can authorize renewed support; Irren cannot bargain or promise that answer.; Neri, who comes from Gannet Deep, unsuccessfully objected during drafting that the address promised central protection without addressing border communities' say in its exercise.; Neri gives Pavel the complete welcome-address drafting history, including her unsuccessful warnings, rather than supporting a translation-only explanation.",
+      "guessed": null,
+      "fairness": 3,
+      "verdict": "good"
+    },
+    {
+      "scene": "s005",
+      "what": "Pavel publishes the complete drafting history at his evidence-room briefing, publicly identifying Neri and her ignored objections.; Pavel's relocated briefing exposes the families' working room to public scrutiny, and Mara refuses to let their presence serve as an administration endorsement.",
+      "guessed": null,
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s006",
+      "what": "Nine days before the vote, Calloway formally makes disclosure of Morrow's wartime judicial order a condition of negotiating protections for Reach citizens.; Calloway supplies an authenticated survivors' petition that Morrow rejected while serving as a provincial judge.; Calloway knows of the rejected petition because survivors submitted it through his wartime command.; Ines registers herself as recipient of Calloway's evidence, creating a traceable record rather than accepting an unofficial confidence.; Ines closes the evidence room's public gallery for the first time, displacing the families and costing them their booked preparation session.",
+      "guessed": {
+        "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+        "guessed_in": "s001",
+        "fact": "first-gallery-closure-displaces-families",
+        "statement": "Ines closes the evidence room's public gallery for the first time, displacing the families and costing them their booked preparation session.",
+        "revealed_in": "s006",
+        "early_by": 5,
+        "score": 0.5
+      },
+      "fairness": 3,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s007",
+      "what": "The authenticated sealed file establishes that Concord forces destroyed a civilian evacuation depot.; Morrow suppressed evidence of the depot's destruction while a prisoner exchange was under negotiation.; Morrow admits she subsequently kept the evidence sealed to protect both the settlement and her career.; Calloway rejects Morrow's proposal to answer the disclosure demand by briefing selected delegates privately.; Ines leaves the closed session with a complete authenticated copy of the sealed file.; Mara demands an account of why Ines gave government secrecy precedence over the evidence room's public purpose.",
+      "guessed": {
+        "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+        "guessed_in": "s001",
+        "fact": "mara-demands-closure-account",
+        "statement": "Mara demands an account of why Ines gave government secrecy precedence over the evidence room's public purpose.",
+        "revealed_in": "s007",
+        "early_by": 6,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s008",
+      "what": "Eight days before the vote, Ines refuses to seek another admission commitment using assurances contradicted by Morrow's authenticated wartime file.; Morrow publishes her wartime sealing order and supporting authenticated file and submits to an Assembly censure inquiry.; Three supporting governments withdraw on judicial-independence grounds after publication, reducing Ines's reliable admission count from 142 to 139.; pays off: Will Ines allow evidence of Morrow's suppression to remain private while she solicits admission votes?",
+      "guessed": {
+        "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+        "guessed_in": "s001",
+        "fact": "ines-refuses-concealment-based-canvassing",
+        "statement": "Eight days before the vote, Ines refuses to seek another admission commitment using assurances contradicted by Morrow's authenticated wartime file.",
+        "revealed_in": "s008",
+        "early_by": 7,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s009",
+      "what": "Using the published evidence, Mara obtains judicial preservation of related records and permission to add Morrow to the Families' Petition witness list.; In the evidence room's privacy partition, Morrow retains Ines on admission but withdraws her promised promotion to chief of staff.; Pavel begins attaching underlying sources to every briefing, including documents contradicting the staff's preferred account; his first packet includes Calloway's disclosure demand and Ines's evidence receipt.; pays off: Morrow has renewed the private chief-of-staff offer to Ines.; pays off: Pavel publishes source material that undermines his preferred explanation, establishing a public standard his own administration will find costly.",
+      "guessed": {
+        "prediction": "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+        "guessed_in": "s001",
+        "fact": "promotion-withdrawn-assignment-retained",
+        "statement": "In the evidence room's privacy partition, Morrow retains Ines on admission but withdraws her promised promotion to chief of staff.",
+        "revealed_in": "s009",
+        "early_by": 8,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s010",
+      "what": "At the start of the committee meeting, the Families' Petition charter and travel fund cover Concord families, excluding Reach claimants.; Reach civilians assisting the petition with translation have supplied evidence concerning their own dead, although the existing charter excludes them as claimants.; The committee votes to expand claimant eligibility and redirects its remaining lodging money to qualified legal translation for a joined Reach application, which still requires court acceptance.; Ines accepts a binding rule requiring petition committee authorization and the affected claimant's consent before admission staff may use claimant testimony as campaign material.; Neri opens paid commissions with frontier civilian port offices for qualified interpreter referrals and authenticated local records; responses remain subject to frontier signal delays.; After the committee redirects its remaining lodging money, visiting families begin sleeping in the Public Evidence Room rather than withdraw their applications.",
+      "guessed": {
+        "prediction": "Mara will learn that Ines held the evidence while refusing her an explanation, making this more damaging than the loss of the room alone.",
+        "guessed_in": "s007",
+        "fact": "families-sleep-in-evidence-room",
+        "statement": "After the committee redirects its remaining lodging money, visiting families begin sleeping in the Public Evidence Room rather than withdraw their applications.",
+        "revealed_in": "s010",
+        "early_by": 3,
+        "score": 0.5
+      },
+      "fairness": 3,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s011",
+      "what": "Six days before the vote, Vell's authenticated dispatch reports armed Reach escorts approaching a restricted corridor and his intention to interdict on the eve of the vote.; Calloway confirms the convoy's weapons and identifies its passengers as displaced families carrying equipment for comet settlements whose authorities require armed protection.; Morrow transmits an immediate temporary stand-off order to Vell, buying time without replacing the legal requirement governing armed passage.; Existing Concord patrol law requires interdiction of armed passage through the restricted corridor unless a reciprocal inspection agreement replaces it.; Signals between Halcyon and the frontier take nine hours each way, making information eighteen hours older by the time a requested answer returns.",
+      "guessed": null,
+      "fairness": 3,
+      "verdict": "good"
+    },
+    {
+      "scene": "s012",
+      "what": "Responses to Neri's paid petition commissions identify civilian port inspectors on both sides whose professional credentials both frontier systems already recognize, without granting corridor authority.; At Neri's insistence, Morrow cancels a capital welcome reception and reallocates its discretionary funding to civilian inspectors' initial wages and communications costs.; The staff transmit a funded reciprocal civilian inspection proposal to Concord and Reach authorities; transmission establishes neither frontier acceptance nor delegated corridor authority.; pays off: Neri has established paid working relationships with frontier civilian port offices rather than relying on official military accounts alone.",
+      "guessed": {
+        "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+        "guessed_in": "s011",
+        "fact": "port-records-identify-shared-inspectors",
+        "statement": "Responses to Neri's paid petition commissions identify civilian port inspectors on both sides whose professional credentials both frontier systems already recognize, without granting corridor authority.",
+        "revealed_in": "s012",
+        "early_by": 1,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s013",
+      "what": "Neri rejects Ines's prepared introduction presenting her impoverished childhood on Gannet Deep as a reassuring argument for admission.; The Reach settlement representatives addressing Ossin alongside Neri speak for local civilian governments and do not present Families' Petition claimant testimony.; The revised draft reserves local civilian budgets and municipal appointments to elected settlement councils, provides reciprocal civilian inspection with an independent complaints panel empowered to issue binding compliance orders, and requires annual publication of wartime records with only independently reviewed personal-privacy redactions; these provisions would take effect upon accession and grant no present corridor authority.; Four days before the admission vote, Irren opens Ossin's last possible population-wide deliberation without endorsing an answer.; Irren admits Neri's revised guarantees and objections about distant enforcement, inspection independence and records redactions as competing evidence for Ossin's deliberation, without promising its vote.; pays off: Will Neri's public visibility give border communities influence, or merely turn her into the administration's convenient border example?",
+      "guessed": {
+        "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+        "guessed_in": "s011",
+        "fact": "settlement-speakers-represent-local-governments",
+        "statement": "The Reach settlement representatives addressing Ossin alongside Neri speak for local civilian governments and do not present Families' Petition claimant testimony.",
+        "revealed_in": "s013",
+        "early_by": 2,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s014",
+      "what": "Ines offers the withdrawn governments of Merrow Fen, Caldrin and Savaul, respectively, flood-barrier credit guarantees, freight-terminal reconstruction funding and water-recycling grants as replacement admission bargains.; Merrow Fen, Caldrin and Savaul formally reject Ines's replacement offers and close concession talks because material benefits and executive assurances cannot answer their judicial-independence objections to the administration negotiating admission.; With 139 reliable commitments and the three replacement talks closed, an affirmative Ossin decision would bring admission to 140, requiring all eleven Compact votes to reach 151.",
+      "guessed": {
+        "prediction": "Ines will have to defend Neri's right to criticize the administration publicly even when opponents use that criticism against admission.",
+        "guessed_in": "s013",
+        "fact": "three-governments-final-judicial-refusal",
+        "statement": "Merrow Fen, Caldrin and Savaul formally reject Ines's replacement offers and close concession talks because material benefits and executive assurances cannot answer their judicial-independence objections to the administration negotiating admission.",
+        "revealed_in": "s014",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s015",
+      "what": "Two days before the vote, the Reach legislature approves the limited comet concession conditional on reciprocal immunity for pre-armistice war conduct as a condition of both concession and accession; the immunity would terminate the Families' Petition and protect Morrow and Calloway from covered judicial proceedings.; Ines negotiates compulsory wartime archive disclosure and a compensation commission funded partly by concession royalties, with compensation distinct from the petition's judicial remedy.; Rusk commits the Compact to guarantee scheduled compensation advances against delayed royalty receipts, placing its member worlds' credit behind the bargain.; Ines submits an exception preserving proceedings already accepted by a court, including the Families' Petition, for the Reach legislature's consideration.",
+      "guessed": {
+        "prediction": "The Reach legislature will demand changes to the concession, putting Ines's understanding with Rusk at risk.",
+        "guessed_in": "s003",
+        "fact": "reach-ratification-conditions-immunity",
+        "statement": "Two days before the vote, the Reach legislature approves the limited comet concession conditional on reciprocal immunity for pre-armistice war conduct as a condition of both concession and accession; the immunity would terminate the Families' Petition and protect Morrow and Calloway from covered judicial proceedings.",
+        "revealed_in": "s015",
+        "early_by": 12,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s016",
+      "what": "During the eighteen-hour exchange over immunity, the court accepts the joined Reach application funded by the committee, making the Families' Petition a shared Concord and Reach proceeding.; After learning of the joined application's acceptance, the Reach legislature rejects the pending-case exception because prior access to Concord lawyers and courts distributes protection unequally; Calloway delivers its unabridged civilian mandate accepting disclosure and compensation but refusing unequal judicial exposure.; Rusk confirms that the Compact's eleven votes require a legally effective concession and cannot be released for a bargain blocked by the pending-case exception.; pays off: Will the court accept the Reach application for which existing claimants have sacrificed their lodging?; pays off: Can Ines preserve the Families' Petition through an exception for cases already accepted by a court?",
+      "guessed": {
+        "prediction": "The Reach will demand that any protection for wartime court claims apply equally to claims against Concord officials, making the clause harder for Morrow's supporters to accept.",
+        "guessed_in": "s008",
+        "fact": "joined-reach-application-accepted",
+        "statement": "During the eighteen-hour exchange over immunity, the court accepts the joined Reach application funded by the committee, making the Families' Petition a shared Concord and Reach proceeding.",
+        "revealed_in": "s016",
+        "early_by": 8,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s017",
+      "what": "On the eve of the vote, Vell supplies authenticated discrepancies between the declared mass of settlement pumping equipment and its transport records; sealed housings fall outside the proposed protocol's cargo categories, without yet proving a weapons transfer.; A contingency request accompanying the earlier civilian inspection proposal receives Reach civilian approval before this session ends, empowering Calloway to authorize temporary reciprocal corridor inspection and escort withdrawal without another frontier exchange.; Morrow and Calloway grant the joint civilian inspectors temporary authority over this convoy's corridor passage, including delays, disputed equipment classification and civilian custody, while preserving Vell's right to stop a verified weapons transfer.; Calloway's matching Reach order requires the convoy's armed escorts to withdraw beyond the civilian inspection boundary.; At Neri's insistence, Morrow and Calloway explicitly accept that the joint civilian inspectors exercise independent professional authority and are agents of neither government.; Both governments transmit the reciprocal corridor orders from Halcyon on the night before the vote; delivery takes nine hours, and the session ends without confirmation of Vell's acceptance or the convoy's compliance.; pays off: Neri has established paid working relationships with frontier civilian port offices rather than relying on official military accounts alone.; pays off: Will Neri's public visibility give border communities influence, or merely turn her into the administration's convenient border example?",
+      "guessed": {
+        "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+        "guessed_in": "s011",
+        "fact": "reach-contingency-mandate-returned",
+        "statement": "A contingency request accompanying the earlier civilian inspection proposal receives Reach civilian approval before this session ends, empowering Calloway to authorize temporary reciprocal corridor inspection and escort withdrawal without another frontier exchange.",
+        "revealed_in": "s017",
+        "early_by": 6,
+        "score": 0.83
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s018",
+      "what": "On voting morning Vell's authenticated confirmation reaches the evidence room: after accepting the inspectors' delay, he allowed the passengers through when undeclared defensive equipment was surrendered to civilian custody.; Ossin completes its four-day population deliberation and authorizes admission under the published safeguards, returning Ines's reliable count to 140.; The Families' Petition committee formally instructs Ines to preserve the pending-case exception even if admission fails; Mara expressly denies that prior informal conversations conveyed consent to waive it.; pays off: Can the armed convoy's passengers pass the restricted corridor without Vell having to seize their ships?; pays off: Will Ossin authorize admission after a fresh population deliberation rather than a private correction?",
+      "guessed": {
+        "prediction": "Vell will challenge the civilian inspectors' authority even if he accepts their credentials, making explicit delegation the next obstacle.",
+        "guessed_in": "s012",
+        "fact": "voting-morning-convoy-confirmation",
+        "statement": "On voting morning Vell's authenticated confirmation reaches the evidence room: after accepting the inspectors' delay, he allowed the passengers through when undeclared defensive equipment was surrendered to civilian custody.",
+        "revealed_in": "s018",
+        "early_by": 6,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s019",
+      "what": "In the Assembly, Ines authorizes unconditional reciprocal immunity as Deputy Chief of Staff and publicly identifies the Families' Petition as a proceeding it terminates, expressly acknowledging the committee's opposition.; Pavel publishes the exact unconditional immunity text and the committee's contrary instruction together; no claimant testimony is used to imply endorsement.; Morrow submits the reciprocal immunity bargain without a personal exemption from its coverage; her protection from covered judicial proceedings does not terminate the Assembly censure inquiry.; Rusk releases all eleven Compact votes and admission passes 151 to 149; the concession, compulsory archive obligations, compensation commission and unconditional reciprocal immunity take effect together, extinguishing the Families' Petition's judicial proceeding.; pays off: Morrow has promised that admission will not require the families to abandon their claims.; pays off: Will the Reach legislature approve a water concession that can actually secure the Compact's eleven votes?; pays off: Pavel publishes source material that undermines his preferred explanation, establishing a public standard his own administration will find costly.; pays off: Ines has accepted that admission staff cannot use claimant testimony without committee authorization and claimant consent.; pays off: The families finally have a hearing at which they expect to compel testimony about their dead.",
+      "guessed": {
+        "prediction": "Ines will accept immunity that ends the shared petition, preserving disclosure and compensation but losing Mara's trust.",
+        "guessed_in": "s016",
+        "fact": "ines-authorizes-immunity-against-committee",
+        "statement": "In the Assembly, Ines authorizes unconditional reciprocal immunity as Deputy Chief of Staff and publicly identifies the Families' Petition as a proceeding it terminates, expressly acknowledging the committee's opposition.",
+        "revealed_in": "s019",
+        "early_by": 3,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s020",
+      "what": "The morning after accession, Ines receives the judicial dismissal of the Families' Petition before its scheduled hearing.; The petition committee removes Ines as chair and elects Mara Edrin in her place, notifying Ines the morning after accession.; Calloway delivers the first compulsory wartime archive transfer to Ines the morning after accession, including Teo's file.; Ines accepts the transferred records but declines Calloway's invitation to read Teo's file together.; At the first staff meeting after accession, Morrow remains subject to the Assembly censure inquiry and Ines's promised promotion has not been restored.; Civilian inspectors ask Neri for help because the convoy's passengers are stranded: neither government's relief budget recognizes their status after accession.; Ines calls both finance offices, Pavel publishes the relief eligibility gap without describing the passengers as a security problem, and staff begin counting housing authorizations.; pays off: Will dealing with the man who signed Teo's death notice give Ines access to his record, and what personal welcome will Calloway receive?; pays off: Morrow has renewed the private chief-of-staff offer to Ines.; pays off: Can Ines preserve the Families' Petition through an exception for cases already accepted by a court?",
+      "guessed": {
+        "prediction": "Ines will accept immunity that ends the shared petition, preserving disclosure and compensation but losing Mara's trust.",
+        "guessed_in": "s016",
+        "fact": "mara-elected-after-ines-removal",
+        "statement": "The petition committee removes Ines as chair and elects Mara Edrin in her place, notifying Ines the morning after accession.",
+        "revealed_in": "s020",
+        "early_by": 4,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    }
+  ],
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "log": [
+    {
+      "believes": "Ines has finally secured a hearing for the families after seven years, but taking charge of the admission vote could endanger that achievement. She accepts after getting Morrow's promise that their claims will survive, then immediately costs the families some of their preparation space by moving her vote operation into it.",
+      "expects": "Ines will start bargaining for votes while Mara tries to keep the families' hearing from being swallowed by government business. The limits on what Ines can do before passage will become a problem.",
+      "confusions": [
+        {
+          "id": "1a",
+          "text": "What are the families seeking through the petition, and how could admission threaten their claims? I understand that Ines wants to protect them, but not yet what they stand to lose."
+        },
+        {
+          "id": "1b",
+          "text": "I couldn't quite follow the authority Ines negotiates: what are reciprocal accession commitments, and why would replacing her push the hearing beyond the vote?"
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "I drifted during the conditions about execution, submission and reopening the docket. Without knowing what the claims concern, I was trying to sort out the rules rather than worrying about the families.",
+      "would_cut": "The final restatement that Ines accepts the mandate and installs her operation in the evidence room. I had just been told both things.",
+      "engagement": 3,
+      "predictions": [
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+        "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space."
+      ],
+      "fairness": null,
+      "scene": "s001"
+    },
+    {
+      "believes": "Ines has to negotiate admission with the former Reach admiral whose signature she knows from Teo's death notice. Mara protects the families' preparation time, so Ines, rather than the waiting families, pays for the collision by missing her own slot.",
+      "expects": "Ines and Calloway will have to establish a working relationship in the corridor, with Teo's death hanging over whatever practical business they discuss.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing explanation that Mara continues without Ines repeats the loss of the preparation slot after I already understood it.",
+      "would_cut": "",
+      "engagement": 3,
+      "predictions": [
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+        "Calloway will turn out to have a defensible explanation for signing Teo's death notice, without giving Ines the apology or clear villain she might want."
+      ],
+      "fairness": 4,
+      "scene": "s002"
+    },
+    {
+      "believes": "Ines has found a possible water deal by taking both the Compact's need for a lasting supply and the Reach settlements' shortages seriously. But she cannot count it as support for admission yet, and Rusk makes her tell the other voters that plainly.",
+      "expects": "Ines will need to get the concession through the Reach legislature while looking for votes she can actually count. I expect her corrected summary to make those next calls harder.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing explanation that she gains a negotiating route but no promised votes repeats what I already understood from Rusk requiring the disclaimer.",
+      "would_cut": "The final restatement of what the corrected summary costs her.",
+      "engagement": 3,
+      "predictions": [
+        "The Reach legislature will demand changes to the concession, putting Ines's understanding with Rusk at risk.",
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+        "Calloway will turn out to have a defensible explanation for signing Teo's death notice, without giving Ines the apology or clear villain she might want."
+      ],
+      "fairness": 3,
+      "scene": "s003"
+    },
+    {
+      "believes": "Morrow's welcome has cost Ines Ossin's support, and Irren cannot restore it through a private deal because the population must deliberate again. Ines tries to contain the damage as a translation problem, but Neri's drafting history shows that objections about central power were raised and ignored.",
+      "expects": "Pavel's briefing will force Ines to answer for more than an unfortunate phrase. She will have to decide whether to acknowledge the ignored warnings publicly while trying to get Ossin's deliberation started in time.",
+      "confusions": [
+        {
+          "id": "4a",
+          "text": "Who is Pavel, and what authority does he have to demand the drafting history and move the briefing into the families' room?"
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "The closing account of striking Ossin from the count and handing over the drafting history repeats what the summary has just told me.",
+      "would_cut": "The second account of Neri handing over the history and Pavel relocating the briefing.",
+      "engagement": 3,
+      "predictions": [
+        "Ossin will require a concrete guarantee of local control over central protection before it renews support, not just a corrected translation.",
+        "Neri's written warnings will make it impossible for Ines to protect Morrow without openly dismissing concerns she knows were legitimate.",
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy."
+      ],
+      "fairness": 3,
+      "scene": "s004"
+    },
+    {
+      "believes": "Pavel has published evidence that undermines his own explanation, and the dispute is now about warnings the administration ignored rather than a translation mistake. Neri has become publicly identifiable as a dissenter, while Mara refuses to let the families' presence be mistaken for support.",
+      "expects": "Reporters will press Morrow and Ines to explain why Neri's warnings were ignored. Neri will face pressure over speaking publicly, and Mara will demand protection for the families' remaining preparation time.",
+      "confusions": [
+        {
+          "id": "5a",
+          "text": "What is Gannet Deep, and how does it connect to Neri's objections? Its significance isn't clear from what I've read."
+        }
+      ],
+      "resolved_confusions": [
+        "4a"
+      ],
+      "dipped": "The final sentences repeat that Pavel publishes the history, Neri loses her anonymity, and Mara withholds endorsement. I already understood those consequences.",
+      "would_cut": "The closing recap of the three outcomes.",
+      "engagement": 3,
+      "predictions": [
+        "Ossin will require a concrete guarantee of local control over central protection before it renews support, not just a corrected translation.",
+        "Ines will have to acknowledge publicly that the administration ignored legitimate warnings, costing her some of Morrow's trust.",
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy."
+      ],
+      "fairness": 4,
+      "scene": "s005"
+    },
+    {
+      "believes": "Calloway has made Morrow's rejection of a wartime survivors' petition an obstacle to negotiating protections for Reach citizens, and Ines has accepted a traceable role in handling the evidence. She then uses her authority to take the families' booked room, making them pay for government business despite Mara's explicit refusal.",
+      "expects": "Ines will confront Morrow about the rejected petition, while Mara demands an accounting for the lost preparation session. I expect the evidence to make protecting Morrow and protecting the admission vote increasingly different jobs.",
+      "confusions": [
+        {
+          "id": "6a",
+          "text": "What did the survivors petition for, and what did Morrow's judicial order do? I understand that the rejection matters, but not yet what harm or wrongdoing the evidence establishes."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "My attention dipped when the conflict over the families' preparation room returned. Their space has already been squeezed repeatedly, so I was waiting to learn what was in the petition rather than see another dispute over access.",
+      "would_cut": "I would skim the renewed argument about the booked room, though I would stop at Ines actually ordering the gallery closed.",
+      "engagement": 3,
+      "predictions": [
+        "Morrow will defend rejecting the petition as a lawful or necessary decision, rather than deny that she did it.",
+        "Ines's registered receipt will later prevent her from claiming she did not know about Morrow's order.",
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+        "Mara will stop treating Ines's personal assurances as sufficient protection for the families."
+      ],
+      "fairness": 3,
+      "scene": "s006"
+    },
+    {
+      "believes": "Morrow suppressed evidence that Concord forces destroyed a civilian evacuation depot, first to protect a prisoner exchange and then to protect the settlement and her career. Ines now holds proof she cannot explain away, but she is still withholding it from the families whose room she took.",
+      "expects": "Ines will push Morrow toward full disclosure while trying to keep admission alive. Mara will demand more than an acknowledgment that Ines ordered the exclusion, and Calloway will have to make good on his promise to win the survivors' trust.",
+      "confusions": [],
+      "resolved_confusions": [
+        "6a"
+      ],
+      "dipped": "The closing account repeats that Ines takes the complete file and acknowledges the exclusion without explaining it. I had already understood both actions.",
+      "would_cut": "The repeated account of Ines leaving with the file and withholding its substance from Mara.",
+      "engagement": 3,
+      "predictions": [
+        "Full disclosure will threaten Morrow's leadership just when Ines needs her authority to secure admission.",
+        "Mara will learn that Ines held the evidence while refusing her an explanation, making this more damaging than the loss of the room alone.",
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy."
+      ],
+      "fairness": 4,
+      "scene": "s007"
+    },
+    {
+      "believes": "Ines has stopped asking people to trust assurances she knows are false and has forced Morrow to release the evidence and accept an inquiry. That has cost her three commitments, leaving 139 reliable votes, because exposing the suppression does not itself protect anyone's right to bring a wartime case.",
+      "expects": "Ines will have to negotiate a court-claims protection clause with both the withdrawing governments and the Reach. I expect Morrow's inquiry to weaken the authority Ines still needs to get that agreement through.",
+      "confusions": [],
+      "resolved_confusions": [
+        "1a"
+      ],
+      "dipped": "The summary states twice that Morrow releases the evidence and submits to censure. The second mention gave me nothing new.",
+      "would_cut": "The repeated sentence about Morrow releasing the evidence and submitting to inquiry.",
+      "engagement": 3,
+      "predictions": [
+        "The Reach will demand that any protection for wartime court claims apply equally to claims against Concord officials, making the clause harder for Morrow's supporters to accept.",
+        "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+        "Mara will learn that Ines held the evidence while refusing her an explanation, making this more damaging than the loss of the room alone."
+      ],
+      "fairness": 4,
+      "scene": "s008"
+    },
+    {
+      "believes": "Mara now has a way to pursue the evidence without depending on Ines, and reporters can check what the administration says against its own records. Morrow is keeping Ines responsible for admission while taking away her promised promotion, and Ines has publicly admitted that the protections secured so far do not protect pending court cases from the admission deal.",
+      "expects": "Ines will have to negotiate the enforceable clause the three governments want while answering questions about when she received the evidence. I expect Mara to use Morrow's witness appearance to press for answers that make those negotiations harder.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing recap repeats Mara's gains, the limits of those gains, the lost promotion and Pavel's source packets after I had already understood them.",
+      "would_cut": "The final recap of the same developments.",
+      "engagement": 3,
+      "predictions": [
+        "Reporters will use Ines's registered receipt to establish that she held the evidence while denying Mara an explanation for taking the families' room.",
+        "The Reach will demand that protection for pending proceedings apply equally to cases against Concord officials.",
+        "Morrow will keep the promise that families retain their claims, but Ines will discover that retaining a claim does not guarantee a meaningful remedy."
+      ],
+      "fairness": 4,
+      "scene": "s009"
+    },
+    {
+      "believes": "Mara has had to admit that the petition's own rules shut out people whose evidence it needs, and she has persuaded the committee to include them. The families are paying for that decision with their lodging money, while Ines has surrendered control over using their testimony to sell admission.",
+      "expects": "The joined Reach application will face a court challenge, and Mara will have to defend spending the lodging fund before she can show the families that expanding eligibility has achieved anything. Ines will need testimony for the admission campaign that the committee or an individual claimant may refuse to release.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing recap repeats the amendment, the lodging sacrifice, Ines's concession and Neri's commissions after I had already understood them.",
+      "would_cut": "The repeated account of the decisions at the end.",
+      "engagement": 3,
+      "predictions": [
+        "The court will initially refuse or narrow the joined Reach application, leaving Mara to answer for spending the lodging money without securing equal access.",
+        "A claimant will refuse permission for testimony that Ines believes could win admission votes, testing whether she will honor the committee's control.",
+        "Morrow will keep the promise that families retain their claims, but retaining a claim will not guarantee a meaningful remedy."
+      ],
+      "fairness": 3,
+      "scene": "s010"
+    },
+    {
+      "believes": "Vell is preparing an interception that could wreck admission, but the armed convoy really does present a legal problem, even with displaced families aboard. Morrow's order buys time rather than solving it, and Ines has to rely on Calloway's information and Neri's search because she cannot manage an encounter through reports that take eighteen hours to answer.",
+      "expects": "Neri will find a civilian inspection arrangement, and Ines will have to secure reciprocal agreement before Vell is legally required to act.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted when the summary returned to Morrow transmitting the stand-off order and Ines abandoning detailed instructions, since I had already understood both developments.",
+      "would_cut": "The second account of transmitting the temporary order.",
+      "engagement": 3,
+      "predictions": [
+        "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+        "Ines will have to defend allowing the convoy through under inspection against accusations that she relaxed border protection to save the admission vote."
+      ],
+      "fairness": 3,
+      "scene": "s011"
+    },
+    {
+      "believes": "Neri has found inspectors both sides can recognize and made Morrow pay for their work by cancelling the capital reception. Ines and Calloway have sent a funded proposal, but neither government has yet given the inspectors authority to act on the convoy.",
+      "expects": "One frontier authority will accept with conditions the other side dislikes, leaving Ines to negotiate actual inspection powers before Vell moves.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The final reminder that sending the proposal does not establish authority repeated what I already understood from Calloway's objection.",
+      "would_cut": "",
+      "engagement": 3,
+      "predictions": [
+        "Vell will challenge the civilian inspectors' authority even if he accepts their credentials, making explicit delegation the next obstacle.",
+        "Ines will have to defend allowing the convoy through under inspection against accusations that she relaxed border protection to save the admission vote."
+      ],
+      "fairness": 4,
+      "scene": "s012"
+    },
+    {
+      "believes": "Ines cannot turn Neri's background into an endorsement or get Irren to deliver Ossin's vote for her. Neri is using her visibility to demand specific protections for border communities, and Ossin will consider those protections alongside reasons they might fail. These guarantees would apply after accession, so they do not solve the convoy's immediate problem.",
+      "expects": "Ossin's deliberation will press on who can actually enforce these guarantees against either government. Ines will have to answer those objections while pursuing separate authority for the convoy inspections.",
+      "confusions": [],
+      "resolved_confusions": [
+        "5a"
+      ],
+      "dipped": "The closing explanation that Ines gets neither an endorsement nor control repeats what Irren's and Neri's refusals had already made clear.",
+      "would_cut": "The final restatement of Neri replacing the introduction and Irren admitting competing evidence.",
+      "engagement": 3,
+      "predictions": [
+        "Ossin will demand a concrete answer about enforcement against an uncooperative central government before committing its vote.",
+        "Ines will have to defend Neri's right to criticize the administration publicly even when opponents use that criticism against admission.",
+        "The new inspection guarantees will prove insufficient for the immediate convoy crisis because they grant no authority before accession."
+      ],
+      "fairness": 4,
+      "scene": "s013"
+    },
+    {
+      "believes": "The three governments will not trade away their objections for infrastructure funding: they want courts protected from whatever admission bargain Ines makes. Ines has refused that protection, closing her alternative route to a majority and making every one of the eleven Compact votes necessary, even if Ossin returns.",
+      "expects": "Ines will have to approach the Compact without a credible alternative and accept demands she could previously resist. I expect Mara to challenge her over refusing a safeguard that would protect the families' cases.",
+      "confusions": [
+        {
+          "id": "14a",
+          "text": "Why does Ines think preserving independent courts and wartime claims would endanger peace? I understand that she refuses to make it a condition, but I haven't yet seen what makes this particular protection incompatible with the admission deal she needs."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "When the governments explain again that disclosure, records and questioning Morrow cannot protect judicial remedies. I already understood that distinction from their withdrawal and Ines's public admission.",
+      "would_cut": "The repeated explanation of why executive assurances are insufficient. I wanted to get to Ines's reason for refusing the binding clause.",
+      "engagement": 2,
+      "predictions": [
+        "The Compact will demand a restriction on wartime judicial remedies as its price for delivering all eleven votes.",
+        "Mara will learn that Ines explicitly refused an enforceable safeguard for the families' cases, and will treat that as a more serious betrayal than withholding information.",
+        "Morrow will keep the promise that families retain their claims, but retaining a claim will not guarantee a meaningful remedy."
+      ],
+      "fairness": 4,
+      "scene": "s014"
+    },
+    {
+      "believes": "The Reach has made immunity the price of admission, so the threat to the families' case is now explicit and would protect Morrow as well as Calloway. Ines has secured records and compensation without accepting them as substitutes for a hearing, and Rusk is putting her own worlds' credit at risk. Saving the petition still depends on the Reach legislature accepting Ines's exception.",
+      "expects": "The legislature will reject or narrow the pending-case exception, forcing Ines to choose between the admission majority and the hearing she has spent seven years pursuing. Mara will want a say before compensation and disclosure are presented as gains for the families.",
+      "confusions": [],
+      "resolved_confusions": [
+        "14a"
+      ],
+      "dipped": "The repeated account of securing archives, compensation and Compact advances made me pause to check whether a second agreement had happened or I was being told the same result again.",
+      "would_cut": "The second recap of the archive and compensation agreement.",
+      "engagement": 3,
+      "predictions": [
+        "The Reach legislature will refuse to preserve the Families' Petition in full, despite Calloway's confidence that he can win approval.",
+        "Morrow will support an agreement that preserves disclosure and compensation but ends judicial proceedings, arguing that it is necessary for peace.",
+        "Mara will refuse to let Ines describe compensation as fulfilling the promise to preserve the families' claims."
+      ],
+      "fairness": 4,
+      "scene": "s015"
+    },
+    {
+      "believes": "The families' sacrifice has secured a genuinely shared case, but that success cannot protect it from the immunity bargain. The Reach legislature has a defensible objection: protecting only cases already filed favors people who previously had access to Concord courts. Calloway cannot deliver the exception, and Rusk cannot deliver the votes without effective immunity.",
+      "expects": "Ines will have to face the accepted claimants before agreeing to terms that would end their proceeding. Mara's questions about Teo will make her name exactly what disclosure and compensation cannot replace.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "Rusk confirming that the eleven votes remain unavailable felt like another reminder that Ines has no alternative majority. I was more interested in Calloway having to withdraw his assurance and Mara returning to Teo.",
+      "would_cut": "",
+      "engagement": 3,
+      "predictions": [
+        "Ines will accept immunity that ends the shared petition, preserving disclosure and compensation but losing Mara's trust.",
+        "Mara will insist that Ines publicly distinguish obtaining records about Teo from obtaining compelled answers about responsibility for his death.",
+        "Calloway will support the final bargain without being able to secure a personal exception for Ines's case."
+      ],
+      "fairness": 4,
+      "scene": "s016"
+    },
+    {
+      "believes": "Ines has persuaded both governments to give independent civilian inspectors real authority rather than keep issuing instructions that arrive too late. The cargo discrepancies give Vell a legitimate concern, and Calloway has accepted a real risk by ordering the armed escorts away. Neither side can know before voting morning whether this arrangement has worked.",
+      "expects": "The admission vote will approach with the convoy's status still uncertain. The inspectors will have to decide whether the disputed equipment is civilian machinery without either government being able to settle the question for them.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The final accounting of transmission, delivery and earliest confirmation times repeated the waiting problem after I already understood that they would close the room without an answer.",
+      "would_cut": "",
+      "engagement": 3,
+      "predictions": [
+        "The inspectors will classify at least some disputed equipment as civilian despite Vell's objections, testing whether Morrow really accepts their independence.",
+        "Ines will have to ask members to vote before she can confirm that the convoy has complied or that Vell has accepted the inspectors' decision.",
+        "Ines will accept immunity that ends the shared petition, preserving disclosure and compensation but losing Mara's trust."
+      ],
+      "fairness": 4,
+      "scene": "s017"
+    },
+    {
+      "believes": "The civilian inspection has worked without making Vell's concerns imaginary, and Ossin's decision means the Compact can now supply the winning votes. But the families have explicitly instructed Ines to preserve their case even if admission fails, so she cannot accept immunity and claim she acted with their permission.",
+      "expects": "Ines will take the immunity bargain to Morrow knowing that accepting it means acting against the committee's explicit instruction. I expect her to distinguish her government role from her role among the claimants, without persuading Mara that this excuses her.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "My attention dipped briefly at the vote-count update: I was waiting for the conversation with Mara, since the remaining obstacle is no longer finding enough votes but deciding what Ines will sacrifice for them.",
+      "would_cut": "",
+      "engagement": 4,
+      "predictions": [
+        "Ines will accept immunity and lose her standing as the families' representative, not merely Mara's private trust.",
+        "Ines will publicly acknowledge that the families opposed the bargain rather than present disclosure and compensation as their agreed settlement.",
+        "Morrow will defend ending the proceedings as necessary for peace while maintaining that the promised records and compensation have been secured."
+      ],
+      "fairness": 4,
+      "scene": "s018"
+    },
+    {
+      "believes": "Admission has passed because Ines personally authorized immunity that ends the families' proceeding, despite their explicit instruction not to. Records and compensation survive, but the chance to compel testimony about Teo does not, and Ines has made sure nobody can mistake the committee's opposition for consent.",
+      "expects": "Ines will have to face Mara and the other claimants without asking them to call this a victory. Morrow will defend the peace while facing the censure inquiry that immunity has not ended.",
+      "confusions": [
+        {
+          "id": "1b",
+          "text": "I understand now what Ines's exclusive mandate lets her authorize, but I still don't quite understand why replacing her necessarily requires reopening the docket beyond the vote. That matters because it rules out her stepping aside rather than personally overriding the committee."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "I briefly drifted at the explanation about replacement reopening the docket. I was trying to remember the rules behind that obstacle rather than feeling the choice she was making.",
+      "would_cut": "",
+      "engagement": 4,
+      "predictions": [
+        "The committee will remove Ines as its representative, even though she openly acknowledged its opposition.",
+        "Mara will refuse to treat compulsory archives and compensation as fulfillment of Morrow's promise to preserve the families' claims.",
+        "Pavel's publication of the committee's instruction will become evidence against the administration in the continuing censure fight."
+      ],
+      "fairness": 4,
+      "scene": "s019"
+    },
+    {
+      "believes": "Ines has lost the hearing and the committee's trust, and getting Teo's records does not undo either loss. She is still working for Morrow, without the promotion or their old closeness, while accession has already left vulnerable people falling between the two governments.",
+      "expects": "Ines will keep trying to make the agreement work while Mara represents the claimants independently of her. The censure inquiry will continue, and publishing the relief failure before fixing it will make the government's next argument harder.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing account of Ines receiving the notices and calling the finance offices repeats what the summary had just told me, so I skimmed that repetition.",
+      "would_cut": "The repeated account of the dismissal, records and finance calls at the end.",
+      "engagement": 3,
+      "predictions": [
+        "Mara will use her position as chair to challenge the administration's account of what the families gained, even while pursuing the promised records and compensation.",
+        "Ines will read Teo's file without Calloway, and whatever it contains will not restore the possibility of demanding answers from him in court."
+      ],
+      "fairness": 5,
+      "scene": "s020"
+    }
+  ],
+  "engagement": [
+    {
+      "scene": "s001",
+      "title": "A Hearing and a Majority",
+      "engagement": 3
+    },
+    {
+      "scene": "s002",
+      "title": "The Signature",
+      "engagement": 3
+    },
+    {
+      "scene": "s003",
+      "title": "Water Is Not an Appropriation",
+      "engagement": 3
+    },
+    {
+      "scene": "s004",
+      "title": "One Less Commitment",
+      "engagement": 3
+    },
+    {
+      "scene": "s005",
+      "title": "The Record Is Available",
+      "engagement": 3
+    },
+    {
+      "scene": "s006",
+      "title": "The Named Recipient",
+      "engagement": 3
+    },
+    {
+      "scene": "s007",
+      "title": "What the Seal Protected",
+      "engagement": 3
+    },
+    {
+      "scene": "s008",
+      "title": "No More Assurances",
+      "engagement": 3
+    },
+    {
+      "scene": "s009",
+      "title": "Still Your Assignment",
+      "engagement": 3
+    },
+    {
+      "scene": "s010",
+      "title": "The Cost of Adding Names",
+      "engagement": 3
+    },
+    {
+      "scene": "s011",
+      "title": "An Order Cannot Meet the Ships",
+      "engagement": 3
+    },
+    {
+      "scene": "s012",
+      "title": "The Welcome We Can Afford",
+      "engagement": 3
+    },
+    {
+      "scene": "s013",
+      "title": "Not Your Recommendation",
+      "engagement": 3
+    },
+    {
+      "scene": "s014",
+      "title": "Nothing on the Other Side",
+      "engagement": 2
+    },
+    {
+      "scene": "s015",
+      "title": "The Guarantee",
+      "engagement": 3
+    },
+    {
+      "scene": "s016",
+      "title": "Already Inside",
+      "engagement": 3
+    },
+    {
+      "scene": "s017",
+      "title": "Authority to Someone Else",
+      "engagement": 3
+    },
+    {
+      "scene": "s018",
+      "title": "An Instruction, Not Consent",
+      "engagement": 4
+    },
+    {
+      "scene": "s019",
+      "title": "One Hundred and Fifty-One",
+      "engagement": 4
+    },
+    {
+      "scene": "s020",
+      "title": "Other Business",
+      "engagement": 3
+    }
+  ],
+  "mean_engagement": 3.05,
+  "confusions": [
+    {
+      "id": "1a",
+      "scene": "s001",
+      "text": "What are the families seeking through the petition, and how could admission threaten their claims? I understand that Ines wants to protect them, but not yet what they stand to lose.",
+      "resolved_in": "s008"
+    },
+    {
+      "id": "1b",
+      "scene": "s001",
+      "text": "I couldn't quite follow the authority Ines negotiates: what are reciprocal accession commitments, and why would replacing her push the hearing beyond the vote?",
+      "resolved_in": null
+    },
+    {
+      "id": "4a",
+      "scene": "s004",
+      "text": "Who is Pavel, and what authority does he have to demand the drafting history and move the briefing into the families' room?",
+      "resolved_in": "s005"
+    },
+    {
+      "id": "5a",
+      "scene": "s005",
+      "text": "What is Gannet Deep, and how does it connect to Neri's objections? Its significance isn't clear from what I've read.",
+      "resolved_in": "s013"
+    },
+    {
+      "id": "6a",
+      "scene": "s006",
+      "text": "What did the survivors petition for, and what did Morrow's judicial order do? I understand that the rejection matters, but not yet what harm or wrongdoing the evidence establishes.",
+      "resolved_in": "s007"
+    },
+    {
+      "id": "14a",
+      "scene": "s014",
+      "text": "Why does Ines think preserving independent courts and wartime claims would endanger peace? I understand that she refuses to make it a condition, but I haven't yet seen what makes this particular protection incompatible with the admission deal she needs.",
+      "resolved_in": "s015"
+    },
+    {
+      "id": "1b",
+      "scene": "s019",
+      "text": "I understand now what Ines's exclusive mandate lets her authorize, but I still don't quite understand why replacing her necessarily requires reopening the docket beyond the vote. That matters because it rules out her stepping aside rather than personally overriding the committee.",
+      "resolved_in": null
+    }
+  ],
+  "predictions": [
+    {
+      "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+      "guessed_in": "s001",
+      "fact": "families-booked-preparation-hours",
+      "statement": "The families have booked witness-preparation hours in the Public Evidence Room, which Mara refuses to surrender to administration business.",
+      "revealed_in": "s002",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+      "guessed_in": "s001",
+      "fact": "ines-misses-own-preparation",
+      "statement": "Ines misses her own witness-preparation slot when she leaves the families' meeting to begin work with Calloway.",
+      "revealed_in": "s002",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+      "guessed_in": "s001",
+      "fact": "first-gallery-closure-displaces-families",
+      "statement": "Ines closes the evidence room's public gallery for the first time, displacing the families and costing them their booked preparation session.",
+      "revealed_in": "s006",
+      "early_by": 5,
+      "score": 0.5
+    },
+    {
+      "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+      "guessed_in": "s001",
+      "fact": "mara-demands-closure-account",
+      "statement": "Mara demands an account of why Ines gave government secrecy precedence over the evidence room's public purpose.",
+      "revealed_in": "s007",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+      "guessed_in": "s001",
+      "fact": "ines-refuses-concealment-based-canvassing",
+      "statement": "Eight days before the vote, Ines refuses to seek another admission commitment using assurances contradicted by Morrow's authenticated wartime file.",
+      "revealed_in": "s008",
+      "early_by": 7,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will keep the promise that the families retain their claims, but Ines will discover that keeping a claim is not the same as getting a meaningful remedy.",
+      "guessed_in": "s001",
+      "fact": "promotion-withdrawn-assignment-retained",
+      "statement": "In the evidence room's privacy partition, Morrow retains Ines on admission but withdraws her promised promotion to chief of staff.",
+      "revealed_in": "s009",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "Mara will learn that Ines held the evidence while refusing her an explanation, making this more damaging than the loss of the room alone.",
+      "guessed_in": "s007",
+      "fact": "families-sleep-in-evidence-room",
+      "statement": "After the committee redirects its remaining lodging money, visiting families begin sleeping in the Public Evidence Room rather than withdraw their applications.",
+      "revealed_in": "s010",
+      "early_by": 3,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "port-records-identify-shared-inspectors",
+      "statement": "Responses to Neri's paid petition commissions identify civilian port inspectors on both sides whose professional credentials both frontier systems already recognize, without granting corridor authority.",
+      "revealed_in": "s012",
+      "early_by": 1,
+      "score": 0.67
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "civilian-inspection-proposal-transmitted",
+      "statement": "The staff transmit a funded reciprocal civilian inspection proposal to Concord and Reach authorities; transmission establishes neither frontier acceptance nor delegated corridor authority.",
+      "revealed_in": "s012",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "settlement-speakers-represent-local-governments",
+      "statement": "The Reach settlement representatives addressing Ossin alongside Neri speak for local civilian governments and do not present Families' Petition claimant testimony.",
+      "revealed_in": "s013",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "revised-admission-guarantees-enforcement",
+      "statement": "The revised draft reserves local civilian budgets and municipal appointments to elected settlement councils, provides reciprocal civilian inspection with an independent complaints panel empowered to issue binding compliance orders, and requires annual publication of wartime records with only independently reviewed personal-privacy redactions; these provisions would take effect upon accession and grant no present corridor authority.",
+      "revealed_in": "s013",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will have to defend Neri's right to criticize the administration publicly even when opponents use that criticism against admission.",
+      "guessed_in": "s013",
+      "fact": "three-governments-final-judicial-refusal",
+      "statement": "Merrow Fen, Caldrin and Savaul formally reject Ines's replacement offers and close concession talks because material benefits and executive assurances cannot answer their judicial-independence objections to the administration negotiating admission.",
+      "revealed_in": "s014",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach legislature will demand changes to the concession, putting Ines's understanding with Rusk at risk.",
+      "guessed_in": "s003",
+      "fact": "reach-ratification-conditions-immunity",
+      "statement": "Two days before the vote, the Reach legislature approves the limited comet concession conditional on reciprocal immunity for pre-armistice war conduct as a condition of both concession and accession; the immunity would terminate the Families' Petition and protect Morrow and Calloway from covered judicial proceedings.",
+      "revealed_in": "s015",
+      "early_by": 12,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach legislature will demand changes to the concession, putting Ines's understanding with Rusk at risk.",
+      "guessed_in": "s003",
+      "fact": "pending-case-exception-submitted",
+      "statement": "Ines submits an exception preserving proceedings already accepted by a court, including the Families' Petition, for the Reach legislature's consideration.",
+      "revealed_in": "s015",
+      "early_by": 12,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach will demand that any protection for wartime court claims apply equally to claims against Concord officials, making the clause harder for Morrow's supporters to accept.",
+      "guessed_in": "s008",
+      "fact": "joined-reach-application-accepted",
+      "statement": "During the eighteen-hour exchange over immunity, the court accepts the joined Reach application funded by the committee, making the Families' Petition a shared Concord and Reach proceeding.",
+      "revealed_in": "s016",
+      "early_by": 8,
+      "score": 0.67
+    },
+    {
+      "prediction": "The Reach will demand that any protection for wartime court claims apply equally to claims against Concord officials, making the clause harder for Morrow's supporters to accept.",
+      "guessed_in": "s008",
+      "fact": "reach-rejects-prior-court-access-exception",
+      "statement": "After learning of the joined application's acceptance, the Reach legislature rejects the pending-case exception because prior access to Concord lawyers and courts distributes protection unequally; Calloway delivers its unabridged civilian mandate accepting disclosure and compensation but refusing unequal judicial exposure.",
+      "revealed_in": "s016",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Compact will demand a restriction on wartime judicial remedies as its price for delivering all eleven votes.",
+      "guessed_in": "s014",
+      "fact": "compact-votes-require-effective-concession",
+      "statement": "Rusk confirms that the Compact's eleven votes require a legally effective concession and cannot be released for a bargain blocked by the pending-case exception.",
+      "revealed_in": "s016",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "reach-contingency-mandate-returned",
+      "statement": "A contingency request accompanying the earlier civilian inspection proposal receives Reach civilian approval before this session ends, empowering Calloway to authorize temporary reciprocal corridor inspection and escort withdrawal without another frontier exchange.",
+      "revealed_in": "s017",
+      "early_by": 6,
+      "score": 0.83
+    },
+    {
+      "prediction": "Vell will challenge the civilian inspectors' authority even if he accepts their credentials, making explicit delegation the next obstacle.",
+      "guessed_in": "s012",
+      "fact": "temporary-civilian-corridor-authority",
+      "statement": "Morrow and Calloway grant the joint civilian inspectors temporary authority over this convoy's corridor passage, including delays, disputed equipment classification and civilian custody, while preserving Vell's right to stop a verified weapons transfer.",
+      "revealed_in": "s017",
+      "early_by": 5,
+      "score": 0.67
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "reach-escorts-withdraw-beyond-boundary",
+      "statement": "Calloway's matching Reach order requires the convoy's armed escorts to withdraw beyond the civilian inspection boundary.",
+      "revealed_in": "s017",
+      "early_by": 6,
+      "score": 0.67
+    },
+    {
+      "prediction": "Vell will challenge the civilian inspectors' authority even if he accepts their credentials, making explicit delegation the next obstacle.",
+      "guessed_in": "s012",
+      "fact": "voting-morning-convoy-confirmation",
+      "statement": "On voting morning Vell's authenticated confirmation reaches the evidence room: after accepting the inspectors' delay, he allowed the passengers through when undeclared defensive equipment was surrendered to civilian custody.",
+      "revealed_in": "s018",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will have to defend allowing the convoy through under inspection against accusations that she relaxed border protection to save the admission vote.",
+      "guessed_in": "s011",
+      "fact": "ossin-authorizes-admission-count-140",
+      "statement": "Ossin completes its four-day population deliberation and authorizes admission under the published safeguards, returning Ines's reliable count to 140.",
+      "revealed_in": "s018",
+      "early_by": 7,
+      "score": 0.5
+    },
+    {
+      "prediction": "Mara will challenge Ines over putting the admission vote ahead of the families, starting with their loss of preparation space.",
+      "guessed_in": "s001",
+      "fact": "committee-orders-pending-case-preservation",
+      "statement": "The Families' Petition committee formally instructs Ines to preserve the pending-case exception even if admission fails; Mara expressly denies that prior informal conversations conveyed consent to waive it.",
+      "revealed_in": "s018",
+      "early_by": 17,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will accept immunity that ends the shared petition, preserving disclosure and compensation but losing Mara's trust.",
+      "guessed_in": "s016",
+      "fact": "ines-authorizes-immunity-against-committee",
+      "statement": "In the Assembly, Ines authorizes unconditional reciprocal immunity as Deputy Chief of Staff and publicly identifies the Families' Petition as a proceeding it terminates, expressly acknowledging the committee's opposition.",
+      "revealed_in": "s019",
+      "early_by": 3,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will support an agreement that preserves disclosure and compensation but ends judicial proceedings, arguing that it is necessary for peace.",
+      "guessed_in": "s015",
+      "fact": "morrow-submits-without-personal-exemption",
+      "statement": "Morrow submits the reciprocal immunity bargain without a personal exemption from its coverage; her protection from covered judicial proceedings does not terminate the Assembly censure inquiry.",
+      "revealed_in": "s019",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Compact will demand a restriction on wartime judicial remedies as its price for delivering all eleven votes.",
+      "guessed_in": "s014",
+      "fact": "admission-passes-151-to-149",
+      "statement": "Rusk releases all eleven Compact votes and admission passes 151 to 149; the concession, compulsory archive obligations, compensation commission and unconditional reciprocal immunity take effect together, extinguishing the Families' Petition's judicial proceeding.",
+      "revealed_in": "s019",
+      "early_by": 5,
+      "score": 0.83
+    },
+    {
+      "prediction": "Ines will accept immunity that ends the shared petition, preserving disclosure and compensation but losing Mara's trust.",
+      "guessed_in": "s016",
+      "fact": "mara-elected-after-ines-removal",
+      "statement": "The petition committee removes Ines as chair and elects Mara Edrin in her place, notifying Ines the morning after accession.",
+      "revealed_in": "s020",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "Calloway will turn out to have a defensible explanation for signing Teo's death notice, without giving Ines the apology or clear villain she might want.",
+      "guessed_in": "s002",
+      "fact": "first-archive-transfer-includes-teo",
+      "statement": "Calloway delivers the first compulsory wartime archive transfer to Ines the morning after accession, including Teo's file.",
+      "revealed_in": "s020",
+      "early_by": 18,
+      "score": 0.5
+    },
+    {
+      "prediction": "Calloway will turn out to have a defensible explanation for signing Teo's death notice, without giving Ines the apology or clear villain she might want.",
+      "guessed_in": "s002",
+      "fact": "ines-declines-shared-reading",
+      "statement": "Ines accepts the transferred records but declines Calloway's invitation to read Teo's file together.",
+      "revealed_in": "s020",
+      "early_by": 18,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri's port-office records will identify a civilian inspection option that can reach the convoy sooner than another exchange of military instructions.",
+      "guessed_in": "s011",
+      "fact": "accession-relief-eligibility-gap",
+      "statement": "Civilian inspectors ask Neri for help because the convoy's passengers are stranded: neither government's relief budget recognizes their status after accession.",
+      "revealed_in": "s020",
+      "early_by": 9,
+      "score": 0.5
+    }
+  ],
+  "boredom": [],
+  "verdict": null
+}

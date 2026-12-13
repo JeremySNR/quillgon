@@ -1,0 +1,223 @@
+[14:26:21 +0m] Building "Quorum" into ~/Novels/Quorum-2
+[14:26:21 +0m] Plot points
+[14:29:56 +4m]   12 plot points
+[14:29:56 +4m] Structure: three alternatives
+[14:37:38 +11m]   picked [2] wildcard: Without a Verdict
+[14:37:38 +11m] Scene cards
+[14:37:38 +11m]   · Chapter 1 of 10: “Standing”
+[14:39:25 +13m]   · Chapter 2 of 10: “Consideration”
+[14:41:02 +15m]   · Chapter 3 of 10: “Correction”
+[14:42:49 +16m]   · Chapter 4 of 10: “Protection”
+[14:44:55 +19m]   · Chapter 5 of 10: “Cross-Examination”
+[14:46:28 +20m]   · Chapter 6 of 10: “Reserved Water”
+[14:48:13 +22m]   · Chapter 7 of 10: “Waiver”
+[14:50:22 +24m]   · Chapter 8 of 10: “Verification”
+[14:52:31 +26m]   · Chapter 9 of 10: “Division”
+[14:54:18 +28m]   · Chapter 10 of 10: “Dismissal”
+[14:55:44 +29m]   20 scenes in 10 chapters; plan check: 0 problems left; 0 questions for the author
+[14:55:44 +29m] Plan critique
+[14:57:39 +31m]   3 findings, 0 mechanical
+[14:57:39 +31m] Revising the cards the critique named
+[14:57:39 +31m]   · Revising 12 scene cards the critique named
+[14:57:57 +32m]   · Revised 1 of 12
+[14:58:12 +32m]   · Revised 2 of 12
+[14:58:37 +32m]   · Revised 3 of 12
+[14:58:45 +32m]   · Revised 4 of 12
+[14:59:13 +33m]   · Revised 5 of 12
+[14:59:21 +33m]   · Revised 6 of 12
+[14:59:49 +33m]   · Revised 7 of 12
+[14:59:50 +33m]   · Revised 8 of 12
+[15:00:09 +34m]   · Revised 9 of 12
+[15:00:24 +34m]   · Revised 10 of 12
+[15:00:29 +34m]   · Revised 11 of 12
+[15:00:39 +34m]   · Revised 12 of 12
+[15:00:39 +34m]   10 of 12 cards changed
+[15:02:52 +37m]   after revision: 3 findings, 0 mechanical
+[15:02:52 +37m] Outline read
+[15:02:52 +37m]   · Reading the plan for scene 1 of 20
+[15:02:57 +37m]   · Reading the plan for scene 2 of 20
+[15:03:03 +37m]   · Reading the plan for scene 3 of 20
+[15:03:08 +37m]   · Reading the plan for scene 4 of 20
+[15:03:14 +37m]   · Reading the plan for scene 5 of 20
+[15:03:27 +37m]   · Reading the plan for scene 6 of 20
+[15:03:35 +37m]   · Reading the plan for scene 7 of 20
+[15:03:43 +37m]   · Reading the plan for scene 8 of 20
+[15:03:49 +37m]   · Reading the plan for scene 9 of 20
+[15:03:55 +38m]   · Reading the plan for scene 10 of 20
+[15:04:00 +38m]   · Reading the plan for scene 11 of 20
+[15:04:08 +38m]   · Reading the plan for scene 12 of 20
+[15:04:13 +38m]   · Reading the plan for scene 13 of 20
+[15:04:21 +38m]   · Reading the plan for scene 14 of 20
+[15:04:28 +38m]   · Reading the plan for scene 15 of 20
+[15:04:34 +38m]   · Reading the plan for scene 16 of 20
+[15:04:41 +38m]   · Reading the plan for scene 17 of 20
+[15:04:46 +38m]   · Reading the plan for scene 18 of 20
+[15:04:52 +39m]   · Reading the plan for scene 19 of 20
+[15:04:58 +39m]   · Reading the plan for scene 20 of 20
+[15:05:03 +39m]   outline engagement 4.75/5, slow stretches: none
+[15:05:03 +39m] Writing every scene
+[15:05:03 +39m]   chapter c01
+[15:05:03 +39m]   · Scene 1 of 2 · Writing “Neither announcement”
+[15:05:03 +39m]   · Scene 1 of 2 · Writing “Neither announcement”
+[15:06:14 +40m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:06:14 +40m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:06:14 +40m]   · Scene 1 of 2 · Line edit
+[15:06:26 +40m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[15:06:51 +40m]   · Scene 2 of 2 · Writing “The morning after”
+[15:06:51 +40m]   · Scene 2 of 2 · Writing “The morning after”
+[15:08:12 +42m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:08:12 +42m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:08:12 +42m]   · Scene 2 of 2 · Line edit
+[15:08:23 +42m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[15:08:51 +42m]   ✓ s001 1888 words
+[15:08:51 +42m]   ✓ s002 1903 words
+[15:08:51 +42m]   chapter c02
+[15:08:51 +42m]   · Scene 1 of 2 · Writing “Water is not a subsidy”
+[15:08:51 +42m]   · Scene 1 of 2 · Writing “Water is not a subsidy”
+[15:10:06 +44m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:10:06 +44m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:10:06 +44m]   · Scene 1 of 2 · Line edit
+[15:10:16 +44m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[15:10:51 +45m]   · Scene 2 of 2 · Writing “The exhibit she cannot use”
+[15:10:51 +45m]   · Scene 2 of 2 · Writing “The exhibit she cannot use”
+[15:12:01 +46m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:12:01 +46m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:12:01 +46m]   · Scene 2 of 2 · Line edit
+[15:12:42 +46m]   ✓ s003 1960 words
+[15:12:42 +46m]   ✓ s004 1866 words
+[15:12:42 +46m]   chapter c03
+[15:12:42 +46m]   · Scene 1 of 2 · Writing “Approved for release”
+[15:12:42 +46m]   · Scene 1 of 2 · Writing “Approved for release”
+[15:13:55 +48m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:13:55 +48m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:13:55 +48m]   · Scene 1 of 2 · Line edit
+[15:14:09 +48m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[15:15:07 +49m]   · Scene 2 of 2 · Writing “Not a declaration against peace”
+[15:15:07 +49m]   · Scene 2 of 2 · Writing “Not a declaration against peace”
+[15:16:25 +50m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:16:25 +50m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:16:25 +50m]   · Scene 2 of 2 · Line edit
+[15:16:40 +50m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[15:17:01 +51m]   ✓ s005 1973 words
+[15:17:01 +51m]   ✓ s006 1966 words
+[15:17:01 +51m]   chapter c04
+[15:17:01 +51m]   · Scene 1 of 2 · Writing “The signature beneath the assurance”
+[15:17:01 +51m]   · Scene 1 of 2 · Writing “The signature beneath the assurance”
+[15:18:12 +52m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:18:12 +52m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:18:12 +52m]   · Scene 1 of 2 · Line edit
+[15:18:26 +52m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[15:19:13 +53m]   · Scene 2 of 2 · Writing “An appearance is not a remedy”
+[15:19:13 +53m]   · Scene 2 of 2 · Writing “An appearance is not a remedy”
+[15:20:29 +54m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:20:29 +54m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:20:29 +54m]   · Scene 2 of 2 · Line edit
+[15:20:42 +54m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[15:21:24 +55m]   ✓ s007 1932 words
+[15:21:24 +55m]   ✓ s008 1922 words
+[15:21:24 +55m]   chapter c05
+[15:21:24 +55m]   · Scene 1 of 2 · Writing “Disabled is not harmless”
+[15:21:24 +55m]   · Scene 1 of 2 · Writing “Disabled is not harmless”
+[15:22:36 +56m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:22:36 +56m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:22:36 +56m]   · Scene 1 of 2 · Line edit
+[15:23:16 +57m]   · Scene 2 of 2 · Writing “Keep the objection”
+[15:23:16 +57m]   · Scene 2 of 2 · Writing “Keep the objection”
+[15:24:26 +58m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:24:26 +58m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:24:26 +58m]   · Scene 2 of 2 · Line edit
+[15:24:37 +58m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[15:25:18 +59m]   ✓ s009 1868 words
+[15:25:18 +59m]   ✓ s010 1874 words
+[15:25:18 +59m]   chapter c06
+[15:25:18 +59m]   · Scene 1 of 2 · Writing “Reserved water”
+[15:25:18 +59m]   · Scene 1 of 2 · Writing “Reserved water”
+[15:26:32 +60m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:26:32 +60m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:26:32 +60m]   · Scene 1 of 2 · Line edit
+[15:26:47 +60m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[15:27:31 +61m]   · Scene 2 of 2 · Writing “Keep the morning”
+[15:27:31 +61m]   · Scene 2 of 2 · Writing “Keep the morning”
+[15:28:45 +62m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:28:45 +62m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:28:45 +62m]   · Scene 2 of 2 · Line edit
+[15:29:23 +63m]   ✓ s011 1812 words
+[15:29:23 +63m]   ✓ s012 1921 words
+[15:29:23 +63m]   chapter c07
+[15:29:23 +63m]   · Scene 1 of 2 · Writing “Before the answer can arrive”
+[15:29:23 +63m]   · Scene 1 of 2 · Writing “Before the answer can arrive”
+[15:30:36 +64m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:30:36 +64m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:30:36 +64m]   · Scene 1 of 2 · Line edit
+[15:31:34 +65m]   · Scene 2 of 2 · Writing “Withdrawn before testimony”
+[15:31:34 +65m]   · Scene 2 of 2 · Writing “Withdrawn before testimony”
+[15:32:38 +66m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:32:38 +66m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:32:38 +66m]   · Scene 2 of 2 · Line edit
+[15:33:34 +67m]   ✓ s013 1879 words
+[15:33:34 +67m]   ✓ s014 1902 words
+[15:33:34 +67m]   chapter c08
+[15:33:34 +67m]   · Scene 1 of 2 · Writing “Not an all-clear”
+[15:33:34 +67m]   · Scene 1 of 2 · Writing “Not an all-clear”
+[15:34:47 +68m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:34:47 +68m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:34:47 +68m]   · Scene 1 of 2 · Line edit
+[15:34:59 +69m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[15:35:42 +69m]   · Scene 2 of 2 · Writing “Verified, not absolved”
+[15:35:42 +69m]   · Scene 2 of 2 · Writing “Verified, not absolved”
+[15:36:54 +71m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:36:54 +71m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:36:54 +71m]   · Scene 2 of 2 · Line edit
+[15:37:10 +71m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[15:37:56 +72m]   ✓ s015 1933 words
+[15:37:56 +72m]   ✓ s016 1840 words
+[15:37:56 +72m]   chapter c09
+[15:37:56 +72m]   · Scene 1 of 2 · Writing “What the findings cannot give”
+[15:37:56 +72m]   · Scene 1 of 2 · Writing “What the findings cannot give”
+[15:39:05 +73m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:39:05 +73m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:39:05 +73m]   · Scene 1 of 2 · Line edit
+[15:39:53 +74m]   · Scene 2 of 2 · Writing “One hundred and forty-nine against”
+[15:39:53 +74m]   · Scene 2 of 2 · Writing “One hundred and forty-nine against”
+[15:41:01 +75m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:41:01 +75m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:41:01 +75m]   · Scene 2 of 2 · Line edit
+[15:41:59 +76m]   ✓ s017 1855 words
+[15:41:59 +76m]   ✓ s018 1862 words
+[15:41:59 +76m]   chapter c10
+[15:41:59 +76m]   · Scene 1 of 2 · Writing “No finding on the merits”
+[15:41:59 +76m]   · Scene 1 of 2 · Writing “No finding on the merits”
+[15:43:09 +77m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[15:43:09 +77m]   · Scene 1 of 2 · Checking every word against the style sheet
+[15:43:09 +77m]   · Scene 1 of 2 · Line edit
+[15:43:40 +77m]   · Scene 2 of 2 · Writing “Eight short again”
+[15:43:40 +77m]   · Scene 2 of 2 · Writing “Eight short again”
+[15:45:00 +79m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[15:45:00 +79m]   · Scene 2 of 2 · Checking every word against the style sheet
+[15:45:00 +79m]   · Scene 2 of 2 · Line edit
+[15:45:13 +79m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[15:45:48 +79m]   ✓ s019 1876 words
+[15:45:48 +79m]   ✓ s020 1899 words
+[15:45:48 +79m] Prose read
+[15:45:48 +79m]   · Reading scene 1 of 20
+[15:45:55 +80m]   · Reading scene 2 of 20
+[15:46:01 +80m]   · Reading scene 3 of 20
+[15:46:07 +80m]   · Reading scene 4 of 20
+[15:46:14 +80m]   · Reading scene 5 of 20
+[15:46:22 +80m]   · Reading scene 6 of 20
+[15:46:28 +80m]   · Reading scene 7 of 20
+[15:46:35 +80m]   · Reading scene 8 of 20
+[15:46:42 +80m]   · Reading scene 9 of 20
+[15:46:47 +80m]   · Reading scene 10 of 20
+[15:46:54 +81m]   · Reading scene 11 of 20
+[15:47:00 +81m]   · Reading scene 12 of 20
+[15:47:07 +81m]   · Reading scene 13 of 20
+[15:47:13 +81m]   · Reading scene 14 of 20
+[15:47:20 +81m]   · Reading scene 15 of 20
+[15:47:26 +81m]   · Reading scene 16 of 20
+[15:47:33 +81m]   · Reading scene 17 of 20
+[15:47:37 +81m]   · Reading scene 18 of 20
+[15:47:42 +81m]   · Reading scene 19 of 20
+[15:47:47 +81m]   · Reading scene 20 of 20
+[15:47:54 +82m]   prose engagement 4.95/5, slow stretches: none
+[15:47:54 +82m] Done: $5.18 in 82 minutes. Summary in ~/Novels/Quorum-2/reports/rebuild-summary.json

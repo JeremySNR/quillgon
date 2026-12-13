@@ -1,0 +1,15 @@
+Quorum: scenes s002, s005, s009, s012, s016, s019; reader gpt-6.3-astra
+  s009: unguided 4 (2193w, won 4/4, 5 clashes, misses ending) · writer 3 (2050w, won 1/4, 1 clashes) · trial 4 (1897w, won 1/4, 0 clashes)
+  s005: unguided 4 (2306w, won 4/4, 4 clashes, misses ending) · writer 4 (2123w, won 0/4, 2 clashes) · trial 4 (1993w, won 2/4, 0 clashes)
+  s002: unguided 4 (2311w, won 4/4, 5 clashes, misses ending) · writer 4 (2042w, won 0/4, 0 clashes) · trial 4 (1959w, won 2/4, 0 clashes)
+  s012: unguided 4 (2044w, won 1/4, 4 clashes, misses ending) · writer 4 (1961w, won 2/4, 1 clashes) · trial 4 (1866w, won 3/4, 0 clashes)
+  s016: unguided 4 (2225w, won 0/4, 4 clashes, misses ending) · writer 4 (2096w, won 3/4, 0 clashes) · trial 4 (2036w, won 3/4, 1 clashes)
+  s019: unguided 4 (2112w, won 4/4, 5 clashes, misses ending) · writer 4 (2035w, won 2/4, 0 clashes) · trial 4 (1946w, won 0/4, 1 clashes)
+
+Overall
+  unguided  score 4.00 · 27 contradictions, 6 missed endings · won 17/24 · 9/12 vs writer, 8/12 vs trial
+  writer    score 3.83 · 4 contradictions, 0 missed endings · won 8/24 · 3/12 vs unguided, 5/12 vs trial
+  trial     score 4.00 · 2 contradictions, 0 missed endings · won 11/24 · 4/12 vs unguided, 7/12 vs writer
+
+About $1.68. Full results and every version of each scene: <scratch>/ablation-trial.json
+The working copy is in <scratch>/q5-trial and can be deleted.

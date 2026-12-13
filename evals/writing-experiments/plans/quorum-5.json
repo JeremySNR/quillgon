@@ -1,0 +1,300 @@
+[
+  {
+    "id": "s001",
+    "title": "A Hearing and a Majority",
+    "pov": "ines-tavaro",
+    "purpose": "Give Ines the judicial opening she has spent seven years pursuing, then make her stake both that achievement and her hoped-for promotion on managing admission alongside it.",
+    "beats": [
+      "Ines receives the hearing confirmation as Mara brings in families whose paid passage has committed them to staying on Halcyon.",
+      "Offered the majority, Ines demands exclusive execution authority over reciprocal accession commitments to protect the petition, making acceptance conditional on the families keeping their claims.",
+      "Morrow warns that execution awaits passage, she can submit but not execute, and replacing Ines reopens the docket beyond the fixed vote, then promises before Mara that the claims survive.",
+      "Morrow privately renews the promotion offer, and Ines accepts the registered mandate without relinquishing the petition chair.",
+      "Ines installs the vote operation in the evidence room, forcing Mara to accommodate government work inside the families' crowded refuge."
+    ],
+    "outcome": "Ines accepts admission under the exclusive execution mandate she demanded to protect the petition and installs her operation in the Public Evidence Room. The families gain a confirmed hearing but lose exclusive use of their preparation space.",
+    "ending": "action"
+  },
+  {
+    "id": "s002",
+    "title": "The Signature",
+    "pov": "ines-tavaro",
+    "purpose": "Force Ines to meet her negotiating partner as Teo's sister, then make her pay an immediate personal cost for trying to run both undertakings from one room.",
+    "beats": [
+      "Mara begins witness preparation and calls on Ines as a claimant, briefly making her answer to the families rather than direct them.",
+      "Calloway arrives during the meeting; Ines recognizes the signature on his credentials before she recognizes the former admiral presenting them.",
+      "Calloway identifies himself as the Reach's principal negotiator, making the man attached to Teo's death notice indispensable to Ines's new assignment.",
+      "Ines asks Mara to release part of the booked session; Mara refuses to make the waiting families absorb the administration's urgency.",
+      "Ines yields the room and leaves with Calloway, forfeiting her own preparation slot while Mara continues without her."
+    ],
+    "outcome": "Mara keeps the families' booked hours and continues preparation without Ines. Ines takes Calloway into the corridor, beginning her admission work by missing the preparation she spent seven years trying to obtain.",
+    "ending": "image"
+  },
+  {
+    "id": "s003",
+    "title": "Water Is Not an Appropriation",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines obtain her first substantive concession by treating Calloway as a credible advocate, then sacrifice an encouraging negotiating account to keep Rusk's trust.",
+    "beats": [
+      "At the evidence room's long public table, Rusk rejects Ines's transport subsidies and demands durable access to the Reach's comet fields.",
+      "Calloway brings settlement ration schedules into the negotiation, forcing Ines to confront whose water an unrestricted concession would take.",
+      "Ines persuades Rusk and Calloway to commission a limited concession that protects settlement supplies and pays affected communities directly.",
+      "Calloway stakes his command-era standing on approval; Rusk accepts the framework, withholding Compact pledges pending legislative ratification.",
+      "When Ines tries using their progress in vote calls, Rusk requires an explicit disclaimer; Ines issues the corrected negotiating summary."
+    ],
+    "outcome": "Ines gets the limited concession commissioned, then issues a summary explicitly stating that no Compact vote has been promised. She gains a negotiating route but surrenders the encouraging claim she had tried to use in her vote calls.",
+    "ending": "action"
+  },
+  {
+    "id": "s004",
+    "title": "One Less Commitment",
+    "pov": "ines-tavaro",
+    "purpose": "Take away Ines's ability to repair a lost commitment through personal negotiation, then make her attempt to protect Morrow alienate a junior colleague whose objections deserved attention.",
+    "beats": [
+      "Morrow's welcome plays above the petitioners' work as Irren receives Ossin's withdrawal and tells Ines what the translated welcome requires of its listeners.",
+      "Ines offers a quiet correction, but Irren explains that only another four-day population deliberation can authorize support, taking Ossin beyond her immediate bargaining.",
+      "Neri refuses Ines's request to treat the incident as translation alone, producing earlier objections about central protection that also frightened her on Gannet Deep.",
+      "Pavel asks Neri for the complete drafting history; she gives it to him with her unsuccessful warnings included, exposing herself alongside her superiors.",
+      "Ines removes Ossin from her commitments while Pavel moves his afternoon briefing into the evidence room, ending her chance to contain the dispute privately."
+    ],
+    "outcome": "Ines strikes Ossin from her count, leaving 142 commitments. Neri gives Pavel the unabridged drafting history, and he relocates the briefing into the families' working room despite Ines's preference for a quiet correction.",
+    "ending": "action"
+  },
+  {
+    "id": "s005",
+    "title": "The Record Is Available",
+    "pov": "pavel-osei",
+    "purpose": "Make Pavel spend his reputation as a reliable interpreter of the administration on publishing material that defeats his own framing, while Neri and the families pay for becoming visible.",
+    "beats": [
+      "Pavel begins beside the families' working tables, offering reporters a correction while promising access to the complete drafting history.",
+      "Neri rejects his translation-only framing before publication, forcing Pavel to choose between his explanation and the record he has offered.",
+      "Pavel publishes the complete history with Neri's warnings, and reporters turn from the faulty phrase to objections the administration declined to answer.",
+      "Neri answers under her own name about Gannet Deep, losing the anonymity that previously let her challenge passages without becoming the story.",
+      "Mara refuses Pavel's attempt to use the petitioners as reassuring witnesses, making their unfinished preparation visible without supplying the endorsement he needs."
+    ],
+    "outcome": "Pavel publishes the full drafting history and cannot keep the briefing confined to translation. Neri becomes a named public dissenter, while Mara denies him the families' endorsement in the room he has exposed to reporters.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s006",
+    "title": "The Named Recipient",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines accept traceable responsibility for evidence against her mentor, then use her government authority against the families whose trust she personally needs.",
+    "beats": [
+      "Calloway conditions negotiations over Reach citizens' protections on disclosure of Morrow's wartime order, producing an authenticated rejected petition.",
+      "Challenged by Ines, Calloway identifies the survivors who petitioned through his command and offers a private handoff backed by his personal standing.",
+      "Ines refuses the private handoff and registers herself as evidence recipient, exposing her own involvement to later scrutiny.",
+      "Mara invokes the families' booked preparation hours when Ines seeks a closed session, refusing to volunteer their room for government secrecy.",
+      "Ines orders the public gallery closed for the first time; Mara takes the displaced families out without describing their departure as consent."
+    ],
+    "outcome": "Ines becomes the registered recipient of Calloway's evidence and closes the gallery over Mara's objection. The families lose their booked preparation session to an administration meeting they cannot attend.",
+    "ending": "action"
+  },
+  {
+    "id": "s007",
+    "title": "What the Seal Protected",
+    "pov": "ines-tavaro",
+    "purpose": "Destroy Ines's ability to treat Morrow's integrity as a reliable political resource while making possession of the truth deepen her breach with the families.",
+    "beats": [
+      "Inside the privacy partition, Ines confronts Morrow with the authenticated petition; Morrow produces the sealed file instead of disputing its provenance.",
+      "Morrow acknowledges the civilian depot's destruction and admits that protecting a prisoner exchange became protecting the settlement and her career.",
+      "Morrow proposes private delegate briefings; Calloway refuses, pledging that his command-era standing will secure the survivors' trust after full disclosure.",
+      "Ines takes a complete authenticated copy, ending Morrow's exclusive custody of evidence that can destroy her authority.",
+      "Outside the partition, Mara demands an account of the families' exclusion; Ines acknowledges ordering it but does not disclose the file."
+    ],
+    "outcome": "Ines leaves the closed session holding the complete authenticated file, ending Morrow's exclusive custody. She acknowledges the exclusion to Mara but withholds its substance, leaving the families without either their preparation session or an explanation.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s008",
+    "title": "No More Assurances",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines stop trading on her mentor's reputation, risking both the majority she must deliver and her expectation of succeeding Morrow's chief of staff.",
+    "beats": [
+      "Ines refuses another commitment call based on disproved assurances, making her continued service conditional on ending concealment.",
+      "Invoking Calloway's formal petition as an independent disclosure route, Ines denies Morrow containment through staff loyalty.",
+      "Morrow publishes the order and supporting authenticated file and submits to censure inquiry, surrendering control of the evidence.",
+      "Merrow Fen, Caldrin and Savaul withdraw, demanding an accession clause forbidding settlement terms from extinguishing wartime court claims against either side; Ines removes their commitments, accepting that retaining evidence and censuring Morrow cannot keep cases alive."
+    ],
+    "outcome": "Morrow releases the evidence and submits to censure inquiry. Three governments withdraw pending an accession clause protecting wartime court claims from settlement terms, leaving Ines with 139 reliable votes and no private file left to bargain over.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s009",
+    "title": "Still Your Assignment",
+    "pov": "ines-tavaro",
+    "purpose": "Cost Ines the career future she associated with Morrow's trust while giving the petition and the press powers she cannot control as deputy.",
+    "beats": [
+      "Mara uses the published file, not Ines's office, to secure record preservation and permission to name Morrow as a witness.",
+      "Behind the partition, Morrow keeps Ines on admission but withdraws her promised promotion; Ines accepts without asking Mara to soften her demands.",
+      "Pavel gives reporters the underlying sources, including Calloway's demand and Ines's registered receipt, rather than an account they must trust.",
+      "Challenged about Merrow Fen, Caldrin and Savaul, Ines acknowledges their demand for an enforceable accession clause preventing the admission bargain from terminating pending judicial proceedings.",
+      "Mara makes Ines concede that preservation, witness permission and Assembly censure cannot supply that protection; Pavel leaves the sources in reporters' hands."
+    ],
+    "outcome": "Mara secures preservation and permission to name Morrow as a witness, but Ines publicly acknowledges that neither those protections nor censure meets the three governments' demand to protect pending proceedings from the admission bargain. Morrow retains Ines while withdrawing her promotion, and Pavel begins source-attached briefings that reporters can independently test.",
+    "ending": "image"
+  },
+  {
+    "id": "s010",
+    "title": "The Cost of Adding Names",
+    "pov": "mara-edrin",
+    "purpose": "Force Mara to risk the manageable case and visiting families' trust she has protected by admitting that her own rules exclude bereaved contributors.",
+    "beats": [
+      "Reach civilians helping with witness-order translations ask Mara why the petition uses their evidence but cannot represent their dead.",
+      "Mara defends the Concord-only charter until the translators identify their own losses within evidence she has already selected for the hearing.",
+      "Mara wins a committee vote expanding eligibility and funding a joined Reach application, sacrificing the remaining lodging money to qualified legal translation.",
+      "Ines accepts binding committee control over campaign use of claimant testimony; Neri pays frontier civilian port offices for interpreter referrals and record authentication.",
+      "Visiting families bed down in the evidence room rather than withdraw, making Mara face the people paying for the amendment she carried."
+    ],
+    "outcome": "Mara carries the charter amendment and finances the joined Reach application with the remaining lodging fund; visiting families sleep in the evidence room rather than abandon their claims. Ines gives the committee binding control over campaign use of testimony, and Neri commissions paid assistance from frontier civilian port offices.",
+    "ending": "image"
+  },
+  {
+    "id": "s011",
+    "title": "An Order Cannot Meet the Ships",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines confront the limits of the detailed control she relies on, while requiring her to treat the man who signed Teo's death notice as a necessary source rather than an enemy witness.",
+    "beats": [
+      "Vell's authenticated dispatch confronts Ines with armed Reach escorts approaching a restricted corridor and an interdiction timed for the eve of voting.",
+      "Calloway confirms Vell's weapons evidence and identifies displaced families aboard, denying Ines either an easy dismissal or an uncomplicated enforcement response.",
+      "At Ines's request, Morrow transmits a temporary stand-off order, then establishes that patrol law still requires interdiction without reciprocal inspection.",
+      "Ines tries prescribing the encounter; Calloway exposes decisions that depend on positions and compliance reports unavailable before the ships meet.",
+      "Neri offers paid port-office records instead of another military assurance, and Ines gives her responsibility for finding a civilian inspection option."
+    ],
+    "outcome": "Morrow transmits the temporary stand-off order, but Ines abandons her attempt to script the encounter when its dependence on delayed reports becomes unavoidable. She gives Neri the search for an alternative rather than sending her detailed instructions to Vell.",
+    "ending": "action"
+  },
+  {
+    "id": "s012",
+    "title": "The Welcome We Can Afford",
+    "pov": "neri-saye",
+    "purpose": "Give Neri influence beyond public dissent by making her obtain actual government money for frontier workers, risking her new credibility with those workers if she delivers only praise.",
+    "beats": [
+      "Neri uses delayed responses to her petition commissions to identify civilian inspectors whose existing credentials both frontier systems recognize.",
+      "Calloway accepts the credentials as a negotiating basis but refuses to pretend that recognition already grants authority over the convoy.",
+      "Ines asks Neri to begin through goodwill; Neri refuses unpaid commitments and demands money separate from the petition's exhausted lodging fund.",
+      "Neri makes Morrow choose between the capital welcome reception and paid frontier work; Morrow cancels the reception and releases its discretionary allocation.",
+      "With initial wages and communications funded, Ines and Calloway transmit a reciprocal civilian inspection proposal rather than another demand for trust."
+    ],
+    "outcome": "Neri obtains an inspection budget by costing the administration its capital welcome reception. The staff transmit a paid civilian inspection proposal through both governments' channels, committing resources before either frontier authority has accepted it.",
+    "ending": "image"
+  },
+  {
+    "id": "s013",
+    "title": "Not Your Recommendation",
+    "pov": "ines-tavaro",
+    "purpose": "Take away Ines's ability to turn another person's credibility into a commitment, while making her risk public criticism from the junior colleague she needs.",
+    "beats": [
+      "Ines asks Irren to recommend the revised guarantees; Irren refuses an advocacy role and opens Ossin's final possible deliberation without endorsing admission.",
+      "Neri rejects Ines's prepared Gannet Deep introduction because it makes deprivation sound like consent to whichever government promises protection.",
+      "Reach settlement representatives join Neri as local-government witnesses, denying Ines an address organized around one reassuring Concord biography.",
+      "Neri describes border distrust of both governments and submits enforceable local-government, civilian-inspection and wartime-publication guarantees instead of asking Ossin to trust her.",
+      "Irren admits the guarantees alongside objections to their enforceability, exposing Ines's preferred solution to a population she cannot privately bargain with."
+    ],
+    "outcome": "Neri replaces Ines's reassuring introduction with public criticism and enforceable draft protections. Irren opens the four-day deliberation with those protections and competing objections admitted together, denying Ines both an endorsement and control of the submission.",
+    "ending": "action"
+  },
+  {
+    "id": "s014",
+    "title": "Nothing on the Other Side",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines lose her material bargaining route by refusing an accession safeguard that would protect the judicial purpose of her own petition.",
+    "beats": [
+      "Ines offers the three withdrawn governments specific infrastructure concessions, asking each to separate admission from its judgment of Morrow.",
+      "The three instead demand a binding accession clause barring the settlement from extinguishing wartime claims or removing independent courts' jurisdiction.",
+      "Ines offers continued censure; they answer that disclosure, preserved records and permission to call Morrow cannot protect judicial remedies against an admission bargain.",
+      "Unwilling to make peace contingent on preserving judicial remedies, Ines refuses the condition, and the representatives reject the concessions and close the talks.",
+      "Ines retires the replacement offers and sends Morrow the revised arithmetic: even an affirmative Ossin decision leaves every Compact vote indispensable."
+    ],
+    "outcome": "The three governments close replacement talks after Ines refuses a binding accession safeguard against extinguishing wartime claims or removing independent courts' jurisdiction. Ines reports that even Ossin's return would produce only 140 votes, making all eleven Compact votes necessary.",
+    "ending": "image"
+  },
+  {
+    "id": "s015",
+    "title": "The Guarantee",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines improve a bargain that threatens her own seven years of work, while requiring Rusk to contribute something more costly than a demand.",
+    "beats": [
+      "Calloway delivers conditional ratification, replacing Ines's expected concession victory with immunity terms that would terminate the Families' Petition and protect Morrow.",
+      "Ines wins compulsory disclosure and royalty-funded compensation from Calloway, but refuses to treat either as a replacement for the families' hearing.",
+      "Rusk commits Compact credit to scheduled compensation advances, giving Reach claimants dependable payments while exposing her own worlds to delayed royalties.",
+      "Ines proposes protection for court-accepted cases; Calloway transmits his personal endorsement and stakes his command-earned standing on his judgment that he can win civilian approval."
+    ],
+    "outcome": "Ines secures compulsory archives and a compensation commission, and Rusk commits Compact credit to its scheduled advances. Her pending-case exception goes to the legislature with Calloway's personal backing and confidence he can win approval.",
+    "ending": "action"
+  },
+  {
+    "id": "s016",
+    "title": "Already Inside",
+    "pov": "ines-tavaro",
+    "purpose": "Give Ines the shared proceeding she helped make possible, then remove her legal route for preserving it without yet making her final choice.",
+    "beats": [
+      "Mara secures court acceptance of the joined Reach application, giving Ines a shared proceeding to defend rather than a Concord-only exception.",
+      "Ines submits that acceptance to preserve pending cases, staking the petition's survival on its newly reciprocal membership.",
+      "Calloway urges Ines to trust his influence, then must read the legislature's unabridged refusal over unequal court access and retract his advice.",
+      "Rusk confirms her credit guarantee cannot release eleven votes for an ineffective concession, closing Ines's financial route around the refusal.",
+      "Mara resumes Ines's forfeited witness preparation among the accepted claimants, asking what compelled testimony must still answer about Teo."
+    ],
+    "outcome": "The shared petition wins court acceptance but cannot survive the legislature's terms, forcing Calloway to retract advice grounded in his personal standing. Rusk withholds the eleven votes from any concession the rejected exception leaves ineffective.",
+    "ending": "image"
+  },
+  {
+    "id": "s017",
+    "title": "Authority to Someone Else",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines obtain authority for people she cannot supervise, staking her judgment and damaged working relationship with Morrow on institutions neither government controls.",
+    "beats": [
+      "Vell's dispatch defeats Morrow's proposed clarification, forcing Ines to abandon another answer that cannot survive the journey to the corridor.",
+      "Ines asks Morrow to give the inspectors discretion instead; Morrow grants temporary authority while retaining Vell's protection against verified weapons transfers.",
+      "Calloway leaves his matching order unsigned until the civilian contingency mandate arrives, then authorizes its specified inspection and escort withdrawal despite the settlements' demand for armed protection.",
+      "Neri refuses either delegation's claim to own the inspectors; Ines backs her, and both principals expressly accept their independent status.",
+      "Morrow and Calloway transmit reciprocal orders at midday; Ines closes the room that night after projected delivery but before any reply can return."
+    ],
+    "outcome": "The reciprocal inspection and escort-withdrawal orders leave at 12:00, are due at 21:00 and permit confirmation to return only after 06:00 on voting morning plus time for the encounter. Ines closes at 22:00 with neither convoy compliance nor Vell's acceptance confirmed.",
+    "ending": "action"
+  },
+  {
+    "id": "s018",
+    "title": "An Instruction, Not Consent",
+    "pov": "ines-tavaro",
+    "purpose": "Give Ines proof that the institutions she backed have worked, then deny her any claim that the families authorize the remaining price. Her own standing among the claimants is at stake.",
+    "beats": [
+      "Neri brings Vell's confirmation to Ines: civilian inspection secured the passengers' passage, but his cargo concerns proved justified.",
+      "Irren delivers Ossin's affirmative mandate to Ines, making the Compact sufficient for a majority without claiming personal credit for the answer.",
+      "Ines puts the remaining immunity choice before Mara, who refuses to let their earlier conversations stand as the committee's permission.",
+      "Mara delivers the committee's binding instruction to preserve pending cases even at the cost of admission, removing Ines's room for representative discretion.",
+      "Ines acknowledges the instruction and carries it downstairs, leaving Mara with the hearing preparations she has been ordered to protect."
+    ],
+    "outcome": "The convoy confirmation and Ossin's mandate give Ines a viable route to 151. Mara formally binds her to preserve the petition even if admission fails, and Ines leaves carrying an instruction incompatible with that route.",
+    "ending": "action"
+  },
+  {
+    "id": "s019",
+    "title": "One Hundred and Fifty-One",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines personally authorize the destruction of the proceeding she spent seven years building, against its committee's instruction, and secure an enacted peace rather than absolution.",
+    "beats": [
+      "Ines rejects replacement, which would reopen the docket beyond the vote, and uses the exclusive mandate she demanded to protect the petition to authorize unconditional reciprocal immunity.",
+      "Ines publicly names her petition among the terminated proceedings and states that its committee opposed her action, denying the bargain borrowed consent.",
+      "Pavel publishes the exact immunity text beside the committee's instruction, making Ines's breach as accessible as the administration's achievement.",
+      "Morrow submits the bargain without personal exemption; Rusk releases the Compact votes against an effective concession, committing her worlds to the compensation guarantee.",
+      "The Assembly passes admission, activating the linked bargain and extinguishing the petition's judicial route before Ines can return to its claimants."
+    ],
+    "outcome": "Admission passes 151 to 149, activating the concession, compulsory archives, compensation and reciprocal immunity together. Ines has publicly overridden the committee she chairs and extinguished the proceeding through which she meant to compel testimony about Teo.",
+    "ending": "image"
+  },
+  {
+    "id": "s020",
+    "title": "Other Business",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines receive the legal and personal consequences without bargaining them away, then return to useful work without treating service as repayment for betraying the committee.",
+    "beats": [
+      "Ines receives the judicial dismissal and committee notice electing Mara in her place, losing both the hearing and her authority to represent its claimants.",
+      "Calloway delivers compulsory archives containing Teo's file; Ines accepts the records but refuses his invitation to read it together.",
+      "Morrow joins the staff meeting under continuing censure inquiry; she and Ines resume work without restoring the promotion or their former intimacy.",
+      "Neri interrupts their accounting with the inspectors' request: accession has stranded the convoy's passengers outside both governments' relief eligibility.",
+      "Ines puts the dismissal away, directs Pavel to publish the gap without security framing, and calls both finance offices as staff count housing authorizations."
+    ],
+    "outcome": "Ines receives the dismissal and her removal, and accepts Teo's records without admitting Calloway into their reading. She then puts both finance offices on the line while Pavel publishes the eligibility failure, exposing the new government's gap before the staff have secured housing.",
+    "ending": "action"
+  }
+]

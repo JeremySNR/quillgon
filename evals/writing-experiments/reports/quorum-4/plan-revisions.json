@@ -1,0 +1,118 @@
+{
+  "ran_at": "2026-12-12T19:08:24.680Z",
+  "results": [
+    {
+      "scene": "s002",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": false,
+      "justification": "Olan's sacrifice of promised press access drives this opening scene, so his viewpoint remains appropriate; the requested Ines viewpoints and intervening negotiation with Calloway belong in later scenes."
+    },
+    {
+      "scene": "s006",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement."
+      ],
+      "changed": false,
+      "justification": "s006 already provides the first decisive break with message control that the edit explicitly preserves; the required variation and self-correction belong to later scenes."
+    },
+    {
+      "scene": "s007",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": true,
+      "justification": "Preserved Olan's viewpoint and all disclosures while making Ines initially refuse, then accept, testimony from the man who signed Teo's death notice."
+    },
+    {
+      "scene": "s008",
+      "reasons": [
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Made Ines refuse independent witness custody, grounding Sen's later challenge to her continuing authority in her own choice rather than responsibility for Morrow's renewals."
+    },
+    {
+      "scene": "s011",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement."
+      ],
+      "changed": true,
+      "justification": "Replaced Olan's rejection of reassurance with a premature public judgment of Vell's command, preserving the verified facts while giving Olan a position he may have to correct."
+    },
+    {
+      "scene": "s012",
+      "reasons": [
+        "no-moral-ambiguity: The water agreement protects both populations' minimum needs, preserves delivery penalties, adds worker protections, and preserves veterans' support by sacrificing 'the ceremonial crown refurbishment and new diplomatic approach hall.' No one has been given a defensible stake in those projects, so the financing converts a potential conflict between deserving constituencies into an easy cut to prestige. Suggested: Make one canceled project serve a concrete public purpose and give an existing participant responsibility for defending it. Carry its lost benefit beyond the signing. Alternatively retain part of the veterans-allocation trade-off, so securing the guarantees leaves Ines answerable to people whose legitimate needs she has reduced rather than entirely protected.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery."
+      ],
+      "changed": true,
+      "justification": "Gave the canceled approach hall a public-access purpose Rima defends, and made financing and mandate expiry explicit terms Morrow knowingly accepts before authorization."
+    },
+    {
+      "scene": "s013",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement.",
+        "no-moral-ambiguity: The water agreement protects both populations' minimum needs, preserves delivery penalties, adds worker protections, and preserves veterans' support by sacrificing 'the ceremonial crown refurbishment and new diplomatic approach hall.' No one has been given a defensible stake in those projects, so the financing converts a potential conflict between deserving constituencies into an easy cut to prestige. Suggested: Make one canceled project serve a concrete public purpose and give an existing participant responsibility for defending it. Carry its lost benefit beyond the signing. Alternatively retain part of the veterans-allocation trade-off, so securing the guarantees leaves Ines answerable to people whose legitimate needs she has reduced rather than entirely protected.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery."
+      ],
+      "changed": true,
+      "justification": "Made Olan retract his own accusation against Orris, retained a veterans-support cost through bridge financing, and established the mandate and financing deadlines with Morrow's acknowledgment."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement."
+      ],
+      "changed": false,
+      "justification": "This card already provides the s014 culmination the note asks to retain: Olan defends Vell's damaging evidence against Ines's preferred framing; the requested behavioral variation and self-correction belong in the intervening scenes."
+    },
+    {
+      "scene": "s016",
+      "reasons": [
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Made Morrow knowingly choose renegotiation despite the negotiated expiries and made Ines's exclusion a disputed condition of Sen's votes, grounded in her executive-led remedy."
+    },
+    {
+      "scene": "s017",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Shifted to Ines's viewpoint, made the expiry review expose the distribution of known costs, and made her exclusion a contested condition of Sen's four votes."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers.",
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Shifted to Ines's viewpoint, made her exclusion a contested condition of Sen's votes, treated postponement as a known political choice, and removed Olan's repeated release-rejection beat."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": false,
+      "justification": "Rima's choice to report admission without manufacturing forgiveness resolves her own arc here; Ines's decisive betrayal, final exclusion and intervening Calloway negotiation require changes in other scenes."
+    },
+    {
+      "scene": "s020",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": true,
+      "justification": "Moved the viewpoint and opening arrival to Ines so her exclusion and decision not to intervene carry the private cost, while preserving Rima's independent challenge and every reveal."
+    }
+  ]
+}

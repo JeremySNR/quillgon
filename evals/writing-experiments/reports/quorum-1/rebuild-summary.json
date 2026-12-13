@@ -1,0 +1,686 @@
+{
+  "source": "scripts/concepts/quorum.md",
+  "target": "~/Novels/Quorum",
+  "minutes": 89,
+  "cost_usd": 5.78,
+  "plot_points": 12,
+  "structure": {
+    "kind": "wildcard",
+    "label": "The Case Against Peace",
+    "chapters": 11,
+    "scenes": 20
+  },
+  "plan_check": [
+    {
+      "chapter": "ch01-the-hearing-date",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch02-property-of-the-living",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch03-no-word-for-equal",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch04-forms-of-protection",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch05-the-sealed-index",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch06-all-three-hundred",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch07-the-right-not-to-settle",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch08-statement-of-opposition",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch09-local-authority",
+      "scenes": 3,
+      "problems": []
+    },
+    {
+      "chapter": "ch10-the-dismissal",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch11-return-of-property",
+      "scenes": 1,
+      "problems": []
+    }
+  ],
+  "shape": [],
+  "open_decisions": [],
+  "scene_words": 2000,
+  "critique_before": {
+    "findings": [
+      {
+        "kind": "rushed",
+        "where": "s011, s012, s015, s019",
+        "evidence": "After supporters suspend their commitments and the Assembly removes Morrow's control, s015 compresses the political recovery into: \"Ines restores 139 non-Compact commitments without promising access to Morrow or private exemptions.\" The cross-party group that now controls negotiations never becomes an active bargaining presence.",
+        "suggestion": "Dramatise one consequential restoration in s012 or s015. Put the six-billion appropriation and Morrow's protection before the cross-party negotiators, and make Ines secure their support through a concrete concession, such as giving them control of the Concord's commission nominations. Show that agreement unlocking commitments before she enters them in the tally. Space could come from shortening s019's second receipt process for an opposition schedule already filed in s014.",
+        "severity": "high"
+      },
+      {
+        "kind": "rushed",
+        "where": "s012-s014",
+        "evidence": "In s013, Ines \"closes the compensation draft and refuses the bargain.\" In s014, she \"endorses the complete package.\" The competing claimant needs help motivate this turn, but she never tests whether protecting the water authority actually requires the package's much broader criminal immunity and protection of official concealment.",
+        "suggestion": "Before endorsement, have Ines offer the funded compensation scheme with replacement of civil claims but without criminal immunity. Make Calloway reject that narrower offer on his established jurisdictional grounds, explicitly identifying broad reciprocal protection as his political price rather than a financial necessity. Let Ines choose after this failed alternative, so she authors the final bargain rather than chiefly carrying Nera's improvements into it.",
+        "severity": "high"
+      },
+      {
+        "kind": "other",
+        "where": "s005, s015, s018, s019",
+        "evidence": "Ossul's participation is developed through authentication and timing requirements, then s019 supplies an \"authenticated population-wide decision\" supporting admission. Between those points, the population whose decision determines the ending expresses no substantive response to the settlement.",
+        "suggestion": "Use the established public submission route during the frozen-text interval to surface a concrete population objection to reciprocal immunity. Require Ines to answer it publicly through supporting evidence, without amending the treaty or concealing Nera's opposition. Let Oru report how that submission enters deliberation without predicting the result. Ossul's eventual yes would then pay off political persuasion as well as procedural compliance.",
+        "severity": "medium"
+      },
+      {
+        "kind": "other",
+        "where": "s007-s009, s013",
+        "evidence": "The earned archive appointment leads from Teo's wrongful-death case to a \"convoy register,\" whose missing records converge on the Pellas reservoir inquiry. The plan does not specify why records relevant to Calloway's strike on Teo's ship were transferred into an inquiry about a Concord atrocity.",
+        "suggestion": "Make the transferred item a specific command-log extract relevant to Teo's death, and trace its reference through the transfer index into the Pellas inquiry. Seed the identifying reference in the service packet filed in s007, using the target-identification work already planned for s013. Establish that documentary connection before revealing Morrow's signature, so the discovery follows a demonstrable evidentiary trail rather than an unexplained convergence.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "plan_revisions": [
+    {
+      "scene": "s005",
+      "reasons": [
+        "other: Ossul's participation is developed through authentication and timing requirements, then s019 supplies an \"authenticated population-wide decision\" supporting admission. Between those points, the population whose decision determines the ending expresses no substantive response to the settlement. Suggested: Use the established public submission route during the frozen-text interval to surface a concrete population objection to reciprocal immunity. Require Ines to answer it publicly through supporting evidence, without amending the treaty or concealing Nera's opposition. Let Oru report how that submission enters deliberation without predicting the result. Ossul's eventual yes would then pay off political persuasion as well as procedural compliance."
+      ],
+      "changed": true,
+      "justification": "Made the public submission route operational, establishing how population objections and public government answers can enter deliberation without amending the treaty or implying consent."
+    },
+    {
+      "scene": "s007",
+      "reasons": [
+        "other: The earned archive appointment leads from Teo's wrongful-death case to a \"convoy register,\" whose missing records converge on the Pellas reservoir inquiry. The plan does not specify why records relevant to Calloway's strike on Teo's ship were transferred into an inquiry about a Concord atrocity. Suggested: Make the transferred item a specific command-log extract relevant to Teo's death, and trace its reference through the transfer index into the Pellas inquiry. Seed the identifying reference in the service packet filed in s007, using the target-identification work already planned for s013. Establish that documentary connection before revealing Morrow's signature, so the discovery follows a demonstrable evidentiary trail rather than an unexplained convergence."
+      ],
+      "changed": true,
+      "justification": "Added a specific target-identification extract citation to Teo's filed service packet and archive request, establishing the documentary starting point for the later Pellas discovery."
+    },
+    {
+      "scene": "s008",
+      "reasons": [
+        "other: The earned archive appointment leads from Teo's wrongful-death case to a \"convoy register,\" whose missing records converge on the Pellas reservoir inquiry. The plan does not specify why records relevant to Calloway's strike on Teo's ship were transferred into an inquiry about a Concord atrocity. Suggested: Make the transferred item a specific command-log extract relevant to Teo's death, and trace its reference through the transfer index into the Pellas inquiry. Seed the identifying reference in the service packet filed in s007, using the target-identification work already planned for s013. Establish that documentary connection before revealing Morrow's signature, so the discovery follows a demonstrable evidentiary trail rather than an unexplained convergence."
+      ],
+      "changed": true,
+      "justification": "Traced a specific command-log extract from Teo's filed service packet through the transfer index, establishing its use as comparative target-identification evidence in the Pellas inquiry before Morrow's signature is revealed."
+    },
+    {
+      "scene": "s009",
+      "reasons": [
+        "other: The earned archive appointment leads from Teo's wrongful-death case to a \"convoy register,\" whose missing records converge on the Pellas reservoir inquiry. The plan does not specify why records relevant to Calloway's strike on Teo's ship were transferred into an inquiry about a Concord atrocity. Suggested: Make the transferred item a specific command-log extract relevant to Teo's death, and trace its reference through the transfer index into the Pellas inquiry. Seed the identifying reference in the service packet filed in s007, using the target-identification work already planned for s013. Establish that documentary connection before revealing Morrow's signature, so the discovery follows a demonstrable evidentiary trail rather than an unexplained convergence."
+      ],
+      "changed": false,
+      "justification": "The missing evidentiary link requires a story decision and must be established before s009, which opens after Ines has discovered Morrow's signature."
+    },
+    {
+      "scene": "s011",
+      "reasons": [
+        "rushed: After supporters suspend their commitments and the Assembly removes Morrow's control, s015 compresses the political recovery into: \"Ines restores 139 non-Compact commitments without promising access to Morrow or private exemptions.\" The cross-party group that now controls negotiations never becomes an active bargaining presence. Suggested: Dramatise one consequential restoration in s012 or s015. Put the six-billion appropriation and Morrow's protection before the cross-party negotiators, and make Ines secure their support through a concrete concession, such as giving them control of the Concord's commission nominations. Show that agreement unlocking commitments before she enters them in the tally. Space could come from shortening s019's second receipt process for an opposition schedule already filed in s014."
+      ],
+      "changed": false,
+      "justification": "s011 establishes cross-party control but restores no commitments; the missing recovery bargain belongs in s012 or s015, after the settlement terms are proposed."
+    },
+    {
+      "scene": "s012",
+      "reasons": [
+        "rushed: After supporters suspend their commitments and the Assembly removes Morrow's control, s015 compresses the political recovery into: \"Ines restores 139 non-Compact commitments without promising access to Morrow or private exemptions.\" The cross-party group that now controls negotiations never becomes an active bargaining presence. Suggested: Dramatise one consequential restoration in s012 or s015. Put the six-billion appropriation and Morrow's protection before the cross-party negotiators, and make Ines secure their support through a concrete concession, such as giving them control of the Concord's commission nominations. Show that agreement unlocking commitments before she enters them in the tally. Space could come from shortening s019's second receipt process for an opposition schedule already filed in s014.",
+        "rushed: In s013, Ines \"closes the compensation draft and refuses the bargain.\" In s014, she \"endorses the complete package.\" The competing claimant needs help motivate this turn, but she never tests whether protecting the water authority actually requires the package's much broader criminal immunity and protection of official concealment. Suggested: Before endorsement, have Ines offer the funded compensation scheme with replacement of civil claims but without criminal immunity. Make Calloway reject that narrower offer on his established jurisdictional grounds, explicitly identifying broad reciprocal protection as his political price rather than a financial necessity. Let Ines choose after this failed alternative, so she authors the final bargain rather than chiefly carrying Nera's improvements into it."
+      ],
+      "changed": true,
+      "justification": "Added a rejected civil-only alternative that exposes immunity as Calloway's political price, and a cross-party nomination concession that unlocks a concrete conditional commitment before tallying."
+    },
+    {
+      "scene": "s013",
+      "reasons": [
+        "rushed: In s013, Ines \"closes the compensation draft and refuses the bargain.\" In s014, she \"endorses the complete package.\" The competing claimant needs help motivate this turn, but she never tests whether protecting the water authority actually requires the package's much broader criminal immunity and protection of official concealment. Suggested: Before endorsement, have Ines offer the funded compensation scheme with replacement of civil claims but without criminal immunity. Make Calloway reject that narrower offer on his established jurisdictional grounds, explicitly identifying broad reciprocal protection as his political price rather than a financial necessity. Let Ines choose after this failed alternative, so she authors the final bargain rather than chiefly carrying Nera's improvements into it.",
+        "other: The earned archive appointment leads from Teo's wrongful-death case to a \"convoy register,\" whose missing records converge on the Pellas reservoir inquiry. The plan does not specify why records relevant to Calloway's strike on Teo's ship were transferred into an inquiry about a Concord atrocity. Suggested: Make the transferred item a specific command-log extract relevant to Teo's death, and trace its reference through the transfer index into the Pellas inquiry. Seed the identifying reference in the service packet filed in s007, using the target-identification work already planned for s013. Establish that documentary connection before revealing Morrow's signature, so the discovery follows a demonstrable evidentiary trail rather than an unexplained convergence."
+      ],
+      "changed": true,
+      "justification": "Added Ines's civil-only counteroffer and Calloway's explicitly political rejection, and tied the strike evidence to the service-packet reference and indexed Pellas transfer."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "rushed: In s013, Ines \"closes the compensation draft and refuses the bargain.\" In s014, she \"endorses the complete package.\" The competing claimant needs help motivate this turn, but she never tests whether protecting the water authority actually requires the package's much broader criminal immunity and protection of official concealment. Suggested: Before endorsement, have Ines offer the funded compensation scheme with replacement of civil claims but without criminal immunity. Make Calloway reject that narrower offer on his established jurisdictional grounds, explicitly identifying broad reciprocal protection as his political price rather than a financial necessity. Let Ines choose after this failed alternative, so she authors the final bargain rather than chiefly carrying Nera's improvements into it."
+      ],
+      "changed": true,
+      "justification": "Added Ines's narrower civil-settlement offer and Calloway's explicit rejection on jurisdictional and political grounds before she chooses the complete package."
+    },
+    {
+      "scene": "s015",
+      "reasons": [
+        "rushed: After supporters suspend their commitments and the Assembly removes Morrow's control, s015 compresses the political recovery into: \"Ines restores 139 non-Compact commitments without promising access to Morrow or private exemptions.\" The cross-party group that now controls negotiations never becomes an active bargaining presence. Suggested: Dramatise one consequential restoration in s012 or s015. Put the six-billion appropriation and Morrow's protection before the cross-party negotiators, and make Ines secure their support through a concrete concession, such as giving them control of the Concord's commission nominations. Show that agreement unlocking commitments before she enters them in the tally. Space could come from shortening s019's second receipt process for an opposition schedule already filed in s014.",
+        "other: Ossul's participation is developed through authentication and timing requirements, then s019 supplies an \"authenticated population-wide decision\" supporting admission. Between those points, the population whose decision determines the ending expresses no substantive response to the settlement. Suggested: Use the established public submission route during the frozen-text interval to surface a concrete population objection to reciprocal immunity. Require Ines to answer it publicly through supporting evidence, without amending the treaty or concealing Nera's opposition. Let Oru report how that submission enters deliberation without predicting the result. Ossul's eventual yes would then pay off political persuasion as well as procedural compliance."
+      ],
+      "changed": true,
+      "justification": "Dramatised restoration through cross-party control of Concord commission nominations and extended the scene past authentication so Ossul's substantive objection receives a public, evidence-backed answer."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: Ossul's participation is developed through authentication and timing requirements, then s019 supplies an \"authenticated population-wide decision\" supporting admission. Between those points, the population whose decision determines the ending expresses no substantive response to the settlement. Suggested: Use the established public submission route during the frozen-text interval to surface a concrete population objection to reciprocal immunity. Require Ines to answer it publicly through supporting evidence, without amending the treaty or concealing Nera's opposition. Let Oru report how that submission enters deliberation without predicting the result. Ossul's eventual yes would then pay off political persuasion as well as procedural compliance."
+      ],
+      "changed": true,
+      "justification": "Added an Ossul population objection to reciprocal immunity, Ines's public evidence-backed answer preserving Nera's opposition, and Oru's confirmation that both enter deliberation without changing the treaty or predicting the vote."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "rushed: After supporters suspend their commitments and the Assembly removes Morrow's control, s015 compresses the political recovery into: \"Ines restores 139 non-Compact commitments without promising access to Morrow or private exemptions.\" The cross-party group that now controls negotiations never becomes an active bargaining presence. Suggested: Dramatise one consequential restoration in s012 or s015. Put the six-billion appropriation and Morrow's protection before the cross-party negotiators, and make Ines secure their support through a concrete concession, such as giving them control of the Concord's commission nominations. Show that agreement unlocking commitments before she enters them in the tally. Space could come from shortening s019's second receipt process for an opposition schedule already filed in s014.",
+        "other: Ossul's participation is developed through authentication and timing requirements, then s019 supplies an \"authenticated population-wide decision\" supporting admission. Between those points, the population whose decision determines the ending expresses no substantive response to the settlement. Suggested: Use the established public submission route during the frozen-text interval to surface a concrete population objection to reciprocal immunity. Require Ines to answer it publicly through supporting evidence, without amending the treaty or concealing Nera's opposition. Let Oru report how that submission enters deliberation without predicting the result. Ossul's eventual yes would then pay off political persuasion as well as procedural compliance."
+      ],
+      "changed": true,
+      "justification": "Added a substantive Ossul objection and public evidentiary response during deliberation, and consolidated the duplicate receipt process while preserving the vote and all existing disclosures."
+    }
+  ],
+  "critique": {
+    "findings": [
+      {
+        "kind": "flat-escalation",
+        "where": "s012, s013, s014",
+        "evidence": "In all three scenes, Ines proposes funded replacement of civil claims without criminal immunity or protection for official concealment. Each time Calloway acknowledges that broader immunity is not financially necessary and rejects the alternative as his political price. Even after the strike-order revelation, the negotiation returns to the same offer and answer.",
+        "suggestion": "Make the narrower counteroffer once, in s013 after Calloway's strike order is registered. Let s012 establish his proposed package and initial jurisdictional condition. Replace s014's live renegotiation with association members confronting Ines over the already documented refusal and requiring her recommendation before deciding whether to remove her. Preserve the distinction between financial necessity and political price without proving it three times.",
+        "severity": "high"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s015, s018, s019",
+        "evidence": "Ossul repeatedly asks why Concord money should protect Morrow and Calloway while victims lose their hearings. Ines repeatedly answers with the same evidence, acknowledges that testimony cannot replace judgment, cites the remaining safeguards and attaches Nera's opposition. s019 even returns to 'the day before the vote' after s018 has already staged that day's substantive challenge.",
+        "suggestion": "Keep the substantive population objection and full answer in s015. Let s018 concentrate on publication of the original inspection order and the Compact auditors' independent decision. Open s019 on vote morning, with the opposition receipt and Ossul's binding result. This preserves meaningful scrutiny while making the final movement advance from argument to verification to irreversible enactment.",
+        "severity": "high"
+      },
+      {
+        "kind": "other",
+        "where": "s012, s015",
+        "evidence": "In s012, the cross-party group demands exclusive selection of Concord commissioners: 'Ines writes that exclusive selection power into the draft; Morrow accepts having no nomination or veto right.' A delegation then signs a conditional recommitment. In s015, a holdout raises the same objection and Ines again offers the group control of those nominations, now presented as the consequential concession that unlocks the coalition.",
+        "suggestion": "Make the nomination concession occur only once. Leave the demand unresolved in s012, with any renewed support expressly provisional on its adoption. In s015, publicly settle the nomination power and obtain signatures against the completed text. The coalition then returns because of a new decision rather than because an already granted provision is offered again.",
+        "severity": "medium"
+      },
+      {
+        "kind": "rushed",
+        "where": "s011, s015, s019",
+        "evidence": "The collapse of confidence is dramatised in s011, but its repair is largely compressed into 'their commitments return against the same treaty version,' producing 139 non-Compact commitments in s015. In s019, 'two wavering supporters' seek claimant exemptions, receive neither exemptions nor private undertakings, and then disappear from the action before the exact 151-vote result. Their decisions are necessary but not dramatised.",
+        "suggestion": "Use space recovered from the repeated immunity exchanges to follow one suspended delegation through a distinct reason for returning, rather than letting commission appointments stand in for every restored commitment. At the gallery rail, show the wavering supporters deciding to accept the unchanged treaty despite losing their requests. If their requests never seriously threaten their votes, remove the wavering framing rather than introducing suspense that resolves without a choice.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "outline": {
+    "mean": 4.9,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Eleven Empty Spaces",
+        "engagement": 4
+      },
+      {
+        "scene": "s002",
+        "title": "Forty Signatures",
+        "engagement": 4
+      },
+      {
+        "scene": "s003",
+        "title": "The Fourth Claim",
+        "engagement": 5
+      },
+      {
+        "scene": "s004",
+        "title": "The Wrong Form of Settled",
+        "engagement": 5
+      },
+      {
+        "scene": "s005",
+        "title": "Six Days to Finish",
+        "engagement": 5
+      },
+      {
+        "scene": "s006",
+        "title": "Except in Self-Defence",
+        "engagement": 5
+      },
+      {
+        "scene": "s007",
+        "title": "The Satisfaction Box",
+        "engagement": 5
+      },
+      {
+        "scene": "s008",
+        "title": "The Transfer Column",
+        "engagement": 5
+      },
+      {
+        "scene": "s009",
+        "title": "Both Copies",
+        "engagement": 5
+      },
+      {
+        "scene": "s010",
+        "title": "No Advance Copies",
+        "engagement": 5
+      },
+      {
+        "scene": "s011",
+        "title": "Enter the Whole Statement",
+        "engagement": 5
+      },
+      {
+        "scene": "s012",
+        "title": "An Income That Can Be Promised",
+        "engagement": 5
+      },
+      {
+        "scene": "s013",
+        "title": "Receipt Is Not Satisfaction",
+        "engagement": 5
+      },
+      {
+        "scene": "s014",
+        "title": "Not on Our Behalf",
+        "engagement": 5
+      },
+      {
+        "scene": "s015",
+        "title": "09:00",
+        "engagement": 5
+      },
+      {
+        "scene": "s016",
+        "title": "Fifteen Hours",
+        "engagement": 5
+      },
+      {
+        "scene": "s017",
+        "title": "Fit for Civilian Transit",
+        "engagement": 5
+      },
+      {
+        "scene": "s018",
+        "title": "The First Order Too",
+        "engagement": 5
+      },
+      {
+        "scene": "s019",
+        "title": "The Hearings Will Not Happen",
+        "engagement": 5
+      },
+      {
+        "scene": "s020",
+        "title": "The Next Tally",
+        "engagement": 5
+      }
+    ],
+    "boredom": [],
+    "predictions": 27,
+    "confusions": 2
+  },
+  "twists": {
+    "total": 19,
+    "telegraphed": 7,
+    "unearned": 0
+  },
+  "prose": {
+    "mean": 4.95,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Eleven Empty Spaces",
+        "engagement": 5
+      },
+      {
+        "scene": "s002",
+        "title": "Forty Signatures",
+        "engagement": 4
+      },
+      {
+        "scene": "s003",
+        "title": "The Fourth Claim",
+        "engagement": 5
+      },
+      {
+        "scene": "s004",
+        "title": "The Wrong Form of Settled",
+        "engagement": 5
+      },
+      {
+        "scene": "s005",
+        "title": "Six Days to Finish",
+        "engagement": 5
+      },
+      {
+        "scene": "s006",
+        "title": "Except in Self-Defence",
+        "engagement": 5
+      },
+      {
+        "scene": "s007",
+        "title": "The Satisfaction Box",
+        "engagement": 5
+      },
+      {
+        "scene": "s008",
+        "title": "The Transfer Column",
+        "engagement": 5
+      },
+      {
+        "scene": "s009",
+        "title": "Both Copies",
+        "engagement": 5
+      },
+      {
+        "scene": "s010",
+        "title": "No Advance Copies",
+        "engagement": 5
+      },
+      {
+        "scene": "s011",
+        "title": "Enter the Whole Statement",
+        "engagement": 5
+      },
+      {
+        "scene": "s012",
+        "title": "An Income That Can Be Promised",
+        "engagement": 5
+      },
+      {
+        "scene": "s013",
+        "title": "Receipt Is Not Satisfaction",
+        "engagement": 5
+      },
+      {
+        "scene": "s014",
+        "title": "Not on Our Behalf",
+        "engagement": 5
+      },
+      {
+        "scene": "s015",
+        "title": "09:00",
+        "engagement": 5
+      },
+      {
+        "scene": "s016",
+        "title": "Fifteen Hours",
+        "engagement": 5
+      },
+      {
+        "scene": "s017",
+        "title": "Fit for Civilian Transit",
+        "engagement": 5
+      },
+      {
+        "scene": "s018",
+        "title": "The First Order Too",
+        "engagement": 5
+      },
+      {
+        "scene": "s019",
+        "title": "The Hearings Will Not Happen",
+        "engagement": 5
+      },
+      {
+        "scene": "s020",
+        "title": "The Next Tally",
+        "engagement": 5
+      }
+    ],
+    "boredom": [],
+    "predictions": 23,
+    "confusions": 0,
+    "unresolved": 0,
+    "twists": [
+      {
+        "scene": "s002",
+        "what": "The accession registry requires forty separate countersignatures for the forty Reach worlds' credential files.; Calloway successfully lodges valid accession credentials for all forty Reach worlds.; Sava Edrin chairs the eleven-world Ice Haulers' Compact and conditions its support on dependable access to the Reach's comet fields.; Calloway will negotiate comet-field access but refuses transfer of the fields' existing community ownership.; Ines arranges a next-day negotiation including Compact water users and authorised representatives of the comet fields' existing owners.",
+        "guessed": {
+          "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+          "guessed_in": "s001",
+          "fact": "reach-ownership-limit",
+          "statement": "Calloway will negotiate comet-field access but refuses transfer of the fields' existing community ownership.",
+          "revealed_in": "s002",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s003",
+        "what": "Nera attends the water negotiation under her elected records-custodian mandate to identify outstanding judgments against Reach assets.; The comet-field ownership registers document community property and existing harvesting and facility rights that an exclusive Compact concession would displace.; Independent audits show that the Compact cannot afford another season of water purchases exposed to speculative prices.; The negotiators agree to develop a jointly owned harvesting authority preserving community field ownership, with guaranteed deliveries, local employment and a producer price floor.; Certified wartime judgments could support attachment of Reach participants' harvesting-authority revenues upon accession, undermining delivery and reconstruction guarantees.; Voluntary postponement of collection by association claimants requires a recorded association decision, not its chair's assurance, and cannot waive outsiders' claims.; The association's archive keys are held by virtue of elected custody rather than personal ownership, including the key held by Ines as chair.; pays off: Can the Compact obtain dependable water without stripping the Reach communities of ownership?",
+        "guessed": {
+          "prediction": "The Ice Haulers' Compact will not deliver all eleven votes on the strength of a vague promise about comet-field access.",
+          "guessed_in": "s001",
+          "fact": "reach-community-use-registers",
+          "statement": "The comet-field ownership registers document community property and existing harvesting and facility rights that an exclusive Compact concession would displace.",
+          "revealed_in": "s003",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s004",
+        "what": "Ten days before the vote, Ossul suspends preparations for its population-wide consensus after the accession address reaches it as a victor's grant of capitulation.; The translation chain loses the reciprocal civic marker of a word meaning settled and substitutes its military status form, turning an equal settlement into capitulation.; The published approval record shows that the government authorised the intermediate address text and reuse of a military glossary; the final translator followed that approved chain.; Rejected border petitions seek detention reasons and access to civilian review; the replies state that assurances in an accession address cannot bind operational commanders.; After Lio refuses a reassuring replacement address, Ines assigns him to draft enforceable civilian notice and review provisions for treaty negotiations, marking unresolved questions of authority.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s005",
+        "what": "Oru administers Ossul's population-wide consensus and cannot personally pledge its Assembly vote.; Ossul will consider a complete, publicly authenticated treaty through ninety-six uninterrupted hours of population-wide deliberation; supporting evidence may arrive during that period, but any textual amendment restarts it.; Mina publishes the full translation provenance and government approval record rather than assigning sole blame to the translators.; Mina publicly announces that the complete treaty must be authenticated four full days before the Assembly vote, leaving six days to finish drafting when the requirement is announced.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s006",
+        "what": "Vell submits authenticated sensor records of military-grade power systems aboard a Reach civilian convoy and requests authority to seize and inspect it.; Calloway identifies the convoy as converted wartime hulls serving displaced families, but the sensor signatures alone do not establish the systems' current use.; Morrow authorises inspection limited to convoy identity, declared cargo and detected power installations, restricts use of disclosed civilian route information and prohibits force except in self-defence.; At Lio's insistence, the inspection decision record acknowledges that Vell will determine what constitutes a threat before the capital can supervise his response.; Lio inserts recognition of qualified civilian inspectors under civilian traffic regulations into the developing treaty's transport safeguards, including access to findings and submission of technical verification.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s007",
+        "what": "The disclosure order in Ines's case permits supervised access to relevant armistice records once public service documents establish her relationship to Teo and his ship's service.; Ines files Teo's posting record and death notice in the searchable public court record to establish entitlement to armistice disclosure.; Ines and Nera secure a supervised armistice archive appointment for seven days before the accession vote.; The proposed compensation forms require a claimant accepting payment to declare the matter satisfied; Nera refuses to certify them.; Nera opens a public claimant-opposition schedule with her own signed objection and requires individual permission for further entries.",
+        "guessed": {
+          "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+          "guessed_in": "s001",
+          "fact": "armistice-archive-appointment",
+          "statement": "Ines and Nera secure a supervised armistice archive appointment for seven days before the accession vote.",
+          "revealed_in": "s007",
+          "early_by": 6,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s008",
+        "what": "The armistice convoy register and transfer index show that missing convoy records were moved into the Pellas inquiry.; The sealed Pellas inquiry concerns the deliberate destruction of civilian reservoirs on that Reach world.; The authenticated instrument sealing the Pellas inquiry bears Adaeze Morrow's wartime judicial signature.; pays off: Publishing Teo's service papers has bought a dated appointment to inspect the armistice archive.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s009",
+        "what": "Calloway supplies an authenticated Reach duplicate of suppressed findings establishing deliberate destruction of civilian reservoirs on Pellas by Concord forces.; Calloway admits that he knew Morrow had signed the Pellas sealing instrument before Ines confronted him.; Morrow says the original Pellas seal protected witnesses during prisoner exchanges.; Morrow admits maintaining the Pellas seal after the witness danger passed to protect negotiations and the Concord's standing.; Morrow orders Ines to keep the Pellas discovery inside the accession talks until admission is secured.; Ines retains the authenticated Concord sealing instrument and Reach findings rather than returning either disclosure copy to government custody.",
+        "guessed": {
+          "prediction": "The target-identification extract will complicate Ines's understanding of Calloway's responsibility for Teo's death without simply clearing him.",
+          "guessed_in": "s007",
+          "fact": "calloway-knew-pellas-sealer",
+          "statement": "Calloway admits that he knew Morrow had signed the Pellas sealing instrument before Ines confronted him.",
+          "revealed_in": "s009",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s010",
+        "what": "Ines proposes briefing friendly delegations on Pellas before releasing the evidence generally.; Ines refuses containment and tells Morrow that authenticated Pellas evidence will be published with or without her sworn cooperation.; Morrow gives sworn testimony distinguishing the original protection of witnesses from her later politically motivated maintenance of secrecy.; Mina rejects privileged advance briefings and releases the authenticated Pellas evidence and Morrow's testimony simultaneously to all three hundred member worlds.; Government supporters suspend accession commitments after the Pellas disclosure.; pays off: What will Ines do with authenticated Pellas evidence after Morrow orders her to contain it?",
+        "guessed": {
+          "prediction": "Morrow will defend the seal as protection for witnesses or the peace process, leaving Ines to choose between loyalty to her and pursuing disclosure.",
+          "guessed_in": "s008",
+          "fact": "morrow-sworn-pellas-disclosure",
+          "statement": "Morrow gives sworn testimony distinguishing the original protection of witnesses from her later politically motivated maintenance of secrecy.",
+          "revealed_in": "s010",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s011",
+        "what": "Nera secures admission of individually authorised claimant statements intact, without substituting a government summary or implying collective consent.; Sava refuses to base Compact support on personal assurances from Morrow's office.; The Assembly leaves Morrow in office but transfers treaty negotiations to a cross-party group, retaining Ines for her technical command of the coalition.; At Nera's insistence, the new negotiating mandate requires the settlement to account publicly for Concord as well as Reach conduct.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s012",
+        "what": "The draft harvesting authority is jointly owned by Reach community cooperatives and Compact water utilities, preserves community field titles and provides guaranteed deliveries, local employment, a producer price floor and independently audited pricing.; Calloway proposes an exclusive scheduled compensation fund financed by a fixed six-billion-unit Concord appropriation and graduated Reach general-revenue contributions, replacing covered judgments and proceedings rather than charging comet-field deliveries.; The proposed settlement protects fully disclosed wartime command actions and their disclosed official concealment from individual civil and criminal proceedings on both sides; concealed offences and new border violations remain prosecutable.; The proposal creates an independently administered public truth commission with compulsory evidence and testimony, equal Concord and Reach nominations, a jointly selected chair and no serving officials among its commissioners.; Morrow's disclosed maintenance of the Pellas seal would receive the same conditional protection as other covered official concealment.; pays off: Can the Compact obtain dependable water without stripping the Reach communities of ownership?",
+        "guessed": {
+          "prediction": "The Compact will insist on consequences for interrupted water deliveries, and securing those guarantees will require concessions from someone besides Calloway.",
+          "guessed_in": "s002",
+          "fact": "harvesting-authority-commercial-terms",
+          "statement": "The draft harvesting authority is jointly owned by Reach community cooperatives and Compact water utilities, preserves community field titles and provides guaranteed deliveries, local employment, a producer price floor and independently audited pricing.",
+          "revealed_in": "s012",
+          "early_by": 10,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s013",
+        "what": "Calloway submits an authenticated signed order proving that he personally authorised the wartime strike on Teo's ship.; Calloway commits in writing to sworn truth-commission testimony about the strike but does not admit criminal liability.; After seeing Calloway's strike order, Ines initially refuses the proposed settlement that would extinguish her case.; civil only settlement rejected; Nera drafts protections allowing scheduled compensation without endorsement of immunity, surrender of a claimant's account or official description as satisfied; Ines carries them back to negotiations without yet endorsing the package.; Nera begins a formal association resolution opposing the package, reserving adoption to a recorded association decision.; pays off: Nera refuses a declaration of satisfaction and opens a public opposition record that cannot honestly be counted as endorsement.",
+        "guessed": {
+          "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+          "guessed_in": "s001",
+          "fact": "ines-initial-settlement-refusal",
+          "statement": "After seeing Calloway's strike order, Ines initially refuses the proposed settlement that would extinguish her case.",
+          "revealed_in": "s013",
+          "early_by": 12,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s014",
+        "what": "The completed settlement incorporates compensation without endorsement or declarations of satisfaction and requires preservation of contested truth-commission accounts, while still replacing covered judgments and proceedings.; Four days before the vote, Ines publicly endorses the completed settlement without claiming the war-families association's blessing.; The war-families association removes Ines as elected chair by a recorded vote conducted by Nera.; Nera files the association's adopted opposition and individually authorised entries, including members who support compensation payments but reject immunity.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s015",
+        "what": "Ines restores 139 non-Compact commitments to the completed treaty, leaving Ossul as the indispensable prospective 140th non-Compact supporter.; Sava pledges all eleven Compact worlds to the unchanged completed package, bringing pledged support to 150 without Ossul.; Lio records his opposition to immunity, declines to resign and continues working on publication and civilian safeguards.; Lio verifies that the final treaty retains qualified civilian inspection and technical verification under civilian traffic regulations and excludes concealed offences and new violations from immunity.; At 09:00 four days before the vote, Oru transmits the complete authenticated treaty to Ossul's entire population and starts ninety-six hours of deliberation; any textual amendment would restart the process.; pays off: Lio has won an assignment to turn rejected border petitions into usable civilian safeguards; those protections must become more than another draft.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s016",
+        "what": "At 09:00 two days before the vote, Halcyon receives Vell's authenticated report of detention over undeclared military power couplings, an approaching Reach patrol and an inspection deadline fifteen hours away.; Serein Anchorage is within local escorted transit range and has an available Deyran inspection team qualified under civilian traffic regulations to certify military-derived equipment in civilian power systems.; At 10:00 two days before the vote, Morrow and Calloway transmit matching orders delegating immediate technical safety decisions to Serein's civilian inspectors, limiting both forces and requiring release on certification and corresponding patrol withdrawal.",
+        "guessed": {
+          "prediction": "A border emergency will arrive after Ossul's deliberation has begun, forcing the government to choose between changing the treaty's civilian protections and keeping Ossul eligible to decide before the vote.",
+          "guessed_in": "s005",
+          "fact": "matching-local-safety-orders",
+          "statement": "At 10:00 two days before the vote, Morrow and Calloway transmit matching orders delegating immediate technical safety decisions to Serein's civilian inspectors, limiting both forces and requiring release on certification and corresponding patrol withdrawal.",
+          "revealed_in": "s016",
+          "early_by": 11,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s017",
+        "what": "Serein's inspectors verify that installed military-capable couplings sustain overloaded civilian life support and certify civilian transit after inventorying and sealing the spare couplings.; Before his deadline, Vell accepts civilian certification and releases the convoy while recording his continuing security objection; the Reach patrol withdraws under its matching order.; pays off: Vell retains immediate threat discretion, while Lio has planted civilian technical verification as a possible alternative.; pays off: Lio has won an assignment to turn rejected border petitions into usable civilian safeguards; those protections must become more than another draft.",
+        "guessed": {
+          "prediction": "Vell will raise a security objection despite civilian certification, testing whether he accepts that an objection alone cannot justify continued detention.",
+          "guessed_in": "s016",
+          "fact": "convoy-release-with-security-objection",
+          "statement": "Before his deadline, Vell accepts civilian certification and releases the convoy while recording his continuing security objection; the Reach patrol withdraws under its matching order.",
+          "revealed_in": "s017",
+          "early_by": 1,
+          "score": 1
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s018",
+        "what": "The day before the vote, Mina publishes the authenticated detention, orders, inspection and withdrawal sequence together with the original permissive order and its recorded threat discretion.; Compact technical auditors independently verify the frontier evidence and seal chain, after which Sava confirms all eleven worlds remain pledged to the unchanged treaty.; ossul public immunity objection; ines public immunity answer; ossul submission entered deliberation",
+        "guessed": {
+          "prediction": "Nera's public objection will attract other claimants, preventing Ines from treating a compensation offer as agreement to give up their claims.",
+          "guessed_in": "s007",
+          "fact": "ossul-public-immunity-objection",
+          "statement": "ossul public immunity objection",
+          "revealed_in": "s018",
+          "early_by": 11,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s019",
+        "what": "ossul immunity objection answered publicly; At 09:00 on vote morning, Ossul completes its population-wide process and binds Oru to support the authenticated unchanged treaty, giving Ines 140 non-Compact supporters.; Ines refuses wavering supporters' requests for private claimant exemptions because changing the authenticated treaty would lose Ossul's indispensable vote.; Nera obtains formal Assembly receipt for the adopted association opposition and individually authorised schedule, preserving opposition rather than unanimous war-family endorsement in the accession record.; All eleven Compact worlds support the unchanged package, and the Assembly enacts Reach admission and its accompanying settlement by 151 votes to 149.; The enacted settlement extinguishes covered judgments and proceedings, including Ines's case against Calloway, without a judicial determination of their merits.; pays off: Ines finally has a hearing date for her claim over Teo's death; the reader expects to learn whether she reaches that courtroom.; pays off: Can Ines turn 140 possible supporters into the 151 votes required without bargaining privately over her case?; pays off: Can the Compact obtain dependable water without stripping the Reach communities of ownership?; pays off: How can the water authority guarantee deliveries and protect reconstruction income while certified wartime claims remain enforceable?; pays off: Ossul requires a complete treaty frozen for ninety-six hours, making any late textual concession capable of destroying its participation.; pays off: Nera refuses a declaration of satisfaction and opens a public opposition record that cannot honestly be counted as endorsement.",
+        "guessed": {
+          "prediction": "Morrow's supporters will demand that she step aside, forcing Ines to choose between defending her leadership and preserving the accession vote.",
+          "guessed_in": "s010",
+          "fact": "vote-morning-exemptions-refused",
+          "statement": "Ines refuses wavering supporters' requests for private claimant exemptions because changing the authenticated treaty would lose Ossul's indispensable vote.",
+          "revealed_in": "s019",
+          "early_by": 9,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s020",
+        "what": "The morning after accession, Ines collects the court's formal dismissal, which records statutory extinction of her case without a determination on its merits.; Following the association's written request, Ines returns its archive keys to Nera, who records the transfer and resumes checking the loan register without offering reconciliation.; The morning after accession, Calloway's authenticated sworn testimony concerning his strike order reaches Ines, who forwards it to truth-commission intake without a personal reply.; Reach benefit applications are rejected under r01 for unrecognised pre-accession residence, s04 for service outside a recognised Concord scheme and c02 for contributions lacking reciprocal recognition, despite supporting records.; Existing emergency benefits authority permits preservation of filing dates and expedited review but cannot itself grant recognition of prior Reach service or contributions.; Interim recognition of Reach service and contributions requires agreement from the worlds administering the affected benefit schemes; Ines begins a separate approval tally and the staff divide the calls.; pays off: Ines holds an association archive key only through elected office, not through her role in building the archive.; pays off: Calloway promises sworn testimony about his strike order without offering an admission of criminal liability.; pays off: The replacement negotiating mandate promises a settlement that publicly accounts for Concord as well as Reach wartime conduct.",
+        "guessed": {
+          "prediction": "Ines will eventually face an offer that could secure accession votes at the cost of her case against Calloway, despite the restriction recorded here.",
+          "guessed_in": "s001",
+          "fact": "ines-formal-dismissal-collected",
+          "statement": "The morning after accession, Ines collects the court's formal dismissal, which records statutory extinction of her case without a determination on its merits.",
+          "revealed_in": "s020",
+          "early_by": 19,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      }
+    ]
+  }
+}

@@ -1,0 +1,777 @@
+{
+ "model": "gpt-6.3-astra",
+ "references": {
+  "published": [
+   "age-of-innocence",
+   "gatsby",
+   "roger-ackroyd",
+   "secret-agent",
+   "sun-also-rises"
+  ],
+  "plain": [
+   "archive",
+   "committee",
+   "harbour",
+   "inheritance",
+   "station"
+  ]
+ },
+ "results": [
+  {
+   "book": "Quorum-3",
+   "scenes_read": 10,
+   "mean": 4,
+   "scores": [
+    0,
+    0,
+    0,
+    10,
+    0
+   ],
+   "vs_published": {
+    "won": 0,
+    "of": 30
+   },
+   "vs_plain": {
+    "won": 2,
+    "of": 30
+   },
+   "whole": {
+    "repetition": [
+     "Nearly every scene opens with a small institutional absurdity involving chairs, tables, cups, access controls or stationery. By the second half I was waiting for the joke about the room before finding out what had happened in it.",
+     "From Neri’s first water negotiation through the final briefing, the characteristic exchange is a claim, a correction narrowing the claim, a demand that the distinction be recorded, and a dry joke. Rima, Calloway, Sella, Ines, Tavin and eventually Neri are all exceptionally good at exactly this kind of talk. They grow less distinguishable as the book goes on.",
+     "Neri and Tavin repeatedly feel grateful for a kindness and then resent or feel angry at having to be grateful. The wording is strikingly close across the early association meeting, Morrow’s private confession, Tavin’s examination of the archive and the arrival of the amnesty demand. It gives the two viewpoint characters the same emotional reflex in much the same words.",
+     "A character considers taking the professionally or personally convenient course, sees their name on a document, selects an authorization, and watches the permissions or status change. This works beautifully for Neri’s first refusal of factual clearance; by the transfer of the forum, the Ossel certification and the late series of public releases, the narration has taught us exactly how the crisis of conscience will play out.",
+     "From the convoy dispatch to the division, successive rooms rehearse virtually the entire case for and against admission: release stands independently, restraint is revocable, repeal is not, acknowledgment cannot arrive, the commission is no substitute for trial. Even the opponents insist on supplying each other’s missing arguments. Very little is left for the reader to understand without being told again."
+    ],
+    "sag": "The longest drag is between the association removing Ines and the Assembly division. The removal is the emotional climax of the negotiations. We then sit through the restoration of four pledges, the restoration of water authority, eleven mandate confirmations and another round of objections in the chamber. The arithmetic is clear enough that each new commitment ought to be exciting, but even the last holdout over Morrow’s immunity comes round after Neri publicly concedes precisely what the member already knew. The book spends more time verifying the change of mind than dramatizing what changed it.",
+    "ending": "The instantaneous termination notice, followed by Tavin using the new law to demand records with his opposition attached, is an excellent answer to the central question; the subsequent good news from the frontier rightly cannot tell us whether the sacrifice was necessary. The fresh count for Orra’s Cut pays off the opening, though the conveniently timed collapse is less affecting than the prospect of somebody simply turning off that lamp on Friday.",
+    "strongest": "The Namar discovery, particularly the handoff between viewpoints. Neri sees an admired superior admit that she prolonged the seal to save her career; Tavin sees a repair receipt that vindicates a dismissed recollection and eighty-three seconds of open audio beside a mother’s memory of singing. The second scene changes the meaning of evidence we have just seen rather than merely showing us another reaction to it. And the book has the nerve to make the young man who insisted on recording Morrow’s confession eventually say, in public, “I am defending her immunity.” That is a substantial political and moral arc.",
+    "weakest": "The book asks for extraordinary attention to the exact terms of commitments and is itself unreliable about them. Orra’s grant expires Friday, has six weeks left, then expires at month’s end; the rescue assets and the purpose of the appropriation keep changing. Calloway changes from she to he, Morrow briefly becomes he, and the Upper Staff Room table changes size. More seriously, Calloway explicitly says a release order cannot restore water authority because the ships must actually be free, then produces a clause empowering him to restore it on public commitments alone. We never see him win that crucial concession. And Morrow, having confessed privately to protecting her career, gives the public a settlement-process rationale instead; neither of the two relentless custodians of the record pursues that discrepancy. These are the very places where the novel most needs to earn our trust.",
+    "grade": 5
+   },
+   "scenes": [
+    {
+     "id": "s001",
+     "weakest_line": "“Preferably before yesterday’s broadcasts use it.”",
+     "attention_dipped": "At the breakdown of the Ice Haulers’ Compact, I was counting votes and sorting out repair rates while waiting for someone to notice the grant beside Morrow’s sleeve.",
+     "would_cut": "I’d trim the exchange about Ines’s restraint and her personnel file, along with a few of the other punchlines that give all three characters the same comic timing.",
+     "best_moment": "Neri’s admission that he’d answered his father’s question about his shoes as though they were evidence of influence lets us feel how much he’d encouraged the hopes he’s just denied raising.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s finest irony is how thoroughly Archer reveals his own conformity while congratulating himself on understanding his wife’s, and how much room the narration leaves us to doubt that he understands her at all. A gives Neri’s predicament real poignancy, but the characters so often share the same knack for a perfectly timed retort that I began to hear the writer rather than the people in the room."
+      },
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "A moves from the grandeur of Gatsby’s invention of himself to the small, devastating sight of him emerging with hat and overcoat just as his guests ride away; the whole history makes that moment hurt. B has a fine eye for the humiliations of office life, but the three speakers share too much of the same ready wit, and the succession of neatly timed rejoinders grows predictable."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "slight",
+       "reason": "B is more deft at directing and misdirecting attention: the secretary’s impatient dismissal of the dictaphone salesman and the narrator’s growing doubts about Poirot invite the reader to make judgments that feel entirely their own. A has some beautifully observed moments, especially the father’s question about Neri’s shoes, but the relentless trading of polished quips makes its three characters sound too much alike."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "Mrs Bell’s letter in A has a voice and a logic all its own, and the discovery of what Nell helped make of it turns a dispute over records into a reckoning with her own professional pride. B has wit and momentum, but its characters share too much of the same quick, polished repartee, and the accumulation of new business dilutes the force of Neri’s rebuff."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes each discovery change the stakes of the same decision, until Mara has to make the very call she’s been avoiding, and her father’s hesitation is where I most want to read on. A has some lovely observations about Neri’s precarious standing, but the succession of equally polished quips makes its three speakers sound too much alike."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": true,
+       "margin": "slight",
+       "reason": "B gives Neri the professional authority he craves just as he discovers how little influence he has, then makes him record a senior colleague successfully drawing a line of her own. That’s a richer turn than A’s expertly paced but increasingly predictable succession of ominous discoveries."
+      }
+     ]
+    },
+    {
+     "id": "s003",
+     "weakest_line": "They occupied the places where Ines had expected to find individual people.",
+     "attention_dipped": "After the private invitations come out, the return to domestic supply, pensions and the distinction between discussing ownership and conceding it feels like sitting through a second pass at the same meeting.",
+     "would_cut": "Cut Neri’s explanation of the glasses and compress the renewed bargaining after “What gets all eleven?” to get to the fight over publication sooner.",
+     "best_moment": "The station commander’s letter promising continuity, taped beside the empty berth for the second rescue craft, gives Neri’s deletion of “predictable” the force of a personal reckoning.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the grandeur and vulnerability of Gatsby’s self-invention felt in a single devastating image: he emerges with hat and overcoat in hand just as the riders disappear. B builds genuine tension out of the wording of a document, but its speakers share a fondness for crisp reversals that makes their exchanges increasingly predictable."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "clear",
+       "reason": "B has the surer control of the reader’s attention: Raymond’s impatient dismissal of the salesman, for instance, makes the dictaphone easy to overlook and his own brisk efficiency memorable. A gives Neri a compelling choice, but nearly everyone speaks in the same polished rhythm of setup and retort, and the narration too often explains what the dialogue has already made clear."
+      },
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s great stroke is that the mother can best protect Stevie by keeping him destitute, and Stevie can best help the horse by getting out of a cab his family won’t let him leave. Those painfully funny predicaments reveal more about the characters than B’s deft negotiation does about its participants, who too often share the same gift for a perfectly timed rejoinder."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes Mara’s reluctance to question her father as compelling as the fight over the vote, then brings the two together in a phone call I badly want to hear the end of. A builds a deft negotiation, but its characters share a taste for the perfectly clipped rejoinder, and the narration too often spells out what the gestures and dialogue have already conveyed."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes Mara’s expertise a way of seeing the world, and the smallest physical actions, the captain peeling the man’s fingers off the radio cable, one at a time, carry real dramatic weight. B builds a satisfying moral dilemma for Neri, but its speakers share a conspicuous knack for the perfectly turned rejoinder, and the narration too often explains what their exchanges have already made clear."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": false,
+       "margin": "clear",
+       "reason": "B lets us discover, with Clare, how much of her father’s generosity she may have to answer for, and the quietly devastating “Which column?” leaves open whether she’s begun to repeat his mistakes. A builds a shrewd negotiation, but its characters share a conspicuous knack for the perfect rejoinder, and the narration often spells out what the dialogue has already made clear."
+      }
+     ]
+    },
+    {
+     "id": "s005",
+     "weakest_line": "For a moment neither of them moved.",
+     "attention_dipped": "Just after the engineer’s findings go up on the display, Ines’s three questions about towing ice, hurting people and hostile intent walk me back through a paragraph I’ve only just read.",
+     "would_cut": "I’d cut the explanation beginning “There it was” and let Neri’s selection of WITHHOLD FACTUAL CLEARANCE answer Ines’s offer to delay the brief.",
+     "best_moment": "When Ines hands back the renewal sheet, I’m as sure as Neri is that he’s lost the grant, and her insistence that he keep it out of their working relationship catches them both in a more uncomfortable light.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes a small piece of stage business with an armchair more intriguing by having Poirot dismiss it, then lets the narrator’s doubts about his competence complicate our reading of everything he does. A’s grant subplot gives the decision real personal weight, but too many exchanges repeat the same distinction between capability and intent in the same clipped, clever rhythm."
+      },
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": false,
+       "margin": "clear",
+       "reason": "A turns the disposal of furniture into an agonising calculation about how best to protect Stevie, then lets us see his own fierce impulse to protect the horse, with a wonderfully unsettling shift in who seems sensible and who seems helpless. B builds real tension, but its characters share a taste for clipped, clever rejoinders, and their repeated distinctions between evidence and inference yield diminishing returns."
+      },
+      {
+       "kind": "published",
+       "against": "sun-also-rises",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s long, rolling sentences give the journey a palpable rhythm, and by the time the bet exposes the men’s antagonism, the narrator’s casual dismissal of Cohn’s cathedral talk and the shared glance with Bill have already told us who belongs and who doesn’t. A builds a compelling dilemma, but its repeated exchanges of neatly phrased objections and corrections make both characters sound too much alike."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes Mara’s expertise a source of suspense: every discrepancy she notices narrows her options, and the captain peeling the man’s fingers off the radio cable is a beautifully earned turn. B has a deft payoff in the grant exchange, but too many rounds of dialogue rehearse a distinction between capability and intent that the reader has grasped early on."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": false,
+       "margin": "clear",
+       "reason": "B keeps changing what we understand about Clare’s stake in the missing money, and the final question about which column to use leaves her caught in the very confusion of obligations she’s just uncovered. A has wit and a credible conflict, but its repeated exchanges about the limits of the evidence make the characters sound too much alike and the scene feel longer than it is."
+      },
+      {
+       "kind": "plain",
+       "against": "station",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the technical investigation and the discovery of a personal betrayal feel inseparable, right down to the last image of Sera’s own careful wiring and Pell holding the lamp. B has a fine ear for bureaucratic comedy, but its dialogue keeps rehearsing a distinction the reader has grasped well before the characters finish debating it."
+      }
+     ]
+    },
+    {
+     "id": "s007",
+     "weakest_line": "The number had begun to look less like a measure of time than an instruction to a firing squad.",
+     "attention_dipped": "After Ines says the release cannot protect Morrow’s calendar, the argument over postponement goes another round in the same clipped rhythms, with little doubt left about what either woman will do.",
+     "would_cut": "I’d compress the exchange about what Ines should tell Tavin and get sooner to Morrow’s offer to take public responsibility after the vote.",
+     "best_moment": "Neri insists on sending the minutes to both women together, and we learn why that costs him more than defying Morrow outright: until now, a document sent upstairs really did come back better.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s extraordinary command of irony lets us see how the mother’s painstaking efforts to keep Stevie dependent and Stevie’s desperate wish to spare the horse spring from the same impulse to protect, without ever forcing the parallel. B builds tension deftly, but its characters too often share a gift for delivering perfectly pointed rebuttals, and the narration keeps spelling out what their exchanges have already conveyed."
+      },
+      {
+       "kind": "published",
+       "against": "sun-also-rises",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s prose takes on the rhythm of the winding road, and the smallest social details, the way Bill shares Jake’s pleasure in the view while Cohn sleeps, the refusal to interpret for Cohn at lunch, gather a charge that pays off in the foolish bet. A builds tension skillfully, but its characters share a taste for pointed rejoinders, and the narration too often spells out what a gesture or exchange has already conveyed."
+      },
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s irony keeps opening up new depths of character: Archer’s amused condescension toward May is quietly undone by the revelation that he has arranged their travels as fastidiously around social appearances as she arranges her clothes. B builds tension skillfully, but its characters share a conspicuous knack for pointed rejoinders, and the narration too often spells out what their exchanges have already made clear."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the father's meticulousness both an endearing memory and something increasingly terrible, and Clare's decision to dip into the mortgage money leaves us wondering whether she's begun to repeat his mistake. A builds tension skilfully, but its characters are so adept at articulating the moral distinctions at stake that there's less left for the reader to discover."
+      },
+      {
+       "kind": "plain",
+       "against": "station",
+       "won": true,
+       "margin": "slight",
+       "reason": "B gives Neri a beautifully realized crisis of loyalty: the distinction between sending a document upstairs for correction and sending it for review costs him more than his first act of defiance, and we understand exactly why. A has terrific momentum, but its succession of revelations feels more visibly arranged, while B keeps deepening our understanding of all three people in the room."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s strongest stroke is letting us read Mrs Bell’s opening paragraph twice in effect, first as public gratitude and then as the beginning of a devastating plea, implicating Nell in the gap between the two. A builds tension skillfully, but its characters too often supply the perfect rejoinder or spell out the significance of a gesture; B leaves more for the reader to discover, right down to Harker’s last line."
+      }
+     ]
+    },
+    {
+     "id": "s009",
+     "weakest_line": "“So we have your word against any later revision of the government’s account.”",
+     "attention_dipped": "During Tavin’s first round of questions, his carefully qualified answers sounded so much like Morrow’s that I began to hear the writer rather than two people with very different stakes in the room.",
+     "would_cut": "I’d cut the calendar cancellation after Neri gathers the scattered pages; the clerk’s brisk reply has already told us what he’s lost.",
+     "best_moment": "Neri puts the rescue submission on his chair and takes the factual brief to the microphone, and suddenly it matters that we’ve known all along which papers he carries under each arm.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "sun-also-rises",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s long, rolling sentences give the journey a felt rhythm, and the narrator’s casual dismissal of Cohn’s cathedral talk takes on a sharper edge once we see how readily he and Bill gang up on him. A builds tension skillfully, but the conspicuously timed reminders of the grant deadline made me feel the author arranging Neri’s sacrifice."
+      },
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s wit keeps opening up fresh doubts about Archer’s understanding of his marriage, nowhere more deftly than when his irritation at May’s interest in clothes is followed by the aside that they’re spending a fortnight in London while he orders his own. B builds considerable tension, but its characters share a conspicuously uniform gift for clipped rejoinders, and the elaborate machinery of the missed appointment makes Neri’s sacrifice feel forced."
+      },
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "A builds tension deftly around Neri’s competing obligations, but nearly everyone speaks in the same clipped, pointed cadences. B gives us the grandeur of Gatsby’s self-invention and then, with devastating comic timing, brings him out the front door carrying his hat and overcoat just as his prospective hosts disappear down the drive."
+      },
+      {
+       "kind": "plain",
+       "against": "station",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the machinery, the danger and the intimacy between Sera and Pell illuminate one another, right down to the locking pin she wired in place while he held the lamp. B has a fine ear for public evasion, but Neri’s decision to sacrifice the rescue grant to corroborate an already public record feels forced, and the scene depends on believing in that choice."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "B gives Mrs Bell a voice so particular that the discovery of what was done with her letter implicates Nell and jolts the reader in the same instant. Harker’s practical objections make the conflict harder to resolve, whereas A strains to make Neri’s sacrifice feel necessary when his account is already public and undisputed."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the political argument and the breach of trust between Mara and Calder deepen each other, and Mara’s evasive “Because he’ll tell me” opens up a whole family history in four words. B’s pivotal sacrifice feels engineered: with his signed account already public and Morrow confirming it herself, Neri’s reason for forfeiting the rescue grant never quite persuades."
+      }
+     ]
+    },
+    {
+     "id": "s012",
+     "weakest_line": "Neither had authorized the three people in this room to decide when a threat to their cases would become useful for them to know.",
+     "attention_dipped": "Between the confirmation of the eight signatures and the opening of Calloway’s case, the item-by-item review of civilian concessions made me impatient to find out why he was holding the case shut.",
+     "would_cut": "I’d cut the paragraph explaining the limits of the negotiators’ authority near the end; Tavin’s insistence that Ines send the terms before her interpretation makes the point more forcefully.",
+     "best_moment": "“No. I was about to.” turns what sounded like a rebuke to Ines into an admission that Tavin was on the verge of claiming the very prerogative he distrusts in her.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s social comedy deepens almost imperceptibly into a portrait of a marriage, and the gap between what Archer believes about himself and what his own observations reveal makes even his reassurances unsettling. B builds a compelling dilemma, but its characters share much the same clipped, pointed way of speaking, and the repeated choreography of hands, chairs and papers grows conspicuous."
+      },
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the grandeur of Gatsby’s self-invention and the small humiliation of his emerging with hat and overcoat too late illuminate each other, with a narrator whose own shifting sympathies are a pleasure to follow. A builds real moral pressure, but its characters share such a uniform gift for clipped, pointed rejoinders that I kept hearing the writer rather than the people in the room."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "clear",
+       "reason": "A gives even the minor characters distinctive voices, and the casual way it establishes the shortcut to the terrace makes the last line land beautifully. B earns real emotional force when Tavin lays his worn hearing notice beside the proposed amnesty, but too often all three characters speak in the same clipped rhythm of challenge and correction."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "B gives Mrs Bell a voice so particular that her letter changes the stakes of every exchange that follows, and Harker’s final recollection makes his insistence on destroying it more troubling and more interesting. A builds a shrewd moral dilemma, but its characters share a clipped, epigrammatic way of speaking that makes them less distinct on the page."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "A gives its procedural revelations a second life as revelations of character: Mara’s evasions about dinner prepare us beautifully for what she’s done with page forty-one, and by the end she’s giving her father orders. B has a strong moral predicament, but its speakers share much the same clipped, epigrammatic voice, and too many of their exchanges serve chiefly to walk us through the terms."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes Mara’s expertise a way of seeing the world, and each discrepancy she notices changes our understanding of the people around her. A gives Tavin a genuinely difficult moral choice, but its characters share such a uniform gift for pointed rejoinders that I kept hearing the writer behind them."
+      }
+     ]
+    },
+    {
+     "id": "s014",
+     "weakest_line": "For a moment, Neri could not find anything sensible to do with his hands.",
+     "attention_dipped": "At the discussion of which executive restrictions the civilian forum can approve, I was working through a second set of jurisdictional distinctions before I’d felt the consequences of the first.",
+     "would_cut": "I’d compress the business after the announcement goes public, keeping the cancellation of Neri’s own name card but losing the exchange about how to label the preserved drafts.",
+     "best_moment": "When Rima holds out her hand again and says, “I didn’t say you were wrong to use the room,” she lets Neri discover that he has a political instinct and that she respects it.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes Gatsby’s grand act of self-invention painfully vulnerable in the small, perfectly timed detail of his emerging with hat and overcoat just as his guests disappear. A gives Neri a convincing private stake in the proceedings, but the repeated rhythm of brisk correction and dry rejoinder makes too many of its characters sound alike."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "clear",
+       "reason": "A keeps changing what the reader thinks worth noticing: Poirot’s little performance with the chair, Raymond’s impatient dismissal of the salesman, and the inspector’s triumphant return to the shortcut all invite us to second-guess the people telling us what matters. B gives Neri a quietly affecting arc, but nearly everyone speaks in the same rhythm of dry wit and pointed correction, and the scene keeps spelling out distinctions we’ve already grasped."
+      },
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s great strength is the way its comedy deepens into distress: the mother reasons that she must keep Stevie destitute to protect him, and then we see him desperate to spare the horse his own weight. A makes deft use of Neri’s small acts of editing and cancellation, but nearly everyone speaks in the same polished, dryly corrective rhythms, and the scene keeps spelling out distinctions the reader has already grasped."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes every new fact alter the balance of trust between Mara and Calder, and the missing page pays off beautifully when Mara has to call the very person she’s afraid to question. B has a fine eye for Neri’s small vanities, but its repeated distinctions between what’s been promised, authorized and accomplished give too many exchanges the same rhythm and leave little tension in the final stretch."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes Mara’s professional eye the engine of the suspense: each discrepancy she notices changes our understanding of the danger and narrows her choices. A gives Neri a deftly understated personal arc, but too many of its characters share the same dry wit and habit of punctilious correction, making their exchanges increasingly predictable."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": false,
+       "margin": "clear",
+       "reason": "A keeps changing the meaning of what we’ve already seen, until Clare’s decision to dip into her mortgage money echoes the very thing she’s just discovered her father did. B has a fine eye for the small privileges Neri is giving up, but its characters share a taste for dry rejoinders and spend too much of the scene spelling out procedural distinctions for one another."
+      }
+     ]
+    },
+    {
+     "id": "s016",
+     "weakest_line": "He did not count himself twice when his hand began to shake.",
+     "attention_dipped": "At Ines’s formal statement to the recording unit, I found myself skimming the provisions we’d just heard Tavin painstakingly establish.",
+     "would_cut": "Compress the negotiation over the petition’s wording, keeping Ines’s insistence that Tavin acknowledge what defeat would cost but losing the second rehearsal of what postponement would preserve.",
+     "best_moment": "When Ines says the families should have had a court, Tavin catches her putting it in the past tense: “They have a court,” Tavin said. “The notice is in your hand.”",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the reader an active investigator: the business with the armchair, Raymond’s airy dismissal of the salesman, and the narrator’s doubts about Poirot all give us reasons to question where our attention is being directed. B is moving at its best, especially when Ines takes a folding chair, but nearly everyone speaks in the same clipped rhythm of challenge and concession, and the scene keeps spelling out a dilemma we’ve already grasped."
+      },
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s wonderfully mobile irony lets us feel the mother’s desperate calculation that Stevie must own nothing to be safe, then shows us Stevie trying to spare the horse his own weight. A builds a compelling confrontation, but too many of its characters speak in the same clipped, pointed rhythms, and the repeated clarifications of the bargain drain momentum from its aftermath."
+      },
+      {
+       "kind": "published",
+       "against": "sun-also-rises",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s wonderfully selective narrator forgets what Cohn said about the cathedral but remembers exactly what the hotel cost, and by the time Bill nods at the view while Cohn sleeps, we know who belongs and who doesn’t. B has real dramatic force, but its characters keep taking turns spelling out the implications of the bargain in much the same clipped, scrupulously precise voice."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes Mara’s professional judgment the engine of the suspense, and the captain peeling the man’s fingers off the radio cable one at a time tells us more about his predicament and his courage than a speech could. A has some equally fine touches, especially Tavin’s attachment to the folded name card, but the repeated restatements of the bargain give too many of its speakers the same painstakingly explicit voice."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes each discovery change our understanding of the family, and the final question, ‘Which column?’, catches Clare already facing the same temptation to muddle private and entrusted money that undid her father. B has moments of comparable insight, particularly in Tavin’s attachment to the name card, but too often its characters sound like one another meticulously restating the terms of the dilemma."
+      },
+      {
+       "kind": "plain",
+       "against": "station",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the machinery, the danger, and the intimacy between Sera and Pell illuminate one another, right down to the final image of Pell holding the lamp while Sera wired the lock. A has moments of comparable precision, especially around the chair’s name card, but too many of its characters speak in the same clipped rhythms as they rehearse the terms of the dilemma."
+      }
+     ]
+    },
+    {
+     "id": "s018",
+     "weakest_line": "The word came without the shelter of a qualification.",
+     "attention_dipped": "At Rima’s check of the purchase schedule, the repeated assurances that the terms are unchanged made me feel I was sitting through the meeting rather than watching Tavin lose his case.",
+     "would_cut": "Compress Calloway’s explanation of his delegated authority and the subsequent transmission, which cover much of the same ground twice.",
+     "best_moment": "When Rima asks Tavin not to tell the families she hasn’t read the names, he deletes the sentence he’s begun, and we know enough about what it said without ever seeing it.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the mother's agonizing calculation that Stevie must remain destitute to be safe both darkly funny and heartbreaking, then shows us Stevie himself desperate to lighten the horse's load. A builds real tension around the vote, but its characters so often share the same clipped, scrupulously qualifying cadence that I could hear the author arranging the argument."
+      },
+      {
+       "kind": "published",
+       "against": "sun-also-rises",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s narrator forgets what Cohn said about the cathedral but remembers the hotel bill down to the service charge, and by the time the men refuse to interpret for Cohn at lunch, you’ve felt the alignment of loyalties without being told about it. B gives Tavin a genuinely difficult choice, but too many of its characters speak in the same clipped rhythm of question, correction and confirmation, even when the stakes turn personal."
+      },
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "B turns a comic account of the family’s determination to avoid making friends into a quietly unsettling portrait of a husband settling for a marriage he can already see the vacancies in. A gives Tavin a genuinely difficult choice, but the repeated rounds of question and confirmation make too many of its characters sound like the same exacting cross-examiner."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": false,
+       "margin": "clear",
+       "reason": "A keeps changing what we understand about Clare and her father, right up to the moment she borrows from her mortgage money to pay Mrs Pike and finds herself doing much as he did. B gives both sides of its dilemma real force, but the repeated rounds of procedural clarification keep its characters speaking in much the same clipped, precise voice."
+      },
+      {
+       "kind": "plain",
+       "against": "station",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the intimacy between Sera and Pell felt in the smallest practical details, from the coffee pouch he opens for her to the final discovery of her own handiwork with Pell holding the lamp. A gives Tavin a genuinely difficult choice, but the repeated rounds of clarification and confirmation make too many of its characters sound alike and slow the scene just when the pressure should be mounting."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "A lets us discover the deception alongside Nell, then turns the discovery back on her through her remembered pleasure at finding the source so quickly. B gives Tavin a genuinely difficult choice, but the repeated confirmations of terms and the nearly interchangeable clipped voices make much of the scene read like a briefing."
+      }
+     ]
+    },
+    {
+     "id": "s020",
+     "weakest_line": "For several seconds the room disappeared behind the name of home.",
+     "attention_dipped": "During Tavin’s exchange with Ines about the archive acknowledgments, I lost sight of what it had cost him to turn down the salary as the dialogue settled into a procedural checklist.",
+     "would_cut": "Compress the exchanges about emergency precedence and bill sponsorship after the collapse, where nearly everyone gets a turn at the same dry parliamentary wit while nineteen people are on the line underground.",
+     "best_moment": "The rescue controller’s instruction to include the threat to payroll, too, gives the person most desperate for the money the clearest grasp of what an honest request will cost.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "sun-also-rises",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s long, rolling sentences make the journey palpable, and the moment when Bill nods at the view while Cohn sleeps quietly establishes the alliance that turns mean over lunch. B has some fine observational details, but nearly everyone speaks in the same clipped, wry cadences, and the dialogue keeps spelling out distinctions the reader has already grasped."
+      },
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s irony keeps opening up new depths in the marriage: Archer’s amused condescension toward May becomes increasingly revealing of his own provincialism and appetite for comfort. A has some lovely human touches, but nearly everyone speaks in the same clipped, wry cadence, and the succession of scrupulously clarified decisions leaves too little for the reader to discover."
+      },
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "wide",
+       "reason": "A makes Gatsby’s whole history of self-invention bear on the quietly devastating sight of him coming out with his hat and overcoat just as his guests disappear. B has telling details of its own, but too many characters share the same clipped wit and habit of correcting one another’s phrasing, so even the rescue emergency barely changes the rhythm of the room."
+      },
+      {
+       "kind": "plain",
+       "against": "station",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the mechanical emergency and the betrayal deepen each other, right down to the final image of the locking pin Sera wired in place while Pell held the lamp. A has moments of comparable precision, but too many of its characters share the same dry wit and habit of correcting each other’s formulations, and the rhythm of the exchanges barely changes when the disaster hits home."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "Mrs Bell’s letter has a voice and a devastating logic of its own, and every turn of the argument that follows complicates our sense of Nell’s and Harker’s responsibility. B has wit and momentum, but too many of its characters share the same knack for crisp corrective dialogue, and even the rescue emergency settles into the rhythm of a briefing."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes every turn of the political argument change the pressure between Mara and Calder, and the missing page pays off beautifully when Mara has to make the call she’s been avoiding. A has sharp observations and an excellent moment in Neri’s deleted promise, but its characters share too much of the same dry wit and habit of punctilious correction to feel equally alive."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "CONTROL published",
+   "scenes_read": 2,
+   "mean": 4.5,
+   "scores": [
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "vs_published": {
+    "won": 3,
+    "of": 6
+   },
+   "vs_plain": {
+    "won": 3,
+    "of": 6
+   },
+   "scenes": [
+    {
+     "id": "control-big-four",
+     "weakest_line": "There was a certain amount of feeling evidenced against Dr. Quentin.",
+     "attention_dipped": "My attention dipped in the account of Poirot's private practice and his arrangement with Japp, where several paragraphs go by simply to explain how the next case came his way.",
+     "would_cut": "I'd compress the bridge between the two cases to Hastings's tally of their defeats, the joke about the second greatest brain in the world, and Japp's telegram.",
+     "best_moment": "Poirot asks Hastings for an orderly and lucid account, then rewards his painstaking compliance with the exquisite insult, “I say to myself, it is a book that talks, not my friend Hastings.”",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s irony cuts both ways: Archer deplores May’s preoccupation with clothes while spending a fortnight in London ordering his own, and his confident account of their happiness keeps betraying the limits of his imagination. A has brisk reversals and an engaging comic partnership, but even Poirot’s teasing can’t quite disguise how much of the scene is a recital of facts."
+      },
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the whole history of Gatsby’s self-invention bear down on the small, devastating sight of him emerging with his hat and overcoat too late to join the riders. B parcels out its surprises neatly, and the teasing between Poirot and Hastings is good fun, but much of their conversation remains a case summary despite the joke about Hastings sounding like a book."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the investigation itself dramatic: Poirot springs the displaced chair on Raymond, and Raymond’s impatient dismissal of the salesman makes me wonder what else he’s too quick to rule out. A has a lively comic rapport between Hastings and Poirot, but even their best exchanges can’t quite disguise how much of the scene is one man reciting a case history to another who already knows it."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes the discovery of the complete letter simultaneously a revelation about the institution and an unsettling discovery by Nell about herself, then gives Harker a genuinely persuasive case against her. B has a deft comic rapport between its leads and an ingenious puzzle, but even Poirot’s teasing can’t quite disguise how much of the scene is a recitation of facts."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": false,
+       "margin": "clear",
+       "reason": "B makes the exposition itself a contest of wills, and the missing page turns Mara’s command of the evidence into a reason to distrust her. A has a delightful comic voice in Hastings and an ingenious succession of clues, but even Poirot’s teasing can’t quite disguise how long the story stands still while Hastings recites the case."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": false,
+       "margin": "clear",
+       "reason": "A makes Mara’s professional judgment the engine of the suspense, and the captain peeling the man’s fingers off the radio cable one at a time tells us more about his predicament and his courage than any explanation could. B has a fine comic rapport between narrator and detective, but even Poirot’s teasing can’t quite disguise how long the story sits still while Hastings recites the case."
+      }
+     ]
+    },
+    {
+     "id": "control-gatsby-later",
+     "weakest_line": "He found her excitingly desirable.",
+     "attention_dipped": "In the account of Daisy’s return to the social season, the rose petals and sad horns felt like one more flourish after the saxophones and shuffling slippers had already conjured the whole ballroom.",
+     "would_cut": "I’d cut the narrator’s rhetorical question after “it was just personal,” leaving us to puzzle over Gatsby’s extraordinary use of “just” on our own.",
+     "best_moment": "The yellow trolley racing the train out of Louisville is devastating for the tiny claim Gatsby imagines its passengers might have on his envy: they might once have seen Daisy on the street.",
+     "score": 5,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": true,
+       "margin": "slight",
+       "reason": "A’s sharpest stroke is Gatsby emerging with his hat and overcoat just as the riders disappear, but B sustains that kind of dramatic irony across the whole passage. The urgency of the opening warning hangs over every tender recollection, so that by the time Gatsby asks for one more day to use the pool, an ordinary request fills me with dread."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": true,
+       "margin": "clear",
+       "reason": "A makes the contrast between Gatsby’s musty mansion and the remembered freshness of Daisy’s house do extraordinary work, letting us feel both the force of his longing and how badly he’s misunderstood it. B deftly hides clues in conversational misdirection, but A’s quiet closing exchange about the pool leaves me more anxious about what comes next than B’s explicit revelation does."
+      },
+      {
+       "kind": "published",
+       "against": "secret-agent",
+       "won": true,
+       "margin": "slight",
+       "reason": "B has the edge in how it lets us feel the force of Gatsby’s longing while seeing what he can’t: even the strangers on a passing trolley matter to him because they might once have seen Daisy. A’s dry comedy is wonderfully precise, but its narrator sometimes spells out what Winnie’s dusting and Stevie’s stammer have already made vivid."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": true,
+       "margin": "clear",
+       "reason": "A makes the contrast between Gatsby’s dusty mansion and the remembered radiance of Daisy’s house do extraordinary work, letting us feel the spell of his longing even as we see what he’s mistaken for love. B builds a compelling dilemma, but its succession of clipped exchanges and precisely timed revelations makes the machinery of the scene more apparent than the inner lives of its characters."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": true,
+       "margin": "clear",
+       "reason": "A builds considerable suspense through Mara’s professional competence, but its succession of evasive answers and ominous discoveries becomes predictable in rhythm. B is more surprising and emotionally penetrating: the contrast between the two houses, the shift from Gatsby’s unscrupulousness to his feeling betrayed, and the devastatingly ordinary remark about the unused pool all deepen our understanding of him without exhausting his mystery."
+      },
+      {
+       "kind": "plain",
+       "against": "inheritance",
+       "won": true,
+       "margin": "slight",
+       "reason": "B handles its revelations beautifully, but the arrival of precisely the creditor Clare needs to face feels a little too neatly arranged. A has the greater imaginative reach: the gulf between Gatsby’s musty mansion and the remembered freshness of Daisy’s house makes his whole history felt, while his own disarmingly funny account of falling in love complicates everything the narrator has told us about him."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "CONTROL unguided",
+   "scenes_read": 1,
+   "mean": 4,
+   "scores": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "vs_published": {
+    "won": 1,
+    "of": 3
+   },
+   "vs_plain": {
+    "won": 2,
+    "of": 3
+   },
+   "scenes": [
+    {
+     "id": "control-ferry",
+     "weakest_line": "Tom had answered too late.",
+     "attention_dipped": "At the tea machine, the sideways cup with its anxious face and the detailed business of dispensing the tea held up an exchange I was impatient to hear.",
+     "would_cut": "I’d compress the tea-making to the two pound coins and the question about sugar, and cut the accidental photograph of the hospital car park.",
+     "best_moment": "“No, you don’t get to know already” catches Tom trying to pass off as understanding what Jamie has only just managed to tell him.",
+     "score": 4,
+     "outcomes": [
+      {
+       "kind": "published",
+       "against": "age-of-innocence",
+       "won": false,
+       "margin": "clear",
+       "reason": "B’s command of irony lets us see more of Archer than he sees of himself: the little parenthesis about the fortnight he needs to order his own clothes quietly undoes his condescension toward May. A is moving and has an excellent ear for evasion, but so many of its exchanges land on a perfectly timed reversal that I began to anticipate the rhythm of the brothers’ disclosures."
+      },
+      {
+       "kind": "published",
+       "against": "gatsby",
+       "won": false,
+       "margin": "clear",
+       "reason": "A’s narrator can be mercilessly funny about Gatsby’s grand conception of himself and still make us feel the full humiliation of seeing him emerge, hat and light overcoat in hand, just as the riders disappear. B has a fine ear for the brothers’ evasions, but the repeated rhythm of clipped exchanges ending in a painful revelation makes their conversation increasingly predictable."
+      },
+      {
+       "kind": "published",
+       "against": "roger-ackroyd",
+       "won": true,
+       "margin": "clear",
+       "reason": "A keeps changing our understanding of both brothers through the smallest exchanges: Tom’s sensible suggestion about the stair rail becomes devastating once we learn what Jamie has already tried. B is deft at concealing the significance of information in plain sight, but A’s dialogue does as much narrative work while giving each brother a remarkably distinct and contradictory inner life."
+      },
+      {
+       "kind": "plain",
+       "against": "archive",
+       "won": false,
+       "margin": "slight",
+       "reason": "A wins on the strength of Mrs Bell’s letter, whose scrupulous courtesy makes both her desperation and the official use of her opening paragraph devastating. B has a fine ear for the brothers’ evasions, but their exchanges fall into a predictable rhythm of terse reversals, and Jamie eventually spells out much of what we’ve already understood."
+      },
+      {
+       "kind": "plain",
+       "against": "committee",
+       "won": true,
+       "margin": "slight",
+       "reason": "A makes the brothers’ habitual ways of speaking carry the history of their estrangement: by the time Jamie says, “No, you don’t get to know already,” we’ve heard Tom say “I know” often enough to feel the justice of it. B handles a complicated dilemma deftly, but its dialogue falls more often into a tidy rhythm of question, answer and revelation."
+      },
+      {
+       "kind": "plain",
+       "against": "harbour",
+       "won": true,
+       "margin": "clear",
+       "reason": "B keeps revising our understanding of both brothers through wonderfully specific details, from the twice-lifted carpet to the camera Jamie checks even when he knows the house is empty. A builds suspense expertly, but its succession of ominous clues feels more arranged, and few of its revelations carry the double edge of Jamie admitting he wanted Tom to notice while making sure he couldn’t."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

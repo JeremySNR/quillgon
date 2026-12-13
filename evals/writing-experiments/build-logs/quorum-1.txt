@@ -1,0 +1,211 @@
+[11:44:00 +0m] Building "Quorum" into ~/Novels/Quorum
+[11:44:00 +0m] Plot points
+[11:49:25 +5m]   12 plot points
+[11:49:25 +5m] Structure: three alternatives
+[11:56:30 +12m]   picked [2] wildcard: The Case Against Peace
+[11:56:30 +12m] Scene cards
+[11:56:30 +12m]   · Planning The Hearing Date
+[11:58:18 +14m]   · Planning Property of the Living
+[11:59:37 +16m]   · Planning No Word for Equal
+[12:01:30 +17m]   · Planning Forms of Protection
+[12:03:25 +19m]   · Planning The Sealed Index
+[12:11:03 +27m]   · Planning All Three Hundred
+[12:13:06 +29m]   · Planning The Right Not to Settle
+[12:15:16 +31m]   · Planning Statement of Opposition
+[12:17:08 +33m]   · Planning Local Authority
+[12:19:22 +35m]   · Planning The Dismissal
+[12:20:34 +37m]   · Planning Return of Property
+[12:21:57 +38m]   20 scenes in 11 chapters; plan check: 0 problems left; 0 questions for the author
+[12:21:57 +38m] Plan critique
+[12:24:33 +41m]   4 findings, 0 mechanical
+[12:24:33 +41m] Revising the cards the critique named
+[12:24:33 +41m]   · Revising 11 scene cards the critique named
+[12:25:07 +41m]   · Revised 1 of 11
+[12:25:10 +41m]   · Revised 2 of 11
+[12:25:15 +41m]   · Revised 3 of 11
+[12:25:25 +41m]   · Revised 4 of 11
+[12:25:42 +42m]   · Revised 5 of 11
+[12:26:05 +42m]   · Revised 6 of 11
+[12:26:28 +42m]   · Revised 7 of 11
+[12:26:37 +43m]   · Revised 8 of 11
+[12:26:51 +43m]   · Revised 9 of 11
+[12:27:04 +43m]   · Revised 10 of 11
+[12:27:48 +44m]   · Revised 11 of 11
+[12:27:48 +44m]   9 of 11 cards changed
+[12:29:03 +45m]   after revision: 4 findings, 0 mechanical
+[12:29:03 +45m] Outline read
+[12:29:03 +45m]   · Reading the outline of scene 1 of 20
+[12:29:09 +45m]   · Reading the outline of scene 2 of 20
+[12:29:14 +45m]   · Reading the outline of scene 3 of 20
+[12:29:21 +45m]   · Reading the outline of scene 4 of 20
+[12:29:27 +45m]   · Reading the outline of scene 5 of 20
+[12:29:33 +46m]   · Reading the outline of scene 6 of 20
+[12:29:39 +46m]   · Reading the outline of scene 7 of 20
+[12:29:44 +46m]   · Reading the outline of scene 8 of 20
+[12:29:52 +46m]   · Reading the outline of scene 9 of 20
+[12:30:01 +46m]   · Reading the outline of scene 10 of 20
+[12:30:09 +46m]   · Reading the outline of scene 11 of 20
+[12:30:14 +46m]   · Reading the outline of scene 12 of 20
+[12:30:22 +46m]   · Reading the outline of scene 13 of 20
+[12:30:29 +46m]   · Reading the outline of scene 14 of 20
+[12:30:35 +47m]   · Reading the outline of scene 15 of 20
+[12:30:43 +47m]   · Reading the outline of scene 16 of 20
+[12:30:48 +47m]   · Reading the outline of scene 17 of 20
+[12:30:53 +47m]   · Reading the outline of scene 18 of 20
+[12:30:59 +47m]   · Reading the outline of scene 19 of 20
+[12:31:06 +47m]   · Reading the outline of scene 20 of 20
+[12:31:12 +47m]   outline engagement 4.9/5, slow stretches: none
+[12:31:12 +47m] Writing every scene
+[12:31:12 +47m]   chapter ch01-the-hearing-date
+[12:31:12 +47m]   · Writing Eleven Empty Spaces
+[12:32:18 +48m]   · Draft saved. Line edit and read-back
+[12:32:18 +48m]   · Checking every word against the style sheet
+[12:32:18 +48m]   · Line edit
+[12:32:33 +49m]   · Judging the edit against the original, both ways
+[12:33:06 +49m]   · Writing Forty Signatures
+[12:34:14 +50m]   · Draft saved. Line edit and read-back
+[12:34:14 +50m]   · Checking every word against the style sheet
+[12:34:14 +50m]   · Line edit
+[12:34:28 +50m]   · Judging the edit against the original, both ways
+[12:34:41 +51m]   ✓ s001 1869 words
+[12:34:41 +51m]   ✓ s002 1845 words
+[12:34:41 +51m]   chapter ch02-property-of-the-living
+[12:34:41 +51m]   · Writing The Fourth Claim
+[12:35:56 +52m]   · Draft saved. Line edit and read-back
+[12:35:56 +52m]   · Checking every word against the style sheet
+[12:35:56 +52m]   · Line edit
+[12:36:08 +52m]   · Judging the edit against the original, both ways
+[12:36:42 +53m]   ✓ s003 2040 words
+[12:36:42 +53m]   chapter ch03-no-word-for-equal
+[12:36:42 +53m]   · Writing The Wrong Form of Settled
+[12:37:55 +54m]   · Draft saved. Line edit and read-back
+[12:37:55 +54m]   · Checking every word against the style sheet
+[12:37:55 +54m]   · Line edit
+[12:38:15 +54m]   · Judging the edit against the original, both ways
+[12:38:23 +54m]   · Writing Six Days to Finish
+[12:39:26 +55m]   · Draft saved. Line edit and read-back
+[12:39:26 +55m]   · Checking every word against the style sheet
+[12:39:26 +55m]   · Line edit
+[12:39:38 +56m]   · Judging the edit against the original, both ways
+[12:39:59 +56m]   ✓ s004 1960 words
+[12:39:59 +56m]   ✓ s005 1930 words
+[12:39:59 +56m]   chapter ch04-forms-of-protection
+[12:39:59 +56m]   · Writing Except in Self-Defence
+[12:41:04 +57m]   · Draft saved. Line edit and read-back
+[12:41:04 +57m]   · Checking every word against the style sheet
+[12:41:04 +57m]   · Line edit
+[12:41:26 +57m]   · Judging the edit against the original, both ways
+[12:41:47 +58m]   · Writing The Satisfaction Box
+[12:42:56 +59m]   · Draft saved. Line edit and read-back
+[12:42:56 +59m]   · Checking every word against the style sheet
+[12:42:56 +59m]   · Line edit
+[12:43:09 +59m]   · Judging the edit against the original, both ways
+[12:43:35 +60m]   ✓ s006 1946 words
+[12:43:35 +60m]   ✓ s007 2007 words
+[12:43:35 +60m]   chapter ch05-the-sealed-index
+[12:43:35 +60m]   · Writing The Transfer Column
+[12:44:36 +61m]   · Draft saved. Line edit and read-back
+[12:44:36 +61m]   · Checking every word against the style sheet
+[12:44:36 +61m]   · Line edit
+[12:44:46 +61m]   · Judging the edit against the original, both ways
+[12:45:12 +61m]   · Writing Both Copies
+[12:46:14 +62m]   · Draft saved. Line edit and read-back
+[12:46:14 +62m]   · Checking every word against the style sheet
+[12:46:14 +62m]   · Line edit
+[12:46:29 +62m]   · Judging the edit against the original, both ways
+[12:47:01 +63m]   ✓ s008 1909 words
+[12:47:01 +63m]   ✓ s009 1878 words
+[12:47:01 +63m]   chapter ch06-all-three-hundred
+[12:47:01 +63m]   · Writing No Advance Copies
+[12:48:08 +64m]   · Draft saved. Line edit and read-back
+[12:48:08 +64m]   · Checking every word against the style sheet
+[12:48:08 +64m]   · Line edit
+[12:48:18 +64m]   · Judging the edit against the original, both ways
+[12:49:09 +65m]   · Writing Enter the Whole Statement
+[12:50:16 +66m]   · Draft saved. Line edit and read-back
+[12:50:16 +66m]   · Checking every word against the style sheet
+[12:50:16 +66m]   · Line edit
+[12:50:29 +66m]   · Judging the edit against the original, both ways
+[12:51:01 +67m]   ✓ s010 1951 words
+[12:51:01 +67m]   ✓ s011 1999 words
+[12:51:01 +67m]   chapter ch07-the-right-not-to-settle
+[12:51:01 +67m]   · Writing An Income That Can Be Promised
+[12:52:02 +68m]   · Draft saved. Line edit and read-back
+[12:52:02 +68m]   · Checking every word against the style sheet
+[12:52:02 +68m]   · Line edit
+[12:52:12 +68m]   · Judging the edit against the original, both ways
+[12:53:08 +69m]   · Writing Receipt Is Not Satisfaction
+[12:54:15 +70m]   · Draft saved. Line edit and read-back
+[12:54:15 +70m]   · Checking every word against the style sheet
+[12:54:15 +70m]   · Line edit
+[12:55:18 +71m]   ✓ s012 1892 words
+[12:55:18 +71m]   ✓ s013 2056 words
+[12:55:18 +71m]   chapter ch08-statement-of-opposition
+[12:55:18 +71m]   · Writing Not on Our Behalf
+[12:56:27 +72m]   · Draft saved. Line edit and read-back
+[12:56:27 +72m]   · Checking every word against the style sheet
+[12:56:27 +72m]   · Line edit
+[12:56:41 +73m]   · Judging the edit against the original, both ways
+[12:57:15 +73m]   · Writing 09:00
+[12:58:24 +74m]   · Draft saved. Line edit and read-back
+[12:58:24 +74m]   · Checking every word against the style sheet
+[12:58:24 +74m]   · Line edit
+[12:58:35 +75m]   · Judging the edit against the original, both ways
+[12:59:42 +76m]   · Fixing a problem in the draft
+[13:00:34 +77m]   · Reading the fix back into the graph
+[13:01:40 +78m]   ✓ s014 1975 words
+[13:01:40 +78m]   ✓ s015 2077 words, fixed 1
+[13:01:40 +78m]   chapter ch09-local-authority
+[13:01:40 +78m]   · Writing Fifteen Hours
+[13:02:48 +79m]   · Draft saved. Line edit and read-back
+[13:02:48 +79m]   · Checking every word against the style sheet
+[13:02:48 +79m]   · Line edit
+[13:03:02 +79m]   · Judging the edit against the original, both ways
+[13:03:45 +80m]   · Writing Fit for Civilian Transit
+[13:04:52 +81m]   · Draft saved. Line edit and read-back
+[13:04:52 +81m]   · Checking every word against the style sheet
+[13:04:52 +81m]   · Line edit
+[13:05:15 +81m]   · Judging the edit against the original, both ways
+[13:05:20 +81m]   · Writing The First Order Too
+[13:06:22 +82m]   · Draft saved. Line edit and read-back
+[13:06:22 +82m]   · Checking every word against the style sheet
+[13:06:22 +82m]   · Line edit
+[13:07:32 +84m]   ✓ s016 1836 words
+[13:07:32 +84m]   ✓ s017 1925 words
+[13:07:32 +84m]   ✓ s018 1958 words
+[13:07:32 +84m]   chapter ch10-the-dismissal
+[13:07:32 +84m]   · Writing The Hearings Will Not Happen
+[13:08:37 +85m]   · Draft saved. Line edit and read-back
+[13:08:37 +85m]   · Checking every word against the style sheet
+[13:08:37 +85m]   · Line edit
+[13:08:55 +85m]   · Judging the edit against the original, both ways
+[13:09:29 +85m]   ✓ s019 1998 words
+[13:09:29 +85m]   chapter ch11-return-of-property
+[13:09:29 +85m]   · Writing The Next Tally
+[13:10:35 +87m]   · Draft saved. Line edit and read-back
+[13:10:35 +87m]   · Checking every word against the style sheet
+[13:10:35 +87m]   · Line edit
+[13:11:21 +87m]   ✓ s020 1982 words
+[13:11:21 +87m] Prose read
+[13:11:21 +87m]   · Reading scene 1 of 20
+[13:11:28 +87m]   · Reading scene 2 of 20
+[13:11:33 +88m]   · Reading scene 3 of 20
+[13:11:40 +88m]   · Reading scene 4 of 20
+[13:11:45 +88m]   · Reading scene 5 of 20
+[13:11:51 +88m]   · Reading scene 6 of 20
+[13:11:57 +88m]   · Reading scene 7 of 20
+[13:12:02 +88m]   · Reading scene 8 of 20
+[13:12:08 +88m]   · Reading scene 9 of 20
+[13:12:14 +88m]   · Reading scene 10 of 20
+[13:12:20 +88m]   · Reading scene 11 of 20
+[13:12:25 +88m]   · Reading scene 12 of 20
+[13:12:33 +89m]   · Reading scene 13 of 20
+[13:12:40 +89m]   · Reading scene 14 of 20
+[13:12:46 +89m]   · Reading scene 15 of 20
+[13:12:52 +89m]   · Reading scene 16 of 20
+[13:12:57 +89m]   · Reading scene 17 of 20
+[13:13:02 +89m]   · Reading scene 18 of 20
+[13:13:08 +89m]   · Reading scene 19 of 20
+[13:13:14 +89m]   · Reading scene 20 of 20
+[13:13:21 +89m]   prose engagement 4.95/5, slow stretches: none
+[13:13:21 +89m] Done: $5.78 in 89 minutes. Summary in ~/Novels/Quorum/reports/rebuild-summary.json

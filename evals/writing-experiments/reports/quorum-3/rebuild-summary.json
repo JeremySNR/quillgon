@@ -1,0 +1,680 @@
+{
+  "source": "scripts/concepts/quorum.md",
+  "target": "~/Novels/Quorum-3",
+  "minutes": 98,
+  "cost_usd": 5.8,
+  "plot_points": 12,
+  "structure": {
+    "kind": "wildcard",
+    "label": "The People Who Vote Against",
+    "chapters": 11,
+    "scenes": 20
+  },
+  "plan_check": [
+    {
+      "chapter": "ch01-a-date-in-court",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch02-the-common-price",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch03-the-captain-is-not-imagining-it",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch04-the-original-danger",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch05-the-briefing-room",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch06-water-without-ownership",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch07-no-exception",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch08-fourteen-hours",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch09-against-her-own-case",
+      "scenes": 3,
+      "problems": []
+    },
+    {
+      "chapter": "ch10-one-hundred-and-fifty-one",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch11-the-next-morning",
+      "scenes": 1,
+      "problems": []
+    }
+  ],
+  "shape": [],
+  "open_decisions": [],
+  "scene_words": 2000,
+  "critique_before": {
+    "findings": [
+      {
+        "kind": "other",
+        "where": "s013-s018",
+        "evidence": "In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement.",
+        "suggestion": "Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address.",
+        "severity": "high"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s011, s016-s019",
+        "evidence": "In s011, frontier delegates demand safeguards and 'Eight suspended supporters renew their pledges on the civilian package.' In s017, four supporters demand protection against discretionary detention and then renew their commitments. Both recoveries follow the same demand-and-satisfaction pattern. Meanwhile, Tavin 'begins soliciting opposition' in s016 and 'continues his campaign' in s018, but his campaign never visibly threatens a commitment before the exact pledged total passes in s019. The final four also accept immunity for the administration whose concealment precipitated their withdrawal without that contradiction becoming a confrontation.",
+        "suggestion": "Keep the efficient eight-vote recovery in s011, but make s017 a contested political encounter rather than another successful forum. Let Tavin's case reach at least one of the four returning supporters, and require Neri to answer that delegate's objection to protecting Morrow, not merely repeat the border safeguards. End with a consequential commitment, such as a delegate publicly defending a yes vote against the victims' petition, and make that commitment cost something beyond accepting terms already offered.",
+        "severity": "medium"
+      },
+      {
+        "kind": "other",
+        "where": "s017, s019",
+        "evidence": "In s017, Sella 'refuses to describe Ines's endorsement as reconciliation between the families and the Reach.' In s019, Ines nevertheless refuses 'Sella's request to stand beside Calloway as reconciliation.' Sella reverses her newly established professional boundary so that Ines can demonstrate essentially the same boundary again.",
+        "suggestion": "Have Sella enforce her s017 decision during the victory arrangements. If the reconciliation photograph remains useful, let the pressure come from the chamber's ceremony arrangements, with Sella refusing to misrepresent Ines's participation. Alternatively, make Sella's request explicitly ceremonial rather than reconciliatory, and let Ines decline because even an accurately described appearance exceeds what she can personally give.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "plan_revisions": [
+    {
+      "scene": "s011",
+      "reasons": [
+        "flat-escalation: In s011, frontier delegates demand safeguards and 'Eight suspended supporters renew their pledges on the civilian package.' In s017, four supporters demand protection against discretionary detention and then renew their commitments. Both recoveries follow the same demand-and-satisfaction pattern. Meanwhile, Tavin 'begins soliciting opposition' in s016 and 'continues his campaign' in s018, but his campaign never visibly threatens a commitment before the exact pledged total passes in s019. The final four also accept immunity for the administration whose concealment precipitated their withdrawal without that contradiction becoming a confrontation. Suggested: Keep the efficient eight-vote recovery in s011, but make s017 a contested political encounter rather than another successful forum. Let Tavin's case reach at least one of the four returning supporters, and require Neri to answer that delegate's objection to protecting Morrow, not merely repeat the border safeguards. End with a consequential commitment, such as a delegate publicly defending a yes vote against the victims' petition, and make that commitment cost something beyond accepting terms already offered."
+      ],
+      "changed": false,
+      "justification": "The edit explicitly preserves s011's efficient eight-vote recovery; the contested commitments and confrontation over Morrow's immunity belong in s017."
+    },
+    {
+      "scene": "s013",
+      "reasons": [
+        "other: In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement. Suggested: Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address."
+      ],
+      "changed": true,
+      "justification": "Made executive restraint without admission an explicit alternative Ines chooses, establishing that rejecting amnesty preserves prosecution but forgoes durable repeal and reciprocal commitments."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "other: In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement. Suggested: Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address."
+      ],
+      "changed": true,
+      "justification": "Made Ines explicitly accept executive restraint as a credible alternative to admission while distinguishing it from statutory repeal and reciprocal commitments, preserving postponement and Neri's sponsorship outcome."
+    },
+    {
+      "scene": "s015",
+      "reasons": [
+        "other: In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement. Suggested: Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address."
+      ],
+      "changed": true,
+      "justification": "Morrow now sends release independently of admission and offers credible postponement, so Ines reopens amnesty talks for lasting statutory repeal and reciprocal guarantees rather than emergency protection."
+    },
+    {
+      "scene": "s016",
+      "reasons": [
+        "other: In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement. Suggested: Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address.",
+        "flat-escalation: In s011, frontier delegates demand safeguards and 'Eight suspended supporters renew their pledges on the civilian package.' In s017, four supporters demand protection against discretionary detention and then renew their commitments. Both recoveries follow the same demand-and-satisfaction pattern. Meanwhile, Tavin 'begins soliciting opposition' in s016 and 'continues his campaign' in s018, but his campaign never visibly threatens a commitment before the exact pledged total passes in s019. The final four also accept immunity for the administration whose concealment precipitated their withdrawal without that contradiction becoming a confrontation. Suggested: Keep the efficient eight-vote recovery in s011, but make s017 a contested political encounter rather than another successful forum. Let Tavin's case reach at least one of the four returning supporters, and require Neri to answer that delegate's objection to protecting Morrow, not merely repeat the border safeguards. End with a consequential commitment, such as a delegate publicly defending a yes vote against the victims' petition, and make that commitment cost something beyond accepting terms already offered."
+      ],
+      "changed": true,
+      "justification": "Made release without admission a credible alternative Ines explicitly accepts for the emergency, grounded her amnesty choice in durable statutory commitments, and gave Tavin's petition an immediate effect on a returning vote."
+    },
+    {
+      "scene": "s017",
+      "reasons": [
+        "other: In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement. Suggested: Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address.",
+        "flat-escalation: In s011, frontier delegates demand safeguards and 'Eight suspended supporters renew their pledges on the civilian package.' In s017, four supporters demand protection against discretionary detention and then renew their commitments. Both recoveries follow the same demand-and-satisfaction pattern. Meanwhile, Tavin 'begins soliciting opposition' in s016 and 'continues his campaign' in s018, but his campaign never visibly threatens a commitment before the exact pledged total passes in s019. The final four also accept immunity for the administration whose concealment precipitated their withdrawal without that contradiction becoming a confrontation. Suggested: Keep the efficient eight-vote recovery in s011, but make s017 a contested political encounter rather than another successful forum. Let Tavin's case reach at least one of the four returning supporters, and require Neri to answer that delegate's objection to protecting Morrow, not merely repeat the border safeguards. End with a consequential commitment, such as a delegate publicly defending a yes vote against the victims' petition, and make that commitment cost something beyond accepting terms already offered.",
+        "other: In s017, Sella 'refuses to describe Ines's endorsement as reconciliation between the families and the Reach.' In s019, Ines nevertheless refuses 'Sella's request to stand beside Calloway as reconciliation.' Sella reverses her newly established professional boundary so that Ines can demonstrate essentially the same boundary again. Suggested: Have Sella enforce her s017 decision during the victory arrangements. If the reconciliation photograph remains useful, let the pressure come from the chamber's ceremony arrangements, with Sella refusing to misrepresent Ines's participation. Alternatively, make Sella's request explicitly ceremonial rather than reconciliatory, and let Ines decline because even an accurately described appearance exceeds what she can personally give."
+      ],
+      "changed": true,
+      "justification": "Made Tavin threaten a returning vote and required Neri to publicly defend Morrow's immunity, while preserving release without admission as a credible alternative and retaining all four conditional commitments."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: In s013, Ines rejects permanent amnesty. In s015, the detention makes her reopen negotiations because postponement preserves wartime seizure powers. But s018 establishes that Morrow can order release and impose restrictive civilian-approved rules before enactment. The crisis supplies urgency more clearly than it explains why Ines must reverse her position on amnesty, rather than release the convoy while maintaining postponement. Suggested: Put the release-without-admission option explicitly before Ines. Consider having Morrow send the immediate release order in s015, separating emergency protection from the subsequent bargain. Then make Ines choose permanent amnesty for the durable statutory repeal and reciprocal commitments that executive restraint cannot provide. Preserve the alternative as credible but less secure, so she chooses the cost of lasting peace rather than appearing forced by an emergency the government can already address.",
+        "flat-escalation: In s011, frontier delegates demand safeguards and 'Eight suspended supporters renew their pledges on the civilian package.' In s017, four supporters demand protection against discretionary detention and then renew their commitments. Both recoveries follow the same demand-and-satisfaction pattern. Meanwhile, Tavin 'begins soliciting opposition' in s016 and 'continues his campaign' in s018, but his campaign never visibly threatens a commitment before the exact pledged total passes in s019. The final four also accept immunity for the administration whose concealment precipitated their withdrawal without that contradiction becoming a confrontation. Suggested: Keep the efficient eight-vote recovery in s011, but make s017 a contested political encounter rather than another successful forum. Let Tavin's case reach at least one of the four returning supporters, and require Neri to answer that delegate's objection to protecting Morrow, not merely repeat the border safeguards. End with a consequential commitment, such as a delegate publicly defending a yes vote against the victims' petition, and make that commitment cost something beyond accepting terms already offered."
+      ],
+      "changed": true,
+      "justification": "Separates emergency release from admission, makes Ines defend amnesty for durable statutory change, and lets Tavin threaten the Compact commitment over Morrow's immunity."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "flat-escalation: In s011, frontier delegates demand safeguards and 'Eight suspended supporters renew their pledges on the civilian package.' In s017, four supporters demand protection against discretionary detention and then renew their commitments. Both recoveries follow the same demand-and-satisfaction pattern. Meanwhile, Tavin 'begins soliciting opposition' in s016 and 'continues his campaign' in s018, but his campaign never visibly threatens a commitment before the exact pledged total passes in s019. The final four also accept immunity for the administration whose concealment precipitated their withdrawal without that contradiction becoming a confrontation. Suggested: Keep the efficient eight-vote recovery in s011, but make s017 a contested political encounter rather than another successful forum. Let Tavin's case reach at least one of the four returning supporters, and require Neri to answer that delegate's objection to protecting Morrow, not merely repeat the border safeguards. End with a consequential commitment, such as a delegate publicly defending a yes vote against the victims' petition, and make that commitment cost something beyond accepting terms already offered.",
+        "other: In s017, Sella 'refuses to describe Ines's endorsement as reconciliation between the families and the Reach.' In s019, Ines nevertheless refuses 'Sella's request to stand beside Calloway as reconciliation.' Sella reverses her newly established professional boundary so that Ines can demonstrate essentially the same boundary again. Suggested: Have Sella enforce her s017 decision during the victory arrangements. If the reconciliation photograph remains useful, let the pressure come from the chamber's ceremony arrangements, with Sella refusing to misrepresent Ines's participation. Alternatively, make Sella's request explicitly ceremonial rather than reconciliatory, and let Ines decline because even an accurately described appearance exceeds what she can personally give."
+      ],
+      "changed": true,
+      "justification": "Moved the reconciliation pressure to the chamber arrangements: Sella rejects that framing, while Ines declines even a ceremonial appearance."
+    }
+  ],
+  "critique": {
+    "findings": [
+      {
+        "kind": "flat-escalation",
+        "where": "s013, s014, s015, s016, s017, s018",
+        "evidence": "The same distinction is settled repeatedly: s013 chooses postponement over amnesty; s014 establishes executive restrictions as a viable alternative; s015 has Ines choose renewed amnesty negotiations for lasting guarantees; s016 repeats that choice before the families; s017 again concedes that \"release with postponement is possible\"; s018 has Ines reaffirm amnesty \"over revocable restraint.\" The release order also appears to happen repeatedly: Morrow sends it in s015, offers it in s016, and orders release again in s018.",
+        "suggestion": "Give each scene a separate irreversible function. Keep the rejection in s013 and actual dismantling of the campaign in s014. In s015, send the release order once and let the dispatch persuade Ines only to reopen negotiations. Reserve her endorsement of the completed bargain and loss of the chair for s016. Make s017 concern the consequences of that endorsement, not another explanation of it. In s018, obtain Calloway's binding commitments and Rima's votes; describe Morrow's action as publication or confirmation of the order already sent. This preserves the credible alternative without repeatedly retrying the same moral decision.",
+        "severity": "high"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s016, s017, s018",
+        "evidence": "Tavin's opposition produces two nearly identical, immediately reversible threats. In s017, a holdout threatens a no vote over Morrow's immunity; Neri acknowledges the price, then \"all four renew.\" In s018, \"Rima withholds commitment over Morrow\"; Neri again concedes that protecting her purchases reciprocity, and Rima immediately defends eleven yes votes. Neither objection extracts a changed term. The climax therefore treats a candid explanation as sufficient to overcome opposition that the story otherwise presents as substantive.",
+        "suggestion": "Let the holdout introduced in s016 remain uncommitted throughout s017. Require a concrete concession before that delegate returns, such as guaranteed survivor representation in the independent commission's appointment process, with Morrow surrendering control over those appointments. Carry that unresolved vote into s018. Give Rima a different action: defend the water guarantee she has already negotiated against Tavin's petition, rather than introduce and instantly abandon another immunity objection. Tavin's campaign should force a price even though it cannot defeat the package.",
+        "severity": "high"
+      },
+      {
+        "kind": "other",
+        "where": "s007, s012, s013, s016, s017, s018",
+        "evidence": "The defined amnesty and its crucial political effect do not yet match. In s012 it covers \"wartime command decisions, including crimes,\" and s016 describes protection for \"covered wartime acts.\" But s007 locates Morrow's culpable conduct in prolonged concealment after the original danger passed, while s017 makes \"immunity for Morrow's concealment\" the holdout's objection. The plan does not establish why a wartime command amnesty covers a civilian judge's continuing suppression of records, or what liability it removes.",
+        "suggestion": "Define the counteroffer in s012 to include wartime military and civilian decisions plus subsequent official concealment of those acts. In s013, make Ines test an explicit exclusion for continued concealment, and have the Reach governments reject it as a route around the reciprocal protection. Establish what proceeding or remedy Morrow would otherwise face. Her immunity can then remain a defensible but genuinely additional price, rather than an effect asserted only when the final votes need opposition.",
+        "severity": "high"
+      },
+      {
+        "kind": "rushed",
+        "where": "s011",
+        "evidence": "One scene spanning days seven to five contains Neri's transformation into an organizer, agreement on civilian inspections and repeal, recovery of eight votes, Rima's abandonment of ownership, settlement of a twenty-year water guarantee, protection of Reach households and pensions, and referral for authorization. The decisive transitions are compressed into \"Eight suspended supporters renew their pledges\" and \"Ines and Rima settle enforceable deliveries instead of ownership.\" The book's largest constructive bargaining achievement is consequently smoother and less dramatized than its later repeated defenses.",
+        "suggestion": "Split the frontier coalition and water settlement into separate scenes. In the coalition scene, make Ines's surrender of wartime discretion the contested price of recovering the eight votes. In the water scene, put Rima's security requirement directly against Calloway's protection of domestic supply and pensions, and make the allocation of default risk through escrow determine whether she abandons ownership. End that scene with the agreement sent for authorization, preserving the later amnesty counteroffer as the next escalation. Fund the additional scene by compressing the repeated choice-and-defense material in s015 through s018.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "outline": {
+    "mean": 4.65,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Eleven Short",
+        "engagement": 4
+      },
+      {
+        "scene": "s002",
+        "title": "Places for the Other Bereaved",
+        "engagement": 4
+      },
+      {
+        "scene": "s003",
+        "title": "Eleven or None",
+        "engagement": 4
+      },
+      {
+        "scene": "s004",
+        "title": "A Place for the Answer",
+        "engagement": 4
+      },
+      {
+        "scene": "s005",
+        "title": "The Speech They Cannot Give",
+        "engagement": 4
+      },
+      {
+        "scene": "s006",
+        "title": "Who Keeps the Evidence",
+        "engagement": 5
+      },
+      {
+        "scene": "s007",
+        "title": "After the Hostages Came Home",
+        "engagement": 5
+      },
+      {
+        "scene": "s008",
+        "title": "Copies Beyond Recall",
+        "engagement": 5
+      },
+      {
+        "scene": "s009",
+        "title": "The Person Who Kept It Sealed",
+        "engagement": 5
+      },
+      {
+        "scene": "s010",
+        "title": "Two Cases, One Demand",
+        "engagement": 5
+      },
+      {
+        "scene": "s011",
+        "title": "A Brief That Answers Back",
+        "engagement": 4
+      },
+      {
+        "scene": "s012",
+        "title": "The Terms They Have Not Seen",
+        "engagement": 5
+      },
+      {
+        "scene": "s013",
+        "title": "An Exception for One Admiral",
+        "engagement": 5
+      },
+      {
+        "scene": "s014",
+        "title": "A Sponsor Is Not a Rescue",
+        "engagement": 4
+      },
+      {
+        "scene": "s015",
+        "title": "No Time to Wait for an Answer",
+        "engagement": 5
+      },
+      {
+        "scene": "s016",
+        "title": "Not on Your Behalf",
+        "engagement": 5
+      },
+      {
+        "scene": "s017",
+        "title": "Four Commitments, No Celebration",
+        "engagement": 5
+      },
+      {
+        "scene": "s018",
+        "title": "The Order Is Not the Answer",
+        "engagement": 5
+      },
+      {
+        "scene": "s019",
+        "title": "The Proceeding Is Terminated",
+        "engagement": 5
+      },
+      {
+        "scene": "s020",
+        "title": "The Next Count",
+        "engagement": 5
+      }
+    ],
+    "boredom": [],
+    "predictions": 49,
+    "confusions": 20
+  },
+  "twists": {
+    "total": 19,
+    "telegraphed": 7,
+    "unearned": 0
+  },
+  "prose": {
+    "mean": 5,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Eleven Short",
+        "engagement": 5
+      },
+      {
+        "scene": "s002",
+        "title": "Places for the Other Bereaved",
+        "engagement": 5
+      },
+      {
+        "scene": "s003",
+        "title": "Eleven or None",
+        "engagement": 5
+      },
+      {
+        "scene": "s004",
+        "title": "A Place for the Answer",
+        "engagement": 5
+      },
+      {
+        "scene": "s005",
+        "title": "The Speech They Cannot Give",
+        "engagement": 5
+      },
+      {
+        "scene": "s006",
+        "title": "Who Keeps the Evidence",
+        "engagement": 5
+      },
+      {
+        "scene": "s007",
+        "title": "After the Hostages Came Home",
+        "engagement": 5
+      },
+      {
+        "scene": "s008",
+        "title": "Copies Beyond Recall",
+        "engagement": 5
+      },
+      {
+        "scene": "s009",
+        "title": "The Person Who Kept It Sealed",
+        "engagement": 5
+      },
+      {
+        "scene": "s010",
+        "title": "Two Cases, One Demand",
+        "engagement": 5
+      },
+      {
+        "scene": "s011",
+        "title": "A Brief That Answers Back",
+        "engagement": 5
+      },
+      {
+        "scene": "s012",
+        "title": "The Terms They Have Not Seen",
+        "engagement": 5
+      },
+      {
+        "scene": "s013",
+        "title": "An Exception for One Admiral",
+        "engagement": 5
+      },
+      {
+        "scene": "s014",
+        "title": "A Sponsor Is Not a Rescue",
+        "engagement": 5
+      },
+      {
+        "scene": "s015",
+        "title": "No Time to Wait for an Answer",
+        "engagement": 5
+      },
+      {
+        "scene": "s016",
+        "title": "Not on Your Behalf",
+        "engagement": 5
+      },
+      {
+        "scene": "s017",
+        "title": "Four Commitments, No Celebration",
+        "engagement": 5
+      },
+      {
+        "scene": "s018",
+        "title": "The Order Is Not the Answer",
+        "engagement": 5
+      },
+      {
+        "scene": "s019",
+        "title": "The Proceeding Is Terminated",
+        "engagement": 5
+      },
+      {
+        "scene": "s020",
+        "title": "The Next Count",
+        "engagement": 5
+      }
+    ],
+    "boredom": [],
+    "predictions": 48,
+    "confusions": 0,
+    "unresolved": 0,
+    "twists": [
+      {
+        "scene": "s002",
+        "what": "The bereaved families' association chaired by Ines has secured a hearing next month into Teo's picket ship, including whether Calloway's command violated its surrender.; Ines explicitly excludes the hearing into Teo's ship from her admission bargaining authority, and Morrow accepts her assignment on that basis.; Tavin secures Reach survivor places within the association's public-access allocation alongside Concord families, without expanding the hearing's case or taking a speaking role.; The families' association authorizes Ines to negotiate admission while recording her explicit promise that its judicial proceeding will survive.",
+        "guessed": {
+          "prediction": "The Reach will demand a concession involving the hearing, forcing Ines to choose between her stated limit and securing admission.",
+          "guessed_in": "s001",
+          "fact": "hearing-outside-bargaining-authority",
+          "statement": "Ines explicitly excludes the hearing into Teo's ship from her admission bargaining authority, and Morrow accepts her assignment on that basis.",
+          "revealed_in": "s002",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s003",
+        "what": "Rima requires enforceable access to Reach comet water for all eleven Compact worlds, including extraction ownership, rather than annually renewed emergency subsidies.; The Reach comet fields supply Reach settlements, and their revenues support veterans' pensions.; Calloway lacks authority to surrender ownership of the Reach comet fields.; Ines has sent poorer Compact members invitations to discuss individual water assistance, and those members have given the invitations to Rima.; Rima publishes the eleven-world common negotiating position and the administration's request for all eleven votes, exposing its dependence on the bloc.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s004",
+        "what": "Ossel is a non-human Concord member whose admission vote is governed by a four-day whole-population consensus consultation, not its delegate's bargaining discretion.; Ossel's delegate cannot authorize admission terms that its population has not considered during the consultation.; Tavin gains contributor access to Ossel's consultation through an open submission admitting Reach and Concord testimony without giving him control over replies.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s005",
+        "what": "Vell's authenticated reports identify military-grade drives and heavy towing equipment on Reach extraction vessels approaching the comet fields.; An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.; Signals between Halcyon and the Reach frontier take nine hours each way, making eighteen hours the minimum for an answered inquiry.; Ines cancels the speech dismissing Vell's warnings and retains the independent dual-use finding in Neri's campaign factual brief.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s006",
+        "what": "An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.; Calloway supplies manifests identifying the approaching extraction vessels as converted naval vessels whose drives and towing equipment serve extraction without losing their military usefulness.; Calloway gives Ines the identifying cover of a sealed Concord proceeding concerning Namar; it bears Morrow's judicial authority but does not disclose the sealed evidence.; Tavin recognizes the Namar proceeding because he has petitioned for access to its underlying record for years.; In Tavin's presence, Ines commits to seeking the sealed Namar record from Morrow rather than asking him to trust an administration summary.",
+        "guessed": {
+          "prediction": "The Compact will use the confirmed ability to redirect dangerous masses to demand security guarantees alongside its water rights.",
+          "guessed_in": "s005",
+          "fact": "independent-dual-use-assessment",
+          "statement": "An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.",
+          "revealed_in": "s006",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s007",
+        "what": "Calloway gives Ines the identifying cover of a sealed Concord proceeding concerning Namar; it bears Morrow's judicial authority but does not disclose the sealed evidence.; The sealed Namar record establishes that Concord troops deliberately vented an occupied civilian shelter.; Morrow originally sealed the Namar evidence as a provincial judge to protect a hostage exchange; that danger subsequently ended.; Morrow admits keeping the Namar evidence sealed after the hostage danger passed because disclosure would destroy her political future.; Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.",
+        "guessed": {
+          "prediction": "The Namar record will contain evidence damaging to the Concord's account of its own wartime conduct, and Morrow will defend keeping at least part of it sealed to protect people.",
+          "guessed_in": "s006",
+          "fact": "namar-shelter-deliberately-vented",
+          "statement": "The sealed Namar record establishes that Concord troops deliberately vented an occupied civilian shelter.",
+          "revealed_in": "s007",
+          "early_by": 1,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s008",
+        "what": "The sealed Namar record establishes that Concord troops deliberately vented an occupied civilian shelter.; Morrow originally sealed the Namar evidence as a provincial judge to protect a hostage exchange; that danger subsequently ended.; Morrow admits keeping the Namar evidence sealed after the hostage danger passed because disclosure would destroy her political future.; Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.; With Morrow's authorization, Ines gives Tavin an authenticated Namar record without an enforceable restriction on its distribution or publication.; Tavin checks the authenticated Namar record against names and dates preserved by his survivor group and finds that it corroborates their account.; Tavin deposits copies of the authenticated Namar record with the petitioners and the court, beyond administration recall.; Tavin rejects administration exclusivity but gives Morrow until the scheduled briefing eight days before the vote to acknowledge her conduct before survivors release their account.; pays off: Ines undertakes to obtain the Namar record whose sealed docket bears Morrow's authority.",
+        "guessed": {
+          "prediction": "The Namar record will contain evidence damaging to the Concord's account of its own wartime conduct, and Morrow will defend keeping at least part of it sealed to protect people.",
+          "guessed_in": "s006",
+          "fact": "namar-shelter-deliberately-vented",
+          "statement": "The sealed Namar record establishes that Concord troops deliberately vented an occupied civilian shelter.",
+          "revealed_in": "s008",
+          "early_by": 2,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s009",
+        "what": "Morrow's authorized briefing statement describes the original Namar sealing order but omits her continuing responsibility after the hostage danger ended; Sella refuses to deliver it.; Eight days before the vote, Sella releases the complete Namar archive while Morrow publicly acknowledges her prolonged concealment beside Tavin.; At the Namar briefing, Neri publicly confirms that Morrow previously admitted prolonging concealment and requested disclosure after the admission vote.; After the Namar disclosure, twelve admission supporters suspend their pledges, reducing Ines's non-Compact count from 140 to 128.; Following the Namar disclosure, Reach provincial governments freeze Calloway's authority to negotiate resource concessions.; pays off: Will Morrow acknowledge her own concealment at the scheduled briefing before the survivors publish their independent account?",
+        "guessed": {
+          "prediction": "Opponents will use the timing of disclosure and Calloway's possession of the docket cover to accuse Morrow and the Reach of trading silence for admission.",
+          "guessed_in": "s008",
+          "fact": "reach-resource-mandate-frozen",
+          "statement": "Following the Namar disclosure, Reach provincial governments freeze Calloway's authority to negotiate resource concessions.",
+          "revealed_in": "s009",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s010",
+        "what": "The bereaved families' association and Namar petitioners publicly demand judicial accountability on both sides while preserving their separate cases.; Ines publicly joins the victims' joint demand for judicial accountability without exempting Morrow or qualifying it on behalf of the administration.; Tavin entrusts Ines with the families' and Namar petitioners' shared accountability statement for Ossel's consultation, without authority to alter its demand.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s011",
+        "what": "Across days seven and six, Neri turns the factual brief into a working frontier forum whose delegates share control of its recommendations.; The frontier forum secures an admission proposal for joint civilian inspections, published cargo movements and repeal of standing wartime seizure powers upon admission.; Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.; Ines and Rima settle a twenty-year purchase guarantee with fixed minimum water deliveries, protected Reach domestic supply and pension revenues, joint operations and payments held in escrow against missed deliveries; Rima accepts it as sufficient material security for all eleven Compact worlds without transferring comet-field ownership.; Six days before the vote, Calloway submits the agreed commercial design to the Reach governments for authorization without claiming his frozen resource mandate has been restored.; pays off: Can Ines meet a common material demand sufficient to secure all eleven Compact votes?; pays off: Any workable water settlement must preserve Reach domestic supplies and the income supporting its pensioners.",
+        "guessed": {
+          "prediction": "Morrow's judicial review will become a condition for some suspended supporters to restore their pledges.",
+          "guessed_in": "s009",
+          "fact": "admission-count-recovers-to-136",
+          "statement": "Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.",
+          "revealed_in": "s011",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s012",
+        "what": "Ossel's completed population consultation refuses to authorize admission on terms its population has not considered, leaving its delegate unable to supply an additional vote through private negotiation.; Ines delivers the families' and Namar petitioners' shared accountability statement to Ossel's consultation without altering its demand.; The frontier forum secures an admission proposal for joint civilian inspections, published cargo movements and repeal of standing wartime seizure powers upon admission.; Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.; Ines and Rima settle a twenty-year purchase guarantee with fixed minimum water deliveries, protected Reach domestic supply and pension revenues, joint operations and payments held in escrow against missed deliveries; Rima accepts it as sufficient material security for all eleven Compact worlds without transferring comet-field ownership.; Five days before the vote, the Reach governments issue a binding counteroffer authorizing the water agreement only with permanent reciprocal amnesty for wartime command decisions, including crimes committed under those decisions.; On receiving the amnesty demand, Tavin obtains its complete terms from Ines for distribution to both the Namar petitioners and the bereaved families.; pays off: Ossel's population, having heard an open submission, must produce a decision that its delegate cannot privately revise.",
+        "guessed": {
+          "prediction": "Ossel will make preserving civilian claims against both governments a condition of its support, leaving Ines with terms its delegate cannot quietly soften.",
+          "guessed_in": "s004",
+          "fact": "ossel-refuses-unseen-terms",
+          "statement": "Ossel's completed population consultation refuses to authorize admission on terms its population has not considered, leaving its delegate unable to supply an additional vote through private negotiation.",
+          "revealed_in": "s012",
+          "early_by": 8,
+          "score": 0.83
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s013",
+        "what": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.; Calloway offers to waive his own amnesty protection, but his waiver cannot bind Reach governments, exempt their officials or authorize the comet-water agreement.; The proposed reciprocal amnesty would protect Morrow's covered wartime judicial conduct and terminate the command-liability proceeding concerning Teo's ship.; Calloway offers a truth commission alongside amnesty, and Tavin refuses to accept testimony as a substitute for prosecution.; Four days before the vote, Ines rejects the Reach's amnesty counteroffer beside Tavin after the joint-court alternative fails.",
+        "guessed": {
+          "prediction": "Ossel's delegate will remain unable to supply a vote before the deadline, even if Ines improves the settlement.",
+          "guessed_in": "s012",
+          "fact": "joint-court-suspension-rejected",
+          "statement": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.",
+          "revealed_in": "s013",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s014",
+        "what": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.; Calloway offers to waive his own amnesty protection, but his waiver cannot bind Reach governments, exempt their officials or authorize the comet-water agreement.; The proposed reciprocal amnesty would protect Morrow's covered wartime judicial conduct and terminate the command-liability proceeding concerning Teo's ship.; Calloway offers a truth commission alongside amnesty, and Tavin refuses to accept testimony as a substitute for prosecution.; Four days before the vote, Ines rejects the Reach's amnesty counteroffer beside Tavin after the joint-court alternative fails.; release without admission option; Morrow orders an honest postponement announcement, Sella releases it, and staff begin dismantling the admission timetable.; Rima represents a frontier Compact world and accepts legislative sponsorship of Orra's Cut's rescue-service appropriation at Neri's request.; The sponsored Orra's Cut rescue appropriation cannot receive floor time until the scheduled admission business is discharged; postponement's announcement alone does not discharge it.; Ines instructs staff to preserve the joint civilian inspection and water-purchase drafts for future negotiations, explicitly without representing them as an authorized agreement.; pays off: Will Neri get the neglected rescue-service funding for Orra's Cut onto the government's agenda?",
+        "guessed": {
+          "prediction": "Ossel's delegate will remain unable to supply a vote before the deadline, even if Ines improves the settlement.",
+          "guessed_in": "s012",
+          "fact": "joint-court-suspension-rejected",
+          "statement": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.",
+          "revealed_in": "s014",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s015",
+        "what": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.; At receipt of Vell's dispatch, his projected confrontation is twelve hours away in the capital's reckoning and the scheduled admission vote is fourteen hours away.; Neri establishes that an immediate release order could reach Vell before the projected confrontation, but its acknowledgment could not return before the scheduled vote.; Calloway delivers his government's suspension of authorization for the water agreement while the Reach extraction ships remain detained.; On the final evening, Ines stops postponement preparations and Morrow convenes emergency negotiations because postponement would preserve the wartime powers driving the detention crisis.; pays off: The extraction vessels possess genuine military-use capabilities that reassurance cannot remove.",
+        "guessed": {
+          "prediction": "A water agreement will have to protect Reach domestic supply and pension income while giving the Compact rights that survive annual budgets.",
+          "guessed_in": "s003",
+          "fact": "water-authorization-suspended-during-detention",
+          "statement": "Calloway delivers his government's suspension of authorization for the water agreement while the Reach extraction ships remain detained.",
+          "revealed_in": "s015",
+          "early_by": 12,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s016",
+        "what": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.; At receipt of Vell's dispatch, his projected confrontation is twelve hours away in the capital's reckoning and the scheduled admission vote is fourteen hours away.; Neri establishes that an immediate release order could reach Vell before the projected confrontation, but its acknowledgment could not return before the scheduled vote.; Calloway delivers his government's suspension of authorization for the water agreement while the Reach extraction ships remain detained.; Ines asks Morrow to proceed and publicly endorses permanent reciprocal amnesty with compulsory archive disclosure, an independent truth commission and funded administrative reparations, but no criminal punishment or command-liability damages for covered wartime acts.; Before the assembled families, Ines states that enactment will terminate her proceeding without a judicial determination of whether Teo's surrender was honored.; The bereaved families' association removes Ines as chair after she endorses the amnesty that breaks her promise to preserve its proceeding.; Tavin begins publicly campaigning against the admission package because its permanent immunity extinguishes judicial accountability.; pays off: Can Tavin trust Ines's political work to preserve the victims' access to judicial accountability?",
+        "guessed": {
+          "prediction": "A water agreement will have to protect Reach domestic supply and pension income while giving the Compact rights that survive annual budgets.",
+          "guessed_in": "s003",
+          "fact": "water-authorization-suspended-during-detention",
+          "statement": "Calloway delivers his government's suspension of authorization for the water agreement while the Reach extraction ships remain detained.",
+          "revealed_in": "s016",
+          "early_by": 13,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s017",
+        "what": "Sella publishes every term of the admission bargain and refuses to represent it as reconciliation or as consent from the families and petitioners.; The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+        "guessed": {
+          "prediction": "Some suspended supporters will make independent judicial examination of Morrow's concealment a condition of restoring their votes, and Ines's signature will make it impossible for her to negotiate that away quietly.",
+          "guessed_in": "s010",
+          "fact": "four-commitments-restore-140",
+          "statement": "The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+          "revealed_in": "s017",
+          "early_by": 7,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s018",
+        "what": "Sella publishes every term of the admission bargain and refuses to represent it as reconciliation or as consent from the families and petitioners.; The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.; The Reach's suspension instrument delegates Calloway authority to restore the existing water authorization upon public reciprocal commitments to release, escort restraint and joint civilian inspection, with the permanent amnesty requirement unchanged.; Morrow publicly orders Vell to release the convoy and operate under restrictive civilian-approved rules pending review, requiring civilian authorization for coercive interdiction or disabling action except immediate defense against an actual attack.; Calloway publicly binds the Reach government to order its escort to hold back and its convoy to accept joint civilian inspection.; Acting under delegated authority, Calloway restores the water agreement's authorization on the public reciprocal commitments rather than verified frontier compliance.; Rima binds all eleven Compact delegates to the complete admission package, including the unchanged twenty-year purchase guarantee, permanent amnesty and civilian border regime.; Both governments' frontier orders leave Halcyon within two hours of the dispatch's receipt, allowing arrival at least one hour before the projected confrontation but no return acknowledgment before the vote.; pays off: Can Ines meet a common material demand sufficient to secure all eleven Compact votes?; pays off: Any workable water settlement must preserve Reach domestic supplies and the income supporting its pensioners.",
+        "guessed": {
+          "prediction": "Some suspended supporters will make independent judicial examination of Morrow's concealment a condition of restoring their votes, and Ines's signature will make it impossible for her to negotiate that away quietly.",
+          "guessed_in": "s010",
+          "fact": "four-commitments-restore-140",
+          "statement": "The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+          "revealed_in": "s018",
+          "early_by": 8,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s019",
+        "what": "Ossel votes against the final admission package because its population never authorized those terms.; The Assembly enacts the complete admission package by 151 votes to 149, including all eleven Compact votes, admitting forty Reach worlds without frontier confirmation.; Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.; Ines refuses a requested reconciliation appearance beside Calloway, certifies the administration's count and returns to work.; Immediately after enactment, Tavin submits a compulsory disclosure demand for records concerning Teo's ship without withdrawing the victims' opposition petition.; pays off: Ines promises that admission negotiations will not sacrifice the families' forthcoming judicial proceeding.; pays off: Ossel's population, having heard an open submission, must produce a decision that its delegate cannot privately revise.; pays off: Will the government order the convoy released and secure admission without knowing whether the frontier has complied?",
+        "guessed": {
+          "prediction": "Ossel will make preserving civilian claims against both governments a condition of its support, leaving Ines with terms its delegate cannot quietly soften.",
+          "guessed_in": "s004",
+          "fact": "ossel-final-vote-no",
+          "statement": "Ossel votes against the final admission package because its population never authorized those terms.",
+          "revealed_in": "s019",
+          "early_by": 15,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s020",
+        "what": "The Assembly enacts the complete admission package by 151 votes to 149, including all eleven Compact votes, admitting forty Reach worlds without frontier confirmation.; Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.; Immediately after enactment, Tavin submits a compulsory disclosure demand for records concerning Teo's ship without withdrawing the victims' opposition petition.; Authenticated reports received after the vote confirm that Vell released the convoy, the Reach escort held back and Vell submitted his dual-use evidence for civilian review.; Morrow offers Tavin a paid administration appointment as survivor-records liaison; he declines and notifies staff that survivors will publish testimony independently.; Tavin brings notice that the families' association continues to exclude Ines from its meetings and representation after the vote.; During the morning briefing, Orra's Cut's rescue service sends Neri confirmed notice of a shaft collapse and reports that it lacks evacuation funds.; With admission business discharged, Morrow gives Rima's sponsored rescue appropriation government priority, assigns Neri rescue-service liaison and Ines the vote count, and directs staff to seek emergency floor time; funding is not yet enacted.; pays off: The extraction vessels possess genuine military-use capabilities that reassurance cannot remove.; pays off: An answered frontier inquiry takes at least eighteen hours, leaving the capital unable to verify events in real time.; pays off: Can Tavin trust Ines's political work to preserve the victims' access to judicial accountability?; pays off: Will Neri get the neglected rescue-service funding for Orra's Cut onto the government's agenda?; pays off: Will Neri turn Orra's Cut's sponsored but blocked rescue appropriation into government action?",
+        "guessed": {
+          "prediction": "Ines will accept permanent protection from prosecution in exchange for binding repeal and civilian inspection rights, sacrificing the proceeding into Teo's ship and her solidarity with Tavin.",
+          "guessed_in": "s015",
+          "fact": "families-proceeding-terminated",
+          "statement": "Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.",
+          "revealed_in": "s020",
+          "early_by": 5,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "kind": "flat-escalation",
+      "where": "s008, s009, s014, s016, s019",
+      "evidence": "The judicial safeguard is demanded in s008, its necessity is explained again in s009, and s014 repeats the explanation before Ines refuses it: \"Unwilling to make peace contingent on preserving judicial remedies, Ines refuses the condition.\" This happens before the legislature demands immunity in s015. Ines therefore makes the essential moral choice before its necessity has been established, weakening both her determination to save the petition and the reversal intended for s019.",
+      "suggestion": "Keep the three governments' demand in s008 and remove its repeated explanation from s009. Use s014 for Ines to publicly commit her negotiating authority to obtaining the safeguard. Move the governments' final break until after s016, when the rejected exception makes the incompatibility real. Then s019 becomes her first definitive choice to abandon judicial protection, and it breaks a concrete public commitment.",
+      "severity": "high"
+    },
+    {
+      "kind": "other",
+      "where": "s001, s015, s019",
+      "evidence": "In s001, Ines demands \"exclusive execution authority\" and Morrow explains that \"replacing Ines reopens the docket beyond the fixed vote.\" In s019, this prevents replacement at precisely the moment needed to force Ines's personal authorization. The plan supplies no independent institutional reason for making a deputy effectively irreplaceable, and the mandate does little visible protective work before becoming the mechanism of betrayal.",
+      "suggestion": "Give the restriction a defensible political basis, such as Reach ratification of an authenticated signatory whose replacement requires another signal-lagged authorization. In s015, have Ines use that authority to prevent premature execution while the pending-case exception is considered. Her final signature would then reverse a protection she has actually exercised, rather than depend on a special prohibition introduced chiefly to secure the climax.",
+      "severity": "medium"
+    },
+    {
+      "kind": "unpaid-setup",
+      "where": "s002, s016, s020",
+      "evidence": "The petition's institutional substance becomes impressively specific, but its personal substance remains unspecified. S016 ends with Mara \"asking what compelled testimony must still answer about Teo,\" without identifying that question. S020 delivers \"archives containing Teo's file,\" but the cards do not establish what those records can reveal or why they cannot supply the answer Ines sacrificed. The character description promises ordinary sibling memories, but none becomes an event in these scenes.",
+      "suggestion": "Use Ines's interrupted claimant preparation in s002 to establish one precise unanswered question about Teo that requires compelled testimony, alongside an ordinary sibling detail that matters to her. Return to that exact question in s016. In s020, make the archive transfer visibly insufficient to answer it. This would give the extinguished remedy a personal meaning beyond the loss of seven years of work and committee trust.",
+      "severity": "medium"
+    }
+  ],
+  "strengths": [
+    "Admission and the petition are genuinely competing undertakings. Expanding the petition and securing the joined application make the eventual sacrifice larger rather than merely delaying it.",
+    "The principal opponents have defensible interests: water security, unequal access to courts, civilian protection and verified weapons concerns. Rusk's credit guarantee also makes compromise reciprocal.",
+    "The ending preserves consequences. Removal from the committee, continuing censure, the lost promotion and the unresolved relief failure prevent either victory or renewed public service from becoming absolution."
+  ],
+  "level": "book",
+  "ran_at": "2026-12-12T21:02:39.944Z",
+  "mechanical": []
+}

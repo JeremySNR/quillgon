@@ -1,0 +1,300 @@
+[
+  {
+    "id": "s001",
+    "title": "Eleven Short",
+    "pov": "neri-dast",
+    "purpose": "Give Ines the admission assignment while Neri risks his standing as a useful junior to seek rescue funding for his home colony.",
+    "beats": [
+      "Neri asks Morrow to add Orra's Cut's expiring rescue grant to the meeting, interrupting Ines's admission count.",
+      "Morrow assigns Ines the missing votes and gives Neri the campaign's factual brief instead of time for his grant.",
+      "Ines identifies the Ice Haulers' Compact as her route to a majority and proposes approaching its members separately.",
+      "Ines announces the hearing into Teo's ship and excludes it from her bargaining authority; Morrow accepts the assignment on that basis."
+    ],
+    "outcome": "Morrow puts Ines in charge of finding the majority and Neri in charge of its factual brief. Neri leaves without agenda time or funding for Orra's Cut; Ines has publicly limited what she will trade.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s002",
+    "title": "Places for the Other Bereaved",
+    "pov": "tavin-oru",
+    "purpose": "Make Tavin risk rejection by other victims to obtain meaningful Reach access, and make Ines answer to the association rather than merely speak for it.",
+    "beats": [
+      "Ines invites Tavin to help organize public access to the hearing; Tavin asks for Reach survivors to attend alongside Concord families.",
+      "Association members resist sharing their allocation, fearing a broader gathering will displace the inquiry into Teo's ship.",
+      "Tavin accepts no speaking role for himself and wins shared attendance without asking the association to change the case it brought.",
+      "The association approves Reach places and authorizes Ines's admission work only after recording her promise that its proceeding will survive."
+    ],
+    "outcome": "Tavin wins Reach survivors places within the association's public-access allocation, giving up a speaking role. The association records Ines's promise and grants its conditional authorization, making her answerable for the proceeding's survival.",
+    "ending": "action"
+  },
+  {
+    "id": "s003",
+    "title": "Eleven or None",
+    "pov": "neri-dast",
+    "purpose": "Destroy Ines's separate-bargain strategy while Neri risks becoming the official author of assurances he would reject for his own neglected colony.",
+    "beats": [
+      "Rima refuses Ines's emergency subsidies and demands enforceable comet access for all eleven worlds, making annual relief an unacceptable purchase price.",
+      "Ines offers extraction rights for the bloc's votes; Calloway exposes the offer's missing authority and the settlements and pensions dependent on the fields.",
+      "Rima produces Ines's separate invitations to poorer Compact members, forcing Ines to defend an approach she had kept outside the session.",
+      "Ines asks Rima to keep the dispute private; Neri refuses to record the extraction offer as deliverable without Calloway's qualification.",
+      "Rima publishes the common position and Ines's eleven-vote request, making the bloc's unity and the administration's dependence public."
+    ],
+    "outcome": "Rima publishes a united demand and the administration's request for all eleven votes. Ines loses her private route through poorer members; Neri's record also prevents her from presenting extraction rights as an agreed offer.",
+    "ending": "action"
+  },
+  {
+    "id": "s004",
+    "title": "A Place for the Answer",
+    "pov": "tavin-oru",
+    "purpose": "Give Tavin a population-wide forum while making access cost him the exclusive control over the victims' case that his petitions have preserved.",
+    "beats": [
+      "Tavin asks Ossel's delegate to carry Namar survivors' testimony into the admission decision; the delegate refuses to negotiate the population's vote.",
+      "The delegate offers Tavin a contributor's place in the four-day consultation, but not the privileged status he sought for his petition.",
+      "Ines offers Concord families' testimony through their existing contact; Tavin objects that their inclusion could displace the people he came to represent.",
+      "Tavin claims responsibility for an open submission admitting testimony from both sides, and Ines grants permission to circulate the invitation to association members.",
+      "The delegate admits the submission on equal terms and rejects Tavin's request for control over responses, opening his account to public contradiction."
+    ],
+    "outcome": "Ossel admits Tavin as a contributor, and he opens his submission to testimony from both sides. He gains access to an entire population but loses the ability to present an uncontested case against the Concord.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s005",
+    "title": "The Speech They Cannot Give",
+    "pov": "neri-dast",
+    "purpose": "Force Neri to risk his standing with the person who controls access to his colony's neglected funding, and make Ines surrender useful reassurance.",
+    "beats": [
+      "Ines asks Neri for a speech dismissing Vell's warnings; Neri refuses and puts the captain's authenticated reports before her instead.",
+      "Ines challenges Neri to distinguish dangerous equipment from hostile intent; he requests an independent engineering assessment rather than defending Vell's conclusions.",
+      "The civilian assessment confirms Vell's account of the vessels' capabilities, forcing Ines to abandon her proposed dismissal without establishing Reach intentions.",
+      "Neri asks whether Vell can clarify the convoy's purpose before the speech; Ines makes him confront the eighteen-hour minimum for an answered inquiry.",
+      "Ines cancels the speech and retains the adverse finding in Neri's factual brief, surrendering the administration's planned answer to frontier anxiety."
+    ],
+    "outcome": "Ines cancels the reassuring speech and keeps the independent finding in the campaign's factual brief. Neri preserves the warning but loses the opportunity to deliver the reassuring work his superiors wanted from him.",
+    "ending": "action"
+  },
+  {
+    "id": "s006",
+    "title": "Who Keeps the Evidence",
+    "pov": "tavin-oru",
+    "purpose": "Make Tavin stop asking powerful people merely to receive testimony and demand access to the evidence they control, risking his new working relationship with Ines.",
+    "beats": [
+      "Ines brings Tavin into the inspection discussion; he demands civilian access to evidence held by either military, not another invitation to submit testimony.",
+      "Calloway supplies conversion manifests that substantiate extraction use but cannot rebut the independent finding that the vessels retain dangerous capabilities.",
+      "Ines demands Concord-only inspection; Tavin refuses to let access for Reach civilians depend entirely on the military they would be asking to investigate.",
+      "Calloway answers Ines with Namar's sealed docket cover bearing Morrow's judicial authority; Tavin identifies the proceeding he has petitioned for years to see.",
+      "Tavin demands the underlying record, and Ines commits to seeking it from Morrow rather than asking him to accept her account of its contents."
+    ],
+    "outcome": "Calloway gives Ines the identifying docket cover, and Tavin makes her undertake to seek the underlying record. Ines leaves with evidence implicating her employer in its concealment, not the Concord-only inspection concession she sought.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s007",
+    "title": "After the Hostages Came Home",
+    "pov": "neri-dast",
+    "purpose": "Make Neri record misconduct by the leader who gave him his first authority, risking his place inside the administration rather than merely challenging its claims about outsiders.",
+    "beats": [
+      "Ines brings Neri to confront Morrow with the Namar docket, making the campaign's factual recorder a witness to her answer.",
+      "Morrow opens the record for them, replacing an unexplained seal with evidence that Concord troops deliberately vented an occupied civilian shelter.",
+      "Neri asks Morrow to account for the years after the hostage exchange; she admits protecting her political future after the original danger passed.",
+      "Morrow asks Ines to defer disclosure until admission; Ines summons Tavin instead, taking the decision beyond their working relationship.",
+      "Neri records Morrow's admission alongside the atrocity evidence, losing the possibility of treating her concealment as an inherited administrative problem."
+    ],
+    "outcome": "Morrow opens the record and admits her prolonged concealment in front of Neri. Ines summons Tavin against her request, ending Morrow's ability to keep the discovery within a private conversation with her deputy.",
+    "ending": "action"
+  },
+  {
+    "id": "s008",
+    "title": "Copies Beyond Recall",
+    "pov": "tavin-oru",
+    "purpose": "Give Tavin the evidence he has pursued for years while forcing him to decide whether access creates any obligation to protect the people who finally supplied it.",
+    "beats": [
+      "Ines gives Tavin an authenticated copy with Morrow's authorization; Tavin receives the underlying evidence rather than another account of its contents.",
+      "Tavin checks the official record against his group's preserved names and dates, establishing that their rejected account survives comparison with Concord evidence.",
+      "Sella offers coordinated publication at the scheduled briefing; Tavin refuses an exclusive arrangement that would make the survivors dependent on administration access.",
+      "Tavin deposits copies with the petitioners and the court, putting the evidence beyond Morrow's power to recall.",
+      "Tavin gives Morrow until tomorrow's briefing to acknowledge her conduct, granting time to answer but no authority over the survivors' account."
+    ],
+    "outcome": "Tavin authenticates the record against the survivors' archive and deposits copies with petitioners and the court. Morrow loses control of the evidence, while Tavin grants only a deadline for acknowledgment and refuses administration exclusivity.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s009",
+    "title": "The Person Who Kept It Sealed",
+    "pov": "neri-dast",
+    "purpose": "Make Neri publicly substantiate misconduct by the leader who gave him authority, risking the access he still needs for Orra's Cut.",
+    "beats": [
+      "Sella rejects Morrow's authorized statement because its account of the original sealing omits her continuing concealment, refusing to deliver it herself.",
+      "Sella brings Morrow and Tavin before the reporters together and releases the complete archive, denying the administration control through selective quotation.",
+      "Morrow admits preserving the seal for her career; Tavin answers questions independently rather than endorsing her account of disclosure.",
+      "Neri confirms Morrow's earlier private admission when reporters challenge its timing, making himself an identified witness against his own employer.",
+      "Ines reports twelve suspended pledges; Calloway announces his provincial governments' resource freeze, stripping the administration of both votes and bargaining authority."
+    ],
+    "outcome": "Sella releases the complete archive and makes Morrow answer beside Tavin. Neri publicly corroborates her concealment. Twelve supporters suspend their pledges, leaving Ines 128 non-Compact votes, and the Reach provinces freeze Calloway's resource mandate.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s010",
+    "title": "Two Cases, One Demand",
+    "pov": "tavin-oru",
+    "purpose": "Make Tavin risk the exclusive attention Namar has finally won by sharing political leverage with Concord families whose case concerns his own side's command.",
+    "beats": [
+      "Families' representatives challenge Tavin to say whether Namar's exposure will displace the hearing Ines promised them, threatening any joint response.",
+      "Tavin offers a common demand for judicial accountability while keeping the cases separate, surrendering Namar's claim to the whole public platform.",
+      "The families join the Namar petitioners in issuing that demand, giving neither government a victims' constituency it can claim as its own.",
+      "Ines publicly joins them without an administration qualification, making her support for judgment applicable to Morrow as well as Calloway.",
+      "Tavin entrusts Ines with their shared statement for Ossel's consultation, giving her a representative task but no right to soften its demand."
+    ],
+    "outcome": "The families and Namar petitioners publish a joint demand for judicial accountability in their separate cases. Ines publicly joins it, exposing her employer to the same demand she makes of Reach commanders. Tavin gives her their shared Ossel statement without editorial authority.",
+    "ending": "action"
+  },
+  {
+    "id": "s011",
+    "title": "A Brief That Answers Back",
+    "pov": "neri-dast",
+    "purpose": "Make Neri risk ownership of his first substantial assignment to win something his frontier neighbors can actually use, rather than another capital assurance.",
+    "beats": [
+      "Neri opens his factual brief to frontier delegates' amendments, surrendering sole authorship when they refuse another presentation followed by questions.",
+      "Frontier delegates demand civilian inspections, published cargo movements and repeal of wartime seizure powers; Ines and Rima negotiate as participants rather than reassuring hosts.",
+      "Eight suspended supporters renew their pledges on the civilian package, giving Neri a measurable victory and Ines fewer discretionary powers to offer.",
+      "Ines and Rima settle enforceable deliveries instead of ownership, accepting protections for Reach households and pension revenues alongside Compact security.",
+      "Calloway submits the commercial settlement to the Reach governments, giving Rima a sufficient material offer but no authorized agreement."
+    ],
+    "outcome": "The forum recovers eight suspended pledges, bringing the non-Compact count to 136. Ines accepts enforceable civilian limits instead of relying on personal assurances; Rima gives up ownership as her requirement and accepts the commercial design as sufficient. Calloway sends the settlement for authorization, while Neri gives up sole control of the brief that made it possible.",
+    "ending": "action"
+  },
+  {
+    "id": "s012",
+    "title": "The Terms They Have Not Seen",
+    "pov": "tavin-oru",
+    "purpose": "Force Tavin to accept a democratic answer that denies his alliance useful leverage, then discover that the settlement he helped legitimate threatens his own route to judgment.",
+    "beats": [
+      "Ines brings Ossel's completed consultation to Tavin: its population refuses authority for unseen admission terms, removing the hoped-for additional vote.",
+      "Tavin confirms that their shared accountability statement reached Ossel unchanged, accepting the refusal without making Ines manufacture a procedural escape.",
+      "Ines shows Tavin the recovered count and water settlement, asking him to recognize what their new public process has made possible.",
+      "Calloway delivers the Reach governments' binding counteroffer: the water settlement requires permanent reciprocal amnesty for wartime command decisions, including crimes.",
+      "Tavin asks that the counteroffer reach both petitioners' groups in full; Ines gives him the complete terms rather than an administration summary."
+    ],
+    "outcome": "Ossel's completed consultation closes the route to an additional vote despite receiving the petitioners' statement unchanged. Calloway delivers a binding water-for-amnesty counteroffer. Tavin obtains the complete terms for both petitioners' groups, taking a threat to their court access out of the negotiators' exclusive custody.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s013",
+    "title": "An Exception for One Admiral",
+    "pov": "tavin-oru",
+    "purpose": "Make Tavin risk his alliance with Ines by refusing an alternative that preserves testimony but abolishes prosecution, even when Calloway offers personal exposure.",
+    "beats": [
+      "Ines offers Calloway a joint court and temporary suspension; he presents the provinces' refusal of continuing Concord jurisdiction.",
+      "Calloway offers his own waiver but confirms it cannot bind the provinces or unlock their comet-water authorization.",
+      "Ines establishes that reciprocity protects Morrow and ends Teo's command-liability case; Tavin refuses Calloway's truth commission in place of prosecution.",
+      "Tavin proposes postponement with executive orders requiring civilian approval for interdiction, preserving prosecution but neither repealing seizure powers nor securing admission's reciprocal commitments.",
+      "Ines chooses to seek those interim restrictions rather than pay for durable repeal with permanent amnesty, rejecting the bargain beside Tavin and leaving the water agreement unauthorized."
+    ],
+    "outcome": "Ines rejects amnesty beside Tavin, choosing postponement and a request for interim executive restrictions over admission's durable statutory repeal and reciprocal commitments. The provinces reject the joint court, Calloway's waiver buys no exception, and the water agreement remains unauthorized.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s014",
+    "title": "A Sponsor Is Not a Rescue",
+    "pov": "neri-dast",
+    "purpose": "Force Neri to dismantle the campaign that gave him authority while using that authority to win a concrete, insufficient opening for his home colony.",
+    "beats": [
+      "Ines reports the failed alternatives; Morrow orders Sella to announce postponement honestly rather than disguise deadlock as negotiations.",
+      "Ines accepts postponement on Morrow's assurance that she can order convoy release and civilian-approved restrictions without admission, though neither repeals seizure powers nor secures reciprocal commitments.",
+      "Morrow ends admission preparations and Neri's frontier forum; Neri risks his standing by asking Rima to sponsor Orra's Cut's rescue appropriation.",
+      "Rima sponsors it but warns that admission's reserved business must be discharged before rescue funding gets floor time.",
+      "Ines orders Neri to preserve the inspection and water drafts for future negotiations, not as an agreement, while Sella releases the announcement."
+    ],
+    "outcome": "Morrow publicly accepts postponement and staff begin dismantling the admission timetable. Ines accepts executive release and civilian-approved restrictions as a viable alternative to admission, while acknowledging that they cannot repeal wartime seizure powers or secure reciprocal commitments. Neri wins Rima's sponsorship for Orra's Cut, but no appropriation or floor time. Ines preserves the negotiated drafts without treating them as an agreement.",
+    "ending": "action"
+  },
+  {
+    "id": "s015",
+    "title": "No Time to Wait for an Answer",
+    "pov": "neri-dast",
+    "purpose": "Make Neri use his frontier authority to distinguish immediate protection from lasting peace, reopening the admission bargain still blocking his colony's rescue appropriation.",
+    "beats": [
+      "Neri helps Sella explain postponement honestly, still seeking floor time for Orra's Cut's blocked rescue appropriation.",
+      "Vell's authenticated detention dispatch arrives; Neri establishes that release can beat confrontation but acknowledgment will miss the vote, and Morrow sends the release order without conditions.",
+      "Calloway delivers his government's suspension of the water agreement during detention, removing the conditional settlement Ines had preserved.",
+      "Morrow offers Ines continued postponement with restrictive civilian-approved rules; Neri distinguishes those revocable restraints from statutory repeal and binding reciprocal commitments.",
+      "Knowing the hearing could survive postponement, Ines chooses permanent-amnesty negotiations for lasting border and water guarantees; Morrow convenes them and Sella halts postponement preparations."
+    ],
+    "outcome": "Morrow sends the immediate release order independently of admission, while acknowledgment remains impossible before the vote. Offered release plus postponement under restrictive civilian-approved rules, Ines instead reopens permanent-amnesty negotiations for statutory repeal and durable reciprocal guarantees, knowing she could otherwise preserve the hearing. Sella halts postponement preparations; water authorization remains suspended and Neri's rescue appropriation remains blocked. Final assent to amnesty awaits the complete terms.",
+    "ending": "action"
+  },
+  {
+    "id": "s016",
+    "title": "Not on Your Behalf",
+    "pov": "tavin-oru",
+    "purpose": "Break Tavin's alliance with Ines through a decision she owns publicly, costing him his most effective government partner and turning his opposition into a threat to a returning vote.",
+    "beats": [
+      "Morrow briefs the families and offers an immediate release order with interim civilian restraints even if admission is postponed; Tavin backs that option.",
+      "Ines requests release regardless of the vote, then chooses permanent reciprocal amnesty for statutory repeal and durable reciprocal commitments rather than revocable executive restraint.",
+      "She publicly endorses compulsory disclosure, independent hearings and funded reparations without punitive remedies, stating that her proceeding will end without judgment on Teo's surrender.",
+      "The association removes Ines as chair rather than excuse her broken promise, and Tavin sends its opposition petition to the four suspended supporters.",
+      "One delegate replies that protecting Morrow blocks recommitment; Tavin hands Neri the reply and demands an answer from the administration's witness to her concealment."
+    ],
+    "outcome": "Ines requests immediate release independently of admission, acknowledging that executive restraint and postponement could protect the convoy while preserving the hearing. She nevertheless publicly endorses permanent amnesty for statutory repeal of wartime seizure powers and durable reciprocal inspection and water commitments, accepting disclosure, a commission and funded administrative reparations without criminal punishment or command-liability damages for covered acts. The families remove her as chair. Tavin sends their opposition petition to the four suspended supporters, and one replies that Morrow's protection blocks recommitment; he puts that objection directly before Neri. The hearing remains legally alive until enactment, but its former protector now advocates the law that will terminate it.",
+    "ending": "action"
+  },
+  {
+    "id": "s017",
+    "title": "Four Commitments, No Celebration",
+    "pov": "neri-dast",
+    "purpose": "Make Neri publicly spend the credibility he gained as a frontier critic defending a bargain that protects Morrow and extinguishes judicial remedies, while his own colony's rescue funding remains blocked.",
+    "beats": [
+      "Sella publishes the complete package and refuses to describe Ines's endorsement as reconciliation between the families and the Reach.",
+      "One of the four holdouts cites Tavin and threatens a no vote over immunity for Morrow's concealment.",
+      "Neri concedes release with postponement is possible and the ships remain dangerous, but defends shielding Morrow as the price of durable repeal and reciprocal safeguards.",
+      "Neri joins the holdout in publicly defending their yes against the victims' petition, and all four renew conditional on binding lawful release rather than verified compliance.",
+      "Neri gives Ines the restored count while Sella confirms that Tavin's opposition will receive an answer, not a claim of shared consent."
+    ],
+    "outcome": "Sella publishes every term without claiming reconciliation. Neri counters Tavin's threat to one commitment by publicly defending Morrow's immunity alongside the returning delegate. All four renew, restoring 140 non-Compact supporters conditional on binding lawful release, not acknowledgment. Release with postponement remains a credible alternative, but cannot secure the package's durable repeal and reciprocal safeguards. Orra's Cut gains no funding.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s018",
+    "title": "The Order Is Not the Answer",
+    "pov": "tavin-oru",
+    "purpose": "Make executive release a credible alternative to admission, require Ines to defend amnesty as the cost of durable peace, and let Tavin threaten the Compact margin over Morrow's immunity.",
+    "beats": [
+      "Sella names Tavin an opponent as he urges Rima to withhold eleven votes from Morrow's immunity.",
+      "Morrow orders release under civilian restrictions regardless of admission; Tavin offers postponement, but Ines reaffirms amnesty for statutory repeal and binding reciprocity over revocable restraint.",
+      "Calloway commits escort restraint and joint civilian inspection, invoking delegated authority to restore water authorization.",
+      "Rima withholds commitment over Morrow; Neri concedes protecting her buys binding reciprocity, not innocence, and Rima publicly defends eleven yes votes against the victims' petition.",
+      "Sella confirms both orders dispatched before confrontation; Tavin solicits defections without claiming restraint is verified compliance."
+    ],
+    "outcome": "Morrow's release order stands independently of admission; Ines reaffirms amnesty for statutory repeal and durable reciprocity rather than revocable restraint. Calloway restores water authorization on reciprocal commitments without verified compliance. Rima defends eleven votes against the petition on the unchanged purchase guarantee, without comet-field ownership, producing a pledged 151. Both governments' orders can arrive at least one hour before confrontation, but no acknowledgment can return before the vote. Tavin solicits defections.",
+    "ending": "image"
+  },
+  {
+    "id": "s019",
+    "title": "The Proceeding Is Terminated",
+    "pov": "tavin-oru",
+    "purpose": "Make Tavin witness the lawful defeat of the victims' campaign and lose their promised hearing, then choose whether using disclosure would concede his opposition.",
+    "beats": [
+      "Tavin brings the victims' opposition petition into the gallery; delegates defend refusing immunity while supporting the package's water and civilian border provisions.",
+      "Ossel records its unauthorized final terms as grounds for refusal; Rima delivers all eleven Compact votes, and the Assembly admits the Reach.",
+      "The registry notifies Tavin that enactment has terminated the families' proceeding while Sella is arranging the administration's victory appearances.",
+      "Sella rejects the chamber's reconciliation framing; Ines declines a ceremonial appearance beside Calloway, certifies the count and resumes work.",
+      "Tavin invokes compulsory disclosure for records concerning Teo's ship, retaining the opposition petition rather than exchanging it for a place among the victors."
+    ],
+    "outcome": "The package passes 151 to 149, admitting forty worlds and making the water guarantee, civilian border regime, disclosure, reparations and permanent amnesty law without frontier confirmation. Tavin receives the registry's termination notice: the families have lost their proceeding without a judgment about Teo's surrender. Sella rejects reconciliation framing; Ines certifies the count, declines the ceremonial appearance and resumes work. Tavin submits a compulsory disclosure demand concerning the ship and leaves with both his terminated case and his unchanged opposition petition.",
+    "ending": "action"
+  },
+  {
+    "id": "s020",
+    "title": "The Next Count",
+    "pov": "neri-dast",
+    "purpose": "Give Neri responsibility for getting help to his own colony rather than writing reassurance, while showing that Ines's public success has not restored her private standing.",
+    "beats": [
+      "Sella gives Neri the enacted result and authenticated frontier confirmation, allowing the exhausted staff their first relief without dismissing Vell's evidence.",
+      "Tavin declines Morrow's appointment and announces independent testimony publication; his notice confirms that the families still exclude Ines.",
+      "Neri receives the rescue service's confirmed collapse notice, interrupting the relief with an evacuation his home colony cannot fund.",
+      "Neri brings Rima into the briefing remotely as the existing sponsor, making his colony's emergency a legislative demand rather than another writing assignment.",
+      "Morrow gives the bill government priority; Sella starts the afternoon briefing, and Ines opens its count beside the terminated case."
+    ],
+    "outcome": "Authenticated reports confirm that Vell released the convoy, the Reach escort held back and Vell submitted his evidence for civilian review. Tavin refuses the paid records-liaison appointment and gives notice of independent publication; neither he nor the families restores Ines's place. Neri's confirmed collapse report brings Rima's sponsored appropriation onto the government's emergency agenda. Morrow assigns Neri the rescue-service liaison work and Ines the vote count, with priority floor time requested for the bill rather than funding falsely declared secured. Sella begins the afternoon briefing. Ines starts counting beside the notice terminating the families' case.",
+    "ending": "action"
+  }
+]

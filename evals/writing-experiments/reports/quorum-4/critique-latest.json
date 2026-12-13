@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "kind": "flat-escalation",
+      "where": "s016, s017, s018",
+      "evidence": "In s016, Sen rejects recusal and demands Ines's resignation and exclusion. In s017, Ines again offers recusal and implementation control, then concedes: she \"completes the transition agreement\" after accepting resignation and exclusion. Yet s018 repeats the settled negotiation: \"Ines offers records-only recusal; Sen refuses four votes,\" and Ines accepts the same price again. The climax makes her surrender twice rather than making the first surrender change the conflict.",
+      "suggestion": "Keep the counteroffer, refusal and irreversible concession in s017. Remove Sen's renewed veto and Ines's renewed recusal offer from s018. Make s018 exclusively the confrontation that cannot happen earlier: Ines admits negotiating without permission, Morrow decides whether to ratify her own removal, and their future partnership ends. Publication then converts the already negotiated terms into binding commitments.",
+      "severity": "high"
+    },
+    {
+      "kind": "unpaid-setup",
+      "where": "s002, s004, s007, s012, s013, s019",
+      "evidence": "The premise's central personal collision is established when Ines identifies Calloway as Teo's death-notice signatory. Its clearest subsequent confrontation is s007, where she initially refuses his testimony before accepting it. Much of the actual relationship-building then passes through Rima's resource questions and Olan's publication decisions. At s019, the operational record arrives, but the emotional action returns to the already established refusal of a reconciliation photograph. The pair's working relationship receives less development than the surrounding institutional machinery.",
+      "suggestion": "Keep the ensemble viewpoints, but put Ines and Calloway directly against each other in the decisive negotiation in s013. Have Ines demand his public authentication and neutral-seizure authority while Calloway insists that she publish the genuine Reach security concerns alongside the violations. Each must entrust the other with politically dangerous truth. In s019, let the record handover draw its meaning from that earned factual trust, and drop the renewed press expectation of personal reconciliation already rejected in s002.",
+      "severity": "medium"
+    },
+    {
+      "kind": "unpaid-setup",
+      "where": "s011, s014",
+      "evidence": "s011 explicitly promises a consequential error: Olan will \"mistake accurate facts for sufficient grounds to prejudge Vell's next decision\" and publicly commit Morrow to treating continued detention as command failure. In s014, the changed circumstances arrive, but Olan's reckoning becomes another demonstration of his integrity: he rejects Ines's scapegoating account and publishes the evidence. He never explicitly corrects his own premature standard or confronts his contribution to making Vell's removal politically necessary.",
+      "suggestion": "Make Olan's correction part of the s014 briefing. He should publicly withdraw the blanket judgment he secured in s011 and distinguish Vell's relief from proof that his conduct was unjustified. Let Ines resist admitting that the capital prejudged its captain, so publication requires Olan to expose his own error and the administration's, not merely defend the evidence against someone else's misleading interpretation.",
+      "severity": "medium"
+    },
+    {
+      "kind": "flat-escalation",
+      "where": "s013, s014, s015, s016, s017, s018, s019",
+      "evidence": "s014 ends with a strong threatened consequence: \"admission's opponents receive verified evidence instead of a discredited captain.\" But the authenticated rearmament does not subsequently alter anyone's terms or make a commitment visibly conditional. The count remains 146 until Othra and Sen supply their planned additions. s019 summarizes the missing struggle as Orris delivering her votes \"despite objections over Reach weapons.\" The disclosure changes the available argument, but not the action.",
+      "suggestion": "Use some of the space recovered from the repeated Sen negotiation to dramatize Orris's response to the weapons evidence. Have her suspend the unconditional commitment and require continuing neutral inspection of the trade route, extending Calloway's one-time seizure authorization into a restriction his council must accept. Carry that unresolved authorization toward the roll call. Her eventual eleven votes would then settle an active political risk rather than confirm a number effectively secured in s013.",
+      "severity": "medium"
+    }
+  ],
+  "strengths": [
+    "The vote arithmetic is legible and causally earned: disclosure loses four votes, the water agreement gains eleven, Othra adds one, and the transition purchases the final four.",
+    "Rima's transport campaign supplies a genuinely competing goal. Saving the patients costs the government its publicity tour without buying Rima's endorsement or repairing the closed clinic.",
+    "The ending preserves consequences instead of restoring everyone: Ines loses both authority and Morrow's partnership, while the next morning's emergency demonstrates that public service continues without her."
+  ],
+  "level": "book",
+  "ran_at": "2026-12-12T19:10:38.240Z",
+  "mechanical": []
+}

@@ -151,7 +151,7 @@ The detailed plan and the long rulebook were making scenes worse (the previous w
 - **A plan revised until its check is satisfied.** The plan check's findings are sent back to the scenes they name, the plan is checked again, and it goes round once more if serious problems remain ("Revise the plan to fix these" in the app).
 - **Honest numbers.** A full short novel (20 scenes, about 40,000 words) builds end to end in about two hours for about $7 with the default models. Across the last three builds of the same book the tough reader scored the scenes 3.9 to 4.0 out of 5 (an unplanned scene by the same model scores 4.0, a published one 4.5) and graded the book 6 out of 10 each time: above a competent manuscript, short of publishable without an author's hand. What still holds it there is consistent and is told to you in the report: characters who argue in the same precise way, a few stock gestures, and too little of the private life behind the public choice.
 
-The full log of what was tested, what each change did to the scores and what did not help is in [docs/writing-experiments.md](docs/writing-experiments.md).
+The full log of what was tested, what each change did to the scores and what did not help is in [docs/writing-experiments.md](docs/writing-experiments.md), and the full manuscripts and raw evaluation reports are in [evals/writing-experiments](evals/writing-experiments/README.md).
 
 ### How it compares
 

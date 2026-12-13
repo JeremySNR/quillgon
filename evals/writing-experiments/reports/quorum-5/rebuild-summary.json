@@ -1,0 +1,773 @@
+{
+  "source": "scripts/concepts/quorum.md",
+  "target": "~/Novels/Quorum-5",
+  "minutes": 117,
+  "cost_usd": 7.06,
+  "plot_points": 11,
+  "structure": {
+    "kind": "wildcard",
+    "label": "The Public Evidence Room",
+    "chapters": 12,
+    "scenes": 20
+  },
+  "plan_check": [
+    {
+      "chapter": "ch01",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch02",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch03",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch04",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch05",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch06",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch07",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch08",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch09",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch10",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch11",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch12",
+      "scenes": 1,
+      "problems": []
+    }
+  ],
+  "shape": [],
+  "open_decisions": [],
+  "scene_words": 2000,
+  "critique_before": {
+    "findings": [
+      {
+        "kind": "other",
+        "where": "s003, s014, s015, s019",
+        "evidence": "s014 concludes that \"every Compact vote [is] indispensable\" after Ines fails to recover three withdrawn governments. But the plan never establishes why the other 146 initially uncommitted worlds are unavailable. Nor does the introduction of reciprocal immunity visibly disturb the remaining 139 commitments. The decisive arithmetic therefore feels more fixed by the outline than secured through politics.",
+        "suggestion": "Establish the main reasons the remaining opposition cannot move within the deadline, without individually introducing every world. Seed one credible alternative to relying on the entire Compact, then let s014 close that route through a specific incompatible demand rather than three similar refusals. Recheck the existing coalition when immunity becomes public, so the final 151 feels earned.",
+        "severity": "high"
+      },
+      {
+        "kind": "other",
+        "where": "s001, s015, s018, s019",
+        "evidence": "Ines initially receives responsibility for finding votes, but s019 has her \"authorize unconditional reciprocal immunity in her government capacity.\" Morrow then submits the bargain, and Rusk releases votes against an effective concession. The plan does not establish what Ines's authorization controls or why Morrow could not submit the same bargain if Ines obeyed the committee or resigned. This weakens the claimed causal link between her betrayal and the victory.",
+        "suggestion": "Establish Ines's negotiating authority before the final chapter and identify the specific commitment her work can unlock that Morrow's submission alone cannot. In s018, make honoring the committee instruction genuinely prevent her from securing that commitment before the deadline. In s019, show the consequential negotiating action, not just an undefined authorization, through which she chooses the majority over the petition.",
+        "severity": "medium"
+      },
+      {
+        "kind": "other",
+        "where": "s017, s018",
+        "evidence": "s017 ends with Ines closing the room \"that night\" and with \"the orders nine hours from their recipients.\" Yet \"on voting morning\" the capital already has Vell's confirmation that the inspectors delayed the convoy, resolved the equipment dispute and secured passage. The cards do not clearly accommodate the minimum eighteen-hour communications round trip, plus the encounter itself.",
+        "suggestion": "Specify dispatch, arrival and return times. To retain the voting-morning confirmation, transmit the orders by the preceding midday and close s017 after they could have arrived but before a reply could return. Alternatively, let Vell's confirmation arrive later on voting day, preserving uncertainty through more of the final negotiations.",
+        "severity": "medium"
+      },
+      {
+        "kind": "archetype",
+        "where": "s001, s002, s019, s020",
+        "evidence": "Teo's character entry promises \"memories of ordinary sibling obligations,\" but the scenes give him primarily a death notice, a petition and an archive file. Even s002's witness preparation specifies only that Ines answers as a claimant. The institutional loss is concrete, while the brother whose answers she wants remains comparatively abstract.",
+        "suggestion": "Give s002 one specific ordinary sibling memory or unfinished obligation through the witness-preparation question, before Calloway interrupts. Reactivate that same detail when Teo's file arrives in s020. This would distinguish what the records can supply from the personal and sworn answers Ines has sacrificed, without requiring forgiveness or reconciliation.",
+        "severity": "low"
+      }
+    ],
+    "mechanical": []
+  },
+  "plan_revisions": [
+    {
+      "scene": "s001",
+      "reasons": [
+        "other: Ines initially receives responsibility for finding votes, but s019 has her \"authorize unconditional reciprocal immunity in her government capacity.\" Morrow then submits the bargain, and Rusk releases votes against an effective concession. The plan does not establish what Ines's authorization controls or why Morrow could not submit the same bargain if Ines obeyed the committee or resigned. This weakens the claimed causal link between her betrayal and the victory. Suggested: Establish Ines's negotiating authority before the final chapter and identify the specific commitment her work can unlock that Morrow's submission alone cannot. In s018, make honoring the committee instruction genuinely prevent her from securing that commitment before the deadline. In s019, show the consequential negotiating action, not just an undefined authorization, through which she chooses the majority over the petition."
+      ],
+      "changed": true,
+      "justification": "Established a registered negotiating mandate requiring Ines's signature, which Morrow's submission cannot replace without postponing the vote."
+    },
+    {
+      "scene": "s003",
+      "reasons": [
+        "other: s014 concludes that \"every Compact vote [is] indispensable\" after Ines fails to recover three withdrawn governments. But the plan never establishes why the other 146 initially uncommitted worlds are unavailable. Nor does the introduction of reciprocal immunity visibly disturb the remaining 139 commitments. The decisive arithmetic therefore feels more fixed by the outline than secured through politics. Suggested: Establish the main reasons the remaining opposition cannot move within the deadline, without individually introducing every world. Seed one credible alternative to relying on the entire Compact, then let s014 close that route through a specific incompatible demand rather than three similar refusals. Recheck the existing coalition when immunity becomes public, so the final 151 feels earned."
+      ],
+      "changed": false,
+      "justification": "The water negotiation remains consistent; establishing why other votes are unavailable and seeding an alternative requires political facts not supplied in the plan."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "other: s014 concludes that \"every Compact vote [is] indispensable\" after Ines fails to recover three withdrawn governments. But the plan never establishes why the other 146 initially uncommitted worlds are unavailable. Nor does the introduction of reciprocal immunity visibly disturb the remaining 139 commitments. The decisive arithmetic therefore feels more fixed by the outline than secured through politics. Suggested: Establish the main reasons the remaining opposition cannot move within the deadline, without individually introducing every world. Seed one credible alternative to relying on the entire Compact, then let s014 close that route through a specific incompatible demand rather than three similar refusals. Recheck the existing coalition when immunity becomes public, so the final 151 feels earned."
+      ],
+      "changed": false,
+      "justification": "The arithmetic needs repair, but the inputs supply neither the other 146 worlds' blocking conditions nor a specific incompatible demand; inventing those would require an author decision."
+    },
+    {
+      "scene": "s015",
+      "reasons": [
+        "other: s014 concludes that \"every Compact vote [is] indispensable\" after Ines fails to recover three withdrawn governments. But the plan never establishes why the other 146 initially uncommitted worlds are unavailable. Nor does the introduction of reciprocal immunity visibly disturb the remaining 139 commitments. The decisive arithmetic therefore feels more fixed by the outline than secured through politics. Suggested: Establish the main reasons the remaining opposition cannot move within the deadline, without individually introducing every world. Seed one credible alternative to relying on the entire Compact, then let s014 close that route through a specific incompatible demand rather than three similar refusals. Recheck the existing coalition when immunity becomes public, so the final 151 feels earned.",
+        "other: Ines initially receives responsibility for finding votes, but s019 has her \"authorize unconditional reciprocal immunity in her government capacity.\" Morrow then submits the bargain, and Rusk releases votes against an effective concession. The plan does not establish what Ines's authorization controls or why Morrow could not submit the same bargain if Ines obeyed the committee or resigned. This weakens the claimed causal link between her betrayal and the victory. Suggested: Establish Ines's negotiating authority before the final chapter and identify the specific commitment her work can unlock that Morrow's submission alone cannot. In s018, make honoring the committee instruction genuinely prevent her from securing that commitment before the deadline. In s019, show the consequential negotiating action, not just an undefined authorization, through which she chooses the majority over the petition."
+      ],
+      "changed": false,
+      "justification": "Rechecking the 139 commitments fits here, but making Ines indispensable requires a substantive closing condition not established in the supplied facts."
+    },
+    {
+      "scene": "s017",
+      "reasons": [
+        "other: s017 ends with Ines closing the room \"that night\" and with \"the orders nine hours from their recipients.\" Yet \"on voting morning\" the capital already has Vell's confirmation that the inspectors delayed the convoy, resolved the equipment dispute and secured passage. The cards do not clearly accommodate the minimum eighteen-hour communications round trip, plus the encounter itself. Suggested: Specify dispatch, arrival and return times. To retain the voting-morning confirmation, transmit the orders by the preceding midday and close s017 after they could have arrived but before a reply could return. Alternatively, let Vell's confirmation arrive later on voting day, preserving uncertainty through more of the final negotiations."
+      ],
+      "changed": true,
+      "justification": "Moved dispatch to midday and closure to 22:00, allowing nine-hour delivery and a return after 06:00 plus encounter time while preserving voting-morning confirmation."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: Ines initially receives responsibility for finding votes, but s019 has her \"authorize unconditional reciprocal immunity in her government capacity.\" Morrow then submits the bargain, and Rusk releases votes against an effective concession. The plan does not establish what Ines's authorization controls or why Morrow could not submit the same bargain if Ines obeyed the committee or resigned. This weakens the claimed causal link between her betrayal and the victory. Suggested: Establish Ines's negotiating authority before the final chapter and identify the specific commitment her work can unlock that Morrow's submission alone cannot. In s018, make honoring the committee instruction genuinely prevent her from securing that commitment before the deadline. In s019, show the consequential negotiating action, not just an undefined authorization, through which she chooses the majority over the petition.",
+        "other: s017 ends with Ines closing the room \"that night\" and with \"the orders nine hours from their recipients.\" Yet \"on voting morning\" the capital already has Vell's confirmation that the inspectors delayed the convoy, resolved the equipment dispute and secured passage. The cards do not clearly accommodate the minimum eighteen-hour communications round trip, plus the encounter itself. Suggested: Specify dispatch, arrival and return times. To retain the voting-morning confirmation, transmit the orders by the preceding midday and close s017 after they could have arrived but before a reply could return. Alternatively, let Vell's confirmation arrive later on voting day, preserving uncertainty through more of the final negotiations."
+      ],
+      "changed": false,
+      "justification": "The causal repair requires deciding what binding commitment only Ines can secure, which the supplied facts do not establish; adding exclusive authority would be a new story decision."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "other: s014 concludes that \"every Compact vote [is] indispensable\" after Ines fails to recover three withdrawn governments. But the plan never establishes why the other 146 initially uncommitted worlds are unavailable. Nor does the introduction of reciprocal immunity visibly disturb the remaining 139 commitments. The decisive arithmetic therefore feels more fixed by the outline than secured through politics. Suggested: Establish the main reasons the remaining opposition cannot move within the deadline, without individually introducing every world. Seed one credible alternative to relying on the entire Compact, then let s014 close that route through a specific incompatible demand rather than three similar refusals. Recheck the existing coalition when immunity becomes public, so the final 151 feels earned.",
+        "other: Ines initially receives responsibility for finding votes, but s019 has her \"authorize unconditional reciprocal immunity in her government capacity.\" Morrow then submits the bargain, and Rusk releases votes against an effective concession. The plan does not establish what Ines's authorization controls or why Morrow could not submit the same bargain if Ines obeyed the committee or resigned. This weakens the claimed causal link between her betrayal and the victory. Suggested: Establish Ines's negotiating authority before the final chapter and identify the specific commitment her work can unlock that Morrow's submission alone cannot. In s018, make honoring the committee instruction genuinely prevent her from securing that commitment before the deadline. In s019, show the consequential negotiating action, not just an undefined authorization, through which she chooses the majority over the petition."
+      ],
+      "changed": false,
+      "justification": "No supplied authority or counterparty commitment makes Ines's action indispensable rather than replaceable by Morrow's submission; fixing that causal link requires an upstream story decision."
+    },
+    {
+      "scene": "s001",
+      "reasons": [
+        "other: s001 gives Ines \"exclusive authority to execute reciprocal accession commitments\" and specifies that replacing her would reopen the docket beyond the vote. This guarantees her personal indispensability before the negotiations have earned it. At the climax, readers may notice the bespoke administrative lock rather than the political necessity of her choice. Suggested: Make the exclusive mandate a safeguard Ines herself demands when accepting the assignment because she believes it will protect the petition. Have Morrow explicitly establish its limits and replacement consequences during that negotiation. The mechanism that later forces Ines to own the bargain would then grow from her protective strategy rather than arrive as a convenient constitutional fact."
+      ],
+      "changed": true,
+      "justification": "Made the exclusive mandate Ines's demanded safeguard for the petition, with Morrow explaining its limits and replacement consequences before Ines accepts."
+    },
+    {
+      "scene": "s002",
+      "reasons": [
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": false,
+      "justification": "The requested setup requires two new character facts not supplied here, so fixing it needs an author decision rather than an invented memory or witness question."
+    },
+    {
+      "scene": "s003",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Made Calloway stake his command-era standing on legislative approval, establishing personal confidence that the later refusal can overturn without changing the concession or its approval requirements."
+    },
+    {
+      "scene": "s006",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Calloway now offers a private handoff backed by his command-era standing, while Ines insists on a registered receipt, preserving the evidence reveal without making institutional accountability his default method."
+    },
+    {
+      "scene": "s007",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Changed Calloway's rejection of private briefings into a personal assurance backed by command-era standing, preserving every disclosure and custody reveal while establishing the confidence his later refusal must break."
+    },
+    {
+      "scene": "s008",
+      "reasons": [
+        "archetype: The three governments withdraw on \"judicial-independence grounds\" and later reject both material concessions and an undertaking that censure will continue. Yet s009 has already established preserved records, permission to name Morrow as a witness, and an ongoing inquiry. The plan never specifies what protection these governments believe is still missing. Because exactly three defections make the final arithmetic work, their refusal risks reading as numerical scaffolding. Suggested: Define their objection specifically in relation to admission and explain why disclosure, preservation and censure do not satisfy it. In s014, replace one of the repeated material offers with a demand for that concrete institutional safeguard. Let Ines's inability or refusal to provide it close the route, while preserving the governments' principled opposition."
+      ],
+      "changed": true,
+      "justification": "Made the three withdrawals conditional on an accession clause protecting wartime court claims from settlement terms, distinguishing judicial remedies from disclosure and censure while preserving the vote count."
+    },
+    {
+      "scene": "s009",
+      "reasons": [
+        "archetype: The three governments withdraw on \"judicial-independence grounds\" and later reject both material concessions and an undertaking that censure will continue. Yet s009 has already established preserved records, permission to name Morrow as a witness, and an ongoing inquiry. The plan never specifies what protection these governments believe is still missing. Because exactly three defections make the final arithmetic work, their refusal risks reading as numerical scaffolding. Suggested: Define their objection specifically in relation to admission and explain why disclosure, preservation and censure do not satisfy it. In s014, replace one of the repeated material offers with a demand for that concrete institutional safeguard. Let Ines's inability or refusal to provide it close the route, while preserving the governments' principled opposition."
+      ],
+      "changed": true,
+      "justification": "Made the three governments' missing safeguard an enforceable accession clause protecting pending judicial proceedings, and forced Ines to acknowledge why preservation, testimony and censure do not supply it."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "archetype: The three governments withdraw on \"judicial-independence grounds\" and later reject both material concessions and an undertaking that censure will continue. Yet s009 has already established preserved records, permission to name Morrow as a witness, and an ongoing inquiry. The plan never specifies what protection these governments believe is still missing. Because exactly three defections make the final arithmetic work, their refusal risks reading as numerical scaffolding. Suggested: Define their objection specifically in relation to admission and explain why disclosure, preservation and censure do not satisfy it. In s014, replace one of the repeated material offers with a demand for that concrete institutional safeguard. Let Ines's inability or refusal to provide it close the route, while preserving the governments' principled opposition."
+      ],
+      "changed": true,
+      "justification": "Added a binding accession safeguard for wartime judicial claims as the governments' demand and made Ines's refusal close the replacement route."
+    },
+    {
+      "scene": "s015",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Changed Calloway's submission into a personal endorsement backed by his command-earned standing, establishing confidence the legislature's refusal can overturn without implying guaranteed approval."
+    },
+    {
+      "scene": "s016",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice.",
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": true,
+      "justification": "Made Calloway rely on, then retract, advice based on his personal influence and returned Mara to Ines's missed preparation; the specific Teo question requires the missing s002 decision."
+    },
+    {
+      "scene": "s017",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Calloway now withholds his order until specific civilian authorization arrives, making his response to the legislature's rebuff a changed method rather than another personal assurance."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: s001 gives Ines \"exclusive authority to execute reciprocal accession commitments\" and specifies that replacing her would reopen the docket beyond the vote. This guarantees her personal indispensability before the negotiations have earned it. At the climax, readers may notice the bespoke administrative lock rather than the political necessity of her choice. Suggested: Make the exclusive mandate a safeguard Ines herself demands when accepting the assignment because she believes it will protect the petition. Have Morrow explicitly establish its limits and replacement consequences during that negotiation. The mechanism that later forces Ines to own the bargain would then grow from her protective strategy rather than arrive as a convenient constitutional fact."
+      ],
+      "changed": false,
+      "justification": "This scene neither grants Ines exclusive authority nor establishes replacement consequences; its confirmations and committee instruction remain valid when that safeguard originates in her own demand in s001."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "other: s001 gives Ines \"exclusive authority to execute reciprocal accession commitments\" and specifies that replacing her would reopen the docket beyond the vote. This guarantees her personal indispensability before the negotiations have earned it. At the climax, readers may notice the bespoke administrative lock rather than the political necessity of her choice. Suggested: Make the exclusive mandate a safeguard Ines herself demands when accepting the assignment because she believes it will protect the petition. Have Morrow explicitly establish its limits and replacement consequences during that negotiation. The mechanism that later forces Ines to own the bargain would then grow from her protective strategy rather than arrive as a convenient constitutional fact.",
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": true,
+      "justification": "Made Ines reject replacement and invoke the safeguard she demanded for the petition, turning her protective strategy into a choice she must personally own."
+    },
+    {
+      "scene": "s020",
+      "reasons": [
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": false,
+      "justification": "The requested payoff requires a specific witness question and concrete archive contents not supplied here; choosing them would invent story facts."
+    }
+  ],
+  "critique": {
+    "findings": [
+      {
+        "kind": "flat-escalation",
+        "where": "s008, s009, s014, s016, s019",
+        "evidence": "The judicial safeguard is demanded in s008, its necessity is explained again in s009, and s014 repeats the explanation before Ines refuses it: \"Unwilling to make peace contingent on preserving judicial remedies, Ines refuses the condition.\" This happens before the legislature demands immunity in s015. Ines therefore makes the essential moral choice before its necessity has been established, weakening both her determination to save the petition and the reversal intended for s019.",
+        "suggestion": "Keep the three governments' demand in s008 and remove its repeated explanation from s009. Use s014 for Ines to publicly commit her negotiating authority to obtaining the safeguard. Move the governments' final break until after s016, when the rejected exception makes the incompatibility real. Then s019 becomes her first definitive choice to abandon judicial protection, and it breaks a concrete public commitment.",
+        "severity": "high"
+      },
+      {
+        "kind": "other",
+        "where": "s001, s015, s019",
+        "evidence": "In s001, Ines demands \"exclusive execution authority\" and Morrow explains that \"replacing Ines reopens the docket beyond the fixed vote.\" In s019, this prevents replacement at precisely the moment needed to force Ines's personal authorization. The plan supplies no independent institutional reason for making a deputy effectively irreplaceable, and the mandate does little visible protective work before becoming the mechanism of betrayal.",
+        "suggestion": "Give the restriction a defensible political basis, such as Reach ratification of an authenticated signatory whose replacement requires another signal-lagged authorization. In s015, have Ines use that authority to prevent premature execution while the pending-case exception is considered. Her final signature would then reverse a protection she has actually exercised, rather than depend on a special prohibition introduced chiefly to secure the climax.",
+        "severity": "medium"
+      },
+      {
+        "kind": "unpaid-setup",
+        "where": "s002, s016, s020",
+        "evidence": "The petition's institutional substance becomes impressively specific, but its personal substance remains unspecified. S016 ends with Mara \"asking what compelled testimony must still answer about Teo,\" without identifying that question. S020 delivers \"archives containing Teo's file,\" but the cards do not establish what those records can reveal or why they cannot supply the answer Ines sacrificed. The character description promises ordinary sibling memories, but none becomes an event in these scenes.",
+        "suggestion": "Use Ines's interrupted claimant preparation in s002 to establish one precise unanswered question about Teo that requires compelled testimony, alongside an ordinary sibling detail that matters to her. Return to that exact question in s016. In s020, make the archive transfer visibly insufficient to answer it. This would give the extinguished remedy a personal meaning beyond the loss of seven years of work and committee trust.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "outline": {
+    "mean": 3.05,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "A Hearing and a Majority",
+        "engagement": 3
+      },
+      {
+        "scene": "s002",
+        "title": "The Signature",
+        "engagement": 3
+      },
+      {
+        "scene": "s003",
+        "title": "Water Is Not an Appropriation",
+        "engagement": 3
+      },
+      {
+        "scene": "s004",
+        "title": "One Less Commitment",
+        "engagement": 3
+      },
+      {
+        "scene": "s005",
+        "title": "The Record Is Available",
+        "engagement": 3
+      },
+      {
+        "scene": "s006",
+        "title": "The Named Recipient",
+        "engagement": 3
+      },
+      {
+        "scene": "s007",
+        "title": "What the Seal Protected",
+        "engagement": 3
+      },
+      {
+        "scene": "s008",
+        "title": "No More Assurances",
+        "engagement": 3
+      },
+      {
+        "scene": "s009",
+        "title": "Still Your Assignment",
+        "engagement": 3
+      },
+      {
+        "scene": "s010",
+        "title": "The Cost of Adding Names",
+        "engagement": 3
+      },
+      {
+        "scene": "s011",
+        "title": "An Order Cannot Meet the Ships",
+        "engagement": 3
+      },
+      {
+        "scene": "s012",
+        "title": "The Welcome We Can Afford",
+        "engagement": 3
+      },
+      {
+        "scene": "s013",
+        "title": "Not Your Recommendation",
+        "engagement": 3
+      },
+      {
+        "scene": "s014",
+        "title": "Nothing on the Other Side",
+        "engagement": 2
+      },
+      {
+        "scene": "s015",
+        "title": "The Guarantee",
+        "engagement": 3
+      },
+      {
+        "scene": "s016",
+        "title": "Already Inside",
+        "engagement": 3
+      },
+      {
+        "scene": "s017",
+        "title": "Authority to Someone Else",
+        "engagement": 3
+      },
+      {
+        "scene": "s018",
+        "title": "An Instruction, Not Consent",
+        "engagement": 4
+      },
+      {
+        "scene": "s019",
+        "title": "One Hundred and Fifty-One",
+        "engagement": 4
+      },
+      {
+        "scene": "s020",
+        "title": "Other Business",
+        "engagement": 3
+      }
+    ],
+    "boredom": [],
+    "predictions": 30,
+    "confusions": 7
+  },
+  "twists": {
+    "total": 19,
+    "telegraphed": 9,
+    "unearned": 0
+  },
+  "prose": {
+    "mean": 3.65,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "A Hearing and a Majority",
+        "engagement": 4
+      },
+      {
+        "scene": "s002",
+        "title": "The Signature",
+        "engagement": 4
+      },
+      {
+        "scene": "s003",
+        "title": "Water Is Not an Appropriation",
+        "engagement": 3
+      },
+      {
+        "scene": "s004",
+        "title": "One Less Commitment",
+        "engagement": 4
+      },
+      {
+        "scene": "s005",
+        "title": "The Record Is Available",
+        "engagement": 4
+      },
+      {
+        "scene": "s006",
+        "title": "The Named Recipient",
+        "engagement": 4
+      },
+      {
+        "scene": "s007",
+        "title": "What the Seal Protected",
+        "engagement": 4
+      },
+      {
+        "scene": "s008",
+        "title": "No More Assurances",
+        "engagement": 4
+      },
+      {
+        "scene": "s009",
+        "title": "Still Your Assignment",
+        "engagement": 4
+      },
+      {
+        "scene": "s010",
+        "title": "The Cost of Adding Names",
+        "engagement": 3
+      },
+      {
+        "scene": "s011",
+        "title": "An Order Cannot Meet the Ships",
+        "engagement": 4
+      },
+      {
+        "scene": "s012",
+        "title": "The Welcome We Can Afford",
+        "engagement": 3
+      },
+      {
+        "scene": "s013",
+        "title": "Not Your Recommendation",
+        "engagement": 3
+      },
+      {
+        "scene": "s014",
+        "title": "Nothing on the Other Side",
+        "engagement": 3
+      },
+      {
+        "scene": "s015",
+        "title": "The Guarantee",
+        "engagement": 4
+      },
+      {
+        "scene": "s016",
+        "title": "Already Inside",
+        "engagement": 4
+      },
+      {
+        "scene": "s017",
+        "title": "Authority to Someone Else",
+        "engagement": 3
+      },
+      {
+        "scene": "s018",
+        "title": "An Instruction, Not Consent",
+        "engagement": 4
+      },
+      {
+        "scene": "s019",
+        "title": "One Hundred and Fifty-One",
+        "engagement": 4
+      },
+      {
+        "scene": "s020",
+        "title": "Other Business",
+        "engagement": 3
+      }
+    ],
+    "boredom": [],
+    "predictions": 27,
+    "confusions": 19,
+    "unresolved": 19,
+    "twists": [
+      {
+        "scene": "s002",
+        "what": "Ines's brother Teo died aboard a picket ship in the war's final year; Sereth Calloway signed his death notice.; Retired Reach admiral Sereth Calloway arrives as the Reach's principal admission negotiator.; The families have booked witness-preparation hours in the Public Evidence Room, which Mara refuses to surrender to administration business.; Ines misses her own witness-preparation slot when she leaves the families' meeting to begin work with Calloway.",
+        "guessed": {
+          "prediction": "The discrepancy in Teo's final service entry will matter to the admission negotiations, and Ines will regret letting his folder go forward before she checked it herself.",
+          "guessed_in": "s001",
+          "fact": "teo-death-and-signature",
+          "statement": "Ines's brother Teo died aboard a picket ship in the war's final year; Sereth Calloway signed his death notice.",
+          "revealed_in": "s002",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s003",
+        "what": "Rusk rejects transport subsidies because future Assemblies can cancel appropriations; the Compact demands an enforceable twenty-five-year supply from Reach comet fields.; Calloway presents settlement ration schedules showing that unrestricted comet extraction would deprive rationed Reach reconstruction settlements of water.; Ines, Rusk and Calloway commission a limited twenty-five-year comet concession with protected Reach domestic reserves and royalties paid directly to affected settlements.; Rusk accepts the limited concession framework but pledges no Compact votes before the Reach civilian legislature approves it.; After Ines tries to use the concession's progress in vote calls, Rusk requires her issued negotiating summary to state that no Compact vote has been promised.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s004",
+        "what": "Morrow's welcome address reaches Ossin with a phrase meaning submission to a household's owner.; Ten days before the vote, Ossin withdraws its presumed support, reducing Ines's commitments from 143 to 142.; Only a fresh four-day deliberation of Ossin's whole population can authorize renewed support; Irren cannot bargain or promise that answer.; Neri, who comes from Gannet Deep, unsuccessfully objected during drafting that the address promised central protection without addressing border communities' say in its exercise.; Neri gives Pavel the complete welcome-address drafting history, including her unsuccessful warnings, rather than supporting a translation-only explanation.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s005",
+        "what": "Pavel publishes the complete drafting history at his evidence-room briefing, publicly identifying Neri and her ignored objections.; Pavel's relocated briefing exposes the families' working room to public scrutiny, and Mara refuses to let their presence serve as an administration endorsement.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s006",
+        "what": "Nine days before the vote, Calloway formally makes disclosure of Morrow's wartime judicial order a condition of negotiating protections for Reach citizens.; Calloway supplies an authenticated survivors' petition that Morrow rejected while serving as a provincial judge.; Calloway knows of the rejected petition because survivors submitted it through his wartime command.; Ines registers herself as recipient of Calloway's evidence, creating a traceable record rather than accepting an unofficial confidence.; Ines closes the evidence room's public gallery for the first time, displacing the families and costing them their booked preparation session.",
+        "guessed": {
+          "prediction": "At least one delegation will treat Ines's corrected summary as evidence that she exaggerated her support, costing her leverage later.",
+          "guessed_in": "s003",
+          "fact": "first-gallery-closure-displaces-families",
+          "statement": "Ines closes the evidence room's public gallery for the first time, displacing the families and costing them their booked preparation session.",
+          "revealed_in": "s006",
+          "early_by": 3,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s007",
+        "what": "The authenticated sealed file establishes that Concord forces destroyed a civilian evacuation depot.; Morrow suppressed evidence of the depot's destruction while a prisoner exchange was under negotiation.; Morrow admits she subsequently kept the evidence sealed to protect both the settlement and her career.; Calloway rejects Morrow's proposal to answer the disclosure demand by briefing selected delegates privately.; Ines leaves the closed session with a complete authenticated copy of the sealed file.; Mara demands an account of why Ines gave government secrecy precedence over the evidence room's public purpose.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s008",
+        "what": "Eight days before the vote, Ines refuses to seek another admission commitment using assurances contradicted by Morrow's authenticated wartime file.; Morrow publishes her wartime sealing order and supporting authenticated file and submits to an Assembly censure inquiry.; Three supporting governments withdraw on judicial-independence grounds after publication, reducing Ines's reliable admission count from 142 to 139.; pays off: Will Ines allow evidence of Morrow's suppression to remain private while she solicits admission votes?",
+        "guessed": {
+          "prediction": "The discrepancy in Teo's final service entry will matter to the admission negotiations, and Ines will regret letting his folder go forward before she checked it herself.",
+          "guessed_in": "s001",
+          "fact": "ines-refuses-concealment-based-canvassing",
+          "statement": "Eight days before the vote, Ines refuses to seek another admission commitment using assurances contradicted by Morrow's authenticated wartime file.",
+          "revealed_in": "s008",
+          "early_by": 7,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s009",
+        "what": "Using the published evidence, Mara obtains judicial preservation of related records and permission to add Morrow to the Families' Petition witness list.; In the evidence room's privacy partition, Morrow retains Ines on admission but withdraws her promised promotion to chief of staff.; Pavel begins attaching underlying sources to every briefing, including documents contradicting the staff's preferred account; his first packet includes Calloway's disclosure demand and Ines's evidence receipt.; pays off: Morrow has renewed the private chief-of-staff offer to Ines.; pays off: Pavel publishes source material that undermines his preferred explanation, establishing a public standard his own administration will find costly.",
+        "guessed": {
+          "prediction": "Morrow will press Ines to postpone public disclosure until after the admission vote, making Ines responsible for continuing the secrecy she has just condemned.",
+          "guessed_in": "s007",
+          "fact": "promotion-withdrawn-assignment-retained",
+          "statement": "In the evidence room's privacy partition, Morrow retains Ines on admission but withdraws her promised promotion to chief of staff.",
+          "revealed_in": "s009",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s010",
+        "what": "At the start of the committee meeting, the Families' Petition charter and travel fund cover Concord families, excluding Reach claimants.; Reach civilians assisting the petition with translation have supplied evidence concerning their own dead, although the existing charter excludes them as claimants.; The committee votes to expand claimant eligibility and redirects its remaining lodging money to qualified legal translation for a joined Reach application, which still requires court acceptance.; Ines accepts a binding rule requiring petition committee authorization and the affected claimant's consent before admission staff may use claimant testimony as campaign material.; Neri opens paid commissions with frontier civilian port offices for qualified interpreter referrals and authenticated local records; responses remain subject to frontier signal delays.; After the committee redirects its remaining lodging money, visiting families begin sleeping in the Public Evidence Room rather than withdraw their applications.",
+        "guessed": {
+          "prediction": "The discrepancy in Teo's final service entry will matter to the admission negotiations, and Ines will regret letting his folder go forward before she checked it herself.",
+          "guessed_in": "s001",
+          "fact": "committee-controls-campaign-use-of-testimony",
+          "statement": "Ines accepts a binding rule requiring petition committee authorization and the affected claimant's consent before admission staff may use claimant testimony as campaign material.",
+          "revealed_in": "s010",
+          "early_by": 9,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s011",
+        "what": "Six days before the vote, Vell's authenticated dispatch reports armed Reach escorts approaching a restricted corridor and his intention to interdict on the eve of the vote.; Calloway confirms the convoy's weapons and identifies its passengers as displaced families carrying equipment for comet settlements whose authorities require armed protection.; Morrow transmits an immediate temporary stand-off order to Vell, buying time without replacing the legal requirement governing armed passage.; Existing Concord patrol law requires interdiction of armed passage through the restricted corridor unless a reciprocal inspection agreement replaces it.; Signals between Halcyon and the frontier take nine hours each way, making information eighteen hours older by the time a requested answer returns.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s012",
+        "what": "Responses to Neri's paid petition commissions identify civilian port inspectors on both sides whose professional credentials both frontier systems already recognize, without granting corridor authority.; At Neri's insistence, Morrow cancels a capital welcome reception and reallocates its discretionary funding to civilian inspectors' initial wages and communications costs.; The staff transmit a funded reciprocal civilian inspection proposal to Concord and Reach authorities; transmission establishes neither frontier acceptance nor delegated corridor authority.; pays off: Neri has established paid working relationships with frontier civilian port offices rather than relying on official military accounts alone.",
+        "guessed": {
+          "prediction": "Neri will find a workable inspection option that requires reciprocal access for Reach inspectors to Concord vessels, and that concession will endanger votes Ines needs.",
+          "guessed_in": "s011",
+          "fact": "civilian-inspection-proposal-transmitted",
+          "statement": "The staff transmit a funded reciprocal civilian inspection proposal to Concord and Reach authorities; transmission establishes neither frontier acceptance nor delegated corridor authority.",
+          "revealed_in": "s012",
+          "early_by": 1,
+          "score": 0.67
+        },
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s013",
+        "what": "Neri rejects Ines's prepared introduction presenting her impoverished childhood on Gannet Deep as a reassuring argument for admission.; The Reach settlement representatives addressing Ossin alongside Neri speak for local civilian governments and do not present Families' Petition claimant testimony.; The revised draft reserves local civilian budgets and municipal appointments to elected settlement councils, provides reciprocal civilian inspection with an independent complaints panel empowered to issue binding compliance orders, and requires annual publication of wartime records with only independently reviewed personal-privacy redactions; these provisions would take effect upon accession and grant no present corridor authority.; Four days before the admission vote, Irren opens Ossin's last possible population-wide deliberation without endorsing an answer.; Irren admits Neri's revised guarantees and objections about distant enforcement, inspection independence and records redactions as competing evidence for Ossin's deliberation, without promising its vote.; pays off: Will Neri's public visibility give border communities influence, or merely turn her into the administration's convenient border example?",
+        "guessed": {
+          "prediction": "Neri will find a workable inspection option that requires reciprocal access for Reach inspectors to Concord vessels, and that concession will endanger votes Ines needs.",
+          "guessed_in": "s011",
+          "fact": "revised-admission-guarantees-enforcement",
+          "statement": "The revised draft reserves local civilian budgets and municipal appointments to elected settlement councils, provides reciprocal civilian inspection with an independent complaints panel empowered to issue binding compliance orders, and requires annual publication of wartime records with only independently reviewed personal-privacy redactions; these provisions would take effect upon accession and grant no present corridor authority.",
+          "revealed_in": "s013",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s014",
+        "what": "Ines offers the withdrawn governments of Merrow Fen, Caldrin and Savaul, respectively, flood-barrier credit guarantees, freight-terminal reconstruction funding and water-recycling grants as replacement admission bargains.; Merrow Fen, Caldrin and Savaul formally reject Ines's replacement offers and close concession talks because material benefits and executive assurances cannot answer their judicial-independence objections to the administration negotiating admission.; With 139 reliable commitments and the three replacement talks closed, an affirmative Ossin decision would bring admission to 140, requiring all eleven Compact votes to reach 151.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s015",
+        "what": "Two days before the vote, the Reach legislature approves the limited comet concession conditional on reciprocal immunity for pre-armistice war conduct as a condition of both concession and accession; the immunity would terminate the Families' Petition and protect Morrow and Calloway from covered judicial proceedings.; Ines negotiates compulsory wartime archive disclosure and a compensation commission funded partly by concession royalties, with compensation distinct from the petition's judicial remedy.; Rusk commits the Compact to guarantee scheduled compensation advances against delayed royalty receipts, placing its member worlds' credit behind the bargain.; Ines submits an exception preserving proceedings already accepted by a court, including the Families' Petition, for the Reach legislature's consideration.",
+        "guessed": {
+          "prediction": "An admission deal will require restricting the families' claims without formally withdrawing the petition, testing the exact wording of Morrow's assurance.",
+          "guessed_in": "s001",
+          "fact": "reach-ratification-conditions-immunity",
+          "statement": "Two days before the vote, the Reach legislature approves the limited comet concession conditional on reciprocal immunity for pre-armistice war conduct as a condition of both concession and accession; the immunity would terminate the Families' Petition and protect Morrow and Calloway from covered judicial proceedings.",
+          "revealed_in": "s015",
+          "early_by": 14,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s016",
+        "what": "During the eighteen-hour exchange over immunity, the court accepts the joined Reach application funded by the committee, making the Families' Petition a shared Concord and Reach proceeding.; After learning of the joined application's acceptance, the Reach legislature rejects the pending-case exception because prior access to Concord lawyers and courts distributes protection unequally; Calloway delivers its unabridged civilian mandate accepting disclosure and compensation but refusing unequal judicial exposure.; Rusk confirms that the Compact's eleven votes require a legally effective concession and cannot be released for a bargain blocked by the pending-case exception.; pays off: Will the court accept the Reach application for which existing claimants have sacrificed their lodging?; pays off: Can Ines preserve the Families' Petition through an exception for cases already accepted by a court?",
+        "guessed": {
+          "prediction": "The Reach will demand limits on the court-claims protection, and Ines will accept a restriction that leaves the petition formally alive but reduces what it can achieve.",
+          "guessed_in": "s009",
+          "fact": "joined-reach-application-accepted",
+          "statement": "During the eighteen-hour exchange over immunity, the court accepts the joined Reach application funded by the committee, making the Families' Petition a shared Concord and Reach proceeding.",
+          "revealed_in": "s016",
+          "early_by": 7,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s017",
+        "what": "On the eve of the vote, Vell supplies authenticated discrepancies between the declared mass of settlement pumping equipment and its transport records; sealed housings fall outside the proposed protocol's cargo categories, without yet proving a weapons transfer.; A contingency request accompanying the earlier civilian inspection proposal receives Reach civilian approval before this session ends, empowering Calloway to authorize temporary reciprocal corridor inspection and escort withdrawal without another frontier exchange.; Morrow and Calloway grant the joint civilian inspectors temporary authority over this convoy's corridor passage, including delays, disputed equipment classification and civilian custody, while preserving Vell's right to stop a verified weapons transfer.; Calloway's matching Reach order requires the convoy's armed escorts to withdraw beyond the civilian inspection boundary.; At Neri's insistence, Morrow and Calloway explicitly accept that the joint civilian inspectors exercise independent professional authority and are agents of neither government.; Both governments transmit the reciprocal corridor orders from Halcyon on the night before the vote; delivery takes nine hours, and the session ends without confirmation of Vell's acceptance or the convoy's compliance.; pays off: Neri has established paid working relationships with frontier civilian port offices rather than relying on official military accounts alone.; pays off: Will Neri's public visibility give border communities influence, or merely turn her into the administration's convenient border example?",
+        "guessed": {
+          "prediction": "Neri will find a workable inspection option that requires reciprocal access for Reach inspectors to Concord vessels, and that concession will endanger votes Ines needs.",
+          "guessed_in": "s011",
+          "fact": "reach-contingency-mandate-returned",
+          "statement": "A contingency request accompanying the earlier civilian inspection proposal receives Reach civilian approval before this session ends, empowering Calloway to authorize temporary reciprocal corridor inspection and escort withdrawal without another frontier exchange.",
+          "revealed_in": "s017",
+          "early_by": 6,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s018",
+        "what": "On voting morning Vell's authenticated confirmation reaches the evidence room: after accepting the inspectors' delay, he allowed the passengers through when undeclared defensive equipment was surrendered to civilian custody.; Ossin completes its four-day population deliberation and authorizes admission under the published safeguards, returning Ines's reliable count to 140.; The Families' Petition committee formally instructs Ines to preserve the pending-case exception even if admission fails; Mara expressly denies that prior informal conversations conveyed consent to waive it.; pays off: Can the armed convoy's passengers pass the restricted corridor without Vell having to seize their ships?; pays off: Will Ossin authorize admission after a fresh population deliberation rather than a private correction?",
+        "guessed": {
+          "prediction": "Ines will need testimony for an admission briefing and be refused permission under the rule she has just accepted.",
+          "guessed_in": "s010",
+          "fact": "ossin-authorizes-admission-count-140",
+          "statement": "Ossin completes its four-day population deliberation and authorizes admission under the published safeguards, returning Ines's reliable count to 140.",
+          "revealed_in": "s018",
+          "early_by": 8,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s019",
+        "what": "In the Assembly, Ines authorizes unconditional reciprocal immunity as Deputy Chief of Staff and publicly identifies the Families' Petition as a proceeding it terminates, expressly acknowledging the committee's opposition.; Pavel publishes the exact unconditional immunity text and the committee's contrary instruction together; no claimant testimony is used to imply endorsement.; Morrow submits the reciprocal immunity bargain without a personal exemption from its coverage; her protection from covered judicial proceedings does not terminate the Assembly censure inquiry.; Rusk releases all eleven Compact votes and admission passes 151 to 149; the concession, compulsory archive obligations, compensation commission and unconditional reciprocal immunity take effect together, extinguishing the Families' Petition's judicial proceeding.; pays off: Morrow has promised that admission will not require the families to abandon their claims.; pays off: Will the Reach legislature approve a water concession that can actually secure the Compact's eleven votes?; pays off: Pavel publishes source material that undermines his preferred explanation, establishing a public standard his own administration will find costly.; pays off: Ines has accepted that admission staff cannot use claimant testimony without committee authorization and claimant consent.; pays off: The families finally have a hearing at which they expect to compel testimony about their dead.",
+        "guessed": {
+          "prediction": "Ines will lose the chief-of-staff appointment even if she secures the admission vote.",
+          "guessed_in": "s008",
+          "fact": "ines-authorizes-immunity-against-committee",
+          "statement": "In the Assembly, Ines authorizes unconditional reciprocal immunity as Deputy Chief of Staff and publicly identifies the Families' Petition as a proceeding it terminates, expressly acknowledging the committee's opposition.",
+          "revealed_in": "s019",
+          "early_by": 11,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s020",
+        "what": "The morning after accession, Ines receives the judicial dismissal of the Families' Petition before its scheduled hearing.; The petition committee removes Ines as chair and elects Mara Edrin in her place, notifying Ines the morning after accession.; Calloway delivers the first compulsory wartime archive transfer to Ines the morning after accession, including Teo's file.; Ines accepts the transferred records but declines Calloway's invitation to read Teo's file together.; At the first staff meeting after accession, Morrow remains subject to the Assembly censure inquiry and Ines's promised promotion has not been restored.; Civilian inspectors ask Neri for help because the convoy's passengers are stranded: neither government's relief budget recognizes their status after accession.; Ines calls both finance offices, Pavel publishes the relief eligibility gap without describing the passengers as a security problem, and staff begin counting housing authorizations.; pays off: Will dealing with the man who signed Teo's death notice give Ines access to his record, and what personal welcome will Calloway receive?; pays off: Morrow has renewed the private chief-of-staff offer to Ines.; pays off: Can Ines preserve the Families' Petition through an exception for cases already accepted by a court?",
+        "guessed": {
+          "prediction": "Ines will trust Calloway enough to make a deal with him before she has received a satisfactory answer about her brother.",
+          "guessed_in": "s002",
+          "fact": "petition-dismissal-delivered",
+          "statement": "The morning after accession, Ines receives the judicial dismissal of the Families' Petition before its scheduled hearing.",
+          "revealed_in": "s020",
+          "early_by": 18,
+          "score": 0.36
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      }
+    ]
+  }
+}

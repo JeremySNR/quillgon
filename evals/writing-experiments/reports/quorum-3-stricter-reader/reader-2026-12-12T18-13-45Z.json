@@ -1,0 +1,1194 @@
+{
+  "id": "2026-12-12T18-13-45Z",
+  "ran_at": "2026-12-12T18:14:07.632Z",
+  "scope": "book",
+  "mode": "prose",
+  "twists": [
+    {
+      "scene": "s002",
+      "what": "The bereaved families' association chaired by Ines has secured a hearing next month into Teo's picket ship, including whether Calloway's command violated its surrender.; Ines explicitly excludes the hearing into Teo's ship from her admission bargaining authority, and Morrow accepts her assignment on that basis.; Tavin secures Reach survivor places within the association's public-access allocation alongside Concord families, without expanding the hearing's case or taking a speaking role.; The families' association authorizes Ines to negotiate admission while recording her explicit promise that its judicial proceeding will survive.",
+      "guessed": {
+        "prediction": "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has just accepted.",
+        "guessed_in": "s001",
+        "fact": "hearing-outside-bargaining-authority",
+        "statement": "Ines explicitly excludes the hearing into Teo's ship from her admission bargaining authority, and Morrow accepts her assignment on that basis.",
+        "revealed_in": "s002",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s003",
+      "what": "Rima requires enforceable access to Reach comet water for all eleven Compact worlds, including extraction ownership, rather than annually renewed emergency subsidies.; The Reach comet fields supply Reach settlements, and their revenues support veterans' pensions.; Calloway lacks authority to surrender ownership of the Reach comet fields.; Ines has sent poorer Compact members invitations to discuss individual water assistance, and those members have given the invitations to Rima.; Rima publishes the eleven-world common negotiating position and the administration's request for all eleven votes, exposing its dependence on the bloc.",
+      "guessed": null,
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s004",
+      "what": "Ossel is a non-human Concord member whose admission vote is governed by a four-day whole-population consensus consultation, not its delegate's bargaining discretion.; Ossel's delegate cannot authorize admission terms that its population has not considered during the consultation.; Tavin gains contributor access to Ossel's consultation through an open submission admitting Reach and Concord testimony without giving him control over replies.",
+      "guessed": null,
+      "fairness": 3,
+      "verdict": "good"
+    },
+    {
+      "scene": "s005",
+      "what": "Vell's authenticated reports identify military-grade drives and heavy towing equipment on Reach extraction vessels approaching the comet fields.; An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.; Signals between Halcyon and the Reach frontier take nine hours each way, making eighteen hours the minimum for an answered inquiry.; Ines cancels the speech dismissing Vell's warnings and retains the independent dual-use finding in Neri's campaign factual brief.",
+      "guessed": null,
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s006",
+      "what": "An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.; Calloway supplies manifests identifying the approaching extraction vessels as converted naval vessels whose drives and towing equipment serve extraction without losing their military usefulness.; Calloway gives Ines the identifying cover of a sealed Concord proceeding concerning Namar; it bears Morrow's judicial authority but does not disclose the sealed evidence.; Tavin recognizes the Namar proceeding because he has petitioned for access to its underlying record for years.; In Tavin's presence, Ines commits to seeking the sealed Namar record from Morrow rather than asking him to trust an administration summary.",
+      "guessed": {
+        "prediction": "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+        "guessed_in": "s005",
+        "fact": "independent-dual-use-assessment",
+        "statement": "An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.",
+        "revealed_in": "s006",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 3,
+      "verdict": "good"
+    },
+    {
+      "scene": "s007",
+      "what": "Calloway gives Ines the identifying cover of a sealed Concord proceeding concerning Namar; it bears Morrow's judicial authority but does not disclose the sealed evidence.; The sealed Namar record establishes that Concord troops deliberately vented an occupied civilian shelter.; Morrow originally sealed the Namar evidence as a provincial judge to protect a hostage exchange; that danger subsequently ended.; Morrow admits keeping the Namar evidence sealed after the hostage danger passed because disclosure would destroy her political future.; Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.",
+      "guessed": {
+        "prediction": "Tavin will withhold further help recruiting witnesses until Ines gives him Morrow's actual answer.",
+        "guessed_in": "s006",
+        "fact": "namar-sealed-docket-authority",
+        "statement": "Calloway gives Ines the identifying cover of a sealed Concord proceeding concerning Namar; it bears Morrow's judicial authority but does not disclose the sealed evidence.",
+        "revealed_in": "s007",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s008",
+      "what": "The sealed Namar record establishes that Concord troops deliberately vented an occupied civilian shelter.; Morrow originally sealed the Namar evidence as a provincial judge to protect a hostage exchange; that danger subsequently ended.; Morrow admits keeping the Namar evidence sealed after the hostage danger passed because disclosure would destroy her political future.; Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.; With Morrow's authorization, Ines gives Tavin an authenticated Namar record without an enforceable restriction on its distribution or publication.; Tavin checks the authenticated Namar record against names and dates preserved by his survivor group and finds that it corroborates their account.; Tavin deposits copies of the authenticated Namar record with the petitioners and the court, beyond administration recall.; Tavin rejects administration exclusivity but gives Morrow until the scheduled briefing eight days before the vote to acknowledge her conduct before survivors release their account.; pays off: Ines undertakes to obtain the Namar record whose sealed docket bears Morrow's authority.",
+      "guessed": {
+        "prediction": "Morrow will defend the seal as protecting people or obligations rather than deny the record exists, putting Ines in conflict with a defensible decision by her own leader.",
+        "guessed_in": "s006",
+        "fact": "morrow-requests-postvote-disclosure",
+        "statement": "Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.",
+        "revealed_in": "s008",
+        "early_by": 2,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s009",
+      "what": "Morrow's authorized briefing statement describes the original Namar sealing order but omits her continuing responsibility after the hostage danger ended; Sella refuses to deliver it.; Eight days before the vote, Sella releases the complete Namar archive while Morrow publicly acknowledges her prolonged concealment beside Tavin.; At the Namar briefing, Neri publicly confirms that Morrow previously admitted prolonging concealment and requested disclosure after the admission vote.; After the Namar disclosure, twelve admission supporters suspend their pledges, reducing Ines's non-Compact count from 140 to 128.; Following the Namar disclosure, Reach provincial governments freeze Calloway's authority to negotiate resource concessions.; pays off: Will Morrow acknowledge her own concealment at the scheduled briefing before the survivors publish their independent account?",
+      "guessed": null,
+      "fairness": 5,
+      "verdict": "good"
+    },
+    {
+      "scene": "s010",
+      "what": "The bereaved families' association and Namar petitioners publicly demand judicial accountability on both sides while preserving their separate cases.; Ines publicly joins the victims' joint demand for judicial accountability without exempting Morrow or qualifying it on behalf of the administration.; Tavin entrusts Ines with the families' and Namar petitioners' shared accountability statement for Ossel's consultation, without authority to alter its demand.",
+      "guessed": {
+        "prediction": "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has just accepted.",
+        "guessed_in": "s001",
+        "fact": "ines-publicly-joins-accountability-demand",
+        "statement": "Ines publicly joins the victims' joint demand for judicial accountability without exempting Morrow or qualifying it on behalf of the administration.",
+        "revealed_in": "s010",
+        "early_by": 9,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s011",
+      "what": "Across days seven and six, Neri turns the factual brief into a working frontier forum whose delegates share control of its recommendations.; The frontier forum secures an admission proposal for joint civilian inspections, published cargo movements and repeal of standing wartime seizure powers upon admission.; Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.; Ines and Rima settle a twenty-year purchase guarantee with fixed minimum water deliveries, protected Reach domestic supply and pension revenues, joint operations and payments held in escrow against missed deliveries; Rima accepts it as sufficient material security for all eleven Compact worlds without transferring comet-field ownership.; Six days before the vote, Calloway submits the agreed commercial design to the Reach governments for authorization without claiming his frozen resource mandate has been restored.; pays off: Can Ines meet a common material demand sufficient to secure all eleven Compact votes?; pays off: Any workable water settlement must preserve Reach domestic supplies and the income supporting its pensioners.",
+      "guessed": {
+        "prediction": "The suspended supporters will demand oversight that Morrow cannot control as a condition of renewing their pledges.",
+        "guessed_in": "s009",
+        "fact": "admission-count-recovers-to-136",
+        "statement": "Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.",
+        "revealed_in": "s011",
+        "early_by": 2,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s012",
+      "what": "Ossel's completed population consultation refuses to authorize admission on terms its population has not considered, leaving its delegate unable to supply an additional vote through private negotiation.; Ines delivers the families' and Namar petitioners' shared accountability statement to Ossel's consultation without altering its demand.; The frontier forum secures an admission proposal for joint civilian inspections, published cargo movements and repeal of standing wartime seizure powers upon admission.; Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.; Ines and Rima settle a twenty-year purchase guarantee with fixed minimum water deliveries, protected Reach domestic supply and pension revenues, joint operations and payments held in escrow against missed deliveries; Rima accepts it as sufficient material security for all eleven Compact worlds without transferring comet-field ownership.; Five days before the vote, the Reach governments issue a binding counteroffer authorizing the water agreement only with permanent reciprocal amnesty for wartime command decisions, including crimes committed under those decisions.; On receiving the amnesty demand, Tavin obtains its complete terms from Ines for distribution to both the Namar petitioners and the bereaved families.; pays off: Ossel's population, having heard an open submission, must produce a decision that its delegate cannot privately revise.",
+      "guessed": {
+        "prediction": "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+        "guessed_in": "s004",
+        "fact": "ossel-refuses-unseen-terms",
+        "statement": "Ossel's completed population consultation refuses to authorize admission on terms its population has not considered, leaving its delegate unable to supply an additional vote through private negotiation.",
+        "revealed_in": "s012",
+        "early_by": 8,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s013",
+      "what": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.; Calloway offers to waive his own amnesty protection, but his waiver cannot bind Reach governments, exempt their officials or authorize the comet-water agreement.; The proposed reciprocal amnesty would protect Morrow's covered wartime judicial conduct and terminate the command-liability proceeding concerning Teo's ship.; Calloway offers a truth commission alongside amnesty, and Tavin refuses to accept testimony as a substitute for prosecution.; Four days before the vote, Ines rejects the Reach's amnesty counteroffer beside Tavin after the joint-court alternative fails.",
+      "guessed": {
+        "prediction": "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+        "guessed_in": "s003",
+        "fact": "joint-court-suspension-rejected",
+        "statement": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.",
+        "revealed_in": "s013",
+        "early_by": 10,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s014",
+      "what": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.; Calloway offers to waive his own amnesty protection, but his waiver cannot bind Reach governments, exempt their officials or authorize the comet-water agreement.; The proposed reciprocal amnesty would protect Morrow's covered wartime judicial conduct and terminate the command-liability proceeding concerning Teo's ship.; Calloway offers a truth commission alongside amnesty, and Tavin refuses to accept testimony as a substitute for prosecution.; Four days before the vote, Ines rejects the Reach's amnesty counteroffer beside Tavin after the joint-court alternative fails.; release without admission option; Morrow orders an honest postponement announcement, Sella releases it, and staff begin dismantling the admission timetable.; Rima represents a frontier Compact world and accepts legislative sponsorship of Orra's Cut's rescue-service appropriation at Neri's request.; The sponsored Orra's Cut rescue appropriation cannot receive floor time until the scheduled admission business is discharged; postponement's announcement alone does not discharge it.; Ines instructs staff to preserve the joint civilian inspection and water-purchase drafts for future negotiations, explicitly without representing them as an authorized agreement.; pays off: Will Neri get the neglected rescue-service funding for Orra's Cut onto the government's agenda?",
+      "guessed": {
+        "prediction": "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+        "guessed_in": "s003",
+        "fact": "joint-court-suspension-rejected",
+        "statement": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.",
+        "revealed_in": "s014",
+        "early_by": 11,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s015",
+      "what": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.; At receipt of Vell's dispatch, his projected confrontation is twelve hours away in the capital's reckoning and the scheduled admission vote is fourteen hours away.; Neri establishes that an immediate release order could reach Vell before the projected confrontation, but its acknowledgment could not return before the scheduled vote.; Calloway delivers his government's suspension of authorization for the water agreement while the Reach extraction ships remain detained.; On the final evening, Ines stops postponement preparations and Morrow convenes emergency negotiations because postponement would preserve the wartime powers driving the detention crisis.; pays off: The extraction vessels possess genuine military-use capabilities that reassurance cannot remove.",
+      "guessed": {
+        "prediction": "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+        "guessed_in": "s005",
+        "fact": "vell-convoy-detention-dispatch",
+        "statement": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.",
+        "revealed_in": "s015",
+        "early_by": 10,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s016",
+      "what": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.; At receipt of Vell's dispatch, his projected confrontation is twelve hours away in the capital's reckoning and the scheduled admission vote is fourteen hours away.; Neri establishes that an immediate release order could reach Vell before the projected confrontation, but its acknowledgment could not return before the scheduled vote.; Calloway delivers his government's suspension of authorization for the water agreement while the Reach extraction ships remain detained.; Ines asks Morrow to proceed and publicly endorses permanent reciprocal amnesty with compulsory archive disclosure, an independent truth commission and funded administrative reparations, but no criminal punishment or command-liability damages for covered wartime acts.; Before the assembled families, Ines states that enactment will terminate her proceeding without a judicial determination of whether Teo's surrender was honored.; The bereaved families' association removes Ines as chair after she endorses the amnesty that breaks her promise to preserve its proceeding.; Tavin begins publicly campaigning against the admission package because its permanent immunity extinguishes judicial accountability.; pays off: Can Tavin trust Ines's political work to preserve the victims' access to judicial accountability?",
+      "guessed": {
+        "prediction": "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+        "guessed_in": "s005",
+        "fact": "vell-convoy-detention-dispatch",
+        "statement": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.",
+        "revealed_in": "s016",
+        "early_by": 11,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s017",
+      "what": "Sella publishes every term of the admission bargain and refuses to represent it as reconciliation or as consent from the families and petitioners.; The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+      "guessed": {
+        "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+        "guessed_in": "s011",
+        "fact": "four-commitments-restore-140",
+        "statement": "The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+        "revealed_in": "s017",
+        "early_by": 6,
+        "score": 0.5
+      },
+      "fairness": 3,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s018",
+      "what": "Sella publishes every term of the admission bargain and refuses to represent it as reconciliation or as consent from the families and petitioners.; The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.; The Reach's suspension instrument delegates Calloway authority to restore the existing water authorization upon public reciprocal commitments to release, escort restraint and joint civilian inspection, with the permanent amnesty requirement unchanged.; Morrow publicly orders Vell to release the convoy and operate under restrictive civilian-approved rules pending review, requiring civilian authorization for coercive interdiction or disabling action except immediate defense against an actual attack.; Calloway publicly binds the Reach government to order its escort to hold back and its convoy to accept joint civilian inspection.; Acting under delegated authority, Calloway restores the water agreement's authorization on the public reciprocal commitments rather than verified frontier compliance.; Rima binds all eleven Compact delegates to the complete admission package, including the unchanged twenty-year purchase guarantee, permanent amnesty and civilian border regime.; Both governments' frontier orders leave Halcyon within two hours of the dispatch's receipt, allowing arrival at least one hour before the projected confrontation but no return acknowledgment before the vote.; pays off: Can Ines meet a common material demand sufficient to secure all eleven Compact votes?; pays off: Any workable water settlement must preserve Reach domestic supplies and the income supporting its pensioners.",
+      "guessed": {
+        "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+        "guessed_in": "s011",
+        "fact": "four-commitments-restore-140",
+        "statement": "The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+        "revealed_in": "s018",
+        "early_by": 7,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s019",
+      "what": "Ossel votes against the final admission package because its population never authorized those terms.; The Assembly enacts the complete admission package by 151 votes to 149, including all eleven Compact votes, admitting forty Reach worlds without frontier confirmation.; Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.; Ines refuses a requested reconciliation appearance beside Calloway, certifies the administration's count and returns to work.; Immediately after enactment, Tavin submits a compulsory disclosure demand for records concerning Teo's ship without withdrawing the victims' opposition petition.; pays off: Ines promises that admission negotiations will not sacrifice the families' forthcoming judicial proceeding.; pays off: Ossel's population, having heard an open submission, must produce a decision that its delegate cannot privately revise.; pays off: Will the government order the convoy released and secure admission without knowing whether the frontier has complied?",
+      "guessed": {
+        "prediction": "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+        "guessed_in": "s004",
+        "fact": "ossel-final-vote-no",
+        "statement": "Ossel votes against the final admission package because its population never authorized those terms.",
+        "revealed_in": "s019",
+        "early_by": 15,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s020",
+      "what": "The Assembly enacts the complete admission package by 151 votes to 149, including all eleven Compact votes, admitting forty Reach worlds without frontier confirmation.; Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.; Immediately after enactment, Tavin submits a compulsory disclosure demand for records concerning Teo's ship without withdrawing the victims' opposition petition.; Authenticated reports received after the vote confirm that Vell released the convoy, the Reach escort held back and Vell submitted his dual-use evidence for civilian review.; Morrow offers Tavin a paid administration appointment as survivor-records liaison; he declines and notifies staff that survivors will publish testimony independently.; Tavin brings notice that the families' association continues to exclude Ines from its meetings and representation after the vote.; During the morning briefing, Orra's Cut's rescue service sends Neri confirmed notice of a shaft collapse and reports that it lacks evacuation funds.; With admission business discharged, Morrow gives Rima's sponsored rescue appropriation government priority, assigns Neri rescue-service liaison and Ines the vote count, and directs staff to seek emergency floor time; funding is not yet enacted.; pays off: The extraction vessels possess genuine military-use capabilities that reassurance cannot remove.; pays off: An answered frontier inquiry takes at least eighteen hours, leaving the capital unable to verify events in real time.; pays off: Can Tavin trust Ines's political work to preserve the victims' access to judicial accountability?; pays off: Will Neri get the neglected rescue-service funding for Orra's Cut onto the government's agenda?; pays off: Will Neri turn Orra's Cut's sponsored but blocked rescue appropriation into government action?",
+      "guessed": {
+        "prediction": "Ines will eventually accept a settlement that terminates the proceeding concerning Teo's ship, costing her Tavin's trust as well as her own claim.",
+        "guessed_in": "s014",
+        "fact": "families-proceeding-terminated",
+        "statement": "Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.",
+        "revealed_in": "s020",
+        "early_by": 6,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    }
+  ],
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "log": [
+    {
+      "believes": "Ines has twelve days to assemble an admission majority, and the apparently available votes each come with conditions. Neri has been trusted with the campaign's facts while being refused even agenda time for his home colony's rescue service. Ines has accepted the job only after protecting the hearing into Teo's ship from bargaining.",
+      "expects": "Ines will approach the six transit worlds, and Neri's work on their loss estimates will bring the neglected rescue funding back into the negotiations. Someone will soon test whether her exemption for the hearing actually holds.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted briefly during the breakdown of the Compact's six, three and two worlds. I understood that Ines could separate their demands before I had much reason to remember which group wanted which concession.",
+      "would_cut": "A little of the early accounting of the Compact's demands, especially the overlapping request and the distinction between commercial and member rates.",
+      "engagement": 3,
+      "predictions": [
+        "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has just accepted.",
+        "Neri will find a genuine connection between rescue capacity and the transit guarantee, giving Orra's Cut another chance but making his impartiality suspect."
+      ],
+      "fairness": null,
+      "scene": "s001"
+    },
+    {
+      "believes": "Ines has now put her protection of the hearing on record, including a promise to quit the admission assignment rather than bargain it away. Tavin has won four seats for Reach survivors by giving up his own opening statement and finding families willing to release their places, but that gesture does not mean the association has forgiven anyone or endorsed admission.",
+      "expects": "Someone will propose a concession that threatens the hearing without quite matching the terms Ines has forbidden. Tavin will have to explain the lost speaking role and the Reach survivors' presence to people who were not in this room.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "After Ines promised to refuse and resign if necessary, the further reporting conditions and the later discussion of authorization made my attention drift. I already understood that the association intended to hold her to this.",
+      "would_cut": "I would skim the questions about reporting intervals and extraordinary meetings near the end.",
+      "engagement": 3,
+      "predictions": [
+        "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has accepted.",
+        "A public image or report of the Reach survivors attending will be used to suggest reconciliation despite the association's explicit refusal to endorse that claim.",
+        "Neri will find a genuine connection between rescue capacity and the transit guarantee, giving Orra's Cut another chance but making his impartiality suspect."
+      ],
+      "fairness": 4,
+      "scene": "s002"
+    },
+    {
+      "believes": "The Compact has refused to let Ines turn emergency water aid into separate deals for its votes, and now everyone can see she needs all eleven. Neri has put his name behind an accurate public account against her wishes, while the ownership deal Rima wants would affect Reach households and pensioners who also need protecting.",
+      "expects": "Ines will have to answer for the published record and seek someone with authority to negotiate the comet fields. I expect a difficult conversation with Neri about whether he can keep working for her while publicly blocking her preferred account of negotiations.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted during the later argument over 'basis for guaranteed access' and 'consideration of extraction rights.' I already understood that Ines wanted to imply progress neither side had agreed to, and wanted to get to Neri's decision.",
+      "would_cut": "I would skim some of the repeated corrections distinguishing an ownership demand from an offer or an agreement.",
+      "engagement": 3,
+      "predictions": [
+        "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+        "Neri's authentication will make him personally useful to Rima and less trusted by Ines, even though she keeps the unconditional shipments available.",
+        "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has accepted.",
+        "Neri will find a genuine connection between rescue capacity and the transit guarantee, giving Orra's Cut another chance but making his impartiality suspect."
+      ],
+      "fairness": 4,
+      "scene": "s003"
+    },
+    {
+      "believes": "Ossel's vote cannot be secured by making a deal with its delegate: the population must consider the terms during its four-day consultation. Tavin has won a public hearing for the petitions by accepting that Concord witnesses and officials can answer them, and the first response may bear directly on the dead woman's disputed account.",
+      "expects": "The evacuation record will complicate the first petition, though not necessarily discredit it. Ines will have to get any proposed concessions before Ossel's population in time, rather than relying on a last-minute agreement with its delegate.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "During the later questions about contributor powers, withdrawal and removing his name, I started waiting for Tavin to submit. I already understood that getting the petitions heard meant surrendering control over the replies.",
+      "would_cut": "I would skim part of the withdrawal-and-name-removal exchange.",
+      "engagement": 3,
+      "predictions": [
+        "The Concord evacuation record will corroborate part of the woman's account while challenging its date or interpretation, forcing Tavin to defend the testimony more carefully rather than simply reject the response.",
+        "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+        "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has accepted."
+      ],
+      "fairness": 3,
+      "scene": "s004"
+    },
+    {
+      "believes": "Vell has identified a real danger, but neither his observations nor the independent assessment proves the Reach intends an attack. Neri has refused to clear a misleading reassurance, and Ines has accepted that refusal without punishing Orra's Cut, even though it costs her a useful public appearance.",
+      "expects": "Neri will have to defend his refusal to his supervisor while Ines faces pressure over the cancelled speech. Events on the frontier may overtake their questions before an answer can make the eighteen-hour round trip.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted a little during the successive rewrites of the reassurance passage, especially when 'not a military threat' became 'no evidence of a military operation.' I already understood why Neri could not clear the stronger claim and was waiting for the assessment.",
+      "would_cut": "I would skim some of the middle back-and-forth over exactly which reassuring sentence the evidence could support.",
+      "engagement": 3,
+      "predictions": [
+        "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+        "Neri's supervisor will treat the withheld clearance as a career problem even though Ines continues supporting the rescue grant.",
+        "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has accepted."
+      ],
+      "fairness": 4,
+      "scene": "s005"
+    },
+    {
+      "believes": "The ships really are converted military vessels, but their equipment and manifests still do not establish hostile intent. Calloway has exposed a reason to distrust Concord-controlled disclosure: a sealed Namar record that Tavin has spent years seeking bears Morrow's judicial authority. Ines has promised to seek the record itself, while leaving without an inspection agreement.",
+      "expects": "Ines will confront Morrow tonight and discover why he authorized the seal. Meanwhile, the independent engineers will check the manifests, but their findings will not settle the urgent question of what Vell might do.",
+      "confusions": [
+        {
+          "id": "6a",
+          "text": "What happened at Namar, and what is Tavin's personal connection to it? I understand that he has sought the record for years, but not yet what he hopes it will establish."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "My attention drifted during the exchange about protected witnesses and restricted material. Once Tavin had distinguished getting the evidence from receiving an official account, I was waiting for Ines to decide whether she would actually ask for it.",
+      "would_cut": "I would have skimmed a few of the hypothetical reasons the record might need to remain sealed.",
+      "engagement": 3,
+      "predictions": [
+        "Morrow will defend the seal as protecting people or obligations rather than deny the record exists, putting Ines in conflict with a defensible decision by her own leader.",
+        "Tavin will withhold further help recruiting witnesses until Ines gives him Morrow's actual answer.",
+        "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat."
+      ],
+      "fairness": 3,
+      "scene": "s006"
+    },
+    {
+      "believes": "Concord troops deliberately killed civilians at Namar, and Morrow kept the evidence sealed long after the hostage exchange stopped justifying it because she feared losing her career. Ines has refused to help her delay disclosure until after admission, while Neri has made himself responsible for an official record that Morrow cannot quietly revise.",
+      "expects": "Tavin will arrive and learn both what happened at Namar and why his applications were refused. They will have to arrange disclosure that protects witnesses without letting that protection become another excuse to keep the families waiting.",
+      "confusions": [],
+      "resolved_confusions": [
+        "6a"
+      ],
+      "dipped": "",
+      "would_cut": "",
+      "engagement": 4,
+      "predictions": [
+        "Tavin will refuse to let Morrow's admission stay within this room, forcing public disclosure before the admission vote.",
+        "Admission opponents will use the concealment to challenge Concord oversight guarantees, making Ines seek safeguards that do not depend on Morrow's personal authority.",
+        "Neri's certified note will become evidence in the public reckoning, putting his own account against the leader who first empowered him."
+      ],
+      "fairness": 4,
+      "scene": "s007"
+    },
+    {
+      "believes": "Tavin now has evidence that confirms what the survivors have been saying for years, and copies are safely outside Morrow's control. He has agreed to wait until tomorrow's scheduled briefing, but only on terms that leave the survivors free to publish their own account and expose Morrow's concealment.",
+      "expects": "Tavin will have to defend the short publication delay to the custodians, while Morrow prepares to admit her responsibility publicly. I expect pressure to move or soften the briefing, testing Ines's unconditional promise of four o'clock.",
+      "confusions": [],
+      "resolved_confusions": [
+        "6a"
+      ],
+      "dipped": "My attention slipped a little during the sequence of certification, registry verification and filing forms. I understood why Tavin needed an irrevocable copy, but started waiting for the deposits to finish so I could hear what he would demand of Morrow.",
+      "would_cut": "I would have skimmed some of the technical checks between accepting the authenticated record and receiving the court filing number.",
+      "engagement": 3,
+      "predictions": [
+        "A border development will give Morrow's staff a genuine reason to postpone the briefing, but Ines will insist on keeping it because Tavin's publication deadline will not move.",
+        "Some custodians will accuse Tavin of giving Morrow time to protect herself, despite his insistence that the survivors retain control of their account.",
+        "Admission opponents will use Morrow's concealment to argue that Concord oversight promises need enforceable safeguards rather than trust in its leaders."
+      ],
+      "fairness": 5,
+      "scene": "s008"
+    },
+    {
+      "believes": "Morrow has publicly admitted her concealment and her attempt to delay disclosure, but only after Sella rejected another incomplete account. Neri has backed the record in public at the cost of Orra's Cut's grant opportunity, while the disclosure has cost Ines twelve pledged votes and frozen the resource negotiations she needs.",
+      "expects": "Ines will have to find out what would restore the suspended pledges while Calloway tries to regain negotiating authority. I also expect her to discover that Neri missed the grant hearing, with no easy way to make that loss right.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I briefly drifted when Sella explained how to search the archive after Neri returned to his chair. I was waiting to learn what his missed appointment and the public admissions would actually cost.",
+      "would_cut": "The detail about giving the archive address twice.",
+      "engagement": 3,
+      "predictions": [
+        "The suspended supporters will demand oversight that Morrow cannot control as a condition of renewing their pledges.",
+        "The Reach provinces will demand protection for their households and pensioners before restoring Calloway's authority to bargain over the comet fields.",
+        "Neri's public testimony will make him harder for the government to dismiss but will not rescue the expiring Orra's Cut grant."
+      ],
+      "fairness": 5,
+      "scene": "s009"
+    },
+    {
+      "believes": "The two groups have agreed to demand accountability together without merging their cases or pretending their losses are interchangeable. Ines has publicly put Morrow within reach of that demand, and Tavin now trusts her to carry their terms to Ossel, but not to bargain those terms away.",
+      "expects": "Ines will have to answer her office's calls and defend a signature that cannot plausibly be separated from her job. Ossel will now have concrete accountability terms to consider, rather than another promise from Morrow's government.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted a little during the paragraph specifying investigation, production of records, proceedings and published responses. I understood why they needed the protections, but was waiting to hear whether the petitioners would actually agree.",
+      "would_cut": "A little of the clause-by-clause negotiation before Eda's first reply.",
+      "engagement": 3,
+      "predictions": [
+        "Ossel will make enforceable judicial independence a condition of support, and Ines will be unable to soften that condition without returning to both groups.",
+        "Morrow's staff will ask Ines to distance her official role from the declaration, and she will refuse.",
+        "Eda's refusal will remain consequential: the joint declaration will not entitle Tavin to present all Namar families as supporting his decision."
+      ],
+      "fairness": 5,
+      "scene": "s010"
+    },
+    {
+      "believes": "Neri has discovered that his supposedly neutral figures concealed the frontier's actual lack of rescue equipment, and he has given the affected delegations real control over the proposed remedy. The resulting civilian safeguards have restored eight votes, while Rima has accepted a water deal that leaves Reach ownership, household supplies and pensions protected. That commercial agreement still needs authorization from Calloway's governments.",
+      "expects": "The Reach governments will challenge the reserve funding and restrictions on their control of contracted capacity. Ines will also have to turn the civilian package into binding admission terms without losing the eight renewed pledges.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "My attention drifted during the successive explanations of the reserve, purchase deposits, replacement index and payment priorities. I understood the competing needs, but stopped following exactly which account covered each risk.",
+      "would_cut": "I would have skimmed some of the escrow calculations between the proposal to split payments and the move to joint operations.",
+      "engagement": 3,
+      "predictions": [
+        "The Reach provinces will demand a change to the reserve replenishment requirement because it reduces their returns, testing whether Rima's acceptance can survive another concession.",
+        "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+        "Neri's surrender of sole control will matter when the forum publishes a recommendation that Ines's office wants withheld or changed."
+      ],
+      "fairness": 4,
+      "scene": "s011"
+    },
+    {
+      "believes": "Ossel's consultation has produced a binding limit, not a vote Ines can recover by finding the right private concession. The civilian and water agreements are nearly secured, but the Reach governments now demand an amnesty that would block both groups' cases and protect Morrow as well as Reach commanders. Tavin has made sure the people whose claims are threatened receive the complete offer before anyone negotiates on their behalf.",
+      "expects": "The families and Namar petitioners will respond to the amnesty demand, while Ines looks for a way to preserve the water agreement without accepting its judicial terms. Rima still needs to learn that the security she accepted now comes attached to this condition.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted briefly during the item-by-item confirmation of inspection provisions and commercial terms. I already understood that those agreements represented real progress and was waiting to find out why Calloway kept his case shut.",
+      "would_cut": "Some of the repeated confirmations that each commercial provision has been accepted.",
+      "engagement": 3,
+      "predictions": [
+        "Ossel will remain unavailable for this vote rather than discover an emergency exception, forcing Ines to seek her margin elsewhere.",
+        "The reciprocal amnesty will divide the two petitioning groups, with some members willing to surrender prosecution to secure peace and others refusing.",
+        "Morrow will oppose accepting protection for herself, but her preference will not remove the Reach governments' demand for reciprocity.",
+        "Ines will eventually support a settlement that limits the accountability she promised, costing her Tavin's trust even if he understands her reasons."
+      ],
+      "fairness": 5,
+      "scene": "s012"
+    },
+    {
+      "believes": "The Reach governments will accept public truth-telling but not continued prosecution under Concord authority, and Calloway cannot change that even by offering himself up. Ines has rejected the amnesty alongside Tavin, knowing that this also leaves the water agreement unauthorized and makes postponement her next move.",
+      "expects": "Morrow will have to answer the postponement request, while Rima and the admission supporters confront what rejecting the amnesty costs them. I expect the attempt to secure interim deliveries and civilian safeguards to expose how little either negotiator can guarantee without admission.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted during the later exchange about executive safeguards being withdrawable and not binding the Reach. By then I understood that postponement meant settling for weaker protections.",
+      "would_cut": "I would skim some of the repeated questions establishing that Calloway's personal waiver cannot create an exception or secure the water authorization.",
+      "engagement": 3,
+      "predictions": [
+        "A failure to secure enforceable interim water deliveries will force Ines to reconsider the amnesty before the vote, despite this signed rejection.",
+        "Tavin will participate in a truth commission without endorsing the amnesty, and others will try to present his participation as acceptance.",
+        "Ines will eventually support a settlement that ends the proceeding concerning Teo's ship, costing her both that personal claim and Tavin's trust."
+      ],
+      "fairness": 4,
+      "scene": "s013"
+    },
+    {
+      "believes": "Morrow has publicly committed to seeking postponement rather than accepting the amnesty, and the staff are dismantling the admission campaign while preserving whatever civilian protections they can enact independently. Neri has finally secured Rima's sponsorship for Orra's Cut, but he has learned not to confuse that with funding: the Assembly still controls both the available time and the appropriation.",
+      "expects": "The postponement request will run into resistance in the Assembly. Neri will have to pursue the rescue appropriation without letting anyone describe sponsorship as money already secured, while Ines faces the practical consequences of losing the water agreement.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The opening review of the provinces' objections, Calloway's waiver and Tavin's refusal went over a rejection I already understood. Near the end, I also drifted as the ceremony, bookings, print order and campaign tasks were cancelled one after another.",
+      "would_cut": "I would skip some of the final administrative cancellations after Neri cancels the introduction ceremony. By then I understood that he was taking apart something he had been proud to help build.",
+      "engagement": 3,
+      "predictions": [
+        "Admission supporters will resist discharging the scheduled business, keeping both the peace negotiations and Orra's Cut's appropriation trapped on the order paper.",
+        "The executive civilian-release measures will prove too fragile to replace admission, pushing Ines back toward the amnesty she has now publicly rejected.",
+        "Ines will eventually accept a settlement that terminates the proceeding concerning Teo's ship, costing her Tavin's trust as well as her own claim."
+      ],
+      "fairness": 4,
+      "scene": "s014"
+    },
+    {
+      "believes": "Vell has detained the extraction convoy using a real wartime power against ships that pose a genuine risk, and the capital cannot confirm their release before the vote. Neri has persuaded Ines that postponement preserves that dangerous legal situation, so she and Morrow are reopening negotiations without yet accepting the amnesty or claiming the water agreement is secured.",
+      "expects": "The emergency talks will turn on exactly whose prosecutions the amnesty ends and whether repeal and civilian inspection rights are binding. I expect Ines to have to make her choice before she knows whether Vell has obeyed the release order.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted during the later reminders that Orra's Cut still has no appropriation and that nothing is yet authorized. Those distinctions matter, but I already understood them from Neri's written recommendation and the earlier scenes.",
+      "would_cut": "I would have skimmed the final exchange about what to tell the clerks, wanting to get into the emergency negotiations.",
+      "engagement": 3,
+      "predictions": [
+        "Ines will accept an amnesty that ends the proceeding concerning Teo's ship in exchange for binding repeal and civilian safeguards, costing her Tavin's trust as well as her own claim.",
+        "The vote will take place with the convoy's release still unconfirmed, leaving Ines unable to promise that the water agreement can actually proceed.",
+        "Neri's signed recommendation will make him publicly answerable for reopening the amnesty negotiations, even though he has explicitly refused to speak for the whole frontier."
+      ],
+      "fairness": 5,
+      "scene": "s015"
+    },
+    {
+      "believes": "Ines has chosen to support the amnesty while admitting that she is breaking a promise and surrendering a hearing that could still happen. The families have removed her as chair, and Tavin is now actively opposing the package, with at least one suspended supporter specifically refusing to protect Morrow from prosecution.",
+      "expects": "Neri will bring that objection into the vote count, forcing Ines and Morrow to confront whether they can pass the package without those supporters. Tavin will keep lobbying against it rather than let the government describe the families' participation as consent.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I briefly drifted during the renewed explanation of what executive restrictions can do versus statutory repeal. I already understood that distinction from the previous scene and was waiting for Ines to tell the families her decision.",
+      "would_cut": "A little of the repeated explanation of the release order and executive restrictions before Ines announces her support.",
+      "engagement": 3,
+      "predictions": [
+        "The demand to exclude Morrow from immunity will collide with the Reach's insistence on reciprocity, so Ines will have to find votes elsewhere rather than solve this by sacrificing Morrow alone.",
+        "Tavin will continue opposing the package even if the truth commission offers him a meaningful role.",
+        "Ines will not regain her association position after the vote; transferring the correspondence through the secretary marks a lasting separation."
+      ],
+      "fairness": 5,
+      "scene": "s016"
+    },
+    {
+      "believes": "The government has published the whole bargain, including Morrow's protection and the families' opposition, and recovered all four suspended supporters. The count is back to 140, conditional on a legally binding end to detention rather than proof that Vell has complied. Neri has publicly defended immunity for Morrow and stepped away from chairing the forum rather than use its authority to sell his choice.",
+      "expects": "The package will go to the Assembly with its costs plainly acknowledged but the convoy's release still unconfirmed. Neri will have to answer Orra's Cut without being able to promise that his public support has bought them funding.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "During the public exchange, the repeated distinctions between disclosure and trial, participation and consent, and a lawful order and actual compliance began to feel like answers I already knew. I paid closer attention again when Neri explicitly said he was defending Morrow's immunity.",
+      "would_cut": "I would skip some of the repeated certification checks surrounding the renewals. The first explanation established what the supporters were conditioning their votes on.",
+      "engagement": 3,
+      "predictions": [
+        "The admission vote will happen before the capital receives confirmation that Vell has released the convoy.",
+        "Tavin will continue opposing the amnesty despite the government publishing his petition and refusing to claim his consent.",
+        "Neri's public defense of Morrow will weaken his standing as an independent factual convenor even after the admission proceedings end.",
+        "Admission will pass, but Orra's Cut's appropriation will remain a separate, unresolved fight."
+      ],
+      "fairness": 3,
+      "scene": "s017"
+    },
+    {
+      "believes": "Ines now has 151 pledged votes, with the Compact accepting the full bargain after Calloway restores the water authorization. Both sides have sent orders intended to prevent a confrontation, but nobody can confirm compliance before the vote. Tavin has secured a public admission that rejecting amnesty would not cancel the release order, and he is using it to campaign against the package.",
+      "expects": "The Assembly will vote before any frontier acknowledgment arrives. Tavin will press the Compact delegates to withdraw, forcing them to defend the amnesty itself rather than suggest that opposing it means keeping the convoy detained.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted during Rima's checklist of purchase guarantees, domestic supplies, escrow and ownership. Those protections already felt settled, and I was waiting to see whether Tavin's appeal would actually move anyone.",
+      "would_cut": "Some of the repeated confirmations that transmitted orders are not verified compliance. I understood the distinction before the final outbound receipt.",
+      "engagement": 3,
+      "predictions": [
+        "Admission will pass before the capital knows whether the convoy has been released.",
+        "Tavin's calls will not overturn the pledged majority, but he will continue opposing the settlement after passage rather than accept a commission as a substitute for court.",
+        "Ines will lose the proceeding concerning Teo's ship and will not regain her place in the families' association.",
+        "Orra's Cut's appropriation will remain a separate fight after admission."
+      ],
+      "fairness": 4,
+      "scene": "s018"
+    },
+    {
+      "believes": "Admission has passed by 151 to 149 without confirmation from the frontier, and the amnesty has immediately ended the families' proceeding. Tavin holds Ines responsible for the promise he repeated on her behalf, but he is using the new disclosure powers without accepting the bargain that created them.",
+      "expects": "The staff will have to enforce the settlement while waiting to learn whether the convoy is free. Tavin will pursue the ship's records independently, and Ines will have to keep working without treating his participation as reconciliation.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "During the final commencement amendment and Morrow's explanation, I briefly felt I was hearing the already settled argument about voting without frontier confirmation again. I was waiting for the division and what it would do to the hearing.",
+      "would_cut": "I would have skimmed the renewed exchange establishing that the release order already applies but its execution cannot yet be confirmed.",
+      "engagement": 3,
+      "predictions": [
+        "The requested records will expose a consequential discrepancy in the account of Teo's surrender, but the amnesty will prevent it from restoring the terminated proceeding.",
+        "Tavin will continue using compulsory disclosure while publicly opposing the amnesty and will not repair his relationship with Ines simply because she refuses reconciliation photographs.",
+        "The next morning will bring implementation problems and the unresolved Orra's Cut appropriation rather than a clean victory celebration."
+      ],
+      "fairness": 5,
+      "scene": "s019"
+    },
+    {
+      "believes": "The convoy is free, but its equipment really did present a risk, and Vell's conduct still needs independent review. Tavin is pursuing disclosure without forgiving Ines or joining the administration, while the collapse at Orra's Cut has turned Neri's long funding campaign into an immediate rescue emergency.",
+      "expects": "Ines will have to assemble a different majority for rescue funding, while Neri coordinates what help can reach the trapped workers before an appropriation passes. Tavin will help circulate the rescue request without softening his opposition to the amnesty.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "I drifted during the exchange establishing that government priority is not enacted funding. Once Neri said he could not give the controller a date, the further qualifications repeated a distinction I already understood from his earlier efforts.",
+      "would_cut": "I would shorten the repeated questions about what priority means and what happens if they lose, keeping Neri's actual message to the controller.",
+      "engagement": 3,
+      "predictions": [
+        "The freight closure will make rescue funding harder to secure because Orra's Cut will also need help meeting payroll, not just evacuation costs.",
+        "Tavin's independent records work will expose a consequential discrepancy concerning Teo's ship, but it will not restore the terminated proceeding or repair his relationship with Ines.",
+        "Neri will obtain practical rescue assistance before he can promise that the standing appropriation has passed."
+      ],
+      "fairness": 4,
+      "scene": "s020"
+    }
+  ],
+  "engagement": [
+    {
+      "scene": "s001",
+      "title": "Eleven Short",
+      "engagement": 3
+    },
+    {
+      "scene": "s002",
+      "title": "Places for the Other Bereaved",
+      "engagement": 3
+    },
+    {
+      "scene": "s003",
+      "title": "Eleven or None",
+      "engagement": 3
+    },
+    {
+      "scene": "s004",
+      "title": "A Place for the Answer",
+      "engagement": 3
+    },
+    {
+      "scene": "s005",
+      "title": "The Speech They Cannot Give",
+      "engagement": 3
+    },
+    {
+      "scene": "s006",
+      "title": "Who Keeps the Evidence",
+      "engagement": 3
+    },
+    {
+      "scene": "s007",
+      "title": "After the Hostages Came Home",
+      "engagement": 4
+    },
+    {
+      "scene": "s008",
+      "title": "Copies Beyond Recall",
+      "engagement": 3
+    },
+    {
+      "scene": "s009",
+      "title": "The Person Who Kept It Sealed",
+      "engagement": 3
+    },
+    {
+      "scene": "s010",
+      "title": "Two Cases, One Demand",
+      "engagement": 3
+    },
+    {
+      "scene": "s011",
+      "title": "A Brief That Answers Back",
+      "engagement": 3
+    },
+    {
+      "scene": "s012",
+      "title": "The Terms They Have Not Seen",
+      "engagement": 3
+    },
+    {
+      "scene": "s013",
+      "title": "An Exception for One Admiral",
+      "engagement": 3
+    },
+    {
+      "scene": "s014",
+      "title": "A Sponsor Is Not a Rescue",
+      "engagement": 3
+    },
+    {
+      "scene": "s015",
+      "title": "No Time to Wait for an Answer",
+      "engagement": 3
+    },
+    {
+      "scene": "s016",
+      "title": "Not on Your Behalf",
+      "engagement": 3
+    },
+    {
+      "scene": "s017",
+      "title": "Four Commitments, No Celebration",
+      "engagement": 3
+    },
+    {
+      "scene": "s018",
+      "title": "The Order Is Not the Answer",
+      "engagement": 3
+    },
+    {
+      "scene": "s019",
+      "title": "The Proceeding Is Terminated",
+      "engagement": 3
+    },
+    {
+      "scene": "s020",
+      "title": "The Next Count",
+      "engagement": 3
+    }
+  ],
+  "mean_engagement": 3.05,
+  "confusions": [
+    {
+      "id": "6a",
+      "scene": "s006",
+      "text": "What happened at Namar, and what is Tavin's personal connection to it? I understand that he has sought the record for years, but not yet what he hopes it will establish.",
+      "resolved_in": "s007"
+    }
+  ],
+  "predictions": [
+    {
+      "prediction": "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has just accepted.",
+      "guessed_in": "s001",
+      "fact": "hearing-outside-bargaining-authority",
+      "statement": "Ines explicitly excludes the hearing into Teo's ship from her admission bargaining authority, and Morrow accepts her assignment on that basis.",
+      "revealed_in": "s002",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+      "guessed_in": "s005",
+      "fact": "independent-dual-use-assessment",
+      "statement": "An independent civilian engineering assessment confirms that the approaching Reach vessels can tow ice or redirect dangerous masses; capability alone does not establish hostile intent.",
+      "revealed_in": "s006",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Concord evacuation record will corroborate part of the woman's account while challenging its date or interpretation, forcing Tavin to defend the testimony more carefully rather than simply reject the response.",
+      "guessed_in": "s004",
+      "fact": "tavin-namar-record-petitions",
+      "statement": "Tavin recognizes the Namar proceeding because he has petitioned for access to its underlying record for years.",
+      "revealed_in": "s006",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Concord evacuation record will corroborate part of the woman's account while challenging its date or interpretation, forcing Tavin to defend the testimony more carefully rather than simply reject the response.",
+      "guessed_in": "s004",
+      "fact": "ines-undertakes-namar-access",
+      "statement": "In Tavin's presence, Ines commits to seeking the sealed Namar record from Morrow rather than asking him to trust an administration summary.",
+      "revealed_in": "s006",
+      "early_by": 2,
+      "score": 0.67
+    },
+    {
+      "prediction": "Tavin will withhold further help recruiting witnesses until Ines gives him Morrow's actual answer.",
+      "guessed_in": "s006",
+      "fact": "namar-sealed-docket-authority",
+      "statement": "Calloway gives Ines the identifying cover of a sealed Concord proceeding concerning Namar; it bears Morrow's judicial authority but does not disclose the sealed evidence.",
+      "revealed_in": "s007",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will defend the seal as protecting people or obligations rather than deny the record exists, putting Ines in conflict with a defensible decision by her own leader.",
+      "guessed_in": "s006",
+      "fact": "morrow-requests-postvote-disclosure",
+      "statement": "Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.",
+      "revealed_in": "s007",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will defend the seal as protecting people or obligations rather than deny the record exists, putting Ines in conflict with a defensible decision by her own leader.",
+      "guessed_in": "s006",
+      "fact": "morrow-requests-postvote-disclosure",
+      "statement": "Nine days before the admission vote, Morrow asks Ines to defer disclosure of the Namar record until after admission, and Ines refuses.",
+      "revealed_in": "s008",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will defend the seal as protecting people or obligations rather than deny the record exists, putting Ines in conflict with a defensible decision by her own leader.",
+      "guessed_in": "s006",
+      "fact": "namar-authenticated-copy-unrestricted",
+      "statement": "With Morrow's authorization, Ines gives Tavin an authenticated Namar record without an enforceable restriction on its distribution or publication.",
+      "revealed_in": "s008",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Concord evacuation record will corroborate part of the woman's account while challenging its date or interpretation, forcing Tavin to defend the testimony more carefully rather than simply reject the response.",
+      "guessed_in": "s004",
+      "fact": "namar-survivor-record-corroborated",
+      "statement": "Tavin checks the authenticated Namar record against names and dates preserved by his survivor group and finds that it corroborates their account.",
+      "revealed_in": "s008",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "Tavin will withhold further help recruiting witnesses until Ines gives him Morrow's actual answer.",
+      "guessed_in": "s006",
+      "fact": "namar-acknowledgment-deadline",
+      "statement": "Tavin rejects administration exclusivity but gives Morrow until the scheduled briefing eight days before the vote to acknowledge her conduct before survivors release their account.",
+      "revealed_in": "s008",
+      "early_by": 2,
+      "score": 0.67
+    },
+    {
+      "prediction": "The Reach will demand a concession involving the hearing, and Morrow will ask Ines to reconsider the limit she has just accepted.",
+      "guessed_in": "s001",
+      "fact": "ines-publicly-joins-accountability-demand",
+      "statement": "Ines publicly joins the victims' joint demand for judicial accountability without exempting Morrow or qualifying it on behalf of the administration.",
+      "revealed_in": "s010",
+      "early_by": 9,
+      "score": 0.5
+    },
+    {
+      "prediction": "The suspended supporters will demand oversight that Morrow cannot control as a condition of renewing their pledges.",
+      "guessed_in": "s009",
+      "fact": "admission-count-recovers-to-136",
+      "statement": "Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.",
+      "revealed_in": "s011",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+      "guessed_in": "s003",
+      "fact": "water-purchase-commercial-settlement",
+      "statement": "Ines and Rima settle a twenty-year purchase guarantee with fixed minimum water deliveries, protected Reach domestic supply and pension revenues, joint operations and payments held in escrow against missed deliveries; Rima accepts it as sufficient material security for all eleven Compact worlds without transferring comet-field ownership.",
+      "revealed_in": "s011",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach provinces will demand protection for their households and pensioners before restoring Calloway's authority to bargain over the comet fields.",
+      "guessed_in": "s009",
+      "fact": "water-settlement-submitted-for-authorization",
+      "statement": "Six days before the vote, Calloway submits the agreed commercial design to the Reach governments for authorization without claiming his frozen resource mandate has been restored.",
+      "revealed_in": "s011",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+      "guessed_in": "s004",
+      "fact": "ossel-refuses-unseen-terms",
+      "statement": "Ossel's completed population consultation refuses to authorize admission on terms its population has not considered, leaving its delegate unable to supply an additional vote through private negotiation.",
+      "revealed_in": "s012",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+      "guessed_in": "s004",
+      "fact": "ossel-shared-statement-delivered-unaltered",
+      "statement": "Ines delivers the families' and Namar petitioners' shared accountability statement to Ossel's consultation without altering its demand.",
+      "revealed_in": "s012",
+      "early_by": 8,
+      "score": 0.67
+    },
+    {
+      "prediction": "The suspended supporters will demand oversight that Morrow cannot control as a condition of renewing their pledges.",
+      "guessed_in": "s009",
+      "fact": "admission-count-recovers-to-136",
+      "statement": "Eight suspended admission supporters renew their pledges on the civilian border package, raising the non-Compact count from 128 to 136.",
+      "revealed_in": "s012",
+      "early_by": 3,
+      "score": 0.5
+    },
+    {
+      "prediction": "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+      "guessed_in": "s003",
+      "fact": "water-purchase-commercial-settlement",
+      "statement": "Ines and Rima settle a twenty-year purchase guarantee with fixed minimum water deliveries, protected Reach domestic supply and pension revenues, joint operations and payments held in escrow against missed deliveries; Rima accepts it as sufficient material security for all eleven Compact worlds without transferring comet-field ownership.",
+      "revealed_in": "s012",
+      "early_by": 9,
+      "score": 0.5
+    },
+    {
+      "prediction": "Eda's refusal will remain consequential: the joint declaration will not entitle Tavin to present all Namar families as supporting his decision.",
+      "guessed_in": "s010",
+      "fact": "amnesty-counteroffer-shared-with-petitioners",
+      "statement": "On receiving the amnesty demand, Tavin obtains its complete terms from Ines for distribution to both the Namar petitioners and the bereaved families.",
+      "revealed_in": "s012",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+      "guessed_in": "s003",
+      "fact": "joint-court-suspension-rejected",
+      "statement": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.",
+      "revealed_in": "s013",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach provinces will demand protection for their households and pensioners before restoring Calloway's authority to bargain over the comet fields.",
+      "guessed_in": "s009",
+      "fact": "calloway-personal-waiver-insufficient",
+      "statement": "Calloway offers to waive his own amnesty protection, but his waiver cannot bind Reach governments, exempt their officials or authorize the comet-water agreement.",
+      "revealed_in": "s013",
+      "early_by": 4,
+      "score": 0.67
+    },
+    {
+      "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+      "guessed_in": "s011",
+      "fact": "ines-rejects-amnesty-counteroffer",
+      "statement": "Four days before the vote, Ines rejects the Reach's amnesty counteroffer beside Tavin after the joint-court alternative fails.",
+      "revealed_in": "s013",
+      "early_by": 2,
+      "score": 0.5
+    },
+    {
+      "prediction": "A lasting water settlement will require protecting Reach pensions, and Ines will have to find Concord funding or guarantees that other delegations will demand something for supporting.",
+      "guessed_in": "s003",
+      "fact": "joint-court-suspension-rejected",
+      "statement": "Four days before the vote, the Reach provincial governments formally reject Ines's joint court and temporary suspension because the Concord retains jurisdictional control and continued prosecution exposure.",
+      "revealed_in": "s014",
+      "early_by": 11,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach provinces will demand protection for their households and pensioners before restoring Calloway's authority to bargain over the comet fields.",
+      "guessed_in": "s009",
+      "fact": "calloway-personal-waiver-insufficient",
+      "statement": "Calloway offers to waive his own amnesty protection, but his waiver cannot bind Reach governments, exempt their officials or authorize the comet-water agreement.",
+      "revealed_in": "s014",
+      "early_by": 5,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will eventually support a settlement that ends the proceeding concerning Teo's ship, costing her both that personal claim and Tavin's trust.",
+      "guessed_in": "s013",
+      "fact": "amnesty-protects-morrow-ends-teo-case",
+      "statement": "The proposed reciprocal amnesty would protect Morrow's covered wartime judicial conduct and terminate the command-liability proceeding concerning Teo's ship.",
+      "revealed_in": "s014",
+      "early_by": 1,
+      "score": 0.67
+    },
+    {
+      "prediction": "Tavin will participate in a truth commission without endorsing the amnesty, and others will try to present his participation as acceptance.",
+      "guessed_in": "s013",
+      "fact": "truth-commission-substitution-refused",
+      "statement": "Calloway offers a truth commission alongside amnesty, and Tavin refuses to accept testimony as a substitute for prosecution.",
+      "revealed_in": "s014",
+      "early_by": 1,
+      "score": 0.67
+    },
+    {
+      "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+      "guessed_in": "s011",
+      "fact": "ines-rejects-amnesty-counteroffer",
+      "statement": "Four days before the vote, Ines rejects the Reach's amnesty counteroffer beside Tavin after the joint-court alternative fails.",
+      "revealed_in": "s014",
+      "early_by": 3,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri will find a genuine connection between rescue capacity and the transit guarantee, giving Orra's Cut another chance but making his impartiality suspect.",
+      "guessed_in": "s001",
+      "fact": "rescue-floor-time-blocked",
+      "statement": "The sponsored Orra's Cut rescue appropriation cannot receive floor time until the scheduled admission business is discharged; postponement's announcement alone does not discharge it.",
+      "revealed_in": "s014",
+      "early_by": 13,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+      "guessed_in": "s004",
+      "fact": "negotiating-drafts-preserved",
+      "statement": "Ines instructs staff to preserve the joint civilian inspection and water-purchase drafts for future negotiations, explicitly without representing them as an authorized agreement.",
+      "revealed_in": "s014",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+      "guessed_in": "s005",
+      "fact": "vell-convoy-detention-dispatch",
+      "statement": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.",
+      "revealed_in": "s015",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "A border development will give Morrow's staff a genuine reason to postpone the briefing, but Ines will insist on keeping it because Tavin's publication deadline will not move.",
+      "guessed_in": "s008",
+      "fact": "emergency-negotiations-replace-postponement",
+      "statement": "On the final evening, Ines stops postponement preparations and Morrow convenes emergency negotiations because postponement would preserve the wartime powers driving the detention crisis.",
+      "revealed_in": "s015",
+      "early_by": 7,
+      "score": 0.5
+    },
+    {
+      "prediction": "Vell will take a further precaution against the extraction vessels before the capital's inquiry can reach him, and the Reach will interpret that precaution as a threat.",
+      "guessed_in": "s005",
+      "fact": "vell-convoy-detention-dispatch",
+      "statement": "Vell's authenticated dispatch, received nine hours after transmission, reports detention of the Reach extraction convoy under standing wartime authority and requests permission to disable its approaching escort if it refuses inspection.",
+      "revealed_in": "s016",
+      "early_by": 11,
+      "score": 0.5
+    },
+    {
+      "prediction": "A border development will give Morrow's staff a genuine reason to postpone the briefing, but Ines will insist on keeping it because Tavin's publication deadline will not move.",
+      "guessed_in": "s008",
+      "fact": "ines-endorses-complete-amnesty-package",
+      "statement": "Ines asks Morrow to proceed and publicly endorses permanent reciprocal amnesty with compulsory archive disclosure, an independent truth commission and funded administrative reparations, but no criminal punishment or command-liability damages for covered wartime acts.",
+      "revealed_in": "s016",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ossel will make enforceable judicial independence a condition of support, and Ines will be unable to soften that condition without returning to both groups.",
+      "guessed_in": "s010",
+      "fact": "ines-states-no-teo-judgment",
+      "statement": "Before the assembled families, Ines states that enactment will terminate her proceeding without a judicial determination of whether Teo's surrender was honored.",
+      "revealed_in": "s016",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will accept an amnesty that ends the proceeding concerning Teo's ship in exchange for binding repeal and civilian safeguards, costing her Tavin's trust as well as her own claim.",
+      "guessed_in": "s015",
+      "fact": "families-remove-ines-as-chair",
+      "statement": "The bereaved families' association removes Ines as chair after she endorses the amnesty that breaks her promise to preserve its proceeding.",
+      "revealed_in": "s016",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+      "guessed_in": "s011",
+      "fact": "four-commitments-restore-140",
+      "statement": "The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+      "revealed_in": "s017",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+      "guessed_in": "s011",
+      "fact": "four-commitments-restore-140",
+      "statement": "The four remaining suspended supporters renew commitments on the complete published package, restoring the non-Compact count to 140 conditional on a binding lawful end to detention, without requiring acknowledgment before the vote.",
+      "revealed_in": "s018",
+      "early_by": 7,
+      "score": 0.5
+    },
+    {
+      "prediction": "The Reach provinces will demand protection for their households and pensioners before restoring Calloway's authority to bargain over the comet fields.",
+      "guessed_in": "s009",
+      "fact": "reach-restoration-delegated-authority",
+      "statement": "The Reach's suspension instrument delegates Calloway authority to restore the existing water authorization upon public reciprocal commitments to release, escort restraint and joint civilian inspection, with the permanent amnesty requirement unchanged.",
+      "revealed_in": "s018",
+      "early_by": 9,
+      "score": 0.5
+    },
+    {
+      "prediction": "The executive civilian-release measures will prove too fragile to replace admission, pushing Ines back toward the amnesty she has now publicly rejected.",
+      "guessed_in": "s014",
+      "fact": "morrow-public-release-and-restrictions",
+      "statement": "Morrow publicly orders Vell to release the convoy and operate under restrictive civilian-approved rules pending review, requiring civilian authorization for coercive interdiction or disabling action except immediate defense against an actual attack.",
+      "revealed_in": "s018",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "The four supporters who have not renewed will require accountability safeguards beyond the civilian border package, bringing Ines back to the joint declaration.",
+      "guessed_in": "s011",
+      "fact": "calloway-public-restraint-and-inspection",
+      "statement": "Calloway publicly binds the Reach government to order its escort to hold back and its convoy to accept joint civilian inspection.",
+      "revealed_in": "s018",
+      "early_by": 7,
+      "score": 0.5
+    },
+    {
+      "prediction": "Tavin will refuse to let Morrow's admission stay within this room, forcing public disclosure before the admission vote.",
+      "guessed_in": "s007",
+      "fact": "orders-dispatched-before-confrontation",
+      "statement": "Both governments' frontier orders leave Halcyon within two hours of the dispatch's receipt, allowing arrival at least one hour before the projected confrontation but no return acknowledgment before the vote.",
+      "revealed_in": "s018",
+      "early_by": 11,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ossel's consultation will make preservation of civilian claims against both governments a condition of its support, creating trouble for Ines's negotiations.",
+      "guessed_in": "s004",
+      "fact": "ossel-final-vote-no",
+      "statement": "Ossel votes against the final admission package because its population never authorized those terms.",
+      "revealed_in": "s019",
+      "early_by": 15,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will eventually accept a settlement that terminates the proceeding concerning Teo's ship, costing her Tavin's trust as well as her own claim.",
+      "guessed_in": "s014",
+      "fact": "families-proceeding-terminated",
+      "statement": "Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.",
+      "revealed_in": "s019",
+      "early_by": 5,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will eventually support a settlement that ends the proceeding concerning Teo's ship, costing her both that personal claim and Tavin's trust.",
+      "guessed_in": "s013",
+      "fact": "tavin-invokes-disclosure-without-consent",
+      "statement": "Immediately after enactment, Tavin submits a compulsory disclosure demand for records concerning Teo's ship without withdrawing the victims' opposition petition.",
+      "revealed_in": "s019",
+      "early_by": 6,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will eventually accept a settlement that terminates the proceeding concerning Teo's ship, costing her Tavin's trust as well as her own claim.",
+      "guessed_in": "s014",
+      "fact": "families-proceeding-terminated",
+      "statement": "Enactment of permanent reciprocal amnesty terminates the families' command-liability proceeding, and Tavin receives the registry notice before the victory appearances.",
+      "revealed_in": "s020",
+      "early_by": 6,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will eventually support a settlement that ends the proceeding concerning Teo's ship, costing her both that personal claim and Tavin's trust.",
+      "guessed_in": "s013",
+      "fact": "tavin-invokes-disclosure-without-consent",
+      "statement": "Immediately after enactment, Tavin submits a compulsory disclosure demand for records concerning Teo's ship without withdrawing the victims' opposition petition.",
+      "revealed_in": "s020",
+      "early_by": 7,
+      "score": 0.67
+    },
+    {
+      "prediction": "The admission vote will happen before the capital receives confirmation that Vell has released the convoy.",
+      "guessed_in": "s017",
+      "fact": "frontier-compliance-confirmed",
+      "statement": "Authenticated reports received after the vote confirm that Vell released the convoy, the Reach escort held back and Vell submitted his dual-use evidence for civilian review.",
+      "revealed_in": "s020",
+      "early_by": 3,
+      "score": 0.67
+    },
+    {
+      "prediction": "A border development will give Morrow's staff a genuine reason to postpone the briefing, but Ines will insist on keeping it because Tavin's publication deadline will not move.",
+      "guessed_in": "s008",
+      "fact": "tavin-declines-records-appointment",
+      "statement": "Morrow offers Tavin a paid administration appointment as survivor-records liaison; he declines and notifies staff that survivors will publish testimony independently.",
+      "revealed_in": "s020",
+      "early_by": 12,
+      "score": 0.5
+    },
+    {
+      "prediction": "Neri will find a genuine connection between rescue capacity and the transit guarantee, giving Orra's Cut another chance but making his impartiality suspect.",
+      "guessed_in": "s001",
+      "fact": "orras-cut-collapse-unfunded-evacuation",
+      "statement": "During the morning briefing, Orra's Cut's rescue service sends Neri confirmed notice of a shaft collapse and reports that it lacks evacuation funds.",
+      "revealed_in": "s020",
+      "early_by": 19,
+      "score": 0.67
+    },
+    {
+      "prediction": "Neri's authentication will make him personally useful to Rima and less trusted by Ines, even though she keeps the unconditional shipments available.",
+      "guessed_in": "s003",
+      "fact": "rescue-bill-government-priority",
+      "statement": "With admission business discharged, Morrow gives Rima's sponsored rescue appropriation government priority, assigns Neri rescue-service liaison and Ines the vote count, and directs staff to seek emergency floor time; funding is not yet enacted.",
+      "revealed_in": "s020",
+      "early_by": 17,
+      "score": 0.5
+    }
+  ],
+  "boredom": [],
+  "verdict": {
+    "repetition": [
+      "Too many meetings return to the same distinction: release orders can protect this convoy, but only admission can repeal the seizure powers and bind the water agreement. From the rejection of amnesty through the final negotiations, I kept hearing an argument I already understood.",
+      "The permanent amnesty is explained almost in full to each new audience: no prosecution, no command-liability damages, disclosure and reparations are not substitutes, Morrow is protected, Teo’s hearing ends. These consequences matter enormously, but repeating them so often made me feel the loss before the vote actually delivered it.",
+      "Nearly every agreement produces another exchange about exactly what may be claimed publicly. An order is not compliance, sponsorship is not funding, consultation is not consent. I liked this vigilance at first. Later I began anticipating the correction before anyone spoke.",
+      "The room shortages, abandoned cups, troublesome chairs and jokes about administrative wording become very familiar. So does the pattern of someone making a morally difficult choice by authenticating, publishing or transferring a document."
+    ],
+    "sag": "The stretch between the first amnesty counteroffer and the final restoration of the Compact votes lost me intermittently. The joint court fails, postponement is chosen, the border emergency reopens negotiations, and then several rooms hear substantially the same choice again. Tavin’s opposition remains compelling, but I started waiting for someone to decide rather than explain the decision once more.",
+    "ending": "The ending answers the central question convincingly: Ines wins admission without forgiving, and sacrifices a real judicial proceeding, her promise to the families and her place among them. The immediate termination notice hurts more than any speech about sacrifice. Tavin using the new disclosure law while keeping his opposition attached is an especially convincing bitter consequence. The next morning also delivers the promised return to work without suggesting that yesterday’s victory solved government. I was less surprised than moved, because the exact cost had been rehearsed repeatedly. The final rescue crisis brings Neri’s opening request home, though it leaves him carrying much of the emotional finish after Ines’s decisive loss.",
+    "strongest": "The book lets peace be worth making without making its opponents wrong. Tavin never becomes an obstacle who needs to learn better, and the water needs never become an excuse to dismiss him. I believed both his refusal and Ines’s eventual assent. The families removing her as chair, followed by her refusal to pose for a reconciliation photograph, made the price personal rather than merely legislative.",
+    "weakest": "I too often felt that everyone had become equally expert at stating every qualification to every position. Their care is admirable, but it crowded out the untidy, private people I wanted more time with, especially Ines outside negotiations. There are also distracting continuity slips: Morrow and Calloway change pronouns, and Orra’s Cut’s grant deadline shifts between Friday, weeks away and the end of the month. Those made me stop trusting details in a book that asks me to follow details closely.",
+    "grade": 6
+  }
+}

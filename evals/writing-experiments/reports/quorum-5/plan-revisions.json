@@ -1,0 +1,119 @@
+{
+  "ran_at": "2026-12-12T20:59:48.625Z",
+  "results": [
+    {
+      "scene": "s001",
+      "reasons": [
+        "other: s001 gives Ines \"exclusive authority to execute reciprocal accession commitments\" and specifies that replacing her would reopen the docket beyond the vote. This guarantees her personal indispensability before the negotiations have earned it. At the climax, readers may notice the bespoke administrative lock rather than the political necessity of her choice. Suggested: Make the exclusive mandate a safeguard Ines herself demands when accepting the assignment because she believes it will protect the petition. Have Morrow explicitly establish its limits and replacement consequences during that negotiation. The mechanism that later forces Ines to own the bargain would then grow from her protective strategy rather than arrive as a convenient constitutional fact."
+      ],
+      "changed": true,
+      "justification": "Made the exclusive mandate Ines's demanded safeguard for the petition, with Morrow explaining its limits and replacement consequences before Ines accepts."
+    },
+    {
+      "scene": "s002",
+      "reasons": [
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": false,
+      "justification": "The requested setup requires two new character facts not supplied here, so fixing it needs an author decision rather than an invented memory or witness question."
+    },
+    {
+      "scene": "s003",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Made Calloway stake his command-era standing on legislative approval, establishing personal confidence that the later refusal can overturn without changing the concession or its approval requirements."
+    },
+    {
+      "scene": "s006",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Calloway now offers a private handoff backed by his command-era standing, while Ines insists on a registered receipt, preserving the evidence reveal without making institutional accountability his default method."
+    },
+    {
+      "scene": "s007",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Changed Calloway's rejection of private briefings into a personal assurance backed by command-era standing, preserving every disclosure and custody reveal while establishing the confidence his later refusal must break."
+    },
+    {
+      "scene": "s008",
+      "reasons": [
+        "archetype: The three governments withdraw on \"judicial-independence grounds\" and later reject both material concessions and an undertaking that censure will continue. Yet s009 has already established preserved records, permission to name Morrow as a witness, and an ongoing inquiry. The plan never specifies what protection these governments believe is still missing. Because exactly three defections make the final arithmetic work, their refusal risks reading as numerical scaffolding. Suggested: Define their objection specifically in relation to admission and explain why disclosure, preservation and censure do not satisfy it. In s014, replace one of the repeated material offers with a demand for that concrete institutional safeguard. Let Ines's inability or refusal to provide it close the route, while preserving the governments' principled opposition."
+      ],
+      "changed": true,
+      "justification": "Made the three withdrawals conditional on an accession clause protecting wartime court claims from settlement terms, distinguishing judicial remedies from disclosure and censure while preserving the vote count."
+    },
+    {
+      "scene": "s009",
+      "reasons": [
+        "archetype: The three governments withdraw on \"judicial-independence grounds\" and later reject both material concessions and an undertaking that censure will continue. Yet s009 has already established preserved records, permission to name Morrow as a witness, and an ongoing inquiry. The plan never specifies what protection these governments believe is still missing. Because exactly three defections make the final arithmetic work, their refusal risks reading as numerical scaffolding. Suggested: Define their objection specifically in relation to admission and explain why disclosure, preservation and censure do not satisfy it. In s014, replace one of the repeated material offers with a demand for that concrete institutional safeguard. Let Ines's inability or refusal to provide it close the route, while preserving the governments' principled opposition."
+      ],
+      "changed": true,
+      "justification": "Made the three governments' missing safeguard an enforceable accession clause protecting pending judicial proceedings, and forced Ines to acknowledge why preservation, testimony and censure do not supply it."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "archetype: The three governments withdraw on \"judicial-independence grounds\" and later reject both material concessions and an undertaking that censure will continue. Yet s009 has already established preserved records, permission to name Morrow as a witness, and an ongoing inquiry. The plan never specifies what protection these governments believe is still missing. Because exactly three defections make the final arithmetic work, their refusal risks reading as numerical scaffolding. Suggested: Define their objection specifically in relation to admission and explain why disclosure, preservation and censure do not satisfy it. In s014, replace one of the repeated material offers with a demand for that concrete institutional safeguard. Let Ines's inability or refusal to provide it close the route, while preserving the governments' principled opposition."
+      ],
+      "changed": true,
+      "justification": "Added a binding accession safeguard for wartime judicial claims as the governments' demand and made Ines's refusal close the replacement route."
+    },
+    {
+      "scene": "s015",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Changed Calloway's submission into a personal endorsement backed by his command-earned standing, establishing confidence the legislature's refusal can overturn without implying guaranteed approval."
+    },
+    {
+      "scene": "s016",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice.",
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": true,
+      "justification": "Made Calloway rely on, then retract, advice based on his personal influence and returned Mara to Ines's missed preparation; the specific Teo question requires the missing s002 decision."
+    },
+    {
+      "scene": "s017",
+      "reasons": [
+        "archetype: Calloway's arc says his reliance on \"personal assurances backed by command-era credibility\" stops working in ch09. The scenes already present him as an institutional advocate: he brings ration schedules, represents authenticated survivor claims, rejects selective disclosure, and in s015 transmits the exception \"without promising civilian approval.\" The legislature's refusal therefore confirms limits he already respects rather than changing him. Suggested: In s015, let Calloway stake his judgment and standing on his ability to obtain the pending-case exception, without falsely claiming that approval is guaranteed. Make s016 expose his mistaken confidence in the continuing reach of his authority. His acquisition of a specific civilian mandate in s017 can then represent a changed method rather than another instance of his existing good practice."
+      ],
+      "changed": true,
+      "justification": "Calloway now withholds his order until specific civilian authorization arrives, making his response to the legislature's rebuff a changed method rather than another personal assurance."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: s001 gives Ines \"exclusive authority to execute reciprocal accession commitments\" and specifies that replacing her would reopen the docket beyond the vote. This guarantees her personal indispensability before the negotiations have earned it. At the climax, readers may notice the bespoke administrative lock rather than the political necessity of her choice. Suggested: Make the exclusive mandate a safeguard Ines herself demands when accepting the assignment because she believes it will protect the petition. Have Morrow explicitly establish its limits and replacement consequences during that negotiation. The mechanism that later forces Ines to own the bargain would then grow from her protective strategy rather than arrive as a convenient constitutional fact."
+      ],
+      "changed": false,
+      "justification": "This scene neither grants Ines exclusive authority nor establishes replacement consequences; its confirmations and committee instruction remain valid when that safeguard originates in her own demand in s001."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "other: s001 gives Ines \"exclusive authority to execute reciprocal accession commitments\" and specifies that replacing her would reopen the docket beyond the vote. This guarantees her personal indispensability before the negotiations have earned it. At the climax, readers may notice the bespoke administrative lock rather than the political necessity of her choice. Suggested: Make the exclusive mandate a safeguard Ines herself demands when accepting the assignment because she believes it will protect the petition. Have Morrow explicitly establish its limits and replacement consequences during that negotiation. The mechanism that later forces Ines to own the bargain would then grow from her protective strategy rather than arrive as a convenient constitutional fact.",
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": true,
+      "justification": "Made Ines reject replacement and invoke the safeguard she demanded for the petition, turning her protective strategy into a choice she must personally own."
+    },
+    {
+      "scene": "s020",
+      "reasons": [
+        "unpaid-setup: Teo's character entry promises \"Ines's memories of ordinary sibling obligations\" and a person who is more than the case built around him. The scene plan supplies his signature-linked death notice, the proceeding and his archive file, but no particular sibling obligation or specific unanswered witness question. The legal loss is concrete; the person and the exact truth Ines sacrifices remain comparatively abstract. Suggested: Use Ines's forfeited preparation slot in s002 to establish one ordinary sibling obligation and the particular question she needs compelled testimony to answer. Return to that question when Mara resumes preparation in s016. In s020, make clear what the archive supplies and what it cannot answer, so the final file is not merely another symbol of unresolved grief."
+      ],
+      "changed": false,
+      "justification": "The requested payoff requires a specific witness question and concrete archive contents not supplied here; choosing them would invent story facts."
+    }
+  ]
+}

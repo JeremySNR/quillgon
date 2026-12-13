@@ -1,0 +1,256 @@
+[20:20:31 +0m] Building "Quorum" into ~/Novels/Quorum-5
+[20:20:31 +0m] Plot points
+[20:24:17 +4m]   11 plot points
+[20:24:17 +4m] Structure: three alternatives
+[20:32:46 +12m]   picked [2] wildcard: The Public Evidence Room
+[20:32:46 +12m] Scene cards
+[20:32:46 +12m]   · Chapter 1 of 12: “Two Lists of Names”
+[20:34:28 +14m]   · Chapter 2 of 12: “Water Is Not an Appropriation”
+[20:35:18 +15m]   · Chapter 3 of 12: “The Word on the Screen”
+[20:37:03 +17m]   · Chapter 4 of 12: “The Closed Session”
+[20:38:41 +18m]   · Chapter 5 of 12: “An Exhibit Against the Government”
+[20:40:02 +20m]   · Chapter 6 of 12: “Who Counts as a Family”
+[20:41:03 +21m]   · Chapter 7 of 12: “Eighteen Hours for an Answer”
+[20:42:32 +22m]   · Chapter 8 of 12: “A Question Nobody Can Answer for You”
+[20:43:57 +23m]   · Chapter 9 of 12: “The Cases Already Inside”
+[20:45:33 +25m]   · Chapter 10 of 12: “Authority to Someone Else”
+[20:46:36 +26m]   · Chapter 11 of 12: “One Hundred and Fifty-One”
+[20:48:21 +28m]   · Chapter 12 of 12: “Other Business”
+[20:49:24 +29m]   20 scenes in 12 chapters; plan check: 0 problems left; 0 questions for the author
+[20:49:24 +29m] Plan critique
+[20:52:03 +32m]   4 findings, 0 mechanical
+[20:52:03 +32m] Revising the cards the critique named
+[20:52:03 +32m]   · Revising 7 scene plans the review named
+[20:52:24 +32m]   · Revised 1 of 7
+[20:52:52 +32m]   · Revised 2 of 7
+[20:53:09 +33m]   · Revised 3 of 7
+[20:53:09 +33m]   · Revised 4 of 7
+[20:53:34 +33m]   · Revised 5 of 7
+[20:53:47 +33m]   · Revised 6 of 7
+[20:54:08 +34m]   · Revised 7 of 7
+[20:54:08 +34m]   · Checking the revised plan
+[20:57:15 +37m]   · Revising 14 scene plans the review named
+[20:57:27 +37m]   · Revised 1 of 14
+[20:58:02 +38m]   · Revised 2 of 14
+[20:58:09 +38m]   · Revised 3 of 14
+[20:58:14 +38m]   · Revised 4 of 14
+[20:58:15 +38m]   · Revised 5 of 14
+[20:58:46 +38m]   · Revised 6 of 14
+[20:58:47 +38m]   · Revised 7 of 14
+[20:58:57 +38m]   · Revised 8 of 14
+[20:59:07 +39m]   · Revised 9 of 14
+[20:59:17 +39m]   · Revised 10 of 14
+[20:59:29 +39m]   · Revised 11 of 14
+[20:59:35 +39m]   · Revised 12 of 14
+[20:59:40 +39m]   · Revised 13 of 14
+[20:59:48 +39m]   · Revised 14 of 14
+[20:59:48 +39m]   · Checking the revised plan
+[21:02:39 +42m]   2 rounds; 11 cards changed
+[21:02:39 +42m]   after revision: 3 findings, 0 mechanical
+[21:02:39 +42m] Outline read
+[21:02:39 +42m]   · Reading the plan for scene 1 of 20
+[21:02:50 +42m]   · Reading the plan for scene 2 of 20
+[21:02:56 +42m]   · Reading the plan for scene 3 of 20
+[21:03:02 +43m]   · Reading the plan for scene 4 of 20
+[21:03:12 +43m]   · Reading the plan for scene 5 of 20
+[21:03:18 +43m]   · Reading the plan for scene 6 of 20
+[21:03:28 +43m]   · Reading the plan for scene 7 of 20
+[21:03:34 +43m]   · Reading the plan for scene 8 of 20
+[21:03:40 +43m]   · Reading the plan for scene 9 of 20
+[21:03:46 +43m]   · Reading the plan for scene 10 of 20
+[21:03:57 +43m]   · Reading the plan for scene 11 of 20
+[21:04:09 +44m]   · Reading the plan for scene 12 of 20
+[21:04:14 +44m]   · Reading the plan for scene 13 of 20
+[21:04:24 +44m]   · Reading the plan for scene 14 of 20
+[21:04:35 +44m]   · Reading the plan for scene 15 of 20
+[21:04:42 +44m]   · Reading the plan for scene 16 of 20
+[21:04:51 +44m]   · Reading the plan for scene 17 of 20
+[21:05:00 +44m]   · Reading the plan for scene 18 of 20
+[21:05:08 +45m]   · Reading the plan for scene 19 of 20
+[21:05:20 +45m]   · Reading the plan for scene 20 of 20
+[21:05:27 +45m]   outline engagement 3.05/5, slow stretches: none
+[21:05:27 +45m] Writing every scene
+[21:05:27 +45m]   chapter ch01
+[21:05:27 +45m]   · Scene 1 of 2 · Writing “A Hearing and a Majority”
+[21:05:27 +45m]   · Scene 1 of 2 · Writing “A Hearing and a Majority”
+[21:07:01 +46m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:07:01 +46m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:07:01 +46m]   · Scene 1 of 2 · Line edit
+[21:07:15 +47m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[21:08:09 +48m]   · Scene 2 of 2 · Writing “The Signature”
+[21:08:09 +48m]   · Scene 2 of 2 · Writing “The Signature”
+[21:09:33 +49m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:09:33 +49m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:09:33 +49m]   · Scene 2 of 2 · Line edit
+[21:10:33 +50m]   ✓ s001 2149 words
+[21:10:33 +50m]   ✓ s002 1993 words
+[21:10:33 +50m]   chapter ch02
+[21:10:33 +50m]   · Writing “Water Is Not an Appropriation”
+[21:10:33 +50m]   · Writing “Water Is Not an Appropriation”
+[21:12:02 +52m]   · Draft saved. Line edit and read-back
+[21:12:02 +52m]   · Checking every word against the style sheet
+[21:12:02 +52m]   · Line edit
+[21:12:23 +52m]   · Judging the edit against the original, both ways
+[21:12:48 +52m]   ✓ s003 2104 words
+[21:12:48 +52m]   chapter ch03
+[21:12:48 +52m]   · Scene 1 of 2 · Writing “One Less Commitment”
+[21:12:48 +52m]   · Scene 1 of 2 · Writing “One Less Commitment”
+[21:14:17 +54m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:14:17 +54m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:14:17 +54m]   · Scene 1 of 2 · Line edit
+[21:14:27 +54m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[21:15:16 +55m]   · Scene 2 of 2 · Writing “The Record Is Available”
+[21:15:16 +55m]   · Scene 2 of 2 · Writing “The Record Is Available”
+[21:16:42 +56m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:16:42 +56m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:16:42 +56m]   · Scene 2 of 2 · Line edit
+[21:16:52 +56m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[21:17:46 +57m]   ✓ s004 2004 words
+[21:17:46 +57m]   ✓ s005 2038 words
+[21:17:46 +57m]   chapter ch04
+[21:17:46 +57m]   · Scene 1 of 2 · Writing “The Named Recipient”
+[21:17:46 +57m]   · Scene 1 of 2 · Writing “The Named Recipient”
+[21:19:09 +59m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:19:09 +59m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:19:09 +59m]   · Scene 1 of 2 · Line edit
+[21:20:07 +60m]   · Scene 2 of 2 · Writing “What the Seal Protected”
+[21:20:07 +60m]   · Scene 2 of 2 · Writing “What the Seal Protected”
+[21:21:31 +61m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:21:31 +61m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:21:31 +61m]   · Scene 2 of 2 · Line edit
+[21:22:43 +62m]   ✓ s006 1997 words
+[21:22:43 +62m]   ✓ s007 2056 words
+[21:22:43 +62m]   chapter ch05
+[21:22:43 +62m]   · Scene 1 of 2 · Writing “No More Assurances”
+[21:22:43 +62m]   · Scene 1 of 2 · Writing “No More Assurances”
+[21:24:06 +64m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:24:06 +64m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:24:06 +64m]   · Scene 1 of 2 · Line edit
+[21:24:58 +64m]   · Scene 2 of 2 · Writing “Still Your Assignment”
+[21:24:58 +64m]   · Scene 2 of 2 · Writing “Still Your Assignment”
+[21:26:25 +66m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:26:25 +66m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:26:25 +66m]   · Scene 2 of 2 · Line edit
+[21:27:46 +67m]   · Scene 2 of 2 · Fixing a problem in the draft
+[21:28:37 +68m]   · Scene 2 of 2 · Noting what the fix changed
+[21:29:57 +69m]   ✓ s008 2097 words
+[21:29:57 +69m]   ✓ s009 2056 words, fixed 1
+[21:29:57 +69m]   chapter ch06
+[21:29:57 +69m]   · Writing “The Cost of Adding Names”
+[21:29:57 +69m]   · Writing “The Cost of Adding Names”
+[21:31:18 +71m]   · Draft saved. Line edit and read-back
+[21:31:18 +71m]   · Checking every word against the style sheet
+[21:31:18 +71m]   · Line edit
+[21:32:24 +72m]   ✓ s010 2035 words
+[21:32:24 +72m]   chapter ch07
+[21:32:24 +72m]   · Scene 1 of 2 · Writing “An Order Cannot Meet the Ships”
+[21:32:24 +72m]   · Scene 1 of 2 · Writing “An Order Cannot Meet the Ships”
+[21:33:56 +73m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:33:56 +73m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:33:56 +73m]   · Scene 1 of 2 · Line edit
+[21:34:20 +74m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[21:35:02 +75m]   · Scene 2 of 2 · Writing “The Welcome We Can Afford”
+[21:35:02 +75m]   · Scene 2 of 2 · Writing “The Welcome We Can Afford”
+[21:36:26 +76m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:36:26 +76m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:36:26 +76m]   · Scene 2 of 2 · Line edit
+[21:40:34 +80m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[21:40:36 +80m]   ✓ s011 2055 words
+[21:40:36 +80m]   ✓ s012 1888 words
+[21:40:36 +80m]   chapter ch08
+[21:40:36 +80m]   · Scene 1 of 2 · Writing “Not Your Recommendation”
+[21:40:36 +80m]   · Scene 1 of 2 · Writing “Not Your Recommendation”
+[21:42:00 +81m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:42:00 +81m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:42:00 +81m]   · Scene 1 of 2 · Line edit
+[21:42:57 +82m]   · Scene 2 of 2 · Writing “Nothing on the Other Side”
+[21:42:57 +82m]   · Scene 2 of 2 · Writing “Nothing on the Other Side”
+[21:44:22 +84m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:44:22 +84m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:44:22 +84m]   · Scene 2 of 2 · Line edit
+[21:44:40 +84m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[21:44:54 +84m]   ✓ s013 2069 words
+[21:44:54 +84m]   ✓ s014 2057 words
+[21:44:54 +84m]   chapter ch09
+[21:44:54 +84m]   · Scene 1 of 2 · Writing “The Guarantee”
+[21:44:54 +84m]   · Scene 1 of 2 · Writing “The Guarantee”
+[21:46:19 +86m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:46:19 +86m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:46:19 +86m]   · Scene 1 of 2 · Line edit
+[21:47:18 +87m]   · Scene 2 of 2 · Writing “Already Inside”
+[21:47:18 +87m]   · Scene 2 of 2 · Writing “Already Inside”
+[21:48:47 +88m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:48:47 +88m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:48:47 +88m]   · Scene 2 of 2 · Line edit
+[21:48:58 +88m]   · Scene 2 of 2 · Judging the edit against the original, both ways
+[21:50:00 +89m]   ✓ s015 1885 words
+[21:50:00 +89m]   ✓ s016 2156 words
+[21:50:00 +89m]   chapter ch10
+[21:50:00 +89m]   · Writing “Authority to Someone Else”
+[21:50:00 +89m]   · Writing “Authority to Someone Else”
+[21:51:20 +91m]   · Draft saved. Line edit and read-back
+[21:51:20 +91m]   · Checking every word against the style sheet
+[21:51:20 +91m]   · Line edit
+[21:55:29 +95m]   · Judging the edit against the original, both ways
+[21:55:31 +95m]   ✓ s017 2092 words
+[21:55:31 +95m]   chapter ch11
+[21:55:31 +95m]   · Scene 1 of 2 · Writing “An Instruction, Not Consent”
+[21:55:31 +95m]   · Scene 1 of 2 · Writing “An Instruction, Not Consent”
+[21:56:53 +96m]   · Scene 1 of 2 · Draft saved. Line edit and read-back
+[21:56:53 +96m]   · Scene 1 of 2 · Checking every word against the style sheet
+[21:56:53 +96m]   · Scene 1 of 2 · Line edit
+[21:57:06 +97m]   · Scene 1 of 2 · Judging the edit against the original, both ways
+[21:57:56 +97m]   · Scene 2 of 2 · Writing “One Hundred and Fifty-One”
+[21:57:56 +97m]   · Scene 2 of 2 · Writing “One Hundred and Fifty-One”
+[21:59:14 +99m]   · Scene 2 of 2 · Draft saved. Line edit and read-back
+[21:59:14 +99m]   · Scene 2 of 2 · Checking every word against the style sheet
+[21:59:14 +99m]   · Scene 2 of 2 · Line edit
+[22:00:09 +100m]   ✓ s018 2022 words
+[22:00:09 +100m]   ✓ s019 1945 words
+[22:00:09 +100m]   chapter ch12
+[22:00:09 +100m]   · Writing “Other Business”
+[22:00:09 +100m]   · Writing “Other Business”
+[22:01:25 +101m]   · Draft saved. Line edit and read-back
+[22:01:25 +101m]   · Checking every word against the style sheet
+[22:01:25 +101m]   · Line edit
+[22:01:35 +101m]   · Judging the edit against the original, both ways
+[22:02:28 +102m]   ✓ s020 1872 words
+[22:02:28 +102m] Proofreading the whole book
+[22:02:28 +102m]   · Reading the whole book for slips between scenes
+[22:05:48 +105m]   · Fixing slips in “Still Your Assignment”
+[22:05:48 +105m]   · Fixing a problem in the draft
+[22:06:34 +106m]   · Noting what the fix changed
+[22:07:51 +107m]   · Fixing slips in “Authority to Someone Else”
+[22:07:51 +107m]   · Fixing a problem in the draft
+[22:08:38 +108m]   · Noting what the fix changed
+[22:09:39 +109m]   · Fixing slips in “One Hundred and Fifty-One”
+[22:09:39 +109m]   · Fixing 2 problems in the draft
+[22:10:22 +110m]   · Noting what the fix changed
+[22:11:31 +111m]   · Fixing slips in “Other Business”
+[22:11:31 +111m]   · Fixing a problem in the draft
+[22:12:14 +112m]   · Noting what the fix changed
+[22:13:29 +113m]   5 slips found (2 between scenes, 3 repeats), 4 scenes fixed
+[22:13:29 +113m] Prose read
+[22:13:29 +113m]   · Reading scene 1 of 20
+[22:13:41 +113m]   · Reading scene 2 of 20
+[22:13:49 +113m]   · Reading scene 3 of 20
+[22:13:57 +113m]   · Reading scene 4 of 20
+[22:14:05 +114m]   · Reading scene 5 of 20
+[22:14:13 +114m]   · Reading scene 6 of 20
+[22:14:23 +114m]   · Reading scene 7 of 20
+[22:14:33 +114m]   · Reading scene 8 of 20
+[22:14:44 +114m]   · Reading scene 9 of 20
+[22:14:54 +114m]   · Reading scene 10 of 20
+[22:15:03 +115m]   · Reading scene 11 of 20
+[22:15:14 +115m]   · Reading scene 12 of 20
+[22:15:24 +115m]   · Reading scene 13 of 20
+[22:15:33 +115m]   · Reading scene 14 of 20
+[22:15:48 +115m]   · Reading scene 15 of 20
+[22:16:00 +115m]   · Reading scene 16 of 20
+[22:16:09 +116m]   · Reading scene 17 of 20
+[22:16:18 +116m]   · Reading scene 18 of 20
+[22:16:25 +116m]   · Reading scene 19 of 20
+[22:16:34 +116m]   · Reading scene 20 of 20
+[22:16:43 +116m]   · Thinking about the book as a whole
+[22:17:06 +117m]   prose engagement 3.65/5, slow stretches: none
+[22:17:06 +117m] Done: $7.06 in 117 minutes. Summary in ~/Novels/Quorum-5/reports/rebuild-summary.json

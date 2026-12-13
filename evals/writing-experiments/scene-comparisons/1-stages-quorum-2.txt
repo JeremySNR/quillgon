@@ -1,0 +1,16 @@
+Quorum: scenes s002, s005, s009, s012, s016, s019; reader gpt-6.3-astra
+  s009: unguided 4 (2098w, won 6/6) · plan 3 (1963w, won 2/6) · writer 3 (1891w, won 2/6) · edited 3 (1891w, won 2/6)
+  s002: unguided 4 (2239w, won 6/6) · plan 4 (1890w, won 4/6) · writer 4 (1796w, won 0/6) · edited 4 (1795w, won 2/6)
+  s005: unguided 4 (2176w, won 6/6) · plan 3 (2136w, won 4/6) · writer 3 (1907w, won 1/6) · edited 3 (1907w, won 1/6)
+  s012: unguided 4 (2223w, won 6/6) · plan 3 (2103w, won 0/6) · writer 4 (1904w, won 3/6) · edited 4 (1899w, won 3/6)
+  s016: unguided 4 (2137w, won 6/6) · plan 3 (2155w, won 4/6) · writer 3 (1831w, won 1/6) · edited 3 (1831w, won 1/6)
+  s019: unguided 4 (2068w, won 6/6) · plan 3 (1991w, won 4/6) · writer 3 (1783w, won 0/6) · edited 3 (1764w, won 2/6)
+
+Overall
+  unguided  score 4.00 · won 36/36 · 12/12 vs plan, 12/12 vs writer, 12/12 vs edited
+  plan      score 3.17 · won 18/36 · 0/12 vs unguided, 9/12 vs writer, 9/12 vs edited
+  writer    score 3.33 · won 7/36 · 0/12 vs unguided, 3/12 vs plan, 4/12 vs edited
+  edited    score 3.33 · won 11/36 · 0/12 vs unguided, 3/12 vs plan, 8/12 vs writer
+
+About $1.85. Full results and every version of each scene: <scratch>/ablation.json
+The working copy is in <scratch>/q2-ablation and can be deleted.

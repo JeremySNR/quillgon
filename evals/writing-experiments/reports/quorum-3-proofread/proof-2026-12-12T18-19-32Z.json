@@ -1,0 +1,92 @@
+{
+  "id": "2026-12-12T18-19-32Z",
+  "ran_at": "2026-12-12T18:19:32.786Z",
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "slips": [
+    {
+      "scene": "s003",
+      "kind": "inconsistency",
+      "quote": "Its rescue station had six weeks left on a grant that took fourteen weeks to renew.",
+      "problem": "Medium: In s001, the rescue grant expires on Friday, and this scene takes place the following day. It cannot now have six weeks remaining.",
+      "fix": "Change this sentence to: \"Its rescue station’s grant ran only until Friday, and renewal took fourteen weeks.\""
+    },
+    {
+      "scene": "s006",
+      "kind": "inconsistency",
+      "quote": "“I’ve read the assessment,” she said.",
+      "problem": "Medium: This speaker is Calloway, who is male in the character notes and surrounding scenes, but this scene repeatedly refers to him as female.",
+      "fix": "Change \"she said\" here to \"he said\". Throughout this scene, correct female pronouns referring to Calloway, including \"She slid the packet\", \"Calloway moved her hand\", and Ines looking \"at her\". Change \"neither woman moved\" to \"neither negotiator moved\"."
+    },
+    {
+      "scene": "s006",
+      "kind": "inconsistency",
+      "quote": "“He is the First Speaker. He doesn’t personally answer every archive petition.”",
+      "problem": "Medium: Morrow is female throughout the surrounding scenes and in the character notes, but this exchange and the scene’s final line refer to her as male.",
+      "fix": "Change this quotation to \"She is the First Speaker. She doesn’t personally answer every archive petition.\" Change \"His name is on this one\" to \"Her name is on this one\", \"his present office\" to \"her present office\", \"Then he’ll know where to start\" to \"Then she’ll know where to start\", and the final \"tell you his answer\" to \"tell you her answer\"."
+    },
+    {
+      "scene": "s006",
+      "kind": "repeat",
+      "quote": "The room had eleven places on one side of the table and four on the other. Tavin had been given a chair at the end, where he could obstruct either delegation without belonging to it.",
+      "problem": "The opening repeats the room-furnishing inventory and seating joke already used at the beginnings of s001, s002 and s003.",
+      "fix": "Open with Tavin turning over the PUBLIC ACCESS card. Move his position at the end of the table into the ensuing action and omit the inventory of places."
+    },
+    {
+      "scene": "s008",
+      "kind": "inconsistency",
+      "quote": "The Upper Staff Room had four chairs around a table meant for six.",
+      "problem": "Medium: In s001, this same room has a table designed for twelve. The number of chairs can change, but the table’s stated capacity contradicts its introduction.",
+      "fix": "Change \"a table meant for six\" to \"a table meant for twelve\"."
+    },
+    {
+      "scene": "s010",
+      "kind": "inconsistency",
+      "quote": "“Their chair.”",
+      "problem": "Medium: Ines is still the association’s chair until her removal in s016, but this scene treats the chair as a separate person who drafted and subsequently approves the declaration.",
+      "fix": "Change \"Their chair\" to \"Their secretary\". Later in this scene, change \"The association’s chair returned the draft\" to \"The association’s secretary returned the draft\"."
+    },
+    {
+      "scene": "s010",
+      "kind": "repeat",
+      "quote": "The room had acquired a second table since Tavin’s last visit. Someone had put it across the end of the first, making a shape around which no useful meeting could happen.",
+      "problem": "This is another opening built around obstructive furniture and an institutional joke, repeating the opening device from s001, s002, s003 and s006.",
+      "fix": "Open on the producer’s offer of eight uninterrupted minutes. Bring Ines into the room immediately afterward and cut the opening table arrangement and its associated fire-inspection exchange."
+    },
+    {
+      "scene": "s012",
+      "kind": "repeat",
+      "quote": "Tavin was grateful for that and resented having anything to be grateful for.",
+      "problem": "The same gratitude immediately turning into resentment has already been explicitly described in s002, s007 and s008. This later formulation repeats the emotional explanation rather than adding a new response.",
+      "fix": "Cut this sentence. Keep \"There was no useful softness in his answer\" and proceed directly to Tavin’s question about Morrow."
+    }
+  ],
+  "fixed": [
+    "s003",
+    "s006",
+    "s008",
+    "s010",
+    "s012"
+  ],
+  "failed": []
+}

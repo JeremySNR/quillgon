@@ -1,0 +1,15 @@
+Quorum: scenes s002, s005, s009, s012, s016, s019; reader gpt-6.3-astra
+  s009: unguided 3 (2172w, won 0/4, 5 clashes, misses ending) · writer 4 (2004w, won 4/4, 0 clashes) · closely 3 (2011w, won 2/4, 1 clashes)
+  s005: unguided 4 (2117w, won 4/4, 4 clashes, misses ending) · writer 4 (2010w, won 1/4, 0 clashes) · closely 4 (2075w, won 1/4, 0 clashes)
+  s002: unguided 4 (2136w, won 4/4, 5 clashes, misses ending) · writer 4 (1983w, won 2/4, 0 clashes) · closely 4 (2058w, won 0/4, 0 clashes)
+  s012: unguided 4 (2325w, won 4/4, 2 clashes, misses ending) · writer 4 (2084w, won 1/4, 0 clashes) · closely 4 (2116w, won 1/4, 0 clashes)
+  s019: unguided 4 (2062w, won 3/4, 3 clashes, misses ending) · writer 4 (2001w, won 0/4, 1 clashes) · closely 3 (2077w, won 3/4, 1 clashes)
+  s016: unguided 4 (2214w, won 4/4, 5 clashes, misses ending) · writer 4 (2145w, won 2/4, 1 clashes) · closely 4 (1987w, won 0/4, 0 clashes)
+
+Overall
+  unguided  score 3.83 · 24 contradictions, 6 missed endings · won 19/24 · 10/12 vs writer, 9/12 vs closely
+  writer    score 4.00 · 2 contradictions, 0 missed endings · won 10/24 · 2/12 vs unguided, 8/12 vs closely
+  closely   score 3.67 · 2 contradictions, 0 missed endings · won 7/24 · 3/12 vs unguided, 4/12 vs writer
+
+About $1.45. Full results and every version of each scene: <scratch>/ablation-brief.json
+The working copy is in <scratch>/q2-ablation-brief and can be deleted.

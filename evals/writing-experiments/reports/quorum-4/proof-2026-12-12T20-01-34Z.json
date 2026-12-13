@@ -1,0 +1,101 @@
+{
+  "id": "2026-12-12T20-01-34Z",
+  "ran_at": "2026-12-12T20:01:34.171Z",
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "slips": [
+    {
+      "scene": "s008",
+      "kind": "inconsistency",
+      "quote": "Thren would read it. For once, her work would reach him without someone first turning it into a promise she could not defend.",
+      "problem": "Thren uses they/them pronouns in the character notes and throughout the other scenes.",
+      "fix": "Change 'her work would reach him' to 'her work would reach them'."
+    },
+    {
+      "scene": "s011",
+      "kind": "repeat",
+      "quote": "He read the cargo finding twice.",
+      "problem": "The explicit double-reading beat has already appeared in s006, s007 and s010, each time marking Olan's reaction to consequential paperwork.",
+      "fix": "Change 'He read the cargo finding twice.' to 'He read the cargo finding.' The request to summon Morrow immediately afterward supplies the reaction."
+    },
+    {
+      "scene": "s013",
+      "kind": "inconsistency",
+      "quote": "The Compact withdraws its demand for exclusive ownership of the comet fields. This supersedes that demand in our binding pact.",
+      "problem": "The binding pact established in s003 requires enforceable access, not exclusive ownership. The subsequent negotiation concerns extraction rights while Reach title remains intact.",
+      "fix": "Replace these two sentences with 'The Compact accepts the published water agreement as satisfying the comet-field access condition in our binding pact.' Retain the following commitment of all eleven votes."
+    },
+    {
+      "scene": "s013",
+      "kind": "repeat",
+      "quote": "Olan read it twice. Not because it was difficult.",
+      "problem": "This repeats the document-reading reaction used in s006, s007, s010 and s011 rather than identifying what arrests Olan here.",
+      "fix": "Replace these sentences with 'The receipt time was before dawn.' That existing detail establishes that Orris objected before his accusation."
+    },
+    {
+      "scene": "s014",
+      "kind": "inconsistency",
+      "quote": "Olan opened his own briefing transcript from two mornings before.",
+      "problem": "The briefing containing his command-failure declaration occurs in s011 after the 15:10 report and 15:25 transmission, not in the morning.",
+      "fix": "Change 'from two mornings before' to 'from two days before'."
+    },
+    {
+      "scene": "s015",
+      "kind": "repeat",
+      "quote": "She checked that sentence twice.",
+      "problem": "The double-checking beat repeats the explicit double readings in s006, s007, s010, s011 and s013. The sentence being checked already states the politically important restriction.",
+      "fix": "Delete this sentence. Retain the preceding statement that the transport was not counted as an endorsement."
+    },
+    {
+      "scene": "s017",
+      "kind": "inconsistency",
+      "quote": "This agreement cannot supply his consent.",
+      "problem": "This scene repeatedly gives Morrow masculine pronouns, contrary to the character notes and every surrounding scene.",
+      "fix": "Change all masculine pronouns referring to Morrow in this scene to feminine forms: 'his consent' to 'her consent', 'He instructed' to 'She instructed', 'his government' to 'her government', 'He can accept' to 'She can accept', 'if he dismisses' to 'if she dismisses', 'a message to him' to 'a message to her', 'She told him' to 'She told her', 'including his resignation' to 'including her resignation', and 'in his office' to 'in her office'."
+    },
+    {
+      "scene": "s017",
+      "kind": "repeat",
+      "quote": "Sen read the provision twice.",
+      "problem": "Another explicit double reading repeats the document-response beat already used across six earlier scenes.",
+      "fix": "Change this sentence to 'Sen checked the continuity-of-protection provision.' Keep his acceptance immediately afterward."
+    },
+    {
+      "scene": "s018",
+      "kind": "repeat",
+      "quote": "She read it twice, although it contained fewer words than the provision they had just amended.",
+      "problem": "The repeated double-reading gesture now supplies Morrow's hesitation after serving the same function for Olan, Rima and Sen.",
+      "fix": "Delete this sentence. Keep 'Her resignation took longer' and the following concrete actions of selecting the certification point and checking the scheduled sitting."
+    }
+  ],
+  "fixed": [
+    "s008",
+    "s011",
+    "s013",
+    "s014",
+    "s015",
+    "s017",
+    "s018"
+  ],
+  "failed": []
+}

@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "kind": "flat-escalation",
+      "where": "s013, s014, s015, s016, s017, s018",
+      "evidence": "The same distinction is settled repeatedly: s013 chooses postponement over amnesty; s014 establishes executive restrictions as a viable alternative; s015 has Ines choose renewed amnesty negotiations for lasting guarantees; s016 repeats that choice before the families; s017 again concedes that \"release with postponement is possible\"; s018 has Ines reaffirm amnesty \"over revocable restraint.\" The release order also appears to happen repeatedly: Morrow sends it in s015, offers it in s016, and orders release again in s018.",
+      "suggestion": "Give each scene a separate irreversible function. Keep the rejection in s013 and actual dismantling of the campaign in s014. In s015, send the release order once and let the dispatch persuade Ines only to reopen negotiations. Reserve her endorsement of the completed bargain and loss of the chair for s016. Make s017 concern the consequences of that endorsement, not another explanation of it. In s018, obtain Calloway's binding commitments and Rima's votes; describe Morrow's action as publication or confirmation of the order already sent. This preserves the credible alternative without repeatedly retrying the same moral decision.",
+      "severity": "high"
+    },
+    {
+      "kind": "flat-escalation",
+      "where": "s016, s017, s018",
+      "evidence": "Tavin's opposition produces two nearly identical, immediately reversible threats. In s017, a holdout threatens a no vote over Morrow's immunity; Neri acknowledges the price, then \"all four renew.\" In s018, \"Rima withholds commitment over Morrow\"; Neri again concedes that protecting her purchases reciprocity, and Rima immediately defends eleven yes votes. Neither objection extracts a changed term. The climax therefore treats a candid explanation as sufficient to overcome opposition that the story otherwise presents as substantive.",
+      "suggestion": "Let the holdout introduced in s016 remain uncommitted throughout s017. Require a concrete concession before that delegate returns, such as guaranteed survivor representation in the independent commission's appointment process, with Morrow surrendering control over those appointments. Carry that unresolved vote into s018. Give Rima a different action: defend the water guarantee she has already negotiated against Tavin's petition, rather than introduce and instantly abandon another immunity objection. Tavin's campaign should force a price even though it cannot defeat the package.",
+      "severity": "high"
+    },
+    {
+      "kind": "other",
+      "where": "s007, s012, s013, s016, s017, s018",
+      "evidence": "The defined amnesty and its crucial political effect do not yet match. In s012 it covers \"wartime command decisions, including crimes,\" and s016 describes protection for \"covered wartime acts.\" But s007 locates Morrow's culpable conduct in prolonged concealment after the original danger passed, while s017 makes \"immunity for Morrow's concealment\" the holdout's objection. The plan does not establish why a wartime command amnesty covers a civilian judge's continuing suppression of records, or what liability it removes.",
+      "suggestion": "Define the counteroffer in s012 to include wartime military and civilian decisions plus subsequent official concealment of those acts. In s013, make Ines test an explicit exclusion for continued concealment, and have the Reach governments reject it as a route around the reciprocal protection. Establish what proceeding or remedy Morrow would otherwise face. Her immunity can then remain a defensible but genuinely additional price, rather than an effect asserted only when the final votes need opposition.",
+      "severity": "high"
+    },
+    {
+      "kind": "rushed",
+      "where": "s011",
+      "evidence": "One scene spanning days seven to five contains Neri's transformation into an organizer, agreement on civilian inspections and repeal, recovery of eight votes, Rima's abandonment of ownership, settlement of a twenty-year water guarantee, protection of Reach households and pensions, and referral for authorization. The decisive transitions are compressed into \"Eight suspended supporters renew their pledges\" and \"Ines and Rima settle enforceable deliveries instead of ownership.\" The book's largest constructive bargaining achievement is consequently smoother and less dramatized than its later repeated defenses.",
+      "suggestion": "Split the frontier coalition and water settlement into separate scenes. In the coalition scene, make Ines's surrender of wartime discretion the contested price of recovering the eight votes. In the water scene, put Rima's security requirement directly against Calloway's protection of domestic supply and pensions, and make the allocation of default risk through escrow determine whether she abandons ownership. End that scene with the agreement sent for authorization, preserving the later amnesty counteroffer as the next escalation. Fund the additional scene by compressing the repeated choice-and-defense material in s015 through s018.",
+      "severity": "medium"
+    }
+  ],
+  "strengths": [
+    "The central cost is concrete and irreversible: Ines helps enact the law that terminates her own proceeding, loses her association role, and receives neither judgment nor forgiveness.",
+    "Agency is genuinely distributed. Neri organizes votes, Sella forces public accountability, Rima protects her constituents, and Tavin remains an effective opponent rather than becoming a source of absolution.",
+    "The signal lag creates a strong political climax: the Assembly must choose before verification is possible, while civilian orders rather than a battle determine the frontier outcome."
+  ],
+  "level": "book",
+  "ran_at": "2026-12-12T17:11:43.831Z",
+  "mechanical": []
+}

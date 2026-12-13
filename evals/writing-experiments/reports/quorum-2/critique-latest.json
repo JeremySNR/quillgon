@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "kind": "flat-escalation",
+      "where": "s005, s008, s010, s011, s015, s016",
+      "evidence": "Original supporters repeatedly withdraw and return within the same scene. Several recoveries also purchase substantially the same promise: s005 pledges inspections \"without diverting domestic inspectors\"; s010 adds a \"ban on diverting existing inspectors\"; s011 accepts a \"binding prohibition on diverting existing member-world inspection capacity\"; s016 again requires staffing \"without diverting existing inspectors.\" The count fluctuates, but the coalition never has to live with a loss, and an existing commitment is repeatedly presented as a fresh concession.",
+      "suggestion": "Keep the initial nondiversion promise in s005, then make later scenes expose the cost of honoring it rather than renegotiate it. Let at least one withdrawal persist across scenes. Treat the cargo defections in s015 and s016 as one continuing coalition problem, recovered through verification or a genuinely distinct concession, rather than two self-contained losses and repairs. Preserve the final 151 while making the route there less mechanically reversible.",
+      "severity": "high"
+    },
+    {
+      "kind": "unpaid-setup",
+      "where": "s009, s014",
+      "evidence": "In s009, Rima develops \"reciprocal pretrial screening under shared evidence rules and funded defense,\" and Ines explicitly agrees to take that alternative to Odran. At the decisive conference, however, Rima tables \"reciprocal sealed review with command-discretion protections,\" while Odran again objects to \"years of summonses and defense costs.\" The strongest promised alternative drops out of the confrontation precisely when the plan needs to demonstrate why Ines cannot preserve judicial remedies.",
+      "suggestion": "Put the actual screening-and-funded-defense proposal before Odran in s014. Have Rima force him to acknowledge which objections it answers, then have him reject the remaining exposure to viable claims because his worlds demand finality. Make Ines choose against that specific, workable alternative on the page. This earns the tragic bargain without suggesting that the legal route failed because everyone reverted to an earlier proposal.",
+      "severity": "medium"
+    },
+    {
+      "kind": "rushed",
+      "where": "s005, s013, s016",
+      "evidence": "Vell's operational storyline begins in s013 with the detained tender and his threat to disable the cutter. By s016, his authenticated reply establishes \"costly compliance and turn toward civilian protection funding.\" His character outline promises a change from operational deadlines to civilian authority, but the scenes supply only the ultimatum and the successful response. The border threat consequently functions more as a late negotiating deadline than as a developing source of pressure.",
+      "suggestion": "Plant Vell's concern about the defended cargo exception earlier, for example during s005, and make the delayed clarification compete with the translation emergency. Give the staff an earlier consequential choice about how to answer him. Then s013 escalates an established disagreement, and his acceptance of inspected custody in s016 pays off a recognizable position rather than completing his entire arc through two reports.",
+      "severity": "medium"
+    }
+  ],
+  "strengths": [
+    "The hearing becomes increasingly attainable before Ines sacrifices it. Preserved evidence, an unfavorable technical finding and the protected court date make the loss substantive rather than symbolic.",
+    "Rima has an independent political strategy and remains a defensible opponent after defeat. Her refusal to equate findings with adjudication preserves the ending's moral disagreement.",
+    "The victory leaves enforceable obligations, damaged relationships and an unfunded delivery problem. The next-morning appropriation fight fulfills the ending without turning peace into either absolution or futility."
+  ],
+  "level": "book",
+  "ran_at": "2026-12-12T15:02:52.041Z",
+  "mechanical": []
+}
