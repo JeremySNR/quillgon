@@ -108,7 +108,7 @@ class JobStopped extends Error {
 type JobProgress = (stage: string, detail?: string, at?: { scene?: string; done?: number; total?: number; safe?: boolean }) => void;
 
 /** Jobs with safe stopping points: between scenes, between chapters. */
-const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof', 'redraft']);
+const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof', 'redraft', 'discovery', 'structural-preview', 'compare']);
 
 /** A non-JSON response body (a recording). */
 class Binary {
@@ -1020,6 +1020,50 @@ export class NovelServer {
     r('POST', '/api/idea/skip', async ({ engine }) => {
       if (engine.store.book.stage === 'idea') engine.store.updateBook({ stage: 'intent' });
       await engine.store.commit('Skip the idea stage');
+      return { ok: true };
+    });
+
+    for (const step of ['discovery', 'preparation'] as const) {
+      const base = '/api/novel/' + step;
+      r('GET', base, ({ engine }) => engine.discovery.current(step));
+      r('POST', base + '/suggest', ({ engine, body, server }) => server.job(step, (progress) => engine.discovery.suggest(step, body, progress)));
+      r('POST', base + '/apply', ({ engine, body, server }) => {
+        server.assertIdle('use writing suggestions');
+        return engine.discovery.apply(step, body.id, body.edits);
+      });
+      r('POST', base + '/discard', ({ engine, body }) => {
+        engine.discovery.discard(step, body.id);
+        return { ok: true };
+      });
+      r('POST', base + '/off', async ({ engine, server }) => {
+        server.assertIdle('remove writing suggestions');
+        await engine.discovery.clear(step);
+        return { ok: true };
+      });
+    }
+    r('GET', '/api/reshape', ({ engine }) => engine.reshape.current());
+    r('GET', '/api/reshape/endings', ({ engine }) => engine.reshape.endings());
+    r('POST', '/api/reshape/ending', ({ engine, body, server }) => {
+      server.assertIdle('choose the closing line');
+      return engine.reshape.endHere(body.choice, body.budgetUSD);
+    });
+    r('POST', '/api/reshape/plan', ({ engine, body, server }) => server.job('reshape', (progress) =>
+      body.id ? engine.reshape.resumePlan(body.id, progress) : engine.reshape.plan(body, progress)));
+    r('POST', '/api/reshape/preview', ({ engine, body, server }) => server.job('structural-preview', (progress) =>
+      engine.reshape.preview(body.id, body.notes, progress,
+        body.from === undefined ? undefined : { from: body.from, previewId: body.previewId })));
+    r('POST', '/api/reshape/inspect', ({ engine, body, server }) => server.job('structural-inspection', (progress) =>
+      engine.reshape.inspect(body.id, body.previewId, progress)));
+    r('POST', '/api/reshape/compare', ({ engine, body, server }) => server.job('compare', (progress) =>
+      engine.reshape.compare(body.id, body.previewId, progress)));
+    r('POST', '/api/reshape/pages', ({ engine, body }) => engine.reshape.pages(body.id, body.previewId));
+    r('POST', '/api/reshape/panel', ({ engine, body }) => engine.reshape.exportPanel(body.id, body.previewId));
+    r('POST', '/api/reshape/accept', ({ engine, body, server }) => {
+      server.assertIdle('save a structural alternative');
+      return engine.reshape.accept(body.id, body.previewId, body.acknowledge === true);
+    });
+    r('POST', '/api/reshape/discard', ({ engine, body }) => {
+      engine.reshape.discard(body.id);
       return { ok: true };
     });
 

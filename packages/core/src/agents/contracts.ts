@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { EditorialContracts, type EditorialAgents } from './editor.js';
+import { NovelContracts, type NovelAgents } from './novel.js';
 import {
   Act,
   CastSketch,
   CharacterBio,
   CharacterVoice,
+  Discovery,
   Fact,
   Id,
   IdeaBoard,
@@ -54,6 +56,7 @@ export type InterviewOutput = z.infer<typeof InterviewOutput>;
 export const CastMember = z.object({ id: Id, name: z.string(), role: z.string().default('') });
 
 export const PlotPointsInput = z.object({
+  discovery: Discovery.optional(),
   intent: Intent,
   pinned: z.array(PlotPoint),
   cast: z.array(CastMember).default([]),
@@ -89,6 +92,7 @@ export const StructureAlternative = z.object({
 export type StructureAlternative = z.infer<typeof StructureAlternative>;
 
 export const StructureInput = z.object({
+  discovery: Discovery.optional(),
   intent: Intent,
   plot_points: z.array(PlotPoint),
   cast: z.array(CastMember),
@@ -109,6 +113,7 @@ export type StructureOutput = z.infer<typeof StructureOutput>;
 // ------------------------------------------------------------------ planner: scene cards
 
 export const CardsInput = z.object({
+  discovery: Discovery.optional(),
   intent: Intent,
   chapter: z.object({ id: Id, title: z.string(), summary: z.string(), scene_count: z.number() }),
   first_scene_number: z.number().int(),
@@ -176,6 +181,8 @@ export type CastVoicesOutput = z.infer<typeof CastVoicesOutput>;
 // ------------------------------------------------------------------ writer
 
 export const WriterInput = z.object({
+  preparation: z.array(z.string()).optional(),
+  artistic_voice: z.string().optional(),
   intent: Intent,
   book: z.object({ title: z.string(), pov_mode: z.string(), tense: z.string() }),
   card: SceneCard,
@@ -931,6 +938,7 @@ export interface CallInfo {
  * model adapter; tests implement it with recorded or scripted responses.
  */
 export interface AgentSuite {
+  novel?: NovelAgents;
   editorial?: EditorialAgents;
   /** Local spending guard shared by all calls in a review, including parallel judges. */
   withBudget?<T>(limit: number, work: () => Promise<T>, reserve?: (delta: number) => void): Promise<T>;
@@ -979,7 +987,7 @@ export interface AgentSuite {
 }
 
 export const Contracts = {
-  editor: EditorialContracts,
+  editor: { ...EditorialContracts, ...NovelContracts },
   interviewer: { input: InterviewInput, output: InterviewOutput },
   planner: {
     plotPoints: { input: PlotPointsInput, output: PlotPointsOutput },

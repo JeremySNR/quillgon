@@ -37,7 +37,10 @@ export function parseSceneTime(t: string): { date: string; slot: number } | null
 export function mechanicalContinuity(p: Project): ContinuityIssue[] {
   const issues: ContinuityIssue[] = [];
   const order = sceneOrder(p);
-  const name = (id: string) => p.characters.get(id)?.bio.name.split(' ')[0] ?? id;
+  const name = (id: string) => {
+    const full = p.characters.get(id)?.bio.name ?? id;
+    return /^the\s/i.test(full) ? full : full.split(' ')[0];
+  };
   const near = new Map<string, Set<string>>();
   for (const l of p.locations.locations) {
     near.set(l.id, new Set([...(near.get(l.id) ?? []), ...l.near]));

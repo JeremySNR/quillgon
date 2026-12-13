@@ -13,6 +13,7 @@ export const plannerPlotPoints = defineAgent({
       `Target length: about ${i.target_words.toLocaleString('en')} words.`,
       json('Pinned plot points (fixed; keep ids, build around them)', i.pinned),
       json('Cast so far', i.cast),
+      ...(i.discovery ? [json('Approved discoveries from trial pages. Use them to shape the turns while protecting the pinned events', i.discovery)] : []),
       'Propose the turning points that connect these into a whole story.',
     ].join('\n\n'),
 });
@@ -51,6 +52,7 @@ export const plannerStructure = defineAgent({
       scenes(i.target_words),
       json('Plot points', i.plot_points),
       json('Cast', i.cast),
+      i.discovery && json('Approved discoveries. Build the chapters around this tension. Let the people in it alter the course of the story', i.discovery),
       i.avoid.length ? `## Already offered (do not repeat these shapes)\n${i.avoid.map((a) => `- ${a}`).join('\n')}` : '',
     ]
       .filter(Boolean)
@@ -82,6 +84,7 @@ export const plannerCards = defineAgent({
       `First scene id: s${String(i.first_scene_number).padStart(3, '0')}`,
       json('Plot points', i.plot_points),
       json('Threads', i.threads),
+      i.discovery && json('Approved discoveries. Find what the reader needs to experience before later decisions become credible. Keep future knowledge private', i.discovery),
       json('Characters (with what they know at the start of this chapter)', i.characters),
       json('Known locations', i.locations),
       json('Known facts', i.facts),

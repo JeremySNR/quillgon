@@ -26,6 +26,58 @@ import { cleanDictation, joinToCursor, EMPTY_LADDER, enoughForScene, LADDER, nex
 const STOP = new Set('nobody somebody someone everyone anyone nothing everything never always about above after again against around because before being below between could every first other their there these thing those through under until where which while whose would should'.split(' '));
 
 export class OfflineSuite implements AgentSuite {
+  novel: NonNullable<AgentSuite['novel']> = {
+    async trials() {
+      return { pages: [
+        { title: 'A promise', prose: 'She had booked the seats together. It was all she had been asked to do.' },
+        { title: 'The refusal', prose: 'He took the empty seat across the aisle. The ticket was still warm in his hand.' },
+      ] };
+    },
+    async discover({ pages }) {
+      return {
+        evidence: pages.map((page, i) => ({ page: i + 1, quote: page.prose.split('.')[0], discovery: 'Offline example. Look at who decides.' })),
+        let_go: 'Leave the journey open.',
+        direction: { vision: 'Explore how an ordinary kindness can feel like an order.', shape: 'Let the recipient refuse a favour.', voice: 'Notice the work that goes into a small pleasure.' },
+      };
+    },
+    async prepare({ scenes }) {
+      return {
+        reading: 'Offline example of an earlier attachment and a later choice.',
+        links: [{ earlier: scenes[0].id, later: scenes.at(-1)!.id,
+          prepare: 'Give someone a small pleasure to look forward to.', choice: 'Could this person still walk away?', trace: ['pleasure', 'tomorrow'] }],
+      };
+    },
+    async reshape({ scenes }) {
+      const last = scenes.at(-1)!;
+      const c = last.card;
+      const scene = 'new-afterword';
+      const quote = { scene: c.id, quote: last.prose.slice(0, 50) };
+      return {
+        discovery: 'Offline example. Whose decision lasts beyond the last page?', evidence: quote, protect: quote,
+        proposal: 'Try an extra chapter about what the choice cost.', tradeoff: 'The ending may lose its force.',
+        writes: [{ scene, title: 'The next day', characters: [c.pov], pov: c.pov, location: c.location, time: 'Later',
+          purpose: 'Explore the consequence', outcome: 'A call goes unanswered.', change: 'Let the telephone ring.', words: 100 }],
+        placements: [{ scene, anchor: c.id, side: 'after', chapter: 'The next day', reason: 'Try a quieter ending.' }],
+        cuts: [], people: [], places: [], turns: [], retire: [],
+      };
+    },
+    async rebuild({ original, task }) {
+      return {
+        prose: [original, 'The telephone rang. A car went past, stopped and reversed a little way. By the time the driver had found the right house the ringing had stopped.'].filter(Boolean).join('\n\n'),
+        purpose: task.purpose, beats: [task.change], outcome: task.outcome, summary: 'Tried a different consequence.',
+      };
+    },
+    async check() {
+      return { effect: 'Offline example. Read the alternative and check the joins.', risks: [], conflicts: [] };
+    },
+    async inspect() {
+      return { actions: [] };
+    },
+    async compare({ a, b }) {
+      return { prefer: 'tie', a: a.slice(0, 40), b: b.slice(0, 40), reason: 'Practice mode cannot judge fiction.', loss: 'Ask a reader.' };
+    },
+  };
+
   editorial: NonNullable<AgentSuite['editorial']> = {
     async composition({ scenes }) {
       return {
@@ -744,6 +796,7 @@ export class ScriptedSuite extends OfflineSuite {
   constructor(overrides: Partial<AgentSuite> = {}) {
     super();
     if (overrides.editorial) this.editorial = overrides.editorial;
+    if (overrides.novel) this.novel = overrides.novel;
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;
     for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'proof', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
       const base = (overrides[m] as ((i: unknown, o?: unknown) => Promise<unknown>) | undefined) ?? (self[m].bind(this) as (i: unknown, o?: unknown) => Promise<unknown>);

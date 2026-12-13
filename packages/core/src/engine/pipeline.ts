@@ -1,4 +1,5 @@
 import { editingReference } from '../craft.js';
+import { currentDiscovery } from '../discovery.js';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -150,19 +151,30 @@ export class Pipeline {
   async proposePlotPoints(): Promise<{ created: string[]; needs_decision: string[] }> {
     const pinned = [...this.p.plotPoints.values()].filter((x) => !x.proposed);
     const cast = [...this.p.characters.values()].map((c) => ({ id: c.id, name: c.bio.name, role: c.bio.role }));
-    const out = await this.agents.plotPoints({ intent: this.p.intent, pinned, cast, target_words: this.p.book.target_words });
+    const out = await this.agents.plotPoints({ intent: this.p.intent, pinned, cast, target_words: this.p.book.target_words, discovery: currentDiscovery(this.p) });
     const created: string[] = [];
+    const available = new Set([...this.p.plotPoints.keys(), ...out.plot_points.map((point) => point.id)]);
+    const questions = [...out.needs_decision];
     for (const pp of out.plot_points) {
       if (pinned.some((x) => x.id === pp.id)) continue;
       const id = this.p.plotPoints.has(pp.id) ? this.freeId(pp.id, (x) => this.p.plotPoints.has(x)) : pp.id;
-      // Planner may reference cast members that do not exist yet; keep only known or proposed ids.
-      this.store.savePlotPoint({ ...pp, id, threads: [], involves: pp.involves, locked: false, proposed: true });
+      // An invented ordering anchor can otherwise invalidate the whole book
+      // long after its prose was drafted. Keep valid forward references.
+      const position = { ...pp.position };
+      for (const key of ['before', 'after'] as const) {
+        const target = position[key];
+        if (target && (!available.has(target) || id === target)) {
+          questions.push(`Check the order of “${pp.title || id}”. The suggested link ${key} “${target}” has no separate event.`);
+          delete position[key];
+        }
+      }
+      this.store.savePlotPoint({ ...pp, id, position, threads: [], involves: pp.involves, locked: false, proposed: true });
       created.push(id);
     }
     const existingCast = this.proposals.get<typeof out.cast>('cast') ?? [];
     this.proposals.set('cast', uniqBy([...existingCast, ...out.cast], (c) => c.id));
-    this.recordDecisions('plot points', out.needs_decision);
-    return { created, needs_decision: out.needs_decision };
+    this.recordDecisions('plot points', questions);
+    return { created, needs_decision: questions };
   }
 
   acceptPlotPoint(id: string, edits: object = {}) {
@@ -191,6 +203,7 @@ export class Pipeline {
       (c) => c.id,
     );
     const out = await this.agents.structures({
+      discovery: currentDiscovery(this.p),
       intent: this.p.intent,
       plot_points: [...this.p.plotPoints.values()],
       cast,
@@ -261,6 +274,7 @@ export class Pipeline {
     const previous = before.slice(-3).map((id) => this.store.scene(id).card);
     const plotPoints = [...this.p.plotPoints.values()];
     return {
+      discovery: currentDiscovery(this.p),
       intent: this.p.intent,
       chapter: { id: ch.id, title: ch.title, summary: ch.summary, scene_count: ch.planned_scenes || 2 },
       first_scene_number: maxNum + 1,

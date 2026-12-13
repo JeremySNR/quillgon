@@ -11,6 +11,7 @@ import { Badge, Button, Empty, Field, ListEditor, Working, Avatar } from '../com
 import { Stepper, STAGES } from './dashboard';
 import { IdeaStep } from './spark';
 import { FindingList } from './critique';
+import { DiscoveryPanel } from './discovery';
 
 interface PipelineState {
   stage: string;
@@ -43,6 +44,10 @@ export function Build({ step }: { step?: string }) {
           </div>
         </div>
         <Stepper stage={stage} current={current} onPick={(id) => go('build', id)} />
+        {!p.life && (current === 'plot-points' || current === 'structure') &&
+          <DiscoveryPanel key={p.dir + '-discovery'} step="discovery" canSuggest={!!state && !state.structures && !p.structure.acts.length} />}
+        {!p.life && current === 'prose' && p.scenes.length > 1 &&
+          <DiscoveryPanel key={p.dir + '-preparation'} step="preparation" />}
         {current === 'idea' && <IdeaStep job={jobs.find((j) => (j.path === '/idea/diverge' || j.path === '/idea/expand') && j.state === 'running')} />}
         {current === 'intent' && <IntentStep state={state} reload={load} job={job} />}
         {current === 'plot-points' && <PlotPointsStep reload={load} job={job} />}

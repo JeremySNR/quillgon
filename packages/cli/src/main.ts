@@ -135,6 +135,44 @@ function printDiff(a: string, b: string, words = false) {
 }
 const prefix = (s: string, p: string) => s.replace(/\n$/, '').split('\n').map((l) => p + l).join('\n') + '\n';
 
+async function discoveryCommand(step: 'discovery' | 'preparation') {
+  const { discovery, store } = openEngine();
+  const action = args[0] ?? 'show';
+  if (action === 'off') {
+    await discovery.clear(step);
+    return say(flags.json ? '{"enabled":false}' : 'Removed from future writing.');
+  }
+  const s = action === 'suggest'
+    ? await discovery.suggest(step, { focus: String(flags.focus ?? ''), budgetUSD: Number(flags.budget ?? 1) }, flags.json ? undefined : progress)
+    : discovery.current(step);
+  if (!s) {
+    if (action === 'show') return say(JSON.stringify(store.book.writing[step] ?? null, null, flags.json ? 0 : 2));
+    throw new Error('Request a suggestion first.');
+  }
+  if (action === 'discard') {
+    discovery.discard(step, s.id);
+    return say(flags.json ? '{"discarded":true}' : 'Suggestion discarded.');
+  }
+  if (action === 'use') {
+    const edits = typeof flags.from === 'string' ? JSON.parse(fs.readFileSync(flags.from, 'utf8')) : undefined;
+    const result = await discovery.apply(step, s.id, edits);
+    return say(flags.json ? JSON.stringify(result) : 'Saved for future writing.');
+  }
+  if (action !== 'show' && action !== 'suggest') throw new Error('Choose suggest, show, use, discard or off.');
+  if (flags.json) return say(JSON.stringify(s));
+  say(dim('$' + s.spent.toFixed(4)));
+  if (s.step === 'discovery') {
+    for (const page of s.pages) say(bold(page.title), '\n' + page.prose);
+    for (const e of s.reading.evidence) say(`“${e.quote}”`, e.discovery);
+    say(bold('Let go'), s.reading.let_go);
+    const { vision, shape, voice } = s.reading.direction;
+    say(bold('Vision'), vision, '\n' + bold('Structure'), shape, '\n' + bold('Voice'), voice);
+  } else {
+    say(s.reading.reading);
+    for (const l of s.reading.links) say(bold(l.earlier), l.prepare, '\n' + bold(l.later), l.choice, '\n' + dim(l.trace.join(', ')));
+  }
+}
+
 // ------------------------------------------------------------------ commands
 
 const commands: Record<string, { help: string; run: () => Promise<void> | void }> = {
@@ -610,6 +648,104 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       if (args[0] === 'revert') return void (await r.revert(), say(green('✓ Reverted.')));
       if (args[0] === 'abandon') return void (r.abandon(), say('Abandoned.'));
       await rippleLoop(e, r);
+    },
+  },
+
+  discover: {
+    help: 'discover suggest|show|use|discard|off [--focus "…"] [--budget 1]   Try pivotal pages before plotting.',
+    run: () => discoveryCommand('discovery'),
+  },
+  prepare: {
+    help: 'prepare suggest|show|use|discard|off [--focus "…"] [--budget 1]   Link earlier experiences to later decisions.',
+    run: () => discoveryCommand('preparation'),
+  },
+  reshape: {
+    help: 'reshape plan|endings|stop|resume|preview|status|pages|inspect|compare|panel|accept|discard   Plan with --scenes 6 --budget 3 [--focus "…"] [--no-polish]. List endings, then stop <id> for an exact cut. Use preview --from SCENE to revise generated pages.',
+    async run() {
+      const { reshape } = openEngine();
+      const action = args[0] ?? 'status';
+      let session = reshape.current();
+      const report = flags.json ? undefined : progress;
+      if (action === 'endings') {
+        const menu = reshape.endings();
+        if (flags.json) return say(JSON.stringify(menu));
+        for (const c of menu.choices) say(bold(c.id), c.line, dim('Remove ' + c.words + ' words'));
+        return say('Choose with quillgon reshape stop <id> [--outcome "…"] [--beats file.json] [--budget 3]. No model calls until preview.');
+      }
+      if (action === 'stop') {
+        if (!args[1]) throw new Error('Choose a stopping point with quillgon reshape endings.');
+        const beats = typeof flags.beats === 'string' ? JSON.parse(fs.readFileSync(flags.beats, 'utf8')) : undefined;
+        session = reshape.endHere({ id: args[1], beats, outcome: flags.outcome === undefined ? undefined : String(flags.outcome) }, Number(flags.budget ?? 3));
+      } else if (action === 'plan') {
+        session = await reshape.plan({
+          budgetUSD: Number(flags.budget ?? 3), maxScenes: Number(flags.scenes ?? 6),
+          focus: String(flags.focus ?? ''), polish: !flags['no-polish'],
+        }, report);
+      } else if (!session) {
+        if (action === 'status') return say(flags.json ? 'null' : 'No structural proposal yet. Run quillgon reshape plan.');
+        throw new Error('Run quillgon reshape plan first.');
+      } else if (action === 'discard') {
+        if (!yes && !(await confirm('Discard this structural proposal and preview?', false))) return;
+        reshape.discard(session.id);
+        return say(flags.json ? '{"discarded":true}' : 'Manuscript unchanged.');
+      } else if (action === 'resume') {
+        session = await reshape.resumePlan(session.id, report);
+      } else if (action === 'preview') {
+        if (flags.from !== undefined && (!session.preview || typeof flags.from !== 'string')) throw new Error('Use --from SCENE after making a preview.');
+        const retry = flags.from !== undefined ? { from: String(flags.from), previewId: session.preview!.id } : undefined;
+        session = await reshape.preview(session.id, String(flags.notes ?? session.work?.notes ?? session.preview?.notes ?? ''), report, retry);
+      } else if (action !== 'status') {
+        const { id, preview } = session;
+        if (!preview) throw new Error('Run quillgon reshape preview first.');
+        if (action === 'pages') {
+          const books = reshape.pages(id, preview.id);
+          return say(flags.json ? JSON.stringify(books) : books.alternative);
+        }
+        if (action === 'panel') {
+          const result = reshape.exportPanel(id, preview.id, typeof flags.out === 'string' ? path.resolve(flags.out) : undefined);
+          return say(flags.json ? JSON.stringify(result) : 'Private reading panel saved in ' + result.dir);
+        }
+        if (action === 'accept') {
+          if (!yes && !(await confirm('Save the complete alternative and archive the cuts?', false))) return;
+          const result = await reshape.accept(id, preview.id, !!flags.acknowledge);
+          return say(flags.json ? JSON.stringify(result) : green('Saved the structural draft.'));
+        }
+        if (action === 'inspect') session = await reshape.inspect(id, preview.id, report);
+        else if (action === 'compare') session = await reshape.compare(id, preview.id, report);
+        else throw new Error('Choose plan, endings, stop, resume, preview, status, pages, inspect, compare, panel, accept or discard.');
+      }
+      if (flags.json) return say(JSON.stringify(session));
+      const { plan, options, spent, work, preview } = session;
+      say(bold('Structural alternative'), dim(`$${spent.toFixed(4)} of $${options.budgetUSD.toFixed(2)}`));
+      if (!plan) return say('No completed plan. Resume or discard this attempt.');
+      say(plan.discovery, `“${plan.evidence.quote}”`);
+      say(bold('Proposal'), plan.proposal);
+      say(bold('Tradeoff'), plan.tradeoff);
+      say(bold('Protect'), plan.protect.scene, plan.protect.quote);
+      for (const c of plan.cuts) say(yellow('Cut'), c.scene, c.into ? '→ ' + c.into : '', c.reason);
+      for (const m of plan.placements) say(bold('Place'), m.scene, m.side, m.anchor, m.chapter ?? '', m.reason);
+      for (const w of plan.writes) say(bold(session.ending ? 'Shorten' : 'Write'), w.scene, w.pov, w.change, w.outcome);
+      for (const c of plan.people) say(bold('Add'), c.name, c.role);
+      for (const l of plan.places) say(bold('Add'), l.name);
+      for (const t of plan.turns) say(bold('Change'), t.id, t.description);
+      if (plan.retire.length) say(yellow('Retire facts'), plan.retire.join(', '));
+      for (const ch of session.outline ?? []) say(dim(ch.title), ch.scenes.join(' → '));
+      if (work) say(yellow(`${work.pages.length} scenes saved. Resume using reshape preview.`));
+      if (preview && !work) {
+        say(bold('Preview'), `${preview.originalWords} → ${preview.words} words`);
+        for (const page of preview.pages) {
+          say(bold(page.scene), page.after.summary);
+          printDiff(page.before, page.after.prose);
+        }
+        say(preview.review.effect);
+        for (const risk of [...preview.warnings, ...preview.review.risks]) say(yellow(risk));
+        for (const problem of preview.blockers) say(red(problem));
+        if (preview.questions?.length) say('Run quillgon reshape inspect for a second reading of disputed actions without rewriting.');
+        for (const r of preview.readings) say(bold('Preference'), r.vote, r.reason, r.loss);
+        if (preview.readings.length === 2 && preview.readings[0].vote !== preview.readings[1].vote) {
+          say(yellow('No consistent preference across the two reading orders.'));
+        }
+      }
     },
   },
 

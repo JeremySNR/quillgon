@@ -109,6 +109,24 @@ describe('phase 3: extractor', () => {
     } finally { store.close(); }
   });
 
+  it('distinguishes a duplicated action ID from actual knowledge, even with a second speaker', async () => {
+    const { store, engine } = await fixtureEngine();
+    try {
+      const object = 'serve-soup';
+      store.savePlotPoint({ id: object, description: 'Mara serves soup.' });
+      const card = store.scene('s02').card;
+      store.saveCard({ ...card, plot_points: [...card.plot_points, object] });
+      const extract = fixtureExtractor(store);
+      const event = { subject: 'mara', predicate: 'event' as const, object, confidence: 1 };
+      const actor = { ...event, predicate: 'mentions' as const };
+      const other = { ...actor, subject: [...store.project.characters.keys()].find((id) => id !== 'mara')! };
+      engine.agents.extract = async (input) => ({ ...await extract(input), facts: [event, actor, other] });
+      expect((await runExtraction(store, engine.agents, 's02')).facts).toEqual([event, other]);
+      store.addFacts([{ id: object, statement: 'A real fact.' }]);
+      expect((await runExtraction(store, engine.agents, 's02')).facts).toEqual([event, actor, other]);
+    } finally { store.close(); }
+  });
+
   it('requires a named originator and a listener who learns the fact, without overriding later reveals', async () => {
     const { store, engine } = await fixtureEngine();
     const fact = 'expedition-cancelled';

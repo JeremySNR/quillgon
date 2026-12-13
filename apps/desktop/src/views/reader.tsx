@@ -9,6 +9,7 @@ import { ago, plural } from '../lib/util';
 import { Badge, Button, Empty, Segmented, Working } from '../components/ui';
 import { PlanCritique } from './critique';
 import { SecondDraft } from './second-draft';
+import { StructuralDraft } from './reshape';
 import { Proofread } from './proofread';
 import type { TwistCheck } from '../lib/types';
 import { EngagementChart } from '../components/chart';
@@ -96,6 +97,7 @@ export function ReaderReport() {
         {working && <div style={{ marginBottom: 20 }}><Working job={running} fallback="Reading" /></div>}
         <StepError path="/quality/reader" hidden={working} retry={runReader} />
         {!p.life && written > 0 && written === p.scenes.length && <SecondDraft key={p.dir} onSaved={() => void load(report?.id)} />}
+        {!p.life && written > 0 && written === p.scenes.length && <StructuralDraft key={p.dir + '-reshape'} onSaved={() => void load(report?.id)} />}
         {!report ? (
           <div className="stack lg">
             <Empty icon={<Activity />} title={written ? 'No test reads yet' : 'Test-read the plan first'}>

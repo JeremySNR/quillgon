@@ -96,6 +96,13 @@ function originates(input: ExtractInput, out: ExtractOutput, speaker: string, fa
 export async function runExtraction(store: GraphStore, agents: AgentSuite, sceneId: string, prose?: string): Promise<ExtractionResult> {
   const input = extractInput(store, sceneId, prose);
   const raw = await agents.extract(input);
+  return deriveExtraction(store, input, raw);
+}
+
+/** Rebuild snapshots from a saved reading against the current preceding pages.
+ * A structural preview never grants a saved file authority to set character state. */
+export function deriveExtraction(store: GraphStore, input: ExtractInput, raw: ExtractOutput): ExtractionResult {
+  const sceneId = input.card.id;
   const s = store.scene(sceneId);
   // Only cast IDs can own knowledge or a character snapshot. Do not guess
   // from a shared surname or use an event ID as a speaker. Keep these
@@ -120,7 +127,13 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   // mentions. Ignore only that duplicate, never a real or newly coined fact.
   const referenced = new Set((output.obligations ?? []).filter((o) => o.action === 'referenced' && store.project.obligations.has(o.id)).map((o) => o.id));
   const glossary = new Set([...store.project.factGlossary.facts, ...output.new_facts].map((f) => f.id));
-  output.facts = output.facts.filter((f) => f.predicate !== 'mentions' || !referenced.has(f.object) || glossary.has(f.object));
+  // The model can also use the ID of an on-page plot event as a fact.
+  // Exclude only a duplicate by its own actor. A different speaker, a
+  // different event, or a real fact of the same name still needs checking.
+  const performed = new Set(output.facts.filter((f) => f.predicate === 'event' && f.confidence >= .9 &&
+    input.card.plot_points.includes(f.object) && store.project.plotPoints.has(f.object)).map((f) => f.subject + '/' + f.object));
+  output.facts = output.facts.filter((f) => f.predicate !== 'mentions' || glossary.has(f.object) ||
+    (!referenced.has(f.object) && !performed.has(f.subject + '/' + f.object)));
   const facts = output.facts;
   const diff = factsDiff(s.facts?.facts ?? [], facts);
   // A writer left to find its own way is not held to the plan's route, only to where it ends

@@ -10,8 +10,8 @@ type Change = { scene: string; extraction: ExtractionResult };
 // second reading only if the original facts already recorded the event, the
 // statement names an unambiguous actor and someone else now learns it.
 function namedActor(p: Project, change: Change, character: string, fact: string, statement: string) {
-  const scene = p.scenes.get(change.scene)!;
-  if (!scene.facts?.facts.some((f) => f.object === fact && (f.predicate === 'knows' || f.predicate === 'mentions'))) return;
+  const scene = p.scenes.get(change.scene);
+  if (!scene?.facts?.facts.some((f) => f.object === fact && (f.predicate === 'knows' || f.predicate === 'mentions'))) return;
   const { facts, states } = change.extraction.output;
   if (!facts.some((f) => f.subject === character && f.predicate === 'mentions' && f.object === fact && f.confidence >= .9)) return;
   if (!states.some((s) => s.character !== character && s.learns.includes(fact) && scene.card.characters.includes(s.character))) return;
@@ -27,7 +27,7 @@ function namedActor(p: Project, change: Change, character: string, fact: string,
  * Only consider a regression in an edited scene's own end state. Never fill a
  * new gap from a card, a later reveal, or a guess about who else heard the news.
  */
-export function knowledgeQuestions(before: Project, draft: Project, changes: Change[]): KnowledgeQuestion[] {
+export function knowledgeQuestions(before: Project, draft: Project, changes: Change[], mode: 'preserved' | 'rewritten' = 'preserved'): KnowledgeQuestion[] {
   const order = sceneOrder(draft);
   const questions: KnowledgeQuestion[] = [];
   for (const issue of mechanicalContinuity(draft)) {
@@ -46,8 +46,14 @@ export function knowledgeQuestions(before: Project, draft: Project, changes: Cha
       .some((s) => s.character === character && s.forgets.includes(fact));
     if (forgot(scene)) continue;
     const sources = [scene];
+    if (mode === 'rewritten') {
+      // In structural work the wording need not survive. Limit the question
+      // to the same person learning the same fact in the same replacement.
+      if (!known || !before.scenes.get(scene)?.card.deltas.some((d) => d.character === character && d.learns.includes(fact)) ||
+          !change.extraction.facts.some((f) => f.subject === character && f.predicate === 'mentions' && f.object === fact && f.confidence >= .9)) continue;
+    }
     for (const id of order.slice(0, index).reverse()) {
-      if (actor || forgot(id)) break;
+      if (mode === 'rewritten' || actor || forgot(id)) break;
       const { card, prose } = draft.scenes.get(id)!;
       if (!prose || !card.characters.includes(character)) continue;
       if (card.reveals.includes(fact) || card.deltas.some((d) => d.character === character && d.learns.includes(fact))) {
@@ -63,7 +69,8 @@ export function knowledgeQuestions(before: Project, draft: Project, changes: Cha
 
 // Minor typography may shift on save. Keep words, punctuation and case intact.
 const normalize = (s: string) => s.normalize('NFC').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
-function uniquePassage(p: Project, source: string, quote: string) {
+export function uniquePassage(p: Project, source: string, quote: string) {
+  quote = normalize(quote);
   const text = normalize(p.scenes.get(source)?.prose?.body ?? '');
   const first = text.indexOf(quote);
   return first >= 0 && first === text.lastIndexOf(quote);
@@ -74,10 +81,10 @@ function uniquePassage(p: Project, source: string, quote: string) {
  * author warning. At save time repeat the check from the original extractions.
  * Do not teach this fact to anyone else or silently alter an earlier scene.
  */
-export function checkKnowledge(before: Project, draft: GraphStore, changes: Change[], review: EditorialCheck) {
+export function checkKnowledge(before: Project, draft: GraphStore, changes: Change[], review: Pick<EditorialCheck, 'conflicts' | 'evidence'>, mode: 'preserved' | 'rewritten' = 'preserved') {
   const warnings: string[] = [];
   if (!review.evidence?.length) return warnings;
-  for (const q of knowledgeQuestions(before, draft.project, changes)) {
+  for (const q of knowledgeQuestions(before, draft.project, changes, mode)) {
     const matches = review.evidence.filter((e) => e.scene === q.scene && e.character === q.character && e.fact === q.fact);
     if (matches.length !== 1) continue;
     const { source, quote, reason } = matches[0];
@@ -85,7 +92,7 @@ export function checkKnowledge(before: Project, draft: GraphStore, changes: Chan
     const passage = normalize(quote);
     if (passage.length < 20 || passage.length > 750 || passage.split(' ').length < 5 || !reason.trim()) continue;
     if (q.actor && !passage.split(/[^\p{L}\p{N}'-]+/u).includes(q.actor) && !(' ' + passage + ' ').includes(' ' + q.actor + ' ')) continue;
-    if (!uniquePassage(before, source, passage) || !uniquePassage(draft.project, source, passage)) continue;
+    if ((mode === 'preserved' && !uniquePassage(before, source, passage)) || !uniquePassage(draft.project, source, passage)) continue;
     const { state } = draft.project.characters.get(q.character)!;
     const at = state[q.scene];
     if (!at || at.knows.includes(q.fact)) continue;

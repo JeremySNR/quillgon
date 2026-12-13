@@ -21,6 +21,7 @@
     "fixture": "tsx scripts/build-fixture.ts",
     "e2e": "pnpm build && tsx scripts/e2e-ui.ts",
     "e2e:editor": "pnpm build && tsx scripts/e2e-editor.ts",
+    "e2e:novel": "pnpm build && tsx scripts/e2e-novel.ts",
     "e2e:covers": "pnpm build && tsx scripts/e2e-covers.ts",
     "e2e:life": "pnpm build && tsx scripts/e2e-life.ts",
     "screenshots": "pnpm build && tsx scripts/screenshots.ts",

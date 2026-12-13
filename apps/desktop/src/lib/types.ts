@@ -163,6 +163,8 @@ export interface Snapshot {
   dictation: DictationStatus;
   book: Book;
   compositionSource?: string;
+  hasDiscovery?: boolean;
+  hasPreparation?: boolean;
   intent: Intent;
   structure: Structure;
   scenes: SceneSummary[];

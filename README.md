@@ -294,6 +294,12 @@ flowchart LR
 8. **Book covers:** generate a front cover from your story (title, genre, intent, characters, locations, opening scene cards; no finished draft needed), or pick an art style and add creative direction. Keep every version, check thumbnail readability, and download a 1600 × 2560 PNG sized for ebook stores. Uses OpenAI's GPT Image 2.5 Sunburst with separate API billing; see the [cover workflow, research and setup](docs/book-covers.md).
 9. **Settings → Style:** the style sheet (`style/style.yaml`) as dials. **Enforced** rules (spelling, quotes, dialogue tags, em dashes, semicolons, never-words, preferred words, sentence length) are checked by code on every word after every draft; deterministic ones are fixed outright, the rest go to a line editor that proposes span-level edits (for the style sheet, for the habits of machine prose, and for dialogue that has drifted from a character's voice sheet, in one pass), and an edit is kept only if code confirms it fixed something without breaking anything, or a judge prefers it in **both** orders. Edits that add a figure of speech or lengthen the scene are refused by code before any judge sees them, because model judges favour ornament. **Habits** (similes, lists of three, "not X but Y", sentences ending on an "-ing" phrase, stock physical reactions, even rhythm) are counted against human writing: your samples, plus anything you put in `style/reference/`. **Guided** rules (rhythm, dialogue share, adverbs, filter words) are measured and nudged. **Set the dials from these** measures your voice samples; **Learned from your edits** turns changes you keep making by hand into rules you can accept.
 
+### Explore a novel before and after drafting
+
+In **Story planning → Turning points**, try **Explore before outlining**. Read trial pages, then edit what you want the planner to take from them. In **Writing**, use **Prepare the turning points** to give a later decision a history. The writer can check it against earlier pages as the book takes shape.
+
+For a finished novel, **Reader report → Explore a different structure** lets you see what happens if another character takes the lead, a scene disappears or the ending changes. Switch between the two manuscripts, export private reader copies or request a comparison in both orders. The original stays in place until you choose to save the alternative. These tools are optional. [See the guide to discovery and structural revision](docs/novel-discovery.md).
+
 ### A second draft for a novel
 
 Once every scene has prose, open **Reader report → Plan a second draft**. The editor reads the whole book and proposes up to three changes. Each points to the exact pages, a line to protect and a cut to make room. Choose a proposal, give your own instructions and compare the linked scenes before saving them together. You can also export five private A/B reading copies or keep the original.
@@ -365,6 +371,12 @@ quillgon change <entity>                edit in $EDITOR → impact → card diff
         entity: scene:s04  state:mara@s04  thread:ledger  plot:pp-drowning  character:mara  structure
 quillgon extract <scene>                read a hand edit back; "your edit changed these facts"
 quillgon ripple [revert|abandon|list]
+quillgon discover suggest|show|use|discard|off    explore scenes before choosing the structure
+quillgon prepare suggest|show|use|discard|off     link an early experience to a later choice
+quillgon reshape plan|preview|status|pages        try a different structure or ending
+quillgon reshape endings | reshape stop <id>       try stopping earlier without rewriting the final page
+quillgon reshape inspect|compare|panel            check disputed actions or compare the alternatives
+quillgon reshape resume|accept|discard            resume the plan, save the draft or keep the original
 quillgon edit plan|preview|status|accept|discard   review a proposed second draft
 quillgon edit panel | edit score <dir>            export and score private reading copies
 quillgon read [--act act-1] [--outline] | check [--mechanical] | voice | estimate

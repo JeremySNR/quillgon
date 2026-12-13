@@ -45,6 +45,28 @@ function cli(dir: string, args: string[], env: Record<string, string> = {}) {
 const commits = (dir: string) => spawnSync('git', ['rev-list', '--count', 'HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
 
 describe('quillgon CLI', () => {
+  it('prepares a choice, revises an alternative, then saves it only after review', async () => {
+    const dir = await book();
+    const read = (...args: string[]) => {
+      const result = cli(dir, [...args, '--json']);
+      expect(result.code, result.out).toBe(0);
+      return JSON.parse(result.out);
+    };
+    expect(read('prepare', 'suggest').reading.links).toHaveLength(1);
+    expect(read('prepare', 'use').links[0].earlier).toBe('s01');
+    const count = Number(commits(dir));
+    expect(read('reshape', 'plan', '--scenes', '1', '--no-polish').options).toMatchObject({ maxScenes: 1, polish: false });
+    const preview = read('reshape', 'preview').preview;
+    const revised = read('reshape', 'preview', '--from', 'new-afterword', '--notes', 'Look across the bay.').preview;
+    expect(revised.id).not.toEqual(preview.id);
+    expect(revised.from).toBe('new-afterword');
+    expect(read('reshape', 'compare').preview.readings).toHaveLength(2);
+    expect(cli(dir, ['reshape', 'accept', '--yes']).code).toBe(1);
+    expect(Number(commits(dir))).toBe(count);
+    expect(read('reshape', 'accept', '--yes', '--acknowledge').order.at(-1)).toBe('new-afterword');
+    expect(Number(commits(dir))).toBe(count + 1);
+  }, 120_000);
+
   it('validates and reports status', async () => {
     const dir = await book();
     expect(cli(dir, ['validate'])).toMatchObject({ code: 0 });
@@ -52,6 +74,23 @@ describe('quillgon CLI', () => {
     expect(status.code).toBe(0);
     expect(status.out).toMatch(/12/);
   });
+
+  it('lists and stages the final lines locally before reading a shorter ending', async () => {
+    const dir = await book();
+    const read = (...args: string[]) => {
+      const result = cli(dir, ['reshape', ...args, '--json']);
+      expect(result.code, result.out).toBe(0);
+      return JSON.parse(result.out);
+    };
+    const count = Number(commits(dir));
+    const menu = read('endings');
+    const choice = menu.choices[0];
+    expect(read('stop', choice.id, '--outcome', 'Mara stays.')).toMatchObject({ spent: 0, ending: { id: choice.id } });
+    const { preview } = read('preview');
+    expect(preview.pages[0].after.prose).toBe(menu.text.slice(0, choice.stop));
+    expect(read('discard', '--yes')).toEqual({ discarded: true });
+    expect(Number(commits(dir))).toBe(count);
+  }, 90_000);
 
   it('compares two complete projects locally without creating a working copy or an editorial letter', () => {
     const first = copyFixture();

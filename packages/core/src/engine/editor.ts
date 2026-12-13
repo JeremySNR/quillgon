@@ -58,7 +58,7 @@ export interface EditorialSession {
 
 // Include prose and locks, cast states, story links, author intent and writing settings.
 // Cost logs and reader reports change during a review and are not manuscript content.
-function fingerprint(p: Project) {
+export function editorialSource(p: Project) {
   return hashValue({
     book: { ...p.book, health: undefined }, intent: p.intent, structure: p.structure, timeline: p.timeline, locations: p.locations,
     facts: p.factGlossary, style: [p.style.sheet, p.style.bannedRaw, p.style.samples, p.style.reference],
@@ -67,12 +67,22 @@ function fingerprint(p: Project) {
   });
 }
 
-function editable(s: SceneEntry) {
+export function editable(s: SceneEntry) {
   return s.card.lock === 'none' && s.card.status !== 'locked' && s.prose?.meta.status !== 'locked' && sceneSync(s).state === 'in_sync';
 }
 
 const normal = (s: string) => s.normalize('NFC').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
-const contains = (body: string, quote: string) => !!normal(quote) && normal(body).includes(normal(quote));
+export const contains = (body: string, quote: string) => !!normal(quote) && normal(body).includes(normal(quote));
+
+/** Readers sometimes wrap narration in quotation marks. Resolve that once
+ * against the source. Keep any marks that actually belong to the passage. */
+export function sourceQuote(body: string, quote: string): string | undefined {
+  if (contains(body, quote)) return quote;
+  const pair = quote.slice(0, 1) + quote.slice(-1);
+  if (!['“”', '‘’', '""', "''", '«»', '「」', '『』', '„“'].includes(pair)) return;
+  const inner = quote.slice(1, -1).trim();
+  if (contains(body, inner)) return inner;
+}
 
 /** A fabricated citation, duplicate target, forbidden change or bad scene ID cannot
  * silently turn part of an intervention into a different assignment. */
@@ -210,7 +220,7 @@ export class NovelEditor {
   }
 
   private assertSource(stamp: string) {
-    if (this.store.book.kind !== 'novel' || fingerprint(this.store.project) !== stamp || fingerprint(loadProject(this.store.dir).project) !== stamp)
+    if (this.store.book.kind !== 'novel' || editorialSource(this.store.project) !== stamp || editorialSource(loadProject(this.store.dir).project) !== stamp)
       throw new Error('The manuscript or settings changed. Reload and plan a new second draft.');
   }
 
@@ -241,7 +251,7 @@ export class NovelEditor {
     if (!scenes.length || scenes.some((s) => !s.prose)) throw new Error('Finish drafting every scene before planning a second draft');
     if (!scenes.some((s) => s.editable)) throw new Error('All scenes are locked or out of sync');
     if (scenes.reduce((n, s) => n + wordCount(s.prose), 0) > PROOF_WORD_LIMIT) throw new Error('Manuscript exceeds the whole-book reading limit');
-    const source = fingerprint(p);
+    const source = editorialSource(p);
     this.assertSource(source);
     if (this.current()) throw new Error('Review or discard the existing letter first.');
     progress?.('editor', 'Reading the complete manuscript and tracing missed opportunities');

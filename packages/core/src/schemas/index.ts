@@ -192,6 +192,25 @@ export const Composition = z.object({
   notes: z.array(z.object({ scene: Id, action: z.string().trim().min(1).max(650) })).min(1),
 });
 
+/** Only the approved reading of the trial pages travels with a book. The trials
+ * themselves are private proposals and never become a source of story facts. */
+export const Discovery = z.object({
+  vision: z.string().trim().min(1).max(800),
+  shape: z.string().trim().min(1).max(1600),
+  voice: z.string().trim().min(1).max(600),
+});
+export type Discovery = z.infer<typeof Discovery>;
+
+/** Separate the safe-to-show early direction from the later dilemma. */
+export const TurningLink = z.object({
+  earlier: Id,
+  later: Id,
+  prepare: z.string().trim().min(1).max(500),
+  choice: z.string().trim().min(1).max(600),
+  trace: z.array(z.string().trim().min(2).max(60)).min(1).max(6),
+});
+export type TurningLink = z.infer<typeof TurningLink>;
+
 export const Book = z.object({
   title: z.string().min(1),
   kind: BookKind.default('novel'),
@@ -239,6 +258,8 @@ export const Book = z.object({
       observations: z.record(Id, z.string().trim().max(600)).optional(),
       use_composition: z.boolean().optional(),
       composition: Composition.extend({ source: z.string().min(1) }).optional(),
+      discovery: Discovery.extend({ source: z.string().min(1) }).optional(),
+      preparation: z.object({ source: z.string().min(1), links: z.array(TurningLink).min(1).max(16) }).optional(),
       use_voice: z.boolean().optional(),
       voice_direction: VoiceDirection.optional(),
       voice_avoid: z.string().trim().max(400).optional(),

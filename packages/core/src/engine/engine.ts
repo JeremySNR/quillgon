@@ -1,4 +1,6 @@
 import { NovelEditor } from './editor.js';
+import { NovelDiscovery } from './discovery.js';
+import { NovelReshaper } from './reshape.js';
 import type { AgentSuite } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
 import type { Change } from '../impact.js';
@@ -25,6 +27,8 @@ import { repairBook, type Repair } from '../invariants.js';
 export class Engine {
   readonly pipeline: Pipeline;
   readonly editor: NovelEditor;
+  readonly discovery: NovelDiscovery;
+  readonly reshape: NovelReshaper;
   readonly ideation: Ideation;
   readonly interviews: Interviews;
   readonly life: LifeBook;
@@ -34,6 +38,8 @@ export class Engine {
   ) {
     this.pipeline = new Pipeline(store, agents);
     this.editor = new NovelEditor(store, agents);
+    this.discovery = new NovelDiscovery(store, agents);
+    this.reshape = new NovelReshaper(store, agents);
     this.ideation = new Ideation(store, agents);
     this.interviews = new Interviews(store, agents);
     this.life = new LifeBook(store, agents);

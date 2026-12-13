@@ -1,4 +1,5 @@
 import type { Project } from './project.js';
+import { currentDiscovery, preparationFor } from './discovery.js';
 import { sceneOrder, stateBefore } from './project.js';
 import type { ProjectIndex } from './index-db.js';
 import type { WriterInput } from './agents/contracts.js';
@@ -44,8 +45,12 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
         .map((s) => ({ id: s!.id, summary: `${s!.card.title ? `${s!.card.title}. ` : ''}${s!.card.purpose} ${s!.card.outcome}`.trim() }))
     : [];
   const note = currentComposition(p)?.notes.find((n) => n.scene === sceneId);
+  const preparation = preparationFor(p, sceneId);
+  const artistic = currentDiscovery(p);
   const query = `${card.title}\n${card.purpose}\n${card.beats.join('\n')}`;
   return {
+    ...(preparation.length && { preparation }),
+    ...(artistic && { artistic_voice: artistic.voice }),
     intent: p.intent,
     book: { title: p.book.title, pov_mode: p.book.pov_mode, tense: p.book.tense },
     card,

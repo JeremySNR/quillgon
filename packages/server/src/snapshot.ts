@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import {
   costSummary,
   compositionSource,
+  currentDiscovery,
+  currentPreparation,
   latestReaderReport,
   readerPageStatus,
   bookHealth,
@@ -79,6 +81,8 @@ export async function projectSnapshot(engine: Engine) {
     dictation: voiceStatus(p),
     book: p.book,
     compositionSource: p.book.kind === 'novel' ? compositionSource(p) : undefined,
+    hasDiscovery: !!currentDiscovery(p),
+    hasPreparation: !!currentPreparation(p),
     intent: p.intent,
     structure: p.structure,
     scenes,
