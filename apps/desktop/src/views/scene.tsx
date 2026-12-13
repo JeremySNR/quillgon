@@ -33,7 +33,7 @@ import { useConfirm } from '../components/confirm';
 import { useProseAutosave } from '../hooks/use-prose-autosave';
 import { useSceneDetail } from '../hooks/use-scene-detail';
 import { useStyleCheck } from '../hooks/use-style-check';
-import type { ExtractionResult, Fact, ImpactResult, Job, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
+import type { Contradiction, ExtractionResult, Fact, ImpactResult, Job, SceneCard, SceneDetail, StyleReport, StyleViolation } from '../lib/types';
 import { factLabel, firstName, keys, loadPref, plural, savePref, isMac } from '../lib/util';
 import { Avatar, Badge, Button, Chip, Dialog, Empty, Field, ListEditor, StatusBadge, SyncBadge, TagSelect, Working } from '../components/ui';
 import { ProseEditor, bannedRegexes, type EditorApi, type StyleMark } from '../components/prose-editor';
@@ -593,18 +593,24 @@ export function SceneEditor({ id }: { id: string }) {
               </div>
             ) : null}
             {!p.life && <SyncBanner state={sync} busy={!!busy} onReadBack={readBack} onRevise={() => regenerate('minimal')} onFresh={() => regenerate('fresh')} onKeep={() => withBusy('Marking', async () => void (await post(`/scenes/${id}/mark-in-sync`)))} cardDirty={cardDirty} />}
+            {detail.facts?.unattributed?.length ? (
+              <div className="banner warning">
+                <AlertTriangle />
+                <div className="banner-body">
+                  <span className="banner-title">Check who was involved</span>
+                  <p>The last reading used names outside the cast. These entries were left out of the story records.</p>
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {detail.facts.unattributed.map((message) => <li key={message}>{message}</li>)}
+                  </ul>
+                </div>
+              </div>
+            ) : null}
             {detail.facts?.contradictions.length ? (
               <div className="banner warning">
                 <AlertTriangle />
                 <div className="banner-body">
-                  <span className="banner-title">The text disagrees with its plan</span>
-                  <ul style={{ margin: 0, paddingLeft: 18 }}>
-                    {detail.facts.contradictions.map((c, i) => (
-                      <li key={i}>
-                        Plan: {c.card_says}. Text: {c.prose_says}.
-                      </li>
-                    ))}
-                  </ul>
+                  <span className="banner-title">Check the text against its plan</span>
+                  <ReadingDisagreements key={id} scene={id} entries={detail.facts.contradictions} />
                   <div className="btn-row">
                     <Button size="sm" onClick={() => regenerate('minimal')} disabled={!!busy || proseLocked} icon={<Wand2 />}>
                       Fix the text
@@ -953,6 +959,60 @@ function StylePanel({ report, onJump, onClose, onSettings }: { report: StyleRepo
   );
 }
 
+function ReadingDisagreements({ scene, entries }: { scene: string; entries: Contradiction[] }) {
+  const { project: p } = useApp();
+  if (!p) return null;
+  const payoffs = p.obligationIssues.filter((i) => i.scene === scene && i.reportedPayoffs?.length);
+  const list = (
+    <ul style={{ margin: 0, paddingLeft: 18 }}>
+      {entries.map((item, i) => {
+        const target = item.field === 'pays_off' && p.obligations.find((o) => `pays off ${o.id}` === item.card_says);
+        const learns = /^deltas\.(.+)\.learns$/.exec(item.field);
+        const person = learns && p.characters.find((c) => c.id === learns[1]);
+        const learned = person && p.facts.find((f) => `${person.id} learns ${f.id}` === item.card_says);
+        const plan = target ? `Payoff for “${target.description}”`
+          : learned && person ? `${person.bio.name} learns “${learned.statement}”` : item.card_says;
+        return (
+          <li key={i} style={{ marginBottom: 5 }}>
+            <div><strong>Plan</strong> {plan}</div>
+            <div><strong>Last reading</strong> {item.prose_says}</div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return (
+    <>
+      {payoffs.map((issue) => (
+        <div key={issue.obligation}>
+          {issue.message}
+          <PayoffLinks scenes={issue.reportedPayoffs} />
+        </div>
+      ))}
+      {entries.length > 3 ? (
+        <details>
+          <summary style={{ cursor: 'pointer' }}>{entries.length} differences to review</summary>
+          {list}
+        </details>
+      ) : list}
+    </>
+  );
+}
+
+function PayoffLinks({ scenes }: { scenes?: string[] }) {
+  const { project, go } = useApp();
+  if (!scenes?.length || !project) return null;
+  return (
+    <div className="btn-row">
+      {scenes.map((id) => (
+        <Button key={id} variant="ghost" size="sm" onClick={() => go('scene', id)}>
+          Check possible payoff in scene {project.scenes.findIndex((scene) => scene.id === id) + 1}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 /** What this scene plants for later and what it pays off, from the obligations ledger. */
 function LedgerFields({ card, onChange }: { card: SceneCard; onChange: <K extends 'sets_up' | 'pays_off'>(k: K, v: SceneCard[K]) => void }) {
   const { project: p, go } = useApp();
@@ -987,7 +1047,11 @@ function LedgerFields({ card, onChange }: { card: SceneCard; onChange: <K extend
       )}
       {issues.map((i, k) => (
         <div key={k} className="row" style={{ gap: 6, color: 'var(--warning)', fontSize: 'var(--fs-label)' }}>
-          <AlertTriangle size={12} /> {i.message}
+          <AlertTriangle size={12} />
+          <div>
+            {i.message}
+            <PayoffLinks scenes={i.reportedPayoffs} />
+          </div>
         </div>
       ))}
     </div>

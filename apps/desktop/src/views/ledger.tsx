@@ -73,7 +73,11 @@ export function Ledger({ onOffer }: { onOffer: (r: any, saved: string) => void }
                   <span className="ledger-desc">{o.description}</span>
                   {issues.length > 0 && (
                     <span className="ledger-issue">
-                      <TriangleAlert size={12} /> {issues[0].message.replace(/^"[^"]*" /, '')}
+                      <TriangleAlert size={12} />
+                      <span>
+                        {issues[0].message.replace(/^"[^"]*" /, '')}
+                        {issues[0].reportedPayoffs && ` Check ${issues[0].reportedPayoffs.join(', ')} for a possible payoff.`}
+                      </span>
                     </span>
                   )}
                 </div>

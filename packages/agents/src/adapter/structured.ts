@@ -1,4 +1,5 @@
 import { z, type ZodType } from 'zod';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { modelForTier, type Book, type ModelConfig, type ModelTier } from '@quillgon/core';
 import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
 import { BackendError, OutputLimitError, RefusalError, SchemaFailure } from './types.js';
@@ -115,6 +116,44 @@ export interface AdapterOptions {
  * call, failed ones included, so the cost report counts what was actually spent.
  */
 export class ModelAdapter {
+  private readonly budget = new AsyncLocalStorage<{ remaining: number; reserve?: (delta: number) => void }>();
+
+  withBudget<T>(limit: number, work: () => Promise<T>, reserve?: (delta: number) => void): Promise<T> {
+    if (!Number.isFinite(limit) || limit <= 0) throw new Error('No editorial budget remaining');
+    return this.budget.run({ remaining: limit, reserve }, work);
+  }
+
+  /** Reserve each attempt before dispatch, including parallel calls and retries.
+   * Use input bytes as a conservative allowance. An uncertain failure keeps its hold. */
+  private async attempt(backend: Backend, req: RawRequest) {
+    const budget = this.budget.getStore();
+    const config = req.config;
+    if (!budget || config.provider === 'codex' || config.provider === 'offline') return backend.call(req);
+    const { price_in: input, price_out: output } = config;
+    if (input == null || output == null || input < 0 || output < 0) throw new Error('Set the model prices before using an editorial budget');
+    const read = config.price_cache_read ?? input * .1;
+    const write = config.price_cache_write ?? input * 1.25;
+    if (read < 0 || write < 0) throw new Error('Cache prices cannot be negative');
+    const bytes = Buffer.byteLength(JSON.stringify(req)) + 1024;
+    const hold = (bytes * Math.max(input, read, config.provider === 'anthropic' ? write : 0) + req.maxTokens * output) / 1e6;
+    if (hold > budget.remaining) throw new Error('The next request could exceed the editorial budget. The manuscript is unchanged.');
+    budget.reserve?.(hold);
+    budget.remaining -= hold;
+    const settle = (res: Pick<RawResponse, 'inputTokens' | 'outputTokens' | 'cacheReadTokens' | 'cacheWriteTokens'>) => {
+      const actual = (res.inputTokens * input + res.outputTokens * output + (res.cacheReadTokens ?? 0) * read + (res.cacheWriteTokens ?? 0) * write) / 1e6;
+      budget.reserve?.(actual - hold);
+      budget.remaining += hold - actual;
+    };
+    try {
+      const answer = await backend.call({ ...req, metered: true });
+      settle(answer);
+      return answer;
+    } catch (e) {
+      if (e instanceof OutputLimitError) settle(e.usage);
+      throw e;
+    }
+  }
+
   private retries: number;
   private backoff: number;
   private sleep: (ms: number) => Promise<void>;
@@ -133,7 +172,7 @@ export class ModelAdapter {
   private async call(backend: Backend, req: RawRequest, onRetry?: () => void): Promise<RawResponse> {
     for (let n = 0; ; n++) {
       try {
-        return await backend.call(req);
+        return await this.attempt(backend, req);
       } catch (e) {
         if (n >= this.retries || !isTransient(e)) throw e;
         onRetry?.();

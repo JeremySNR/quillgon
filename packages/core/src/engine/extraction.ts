@@ -61,6 +61,10 @@ export function compareWithCard(card: SceneCard, out: ExtractOutput): Contradict
 
 export interface ExtractionResult {
   scene: string;
+  /** Deliberate, on-page acts credited to their originator, separately reviewable. */
+  origins?: { character: string; fact: string }[];
+  /** An extractor can mistake a surname or event ID for a member of the cast. */
+  unattributed?: string[];
   output: ExtractOutput;
   facts: Fact[];
   diff: ReturnType<typeof factsDiff>;
@@ -70,11 +74,66 @@ export interface ExtractionResult {
   states: Record<string, StateSnapshot>;
 }
 
+/**
+ * A speaker who announces a decision may not be listed as *learning* it. Count
+ * that knowledge only with independent support. Another person must learn it
+ * here, the glossary must explicitly credit this speaker's act, and no later
+ * reveal can depend on the speaker's ignorance. A bare mention never suffices.
+ */
+function originates(input: ExtractInput, out: ExtractOutput, speaker: string, fact: string, later: Set<string>) {
+  if (later.has(fact) || !input.card.characters.includes(speaker)) return false;
+  if (!out.states.some((s) => s.character !== speaker && s.learns.includes(fact) && input.card.characters.includes(s.character))) return false;
+  const statement = input.facts.find((f) => f.id === fact)?.statement.trim();
+  const person = input.characters.find((c) => c.id === speaker);
+  if (!statement || !person) return false;
+  const first = person.name.trim().split(/\s+/)[0];
+  const names = [person.name, first].filter((n) => n && !input.characters.some((c) => c.id !== speaker && (c.name === n || c.name.startsWith(n + ' '))));
+  return names.some((n) => statement.startsWith(n + ' ') &&
+    /^(announces|reports|proposes|requests|offers|signs|files|admits|accepts|rejects|cancels|orders|withdraws|declares|promises)\b/i.test(statement.slice(n.length + 1)));
+}
+
 /** Run the extractor and compute everything, without writing. */
 export async function runExtraction(store: GraphStore, agents: AgentSuite, sceneId: string, prose?: string): Promise<ExtractionResult> {
   const input = extractInput(store, sceneId, prose);
-  const output = await agents.extract(input);
+  const raw = await agents.extract(input);
+  return deriveExtraction(store, input, raw);
+}
+
+/** Rebuild snapshots from a saved reading against the current preceding pages.
+ * A structural preview never grants a saved file authority to set character state. */
+export function deriveExtraction(store: GraphStore, input: ExtractInput, raw: ExtractOutput): ExtractionResult {
+  const sceneId = input.card.id;
   const s = store.scene(sceneId);
+  // Only cast IDs can own knowledge or a character snapshot. Do not guess
+  // from a shared surname or use an event ID as a speaker. Keep these
+  // warnings separate from prose problems that can trigger a paid rewrite.
+  const people = new Set(input.characters.map((c) => c.id));
+  const unassigned = new Set<string>();
+  const output: ExtractOutput = {
+    ...raw,
+    facts: raw.facts.filter((f) => {
+      if ((f.predicate !== 'knows' && f.predicate !== 'mentions') || people.has(f.subject)) return true;
+      unassigned.add(`Unknown character “${f.subject}”. Check who ${f.predicate} “${f.object}”.`);
+      return false;
+    }),
+    states: raw.states.filter((state) => {
+      if (people.has(state.character)) return true;
+      unassigned.add(`Unknown character “${state.character}”. Check their state at the end of the scene.`);
+      return false;
+    }),
+  };
+  // An outstanding question can be referenced without revealing its answer.
+  // Some extractors also repeat the obligation ID as a fact that somebody
+  // mentions. Ignore only that duplicate, never a real or newly coined fact.
+  const referenced = new Set((output.obligations ?? []).filter((o) => o.action === 'referenced' && store.project.obligations.has(o.id)).map((o) => o.id));
+  const glossary = new Set([...store.project.factGlossary.facts, ...output.new_facts].map((f) => f.id));
+  // The model can also use the ID of an on-page plot event as a fact.
+  // Exclude only a duplicate by its own actor. A different speaker, a
+  // different event, or a real fact of the same name still needs checking.
+  const performed = new Set(output.facts.filter((f) => f.predicate === 'event' && f.confidence >= .9 &&
+    input.card.plot_points.includes(f.object) && store.project.plotPoints.has(f.object)).map((f) => f.subject + '/' + f.object));
+  output.facts = output.facts.filter((f) => f.predicate !== 'mentions' || glossary.has(f.object) ||
+    (!referenced.has(f.object) && !performed.has(f.subject + '/' + f.object)));
   const facts = output.facts;
   const diff = factsDiff(s.facts?.facts ?? [], facts);
   // A writer left to find its own way is not held to the plan's route, only to where it ends
@@ -90,6 +149,9 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   // them to know here when the prose has them speak about it; otherwise the continuity check
   // flags them for speaking about their own knowledge.
   const states: Record<string, StateSnapshot> = {};
+  const origins: NonNullable<ExtractionResult['origins']> = [];
+  const order = store.order();
+  const future = order.slice(order.indexOf(sceneId) + 1).map((id) => store.scene(id).card);
   for (const st of output.states) {
     // A character the prose brings in who is not on the card still has a past.
     const before = input.states_before.find((b) => b.character === st.character)?.snapshot ?? stateBefore(store.project, st.character, sceneId)?.snapshot;
@@ -101,8 +163,18 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
     // A fact first established in this very scene (new to the glossary) is something that
     // happens in front of the people present: one of them speaking about it is not a leak.
     const coined = new Set(output.new_facts.map((f) => f.id));
+    const later = new Set(future.flatMap((c) => [...c.reveals, ...c.deltas.filter((d) => d.character === st.character).flatMap((d) => d.learns)]));
     const shown = facts
-      .filter((f) => f.subject === st.character && (f.predicate === 'knows' || (f.predicate === 'mentions' && (planned.includes(f.object) || coined.has(f.object)))))
+      .filter((f) => {
+        if (f.subject !== st.character) return false;
+        if (f.predicate === 'knows') return true;
+        if (f.predicate !== 'mentions') return false;
+        if (planned.includes(f.object) || coined.has(f.object)) return true;
+        if (f.confidence < .9 || before?.knows.includes(f.object) || st.learns.includes(f.object) || st.forgets.includes(f.object)) return false;
+        if (!originates(input, output, st.character, f.object, later)) return false;
+        origins.push({ character: st.character, fact: f.object });
+        return true;
+      })
       .map((f) => f.object);
     const knows = uniq([...(before?.knows ?? []), ...prior, ...st.learns, ...shown]).filter((f) => !st.forgets.includes(f));
     states[st.character] = {
@@ -134,7 +206,9 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   const revealed = uniq(output.states.flatMap((st) => st.learns)).filter((f) => !input.states_before.every((b) => b.snapshot?.knows.includes(f)));
   proposedCard.reveals = uniq([...s.card.reveals.filter((f) => revealed.includes(f) || facts.some((x) => x.object === f)), ...revealed.filter((f) => !s.card.reveals.includes(f) && card_isNew(store, sceneId, f))]);
 
-  return { scene: sceneId, output, facts, diff, contradictions, proposedCard, states };
+  return { scene: sceneId, output, facts, diff, contradictions, proposedCard, states, origins,
+    ...(unassigned.size && { unattributed: [...unassigned] }),
+  };
 }
 
 /** A fact is newly revealed here if no earlier scene card reveals it. */
@@ -157,12 +231,28 @@ export function applyExtraction(store: GraphStore, r: ExtractionResult, opts: { 
     if (!entry) continue;
     store.saveCharacterState(ch, { ...entry.state, [r.scene]: snap });
   }
-  if (r.output.timeline.length) {
+  // Replace this scene's old generated events on re-extraction. Keep shared history,
+  // manually named events and events the author has since edited.
+  const previous = store.scene(r.scene).facts?.events;
+  const prefix = `e-${r.scene}-`;
+  const owned = (e: typeof p.timeline.events[number]) =>
+    e.scenes.length === 1 && e.scenes[0] === r.scene && e.id.startsWith(prefix) &&
+    /^\d+$/.test(e.id.slice(prefix.length)) && (!previous || previous.includes(e.description));
+  if (r.output.timeline.length || p.timeline.events.some(owned)) {
     const tl = structuredClone(p.timeline);
+    const ids = new Set(tl.events.map((e) => e.id));
+    const descriptions = new Set(r.output.timeline.map((e) => e.description));
+    let next = tl.events.length + 1;
+    tl.events = tl.events.filter((e) => !owned(e) || descriptions.has(e.description));
     for (const ev of r.output.timeline) {
       const existing = tl.events.find((e) => e.description === ev.description);
-      if (existing) existing.scenes = uniq([...existing.scenes, r.scene]);
-      else tl.events.push({ id: `e-${r.scene}-${tl.events.length + 1}`, when: ev.when, description: ev.description, scenes: [r.scene] });
+      if (existing) {
+        if (owned(existing)) existing.when = ev.when;
+        existing.scenes = uniq([...existing.scenes, r.scene]);
+      } else {
+        while (ids.has(prefix + next)) next++;
+        tl.events.push({ id: prefix + next++, when: ev.when, description: ev.description, scenes: [r.scene] });
+      }
     }
     store.saveTimeline(tl);
   }
@@ -173,7 +263,11 @@ export function applyExtraction(store: GraphStore, r: ExtractionResult, opts: { 
   if (opts.adoptCard) store.saveCard(r.proposedCard, { adoptIntoProse: true });
   // The rules hold whatever the extractor said.
   repairBook(store);
-  store.markExtracted(r.scene, { facts: r.facts, contradictions: opts.adoptCard ? [] : r.contradictions, obligations: r.output.obligations ?? [] });
+  store.markExtracted(r.scene, {
+    facts: r.facts, events: r.output.timeline.map((e) => e.description),
+    contradictions: opts.adoptCard ? [] : r.contradictions, obligations: r.output.obligations ?? [],
+    ...(r.unattributed?.length && { unattributed: r.unattributed }),
+  });
 }
 
 /**

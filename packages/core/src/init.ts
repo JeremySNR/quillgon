@@ -23,11 +23,7 @@ Add "(max N per scene)" to allow a few.
 - em-dash: /—/
 `;
 
-export const DEFAULT_SAMPLES = `# Voice samples
-
-Paste a few paragraphs written the way you want the book to sound. The writer matches
-their rhythm, diction and how they handle feeling. Your own writing works best.
-`;
+export { DEFAULT_SAMPLES } from './style-sheet.js';
 
 export interface InitOptions {
   title: string;
@@ -81,7 +77,7 @@ export async function initProject(dir: string, opts: InitOptions) {
   // A life story's chapters live in one act: the shape comes later, from what the interviews find.
   store.saveStructure({ acts: life ? [{ id: 'life', title: '', chapters: [] }] : [] });
   store.saveTimeline({ events: [] });
-  store.saveStyle({ samples: DEFAULT_SAMPLES, banned: DEFAULT_BANNED });
+  store.saveStyle({ samples: '# Voice samples\n', banned: DEFAULT_BANNED });
   store.saveStyleSheet({});
   for (const d of dirs.filter((x) => x !== 'style')) {
     const keep = path.join(root, d, '.gitkeep');

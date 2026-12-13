@@ -15,6 +15,7 @@ import {
   CharacterBio,
   CharacterState,
   CharacterVoice,
+  Id,
   Intent,
   PlotPoint,
   ProseMeta,
@@ -65,6 +66,8 @@ export class GraphStore {
   /** Files written since they were last committed, with the write sequence of the latest write. */
   private dirty = new Map<string, number>();
   private writeSeq = 0;
+  private staged?: Map<string, string>;
+  private archives = new Map<string, string>();
   private listeners = new Set<(e: StoreEvent) => void>();
 
   private constructor(readonly dir: string, private opts: OpenOptions) {
@@ -148,6 +151,10 @@ export class GraphStore {
   // --------------------------------------------------------------- low-level write
 
   private write(rel: string, text: string) {
+    if (this.staged) {
+      this.staged.set(rel, text);
+      return;
+    }
     const abs = path.join(this.dir, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, text);
@@ -155,6 +162,7 @@ export class GraphStore {
   }
 
   private remove(rel: string) {
+    if (this.staged) throw new Error('A preview cannot remove files');
     const abs = path.join(this.dir, rel);
     if (fs.existsSync(abs)) fs.rmSync(abs, { recursive: true, force: true });
     this.dirty.set(rel, ++this.writeSeq);
@@ -517,6 +525,7 @@ export class GraphStore {
   }
 
   appendReport(name: string, line: string) {
+    if (this.staged) return;
     const abs = path.join(this.dir, paths.reports, name);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.appendFileSync(abs, line.endsWith('\n') ? line : line + '\n');
@@ -524,6 +533,116 @@ export class GraphStore {
   }
 
   // --------------------------------------------------------------- git
+
+  /** An isolated copy for a linked edit. Model inputs and all graph updates see the
+   * preceding changes, but no manuscript file or search index is touched. */
+  preview(): GraphStore {
+    const scratch = new GraphStore(this.dir, { noIndex: true });
+    scratch.project = structuredClone(this.project);
+    scratch.fileIssues = [...this.fileIssues];
+    scratch.issues = [...this.issues];
+    scratch.staged = new Map();
+    return scratch;
+  }
+
+  /** A cut leaves the manuscript but remains available, even without git.
+   * Only intact scene folders can be moved, never an arbitrary model path.
+   * The caller must remap all story references before accepting the preview. */
+  archiveScene(id: string, version: string) {
+    if (!this.staged || !/^[a-f0-9-]{36}$/.test(version)) throw new Error('Cuts require a structural preview');
+    const scene = this.scene(Id.parse(id));
+    if (scene.card.lock !== 'none' || scene.card.status === 'locked' || scene.prose?.meta.status === 'locked') {
+      throw new Error('A locked scene cannot be archived');
+    }
+    const source = 'scenes/' + id;
+    const target = 'cuts/' + version + '/' + id;
+    this.checkArchive(source, target);
+    this.archives.set(source, target);
+    this.project.scenes.delete(id);
+    this.after('scene:' + id);
+  }
+
+  private checkArchive(source: string, target: string) {
+    for (const rel of ['scenes', source, 'cuts', path.dirname(target)]) {
+      const file = path.join(this.dir, rel);
+      if (fs.lstatSync(file, { throwIfNoEntry: false })?.isDirectory() === false) throw new Error('Unsafe archive path');
+    }
+    const known = new Set(['card.yaml', 'prose.md', 'facts.yaml', 'notes.yaml']);
+    const files = fs.readdirSync(path.join(this.dir, source), { withFileTypes: true });
+    if (!files.some((f) => f.name === 'card.yaml') || files.some((f) => !f.isFile() || !known.has(f.name)) ||
+        fs.lstatSync(path.join(this.dir, target), { throwIfNoEntry: false }) ||
+        [...(this.staged?.keys() ?? [])].some((rel) => rel.startsWith(source + '/'))) {
+      throw new Error(`Cannot safely archive ${source}. Check the scene folder for other files.`);
+    }
+  }
+
+  private checkPreviewFiles() {
+    // A project may have been unpacked or edited outside the app. Never
+    // follow a link while installing a preview or restoring its source.
+    for (const [source, target] of this.archives) this.checkArchive(source, target);
+    for (const rel of this.staged!.keys()) {
+      let current = this.dir;
+      for (const part of rel.split(/[\\/]/)) {
+        current = path.join(current, part);
+        const entry = fs.lstatSync(current, { throwIfNoEntry: false });
+        if (!entry) break;
+        if (entry.isSymbolicLink() || (current === path.join(this.dir, rel) ? !entry.isFile() || entry.nlink > 1 : !entry.isDirectory())) {
+          throw new Error(`Cannot safely write ${rel}. Check for links or unexpected files.`);
+        }
+      }
+    }
+  }
+
+  /** Publish only graph files produced by the validated store methods. A linked edit
+   * is one history entry. Keep a preceding uncommitted version independently undoable. */
+  async acceptPreview(scratch: GraphStore, message: string, check: () => void) {
+    if (!scratch.staged || scratch.dir !== this.dir || this.staged) throw new Error('Invalid preview');
+    const files = [...scratch.staged.keys(), ...scratch.archives.keys(), ...scratch.archives.values()];
+    if (!files.length) throw new Error('Empty preview');
+    scratch.checkPreviewFiles();
+    check();
+    await this.commit('Checkpoint before second draft', { files });
+    scratch.checkPreviewFiles();
+    check();
+    const previous = new Map<string, string | null>();
+    const archived: [string, string][] = [];
+    const seq = this.writeSeq;
+    let hash: string | null;
+    try {
+      for (const [source, target] of scratch.archives) {
+        const from = path.join(this.dir, source);
+        const to = path.join(this.dir, target);
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        fs.renameSync(from, to);
+        archived.push([from, to]);
+      }
+      for (const [rel, text] of scratch.staged) {
+        const file = path.join(this.dir, rel);
+        previous.set(rel, fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
+        this.write(rel, text);
+      }
+      hash = await this.commit(message, { files });
+    } catch (err) {
+      for (const [rel, value] of previous) {
+        // A concurrent author save must survive a failed commit.
+        if ((this.dirty.get(rel) ?? 0) > seq + scratch.staged.size) continue;
+        const file = path.join(this.dir, rel);
+        if (value === null) {
+          fs.rmSync(file, { force: true });
+          // An empty scene or character directory would be mistaken for a
+          // broken entity on reload after a failed insertion.
+          const parent = path.dirname(file);
+          if (/^(scenes|characters)\//.test(rel) && fs.existsSync(parent) && !fs.readdirSync(parent).length) fs.rmdirSync(parent);
+        }
+        else fs.writeFileSync(file, value);
+      }
+      for (const [from, to] of archived.reverse()) if (!fs.existsSync(from)) fs.renameSync(to, from);
+      this.reload();
+      throw err;
+    }
+    this.reload();
+    return hash;
+  }
 
   /**
    * Commit what the store has written (or just `files`), and nothing else. Edits made in

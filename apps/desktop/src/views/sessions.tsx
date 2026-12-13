@@ -200,7 +200,7 @@ function SessionView({ id }: { id: string }) {
 
   const load = useCallback(() => get<Session>(`/sessions/${id}`).then(setS, fail('Could not load the session')), [id, fail]);
   useEffect(() => void load(), [load]);
-  useEffect(() => log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }), [s?.turns.length, pending]);
+  useEffect(() => void log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }), [s?.turns.length, pending]);
 
   const onText = useCallback((r: DictateResponse) => {
     const h = heard.current;

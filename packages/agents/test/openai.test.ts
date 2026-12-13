@@ -24,6 +24,17 @@ describe('OpenAI Responses', () => {
     expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ instructions: 'Return JSON', input: request.messages, max_output_tokens: 32000, reasoning: { effort: 'high' }, store: false, stream: true, text: { format: expect.objectContaining({ name: 'writer_draft', strict: true, schema: expect.objectContaining({ additionalProperties: false, required: ['prose'] }) }) } }));
     expect(result).toMatchObject({ text: '{"prose":"A story"}', inputTokens: 800, cacheReadTokens: 200, outputTokens: 50 });
   });
+  it('reserves retries in the adapter without changing SDK behaviour outside an edit', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'test-key');
+    respond();
+    const client = new OpenAIBackend();
+    await client.call(request);
+    await client.call({ ...request, metered: true });
+    await client.call(request);
+    expect(mocks.openai).toHaveBeenCalledTimes(2);
+    expect(mocks.openai.mock.calls[0][0].maxRetries).toBeUndefined();
+    expect(mocks.openai.mock.calls[1][0].maxRetries).toBe(0);
+  });
   it('fails before requesting when no key is configured', async () => {
     vi.stubEnv('OPENAI_API_KEY', '');
     await expect(new OpenAIBackend().call(request)).rejects.toThrow('No OpenAI API key yet');

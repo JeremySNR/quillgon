@@ -79,7 +79,7 @@ export function clip(text: string, n: number): string {
  * before are sent as cards separately). Deterministic, from the graph: no model call.
  * When it is over budget, the oldest chapters go first.
  */
-export function storySoFar(p: Project, sceneId: string, maxChars = BUDGET.storySoFar): string {
+export function storySoFar(p: Project, sceneId: string, maxChars = BUDGET.storySoFar, past?: (id: string) => string): string {
   const chapters = p.structure.acts.flatMap((a) => a.chapters.map((c) => ({ ...c, act: a.title || a.id })));
   const ci = chapters.findIndex((c) => c.scenes.includes(sceneId));
   if (ci < 0) return '';
@@ -87,12 +87,16 @@ export function storySoFar(p: Project, sceneId: string, maxChars = BUDGET.storyS
   const recent = new Set(order.slice(Math.max(0, order.indexOf(sceneId) - 3), order.indexOf(sceneId)));
   const lines: string[] = [];
   for (const c of chapters.slice(0, ci)) {
-    const outcomes = c.summary ? '' : c.scenes.map((s) => p.scenes.get(s)?.card.outcome).filter(Boolean).join(' ');
-    lines.push(`- ${c.title || c.id}: ${c.summary || outcomes || '(no summary)'}`);
+    const outcomes = past
+      ? c.scenes.filter((s) => !recent.has(s) && p.scenes.get(s)?.prose).map(past).filter(Boolean).join(' ')
+      : c.scenes.map((s) => p.scenes.get(s)?.card.outcome).filter(Boolean).join(' ');
+    // Recent pages have their own section. A chapter synopsis may still promise an abandoned outcome.
+    if (past && !outcomes) continue;
+    lines.push(`- ${c.title || c.id}: ${(past ? outcomes : c.summary || outcomes) || '(no summary)'}`);
   }
   const here = chapters[ci];
   const before = here.scenes.slice(0, here.scenes.indexOf(sceneId)).filter((s) => !recent.has(s));
-  if (before.length) lines.push(`- ${here.title || here.id}, so far: ${before.map((s) => p.scenes.get(s)?.card.outcome || p.scenes.get(s)?.card.title).filter(Boolean).join(' ')}`);
+  if (before.length) lines.push(`- ${here.title || here.id}, so far: ${before.map((s) => past?.(s) || p.scenes.get(s)?.card.outcome || p.scenes.get(s)?.card.title).filter(Boolean).join(' ')}`);
   let out = lines.join('\n');
   while (out.length > maxChars && lines.length > 1) {
     lines.shift();

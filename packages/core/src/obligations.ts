@@ -1,6 +1,7 @@
 import type { Obligation } from './schemas/index.js';
 import type { Project } from './project.js';
 import { sceneOrder } from './project.js';
+import { proseHash } from './sync.js';
 
 /**
  * The obligations ledger. Every clue, promise, question and Chekhov's gun the book plants
@@ -50,6 +51,8 @@ export interface ObligationIssue {
   scene: string;
   severity: 'low' | 'medium' | 'high';
   message: string;
+  /** Other scenes where a current reading explicitly found a payoff. A lead for review only. */
+  reportedPayoffs?: string[];
 }
 
 /** Mechanical ledger checks: orphans, payoffs before setups, written payoffs that never land. */
@@ -61,6 +64,20 @@ export function obligationIssues(p: Project): ObligationIssue[] {
   const written = (s: string | null) => !!(s && p.scenes.get(s)?.prose);
   const extracted = (s: string | null) => (s ? (p.scenes.get(s)?.facts?.obligations ?? []) : []);
   const allPlanned = order.length > 0 && order.every((s) => p.scenes.has(s));
+  // A misplaced payoff can be intentional. Keep the planned-scene warning
+  // stable for revision comparisons and attach leads separately. Only check
+  // page hashes for explicit matches, never for a reference or a stale status.
+  const current = new Map<string, boolean>();
+  function paidElsewhere(id: string) {
+    return order.filter((sid) => {
+      if (!extracted(sid).some((entry) => entry.id === id && entry.action === 'paid')) return false;
+      if (!current.has(sid)) {
+        const page = p.scenes.get(sid)?.prose;
+        current.set(sid, !!page && page.meta.last_extracted === proseHash(page.body));
+      }
+      return current.get(sid);
+    });
+  }
   for (const o of p.obligations.values()) {
     if (o.status === 'dropped') continue;
     const label = `"${o.description}"`;
@@ -73,9 +90,15 @@ export function obligationIssues(p: Project): ObligationIssue[] {
     if (o.setup_scene && !o.payoff_scene && allPlanned && o.kind !== 'question')
       out.push({ obligation: o.id, scene: o.setup_scene, severity: 'medium', message: `${label} is set up in ${o.setup_scene} and never paid off` });
     if (written(o.setup_scene) && !extracted(o.setup_scene).some((x) => x.id === o.id) && p.scenes.get(o.setup_scene!)?.facts)
-      out.push({ obligation: o.id, scene: o.setup_scene!, severity: 'medium', message: `${label} should be planted in ${o.setup_scene}, but the prose doesn't plant it` });
-    if (written(o.payoff_scene) && p.scenes.get(o.payoff_scene!)?.facts && !extracted(o.payoff_scene).some((x) => x.id === o.id && x.action === 'paid'))
-      out.push({ obligation: o.id, scene: o.payoff_scene!, severity: 'high', message: `${label} should pay off in ${o.payoff_scene}, but the prose doesn't pay it off` });
+      out.push({ obligation: o.id, scene: o.setup_scene!, severity: 'medium', message: `${label} has a planned setup in ${o.setup_scene} that the last reading did not find.` });
+    if (written(o.payoff_scene) && p.scenes.get(o.payoff_scene!)?.facts && !extracted(o.payoff_scene).some((x) => x.id === o.id && x.action === 'paid')) {
+      const reportedPayoffs = paidElsewhere(o.id);
+      out.push({
+        obligation: o.id, scene: o.payoff_scene!, severity: 'high',
+        message: `${label} has a planned payoff in ${o.payoff_scene} that the last reading did not find.`,
+        ...(reportedPayoffs.length > 0 && { reportedPayoffs }),
+      });
+    }
     if (o.payoff_scene === null && o.setup_scene && o.kind === 'question' && written(last) && allPlanned)
       out.push({ obligation: o.id, scene: o.setup_scene, severity: 'low', message: `question ${label} is still open at the end of the book` });
   }

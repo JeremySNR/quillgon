@@ -1,3 +1,4 @@
+import { editingReference } from '../craft.js';
 import type { AgentSuite, SpanEdit, VoiceFlag } from '../agents/contracts.js';
 import { rangesFrom, rateFindings, referenceText, similes, type RateFinding } from '../style-rates.js';
 import { countWords } from '../text.js';
@@ -121,7 +122,7 @@ export async function runStylePasses(
           ...habits.map((h) => ({ rule: `habit:${h.key}`, text: '', message: h.message })),
         ],
         style_rules: styleRules(p),
-        style_samples: p.style.samples.slice(0, 4000),
+        style_samples: editingReference(p, 4000),
         voices: lines.length ? voices : [],
         lines,
       });
@@ -152,7 +153,7 @@ export async function runStylePasses(
           ],
           a: text,
           b: candidate.text,
-          reference: p.style.samples.slice(0, 3000),
+          reference: editingReference(p, 3000),
         });
         kept = verdict.winner === 'b';
         why = kept ? 'judge preferred the edit both ways' : verdict.winner === 'tie' ? 'judge split: kept the original' : 'judge preferred the original';

@@ -43,7 +43,8 @@ try {
   await page.getByRole('button', { name: 'Someone else’s' }).click();
   await page.getByLabel('Their name').fill('Margaret Ellis');
   await page.getByLabel('Title').fill('Harehills');
-  await page.getByLabel('Models').selectOption('offline');
+  await page.getByText('More options', { exact: true }).click();
+  await page.getByLabel('Where the AI comes from').selectOption('offline');
   await shot('welcome-life');
   await page.getByRole('button', { name: 'Create book' }).click();
   await page.getByRole('heading', { name: 'Sessions', exact: true }).waitFor();
@@ -69,6 +70,7 @@ try {
   await page.getByRole('button', { name: 'Stop dictating' }).click();
   await page.waitForFunction(() => (document.querySelector('textarea[aria-label="Your answer"]') as HTMLTextAreaElement)?.value.includes('machines were so loud'));
   step('a spoken answer landed in the box, tidied');
+  await page.locator('.toast').filter({ hasText: 'Dictation tidied' }).getByRole('button', { name: 'Dismiss' }).click();
   await page.getByRole('button', { name: 'Send' }).click();
   await page.locator('.author-turn audio').first().waitFor();
   step('the recording was kept with the answer');

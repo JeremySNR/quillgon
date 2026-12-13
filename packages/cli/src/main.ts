@@ -43,6 +43,8 @@ import {
   referenceText,
   slopLexicon,
   writtenScenes,
+  scoreReadingPanel,
+  saveWholeBookPanel,
   type Change,
   type Impact,
   type RippleItem,
@@ -111,7 +113,7 @@ function projectDir(): string {
 function openEngine(): Engine {
   const store = GraphStore.open(projectDir());
   const agents = createSuite(store, { record: flags.record as string | undefined, replay: flags.replay as string | undefined });
-  if (suiteMode(store) === 'offline' && !flags.quiet) say(dim('Offline models: placeholder output, no API calls.'));
+  if (suiteMode(store) === 'offline' && !flags.quiet && !flags.json) say(dim('Offline models: placeholder output, no API calls.'));
   return new Engine(store, agents);
 }
 
@@ -132,6 +134,44 @@ function printDiff(a: string, b: string, words = false) {
   say(out);
 }
 const prefix = (s: string, p: string) => s.replace(/\n$/, '').split('\n').map((l) => p + l).join('\n') + '\n';
+
+async function discoveryCommand(step: 'discovery' | 'preparation') {
+  const { discovery, store } = openEngine();
+  const action = args[0] ?? 'show';
+  if (action === 'off') {
+    await discovery.clear(step);
+    return say(flags.json ? '{"enabled":false}' : 'Removed from future writing.');
+  }
+  const s = action === 'suggest'
+    ? await discovery.suggest(step, { focus: String(flags.focus ?? ''), budgetUSD: Number(flags.budget ?? 1) }, flags.json ? undefined : progress)
+    : discovery.current(step);
+  if (!s) {
+    if (action === 'show') return say(JSON.stringify(store.book.writing[step] ?? null, null, flags.json ? 0 : 2));
+    throw new Error('Request a suggestion first.');
+  }
+  if (action === 'discard') {
+    discovery.discard(step, s.id);
+    return say(flags.json ? '{"discarded":true}' : 'Suggestion discarded.');
+  }
+  if (action === 'use') {
+    const edits = typeof flags.from === 'string' ? JSON.parse(fs.readFileSync(flags.from, 'utf8')) : undefined;
+    const result = await discovery.apply(step, s.id, edits);
+    return say(flags.json ? JSON.stringify(result) : 'Saved for future writing.');
+  }
+  if (action !== 'show' && action !== 'suggest') throw new Error('Choose suggest, show, use, discard or off.');
+  if (flags.json) return say(JSON.stringify(s));
+  say(dim('$' + s.spent.toFixed(4)));
+  if (s.step === 'discovery') {
+    for (const page of s.pages) say(bold(page.title), '\n' + page.prose);
+    for (const e of s.reading.evidence) say(`“${e.quote}”`, e.discovery);
+    say(bold('Let go'), s.reading.let_go);
+    const { vision, shape, voice } = s.reading.direction;
+    say(bold('Vision'), vision, '\n' + bold('Structure'), shape, '\n' + bold('Voice'), voice);
+  } else {
+    say(s.reading.reading);
+    for (const l of s.reading.links) say(bold(l.earlier), l.prepare, '\n' + bold(l.later), l.choice, '\n' + dim(l.trace.join(', ')));
+  }
+}
 
 // ------------------------------------------------------------------ commands
 
@@ -333,7 +373,10 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       for (const o of os) say(`  ${(o.status === 'paid' ? green : o.status === 'dropped' ? dim : yellow)(o.status.padEnd(7))} ${dim(o.kind.padEnd(13))} ${(o.setup_scene ?? '—').padEnd(5)} → ${(o.payoff_scene ?? '—').padEnd(5)} ${o.description}`);
       if (!os.length) say(dim('  The ledger is empty. Cards add to it as they are planned.'));
       const issues = obligationIssues(p);
-      for (const i of issues) say(`${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.message}`);
+      for (const i of issues) {
+        say(`${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.message}`);
+        if (i.reportedPayoffs) say(dim(`  Check ${i.reportedPayoffs.join(', ')} for a possible payoff.`));
+      }
       if (issues.length) process.exitCode = 1;
     },
   },
@@ -528,6 +571,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const report = (r: Awaited<ReturnType<typeof pl.writeScene>>) => {
         say(`${green('✓')} ${r.scene} ${r.words} words${r.drafts > 1 ? `, best of ${r.drafts} drafts` : ''}${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
         for (const h of r.style?.habits ?? []) say(yellow(`   ○ ${h.message}`));
+        for (const message of r.extraction.unattributed ?? []) say(yellow(`   ? ${message}`));
         for (const c of r.extraction.contradictions) say(red(`   ⚑ ${c.field}: card says ${c.card_says}; prose says ${c.prose_says}`));
         for (const n of r.needs_decision) say(yellow(`   ? ${n}`));
       };
@@ -552,6 +596,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const e = openEngine();
       const id = args[0];
       const r = await e.pipeline.reconcileProseEdit(id);
+      for (const message of r.extraction.unattributed ?? []) say(yellow(message));
       if (r.presentationOnly) return say(green('✓ Wording only: nothing in the graph changed.'));
       say(bold('Your edit changed these facts:'));
       for (const f of r.extraction.diff.removed) say(red(`  - ${f.subject} ${f.predicate} ${f.object}`));
@@ -603,6 +648,214 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       if (args[0] === 'revert') return void (await r.revert(), say(green('✓ Reverted.')));
       if (args[0] === 'abandon') return void (r.abandon(), say('Abandoned.'));
       await rippleLoop(e, r);
+    },
+  },
+
+  discover: {
+    help: 'discover suggest|show|use|discard|off [--focus "…"] [--budget 1]   Try pivotal pages before plotting.',
+    run: () => discoveryCommand('discovery'),
+  },
+  prepare: {
+    help: 'prepare suggest|show|use|discard|off [--focus "…"] [--budget 1]   Link earlier experiences to later decisions.',
+    run: () => discoveryCommand('preparation'),
+  },
+  reshape: {
+    help: 'reshape plan|endings|stop|resume|preview|status|pages|inspect|compare|panel|accept|discard   Plan with --scenes 6 --budget 3 [--focus "…"] [--no-polish]. List endings, then stop <id> for an exact cut. Use preview --from SCENE to revise generated pages.',
+    async run() {
+      const { reshape } = openEngine();
+      const action = args[0] ?? 'status';
+      let session = reshape.current();
+      const report = flags.json ? undefined : progress;
+      if (action === 'endings') {
+        const menu = reshape.endings();
+        if (flags.json) return say(JSON.stringify(menu));
+        for (const c of menu.choices) say(bold(c.id), c.line, dim('Remove ' + c.words + ' words'));
+        return say('Choose with quillgon reshape stop <id> [--outcome "…"] [--beats file.json] [--budget 3]. No model calls until preview.');
+      }
+      if (action === 'stop') {
+        if (!args[1]) throw new Error('Choose a stopping point with quillgon reshape endings.');
+        const beats = typeof flags.beats === 'string' ? JSON.parse(fs.readFileSync(flags.beats, 'utf8')) : undefined;
+        session = reshape.endHere({ id: args[1], beats, outcome: flags.outcome === undefined ? undefined : String(flags.outcome) }, Number(flags.budget ?? 3));
+      } else if (action === 'plan') {
+        session = await reshape.plan({
+          budgetUSD: Number(flags.budget ?? 3), maxScenes: Number(flags.scenes ?? 6),
+          focus: String(flags.focus ?? ''), polish: !flags['no-polish'],
+        }, report);
+      } else if (!session) {
+        if (action === 'status') return say(flags.json ? 'null' : 'No structural proposal yet. Run quillgon reshape plan.');
+        throw new Error('Run quillgon reshape plan first.');
+      } else if (action === 'discard') {
+        if (!yes && !(await confirm('Discard this structural proposal and preview?', false))) return;
+        reshape.discard(session.id);
+        return say(flags.json ? '{"discarded":true}' : 'Manuscript unchanged.');
+      } else if (action === 'resume') {
+        session = await reshape.resumePlan(session.id, report);
+      } else if (action === 'preview') {
+        if (flags.from !== undefined && (!session.preview || typeof flags.from !== 'string')) throw new Error('Use --from SCENE after making a preview.');
+        const retry = flags.from !== undefined ? { from: String(flags.from), previewId: session.preview!.id } : undefined;
+        session = await reshape.preview(session.id, String(flags.notes ?? session.work?.notes ?? session.preview?.notes ?? ''), report, retry);
+      } else if (action !== 'status') {
+        const { id, preview } = session;
+        if (!preview) throw new Error('Run quillgon reshape preview first.');
+        if (action === 'pages') {
+          const books = reshape.pages(id, preview.id);
+          return say(flags.json ? JSON.stringify(books) : books.alternative);
+        }
+        if (action === 'panel') {
+          const result = reshape.exportPanel(id, preview.id, typeof flags.out === 'string' ? path.resolve(flags.out) : undefined);
+          return say(flags.json ? JSON.stringify(result) : 'Private reading panel saved in ' + result.dir);
+        }
+        if (action === 'accept') {
+          if (!yes && !(await confirm('Save the complete alternative and archive the cuts?', false))) return;
+          const result = await reshape.accept(id, preview.id, !!flags.acknowledge);
+          return say(flags.json ? JSON.stringify(result) : green('Saved the structural draft.'));
+        }
+        if (action === 'inspect') session = await reshape.inspect(id, preview.id, report);
+        else if (action === 'compare') session = await reshape.compare(id, preview.id, report);
+        else throw new Error('Choose plan, endings, stop, resume, preview, status, pages, inspect, compare, panel, accept or discard.');
+      }
+      if (flags.json) return say(JSON.stringify(session));
+      const { plan, options, spent, work, preview } = session;
+      say(bold('Structural alternative'), dim(`$${spent.toFixed(4)} of $${options.budgetUSD.toFixed(2)}`));
+      if (!plan) return say('No completed plan. Resume or discard this attempt.');
+      say(plan.discovery, `“${plan.evidence.quote}”`);
+      say(bold('Proposal'), plan.proposal);
+      say(bold('Tradeoff'), plan.tradeoff);
+      say(bold('Protect'), plan.protect.scene, plan.protect.quote);
+      for (const c of plan.cuts) say(yellow('Cut'), c.scene, c.into ? '→ ' + c.into : '', c.reason);
+      for (const m of plan.placements) say(bold('Place'), m.scene, m.side, m.anchor, m.chapter ?? '', m.reason);
+      for (const w of plan.writes) say(bold(session.ending ? 'Shorten' : 'Write'), w.scene, w.pov, w.change, w.outcome);
+      for (const c of plan.people) say(bold('Add'), c.name, c.role);
+      for (const l of plan.places) say(bold('Add'), l.name);
+      for (const t of plan.turns) say(bold('Change'), t.id, t.description);
+      if (plan.retire.length) say(yellow('Retire facts'), plan.retire.join(', '));
+      for (const ch of session.outline ?? []) say(dim(ch.title), ch.scenes.join(' → '));
+      if (work) say(yellow(`${work.pages.length} scenes saved. Resume using reshape preview.`));
+      if (preview && !work) {
+        say(bold('Preview'), `${preview.originalWords} → ${preview.words} words`);
+        for (const page of preview.pages) {
+          say(bold(page.scene), page.after.summary);
+          printDiff(page.before, page.after.prose);
+        }
+        say(preview.review.effect);
+        for (const risk of [...preview.warnings, ...preview.review.risks]) say(yellow(risk));
+        for (const problem of preview.blockers) say(red(problem));
+        if (preview.questions?.length) say('Run quillgon reshape inspect for a second reading of disputed actions without rewriting.');
+        for (const r of preview.readings) say(bold('Preference'), r.vote, r.reason, r.loss);
+        if (preview.readings.length === 2 && preview.readings[0].vote !== preview.readings[1].vote) {
+          say(yellow('No consistent preference across the two reading orders.'));
+        }
+      }
+    },
+  },
+
+  compose: {
+    help: 'compose suggest|show|use|off   Review a voice and scene notes for a planned novel. Only suggest uses a model.',
+    async run() {
+      const action = args[0] ?? 'show';
+      const { editor, store } = openEngine();
+      if (store.book.kind !== 'novel') throw new Error('Scene notes are available for novels only.');
+      if (action === 'off' || action === 'use') {
+        const writing = { ...store.book.writing, use_composition: action === 'use' };
+        if (writing.use_composition) writing.composition = editor.suggestedComposition();
+        store.updateBook({ writing });
+        await store.commit(writing.use_composition ? 'Use voice and scene notes' : 'Turn off voice and scene notes');
+        return say(flags.json ? JSON.stringify({ enabled: writing.use_composition }) : writing.use_composition
+          ? 'Scene notes enabled. An existing chosen voice takes priority over the suggested voice.'
+          : 'Voice and scene notes disabled.');
+      }
+      if (action !== 'suggest' && action !== 'show') throw new Error('Choose suggest, show, use or off.');
+      const suggestion = action === 'suggest' ? await editor.compose() : editor.suggestedComposition();
+      if (flags.json) return say(JSON.stringify(suggestion));
+      say(bold('Voice'), suggestion.direction);
+      say(suggestion.sample);
+      for (const n of suggestion.notes) say(bold(n.scene), n.action);
+      say(dim('Run quillgon compose use to apply this suggestion to future drafts.'));
+    },
+  },
+
+  edit: {
+    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".\n        edit panel --against <second book> --out <new folder> [--focus "…"]   Compare two complete books offline.',
+    async run() {
+      const action = args[0] ?? 'status';
+      if (action === 'score') {
+        if (!args[1]) throw new Error('Provide the reading panel folder.');
+        return say(JSON.stringify(scoreReadingPanel(args[1]), null, 2));
+      }
+      if (action === 'panel' && flags.against !== undefined) {
+        if (typeof flags.against !== 'string' || !flags.against.trim() || typeof flags.out !== 'string' || !flags.out.trim()) {
+          throw new Error('Use edit panel --against <second book> --out <new folder>.');
+        }
+        if (!fs.existsSync(path.join(flags.against, paths.book))) throw new Error('The second folder must contain a book.yaml file.');
+        const dir = path.resolve(flags.out);
+        const original = loadProject(projectDir()).project;
+        const revision = loadProject(flags.against).project;
+        const focus = typeof flags.focus === 'string' ? flags.focus.trim() : '';
+        saveWholeBookPanel(dir, original, revision, focus ? [focus] : []);
+        return say(flags.json ? JSON.stringify({ dir }) : `Reading panel saved in ${dir}. Share only individual HTML files from readers.`);
+      }
+      const editor = openEngine().editor;
+      const report = flags.json ? undefined : progress;
+      let s = editor.current();
+      if (action === 'plan') {
+        if (s) throw new Error('Review or discard the existing letter first.');
+        if (flags.relationships && flags.resistance) throw new Error('Choose one editorial pass at a time.');
+        s = await editor.plan({
+          budgetUSD: Number(flags.budget ?? 1),
+          maxScenes: Number(flags.scenes ?? 5),
+          repetitions: !flags['no-repetitions'],
+          pass: flags.relationships ? 'relationships' : flags.resistance ? 'resistance' : undefined,
+          focus: String(flags.focus ?? ''),
+        }, report);
+      } else if (!s) {
+        if (action === 'status') return say(flags.json ? 'null' : 'No letter yet. Run quillgon edit plan.');
+        throw new Error('Run quillgon edit plan first.');
+      } else if (action === 'preview') {
+        const selected = flags.choose === undefined ? s.letter.proposals.map((_, i) => i) : String(flags.choose).split(',').map((n) => Number(n) - 1);
+        s = await editor.preview(s.id, selected, String(flags.notes ?? ''), report);
+      } else if (action === 'panel') {
+        if (!s.preview) throw new Error('Prepare a preview first.');
+        const result = editor.exportPanel(s.id, s.preview.id, typeof flags.out === 'string' ? path.resolve(flags.out) : undefined);
+        return say(flags.json ? JSON.stringify(result) : `Reading panel saved in ${result.dir}. Share only individual HTML files from readers.`);
+      } else if (action === 'discard') {
+        if (!yes && !(await confirm('Discard the letter and its preview?', false))) return;
+        editor.discard(s.id);
+        return say(flags.json ? '{"discarded":true}' : 'Manuscript unchanged.');
+      } else if (action === 'accept') {
+        if (!s.preview) throw new Error('Prepare a preview first.');
+        if (!yes && !(await confirm(`Save ${s.preview.edits.map((e) => e.scene).join(', ')} together?`, false))) return;
+        const result = await editor.accept(s.id, s.preview.id, !!flags.acknowledge);
+        return say(flags.json ? JSON.stringify(result) : green(`Saved ${result.scenes.join(', ')} in ${result.commit ?? 'the manuscript'}.`));
+      } else if (action !== 'status') {
+        throw new Error('Choose plan, preview, status, panel, score, accept or discard.');
+      }
+      if (flags.json) return say(JSON.stringify(s));
+      say(bold('Editorial letter'), dim(`$${s.spent.toFixed(4)} of $${s.options.budgetUSD.toFixed(2)}`));
+      say(s.letter.strengths);
+      for (const r of s.letter.repetitions) say(dim(r.scenes.join(', ')), r.move, r.advice);
+      for (const d of s.letter.decisions) say(yellow(d));
+      s.letter.proposals.forEach((p, i) => {
+        say(bold(`\n${i + 1}. ${p.title}`), p.problem, p.solution, dim(p.tradeoff));
+        for (const t of p.changes) say(`  ${t.scene}  “${t.evidence}”\n  ${t.change}\n  Make space · ${t.cut}\n  Protect · “${t.keep}”`);
+      });
+      if (s.passages && !s.preview) {
+        for (const change of s.passages) {
+          say(bold(change.scene), change.reason);
+          printDiff(change.original, change.replace);
+        }
+      }
+      if (s.preview) {
+        for (const e of s.preview.edits) {
+          say(bold(e.scene), e.after.summary);
+          printDiff(e.before, e.after.prose);
+        }
+        say(s.preview.review.effect);
+        for (const r of s.preview.review.remaining) say(dim(r));
+        for (const w of s.preview.warnings) say(yellow(w));
+        for (const c of s.preview.review.conflicts) say(yellow(`${c.scene} · ${c.problem}`));
+        if (s.preview.warnings.length || s.preview.review.conflicts.length) say('After checking warnings, use --acknowledge to accept.');
+        for (const b of s.preview.blockers) say(red(b));
+      }
     },
   },
 

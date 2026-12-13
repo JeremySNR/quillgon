@@ -17,11 +17,11 @@ export class AnthropicBackend implements Backend {
   private noNative = new Set<string>();
 
   private client(req: RawRequest): Anthropic {
-    const k = `${req.config.base_url ?? ''}|${req.config.api_key_env ?? ''}`;
+    const k = `${req.config.base_url ?? ''}|${req.config.api_key_env ?? ''}|${!!req.metered}`;
     let c = this.clients.get(k);
     if (!c) {
       const apiKey = req.config.api_key_env ? process.env[req.config.api_key_env] : undefined;
-      c = new Anthropic({ ...(apiKey ? { apiKey } : {}), ...(req.config.base_url ? { baseURL: req.config.base_url } : {}) });
+      c = new Anthropic({ ...(req.metered && { maxRetries: 0 }), ...(apiKey ? { apiKey } : {}), ...(req.config.base_url ? { baseURL: req.config.base_url } : {}) });
       this.clients.set(k, c);
     }
     return c;

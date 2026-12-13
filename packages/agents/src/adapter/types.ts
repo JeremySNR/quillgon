@@ -15,6 +15,8 @@ export interface RawRequest {
    */
   jsonSchema?: Record<string, unknown>;
   schemaName: string;
+  /** The adapter reserves each paid attempt separately. Suppress invisible SDK retries. */
+  metered?: boolean;
   maxTokens: number;
   /** Plain-text calls only: called with each piece of text as it arrives, when the backend streams. */
   onText?: (delta: string) => void;

@@ -8,6 +8,8 @@ import type { ReaderReport as Report } from '../lib/types';
 import { ago, plural } from '../lib/util';
 import { Badge, Button, Empty, Segmented, Working } from '../components/ui';
 import { PlanCritique } from './critique';
+import { SecondDraft } from './second-draft';
+import { StructuralDraft } from './reshape';
 import { Proofread } from './proofread';
 import type { TwistCheck } from '../lib/types';
 import { EngagementChart } from '../components/chart';
@@ -50,6 +52,7 @@ export function ReaderReport() {
   };
   const written = p.scenes.filter((s) => s.sync !== 'unwritten').length;
   const canRead = mode === 'outline' ? p.scenes.length > 0 : written > 0;
+  const pageStatus = report && report.id === p.reader?.id ? p.reader.pageStatus : report?.pageStatus;
   const selEntry = report?.log.find((e) => e.scene === sel);
 
   return (
@@ -93,6 +96,8 @@ export function ReaderReport() {
         </div>
         {working && <div style={{ marginBottom: 20 }}><Working job={running} fallback="Reading" /></div>}
         <StepError path="/quality/reader" hidden={working} retry={runReader} />
+        {!p.life && written > 0 && written === p.scenes.length && <SecondDraft key={p.dir} onSaved={() => void load(report?.id)} />}
+        {!p.life && written > 0 && written === p.scenes.length && <StructuralDraft key={p.dir + '-reshape'} onSaved={() => void load(report?.id)} />}
         {!report ? (
           <div className="stack lg">
             <Empty icon={<Activity />} title={written ? 'No test reads yet' : 'Test-read the plan first'}>
@@ -105,6 +110,8 @@ export function ReaderReport() {
           </div>
         ) : (
           <div className="stack lg">
+            {pageStatus === 'changed' && <p className="card" role="status">These results describe an earlier draft. Run the test reader again to assess the current pages.</p>}
+            {pageStatus === 'unverified' && <p className="muted">This older report may describe different pages. Check its date before comparing scores.</p>}
             <div className="tiles">
               <div className="tile">
                 <span className="tile-label">

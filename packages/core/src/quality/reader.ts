@@ -1,8 +1,8 @@
 import type { AgentSuite, BookVerdict, ReaderLogEntry } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
-import { sceneOrder, scenePlaces } from '../project.js';
+import { sceneOrder, scenePlaces, type Project } from '../project.js';
 import { cosine, LocalEmbedder } from '../embed.js';
-import { timestamp } from '../util.js';
+import { hashValue, timestamp } from '../util.js';
 import { synopsis } from '../engine/critics.js';
 import { readerWindow } from '../scope.js';
 
@@ -31,6 +31,10 @@ export interface TwistCheck {
 }
 
 export interface ReaderReport {
+  /** Only use reactions for the pages the reader actually saw. */
+  manuscriptHash?: string;
+  /** Calculated when opening a saved report. Older books may lack a fingerprint. */
+  pageStatus?: 'current' | 'changed' | 'unverified';
   id: string;
   ran_at: string;
   scope: string;
@@ -78,6 +82,18 @@ export function predictionMatch(prediction: string, statement: string, names: st
   return nameOk ? Math.max(sim, overlap) : 0;
 }
 
+export function readerPagesHash(p: Project, order = sceneOrder(p)) {
+  return hashValue(order.map((id) => [id, p.scenes.get(id)?.prose?.body.trim()]));
+}
+
+export function readerPageStatus(p: Project, report: ReaderReport): ReaderReport['pageStatus'] {
+  if (report.mode === 'outline') return undefined;
+  if (!report.manuscriptHash) return 'unverified';
+  const places = scenePlaces(p);
+  const order = sceneOrder(p).filter((id) => p.scenes.get(id)?.prose && (report.scope === 'book' || report.scope === places.get(id)?.act));
+  return readerPagesHash(p, order) === report.manuscriptHash ? 'current' : 'changed';
+}
+
 /**
  * The simulated first reader: reads one scene at a time with only its own running log.
  * No cards, no threads, nothing ahead.
@@ -91,6 +107,7 @@ export async function runReader(
   const mode = opts.mode ?? 'prose';
   const places = scenePlaces(p);
   const order = sceneOrder(p).filter((s) => (mode === 'outline' || p.scenes.get(s)?.prose) && (!opts.act || places.get(s)?.act === opts.act));
+  const manuscriptHash = mode === 'prose' ? readerPagesHash(p, order) : undefined;
   const log: ReaderLogEntry[] = [];
   const revealsIn = (sid: string) => {
     const c = p.scenes.get(sid)!.card;
@@ -190,6 +207,7 @@ export async function runReader(
   }
 
   const report: ReaderReport = {
+    manuscriptHash,
     id,
     ran_at: new Date().toISOString(),
     scope: `${opts.act ?? 'book'}${mode === 'outline' ? ' (outline)' : ''}`,

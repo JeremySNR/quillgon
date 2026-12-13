@@ -34,6 +34,27 @@ describe('obligations ledger: setups and payoffs', () => {
     store.close();
   });
 
+  it('points to a payoff on other unchanged pages without dismissing the planned-scene warning', () => {
+    const store = GraphStore.open(copyFixture(), { memoryIndex: true });
+    try {
+      const project = store.project;
+      const old = store.scene('s10').facts!.obligations!;
+      old.find((x) => x.id === 'two-inks')!.action = 'referenced';
+      const issue = () => obligationIssues(project).find((o) => o.obligation === 'two-inks')!;
+      const original = issue();
+      expect(original).toMatchObject({ scene: 's10', severity: 'high' });
+      expect(original.reportedPayoffs).toBeUndefined();
+      const later = store.scene('s11');
+      later.facts!.obligations!.push({ id: 'two-inks', action: 'paid' });
+      expect(issue()).toEqual({ ...original, reportedPayoffs: ['s11'] });
+      expect(project.obligations.get('two-inks')!.payoff_scene).toBe('s10');
+      later.prose!.body += ' A new last sentence.';
+      expect(issue()).toEqual(original);
+      store.scene('s12').facts!.obligations!.push({ id: 'two-inks', action: 'referenced' });
+      expect(issue()).toEqual(original);
+    } finally { store.close(); }
+  });
+
   it('a payoff moved before its setup, or before it is allowed, is flagged', () => {
     const store = GraphStore.open(copyFixture(), { memoryIndex: true });
     store.saveObligation({ ...store.project.obligations.get('two-inks')!, payoff_scene: 's08' });
