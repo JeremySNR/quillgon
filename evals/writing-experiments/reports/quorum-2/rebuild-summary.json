@@ -1,0 +1,673 @@
+{
+  "source": "scripts/concepts/quorum.md",
+  "target": "~/Novels/Quorum-2",
+  "minutes": 82,
+  "cost_usd": 5.18,
+  "plot_points": 12,
+  "structure": {
+    "kind": "wildcard",
+    "label": "Without a Verdict",
+    "chapters": 10,
+    "scenes": 20
+  },
+  "plan_check": [
+    {
+      "chapter": "c01",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c02",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c03",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c04",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c05",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c06",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c07",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c08",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c09",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "c10",
+      "scenes": 2,
+      "problems": []
+    }
+  ],
+  "shape": [],
+  "open_decisions": [],
+  "scene_words": 2000,
+  "critique_before": {
+    "findings": [
+      {
+        "kind": "rushed",
+        "where": "s008, s009, s014",
+        "evidence": "Odran initially demands only a \"reciprocal legal settlement.\" Its decisive content, \"reciprocal disclosure immunity, public findings and funded reparations,\" arrives in s014, when Ines must also absorb Calloway's disclosure, seek an exception, withdraw her hearing and secure frontier orders. Why Odran's worlds require this breadth of immunity remains less concrete than the remedy Ines loses. Meanwhile, s009 establishes an existing command-discretion defense without showing why that protection cannot satisfy them.",
+        "suggestion": "Use s008 to make Odran's constituency's feared consequence of ordinary trials specific, and establish why reciprocal courts or command-discretion protections would not answer it. Let Rima advance a credible narrower settlement before s014. Then the conference can destroy an alternative the reader has understood, rather than introduce the essential price and accept its necessity in the same scene.",
+        "severity": "high"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s001, s005, s008, s010, s011, s015, s016",
+        "evidence": "The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout.",
+        "suggestion": "Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked.",
+        "severity": "medium"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s003, s010, s018, s020",
+        "evidence": "Neri repeatedly refuses misleading language or endorsement: he \"refuses to lend his mining-colony childhood,\" rejects the \"polished appeal,\" refuses \"unanimous reconciliation\" and rejects \"a scheduling adjustment.\" His constructive negotiation work develops him, but his climactic writing test returns to the same successful refusal. In s018, Morrow requests a victory announcement, not an assertion of unanimity, so Neri defeats a particularly easy version of the demand.",
+        "suggestion": "Replace s018's unanimity dispute with Morrow asking Neri to put his name to an accurate defense of the actual settlement, including the lost judicial remedies. Make him choose whether to endorse this compromised achievement rather than whether to reject an obvious falsehood. In s020, let the conflict concern which obligation or constituency must wait, rather than another euphemism he can correct.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "plan_revisions": [
+    {
+      "scene": "s001",
+      "reasons": [
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked."
+      ],
+      "changed": false,
+      "justification": "This opening establishes the required 135 commitments before any destabilizing disclosure; a demonstrated loss and costly recovery must occur later without moving those revelations into this scene."
+    },
+    {
+      "scene": "s003",
+      "reasons": [
+        "flat-escalation: Neri repeatedly refuses misleading language or endorsement: he \"refuses to lend his mining-colony childhood,\" rejects the \"polished appeal,\" refuses \"unanimous reconciliation\" and rejects \"a scheduling adjustment.\" His constructive negotiation work develops him, but his climactic writing test returns to the same successful refusal. In s018, Morrow requests a victory announcement, not an assertion of unanimity, so Neri defeats a particularly easy version of the demand. Suggested: Replace s018's unanimity dispute with Morrow asking Neri to put his name to an accurate defense of the actual settlement, including the lost judicial remedies. Make him choose whether to endorse this compromised achievement rather than whether to reject an obvious falsehood. In s020, let the conflict concern which obligation or constituency must wait, rather than another euphemism he can correct."
+      ],
+      "changed": false,
+      "justification": "This initial refusal establishes Neri's baseline; the proposed changes to s018 and s020 supply the escalation without altering this scene's required reveal."
+    },
+    {
+      "scene": "s005",
+      "reasons": [
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked."
+      ],
+      "changed": true,
+      "justification": "Made the mistranslation cost two original commitments, recovered only through an inspection-funding concession that constrains later water deliveries."
+    },
+    {
+      "scene": "s008",
+      "reasons": [
+        "rushed: Odran initially demands only a \"reciprocal legal settlement.\" Its decisive content, \"reciprocal disclosure immunity, public findings and funded reparations,\" arrives in s014, when Ines must also absorb Calloway's disclosure, seek an exception, withdraw her hearing and secure frontier orders. Why Odran's worlds require this breadth of immunity remains less concrete than the remedy Ines loses. Meanwhile, s009 establishes an existing command-discretion defense without showing why that protection cannot satisfy them. Suggested: Use s008 to make Odran's constituency's feared consequence of ordinary trials specific, and establish why reciprocal courts or command-discretion protections would not answer it. Let Rima advance a credible narrower settlement before s014. Then the conference can destroy an alternative the reader has understood, rather than introduce the essential price and accept its necessity in the same scene.",
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked."
+      ],
+      "changed": true,
+      "justification": "Makes Odran's immunity demand concrete, gives Rima a narrower counterproposal, and forces Ines to recover two original commitments through a binding reparations-funding pledge."
+    },
+    {
+      "scene": "s009",
+      "reasons": [
+        "rushed: Odran initially demands only a \"reciprocal legal settlement.\" Its decisive content, \"reciprocal disclosure immunity, public findings and funded reparations,\" arrives in s014, when Ines must also absorb Calloway's disclosure, seek an exception, withdraw her hearing and secure frontier orders. Why Odran's worlds require this breadth of immunity remains less concrete than the remedy Ines loses. Meanwhile, s009 establishes an existing command-discretion defense without showing why that protection cannot satisfy them. Suggested: Use s008 to make Odran's constituency's feared consequence of ordinary trials specific, and establish why reciprocal courts or command-discretion protections would not answer it. Let Rima advance a credible narrower settlement before s014. Then the conference can destroy an alternative the reader has understood, rather than introduce the essential price and accept its necessity in the same scene."
+      ],
+      "changed": true,
+      "justification": "Made the limits of command discretion concrete and had Rima advance a narrower reciprocal settlement before the later immunity bargain."
+    },
+    {
+      "scene": "s010",
+      "reasons": [
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked.",
+        "flat-escalation: Neri repeatedly refuses misleading language or endorsement: he \"refuses to lend his mining-colony childhood,\" rejects the \"polished appeal,\" refuses \"unanimous reconciliation\" and rejects \"a scheduling adjustment.\" His constructive negotiation work develops him, but his climactic writing test returns to the same successful refusal. In s018, Morrow requests a victory announcement, not an assertion of unanimity, so Neri defeats a particularly easy version of the demand. Suggested: Replace s018's unanimity dispute with Morrow asking Neri to put his name to an accurate defense of the actual settlement, including the lost judicial remedies. Make him choose whether to endorse this compromised achievement rather than whether to reject an obvious falsehood. In s020, let the conflict concern which obligation or constituency must wait, rather than another euphemism he can correct."
+      ],
+      "changed": true,
+      "justification": "Made Leth Mere cost two original commitments, recovered through a binding inspection-staffing concession that complicates water delivery while preserving Ossal's commitment and the final count."
+    },
+    {
+      "scene": "s011",
+      "reasons": [
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked."
+      ],
+      "changed": true,
+      "justification": "Made three original commitments withdraw over the ownership disclosure and required a binding inspection-capacity concession to recover them, preserving 147 while worsening the delivery funding gap."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "rushed: Odran initially demands only a \"reciprocal legal settlement.\" Its decisive content, \"reciprocal disclosure immunity, public findings and funded reparations,\" arrives in s014, when Ines must also absorb Calloway's disclosure, seek an exception, withdraw her hearing and secure frontier orders. Why Odran's worlds require this breadth of immunity remains less concrete than the remedy Ines loses. Meanwhile, s009 establishes an existing command-discretion defense without showing why that protection cannot satisfy them. Suggested: Use s008 to make Odran's constituency's feared consequence of ordinary trials specific, and establish why reciprocal courts or command-discretion protections would not answer it. Let Rima advance a credible narrower settlement before s014. Then the conference can destroy an alternative the reader has understood, rather than introduce the essential price and accept its necessity in the same scene."
+      ],
+      "changed": true,
+      "justification": "Made Rima test a narrower reciprocal-review settlement against Calloway's disclosure and Odran's concrete fear of prolonged litigation before Ines sacrifices her hearing."
+    },
+    {
+      "scene": "s015",
+      "reasons": [
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked."
+      ],
+      "changed": true,
+      "justification": "Made publication cost two original commitments, then restored them through a binding inspection-funding concession that increases the risk of delayed water delivery."
+    },
+    {
+      "scene": "s016",
+      "reasons": [
+        "flat-escalation: The count advances exclusively from \"135 firm commitments\" to 136, 147 and 151. The ownership mistranslation, Morrow's concealment of deliberate civilian deaths and the authenticated military cargo never visibly endanger any of the original 135. These crises complicate acquiring new votes, but the coalition's existing foundation remains protected throughout. Suggested: Let one major disclosure put some original commitments into genuine jeopardy. Require Ines to recover them through a concession that complicates the immunity bargain or the delivery obligations. Preserve the final 151-to-149 result, but make at least one apparent gain repair a demonstrated loss, so the reader cannot treat every secured bloc as permanently banked."
+      ],
+      "changed": true,
+      "justification": "Made the cargo disclosure cost four original commitments, which Ines recovers through a binding inspection condition that threatens water deliveries before Odran brings the count to 151."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "flat-escalation: Neri repeatedly refuses misleading language or endorsement: he \"refuses to lend his mining-colony childhood,\" rejects the \"polished appeal,\" refuses \"unanimous reconciliation\" and rejects \"a scheduling adjustment.\" His constructive negotiation work develops him, but his climactic writing test returns to the same successful refusal. In s018, Morrow requests a victory announcement, not an assertion of unanimity, so Neri defeats a particularly easy version of the demand. Suggested: Replace s018's unanimity dispute with Morrow asking Neri to put his name to an accurate defense of the actual settlement, including the lost judicial remedies. Make him choose whether to endorse this compromised achievement rather than whether to reject an obvious falsehood. In s020, let the conflict concern which obligation or constituency must wait, rather than another euphemism he can correct."
+      ],
+      "changed": true,
+      "justification": "Replaced the unanimity refusal with Morrow requesting, and Neri signing, an accurate defense of the settlement that makes him own its lost judicial remedies."
+    },
+    {
+      "scene": "s020",
+      "reasons": [
+        "flat-escalation: Neri repeatedly refuses misleading language or endorsement: he \"refuses to lend his mining-colony childhood,\" rejects the \"polished appeal,\" refuses \"unanimous reconciliation\" and rejects \"a scheduling adjustment.\" His constructive negotiation work develops him, but his climactic writing test returns to the same successful refusal. In s018, Morrow requests a victory announcement, not an assertion of unanimity, so Neri defeats a particularly easy version of the demand. Suggested: Replace s018's unanimity dispute with Morrow asking Neri to put his name to an accurate defense of the actual settlement, including the lost judicial remedies. Make him choose whether to endorse this compromised achievement rather than whether to reject an obvious falsehood. In s020, let the conflict concern which obligation or constituency must wait, rather than another euphemism he can correct."
+      ],
+      "changed": true,
+      "justification": "Replaced Neri's euphemism refusal with a choice to prioritize delivery funding over existing inspection shortages, then made him face both constituencies in negotiations."
+    }
+  ],
+  "critique": {
+    "findings": [
+      {
+        "kind": "flat-escalation",
+        "where": "s005, s008, s010, s011, s015, s016",
+        "evidence": "Original supporters repeatedly withdraw and return within the same scene. Several recoveries also purchase substantially the same promise: s005 pledges inspections \"without diverting domestic inspectors\"; s010 adds a \"ban on diverting existing inspectors\"; s011 accepts a \"binding prohibition on diverting existing member-world inspection capacity\"; s016 again requires staffing \"without diverting existing inspectors.\" The count fluctuates, but the coalition never has to live with a loss, and an existing commitment is repeatedly presented as a fresh concession.",
+        "suggestion": "Keep the initial nondiversion promise in s005, then make later scenes expose the cost of honoring it rather than renegotiate it. Let at least one withdrawal persist across scenes. Treat the cargo defections in s015 and s016 as one continuing coalition problem, recovered through verification or a genuinely distinct concession, rather than two self-contained losses and repairs. Preserve the final 151 while making the route there less mechanically reversible.",
+        "severity": "high"
+      },
+      {
+        "kind": "unpaid-setup",
+        "where": "s009, s014",
+        "evidence": "In s009, Rima develops \"reciprocal pretrial screening under shared evidence rules and funded defense,\" and Ines explicitly agrees to take that alternative to Odran. At the decisive conference, however, Rima tables \"reciprocal sealed review with command-discretion protections,\" while Odran again objects to \"years of summonses and defense costs.\" The strongest promised alternative drops out of the confrontation precisely when the plan needs to demonstrate why Ines cannot preserve judicial remedies.",
+        "suggestion": "Put the actual screening-and-funded-defense proposal before Odran in s014. Have Rima force him to acknowledge which objections it answers, then have him reject the remaining exposure to viable claims because his worlds demand finality. Make Ines choose against that specific, workable alternative on the page. This earns the tragic bargain without suggesting that the legal route failed because everyone reverted to an earlier proposal.",
+        "severity": "medium"
+      },
+      {
+        "kind": "rushed",
+        "where": "s005, s013, s016",
+        "evidence": "Vell's operational storyline begins in s013 with the detained tender and his threat to disable the cutter. By s016, his authenticated reply establishes \"costly compliance and turn toward civilian protection funding.\" His character outline promises a change from operational deadlines to civilian authority, but the scenes supply only the ultimatum and the successful response. The border threat consequently functions more as a late negotiating deadline than as a developing source of pressure.",
+        "suggestion": "Plant Vell's concern about the defended cargo exception earlier, for example during s005, and make the delayed clarification compete with the translation emergency. Give the staff an earlier consequential choice about how to answer him. Then s013 escalates an established disagreement, and his acceptance of inspected custody in s016 pays off a recognizable position rather than completing his entire arc through two reports.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "outline": {
+    "mean": 4.75,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Neither announcement",
+        "engagement": 4
+      },
+      {
+        "scene": "s002",
+        "title": "The morning after",
+        "engagement": 5
+      },
+      {
+        "scene": "s003",
+        "title": "Water is not a subsidy",
+        "engagement": 4
+      },
+      {
+        "scene": "s004",
+        "title": "The exhibit she cannot use",
+        "engagement": 5
+      },
+      {
+        "scene": "s005",
+        "title": "Approved for release",
+        "engagement": 4
+      },
+      {
+        "scene": "s006",
+        "title": "Not a declaration against peace",
+        "engagement": 4
+      },
+      {
+        "scene": "s007",
+        "title": "The signature beneath the assurance",
+        "engagement": 5
+      },
+      {
+        "scene": "s008",
+        "title": "An appearance is not a remedy",
+        "engagement": 5
+      },
+      {
+        "scene": "s009",
+        "title": "Disabled is not harmless",
+        "engagement": 5
+      },
+      {
+        "scene": "s010",
+        "title": "Keep the objection",
+        "engagement": 5
+      },
+      {
+        "scene": "s011",
+        "title": "Reserved water",
+        "engagement": 5
+      },
+      {
+        "scene": "s012",
+        "title": "Keep the morning",
+        "engagement": 4
+      },
+      {
+        "scene": "s013",
+        "title": "Before the answer can arrive",
+        "engagement": 5
+      },
+      {
+        "scene": "s014",
+        "title": "Withdrawn before testimony",
+        "engagement": 5
+      },
+      {
+        "scene": "s015",
+        "title": "Not an all-clear",
+        "engagement": 5
+      },
+      {
+        "scene": "s016",
+        "title": "Verified, not absolved",
+        "engagement": 5
+      },
+      {
+        "scene": "s017",
+        "title": "What the findings cannot give",
+        "engagement": 5
+      },
+      {
+        "scene": "s018",
+        "title": "One hundred and forty-nine against",
+        "engagement": 5
+      },
+      {
+        "scene": "s019",
+        "title": "No finding on the merits",
+        "engagement": 5
+      },
+      {
+        "scene": "s020",
+        "title": "Eight short again",
+        "engagement": 5
+      }
+    ],
+    "boredom": [],
+    "predictions": 39,
+    "confusions": 1
+  },
+  "twists": {
+    "total": 19,
+    "telegraphed": 9,
+    "unearned": 0
+  },
+  "prose": {
+    "mean": 4.95,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Neither announcement",
+        "engagement": 5
+      },
+      {
+        "scene": "s002",
+        "title": "The morning after",
+        "engagement": 5
+      },
+      {
+        "scene": "s003",
+        "title": "Water is not a subsidy",
+        "engagement": 5
+      },
+      {
+        "scene": "s004",
+        "title": "The exhibit she cannot use",
+        "engagement": 5
+      },
+      {
+        "scene": "s005",
+        "title": "Approved for release",
+        "engagement": 5
+      },
+      {
+        "scene": "s006",
+        "title": "Not a declaration against peace",
+        "engagement": 5
+      },
+      {
+        "scene": "s007",
+        "title": "The signature beneath the assurance",
+        "engagement": 5
+      },
+      {
+        "scene": "s008",
+        "title": "An appearance is not a remedy",
+        "engagement": 5
+      },
+      {
+        "scene": "s009",
+        "title": "Disabled is not harmless",
+        "engagement": 5
+      },
+      {
+        "scene": "s010",
+        "title": "Keep the objection",
+        "engagement": 5
+      },
+      {
+        "scene": "s011",
+        "title": "Reserved water",
+        "engagement": 5
+      },
+      {
+        "scene": "s012",
+        "title": "Keep the morning",
+        "engagement": 5
+      },
+      {
+        "scene": "s013",
+        "title": "Before the answer can arrive",
+        "engagement": 5
+      },
+      {
+        "scene": "s014",
+        "title": "Withdrawn before testimony",
+        "engagement": 5
+      },
+      {
+        "scene": "s015",
+        "title": "Not an all-clear",
+        "engagement": 5
+      },
+      {
+        "scene": "s016",
+        "title": "Verified, not absolved",
+        "engagement": 5
+      },
+      {
+        "scene": "s017",
+        "title": "What the findings cannot give",
+        "engagement": 5
+      },
+      {
+        "scene": "s018",
+        "title": "One hundred and forty-nine against",
+        "engagement": 5
+      },
+      {
+        "scene": "s019",
+        "title": "No finding on the merits",
+        "engagement": 5
+      },
+      {
+        "scene": "s020",
+        "title": "Eight short again",
+        "engagement": 4
+      }
+    ],
+    "boredom": [],
+    "predictions": 33,
+    "confusions": 0,
+    "unresolved": 0,
+    "twists": [
+      {
+        "scene": "s002",
+        "what": "The armistice claims court confirms Ines's first wrongful-death hearing concerning Teo for the morning after the admission vote.; Rima, Denvair's delegate and secretary of the bereaved claimants' association, has helped Ines pursue Teo's case for years.; The arriving Reach envoy is retired admiral Sereth Calloway, who signed the death notice for Ines's brother Teo.; Calloway accepts service of the summons concerning Teo, then asks Ines to begin admission negotiations.; Ines keeps her wrongful-death case and the admission assignment, promising Morrow that neither will compromise the other.; Rima agrees to continue helping Ines's case but does not commit Denvair's Assembly vote, which remains outside the government's 135.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s003",
+        "what": "Dessa offers the Ice Haulers' Compact's eleven votes for guaranteed comet-field extraction rights and rejects shipping subsidies as protection against withheld water.; Calloway refuses permanent foreign ownership of comet fields that sustain Reach settlements.; Ines proposes fifteen-year extraction licenses, ecological limits and advance payments for Reach infrastructure; Dessa and Calloway agree to negotiate without committing votes or ratification.; Ines publicly announces the provisional water framework as the negotiating basis, making retreat politically costly.; Neri refuses Ines's requested childhood-based endorsement and asks who can stop a shipment when civilians are endangered.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s004",
+        "what": "The armistice evidence conference secures preservation of the complete targeting record for Teo's picket, with Calloway accepting preservation.; The preliminary targeting release establishes that Teo's picket had lost propulsion before its destruction, strengthening but not proving the wrongful-death claim.; The complete targeting record contains civilian evacuation locations for which Calloway requests protection.; Rima wins independent sealed review of the complete targeting record instead of immediate publication and forgoes circulating the preliminary release as a campaign exhibit.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s005",
+        "what": "The official Reach-language negotiating statement renders licensed extraction as surrender of title, prompting formal objections from Reach representatives.; two opening commitments withdrawn; Following the translation dispute, the Reach government suspends Calloway's authority to negotiate resource access.; Nine days before the vote, Ossal begins a binding four-day population-wide consensus with the defective statement in evidence; its delegate cannot remove that evidence or bargain away objections.; After attempting a reassuring correction, Mira discovers that her office approved the defective translation under her own authorization.; Mira publicly releases the source statement, translation revision history and approval trail, including her own authorization.; opening commitments restored with funded inspections; Neri secures Hesh's recognition that signed, publicly accessible objections citing the released record can enter Ossal's deliberation before its four-day closure.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s006",
+        "what": "Rima defeats a blanket anti-admission declaration and wins the claimants' demand that accession must not quietly extinguish existing judicial claims, which she delivers to Ines as Denvair's delegate.; Ines tells Rima she will seek Calloway's endorsement of Morrow's wartime judicial record as evidence that the Concord can protect Reach rights.",
+        "guessed": {
+          "prediction": "Ines will eventually sacrifice a meaningful part of Teo’s case to secure admission, breaking her promise and damaging her friendship with Rima.",
+          "guessed_in": "s002",
+          "fact": "claimants-judicial-preservation-demand",
+          "statement": "Rima defeats a blanket anti-admission declaration and wins the claimants' demand that accession must not quietly extinguish existing judicial claims, which she delivers to Ines as Denvair's delegate.",
+          "revealed_in": "s006",
+          "early_by": 4,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s007",
+        "what": "Calloway presents a certified wartime order signed by Morrow sealing evidence concerning Leth Mere.; The sealed evidence establishes that Concord officers knowingly vented occupied civilian ice shelters on the Reach world Leth Mere.; Calloway obtained the certified order through the armistice evidence exchange and withheld it to protect surviving witnesses, not to purchase concessions.; Morrow admits that her initial protection of witnesses became an excuse to avoid scrutiny and leave culpable officers unexamined.; At the assurance conference Morrow asks Ines to preserve the Leth Mere seal until after admission.; Ines refuses to prepare a denial and Morrow accepts her plan for immediate witness protection, release of the sealing order and Assembly testimony the next day.; pays off: Will Calloway endorse Morrow's wartime judicial record as Ines intends?",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s008",
+        "what": "Seven days before the vote Morrow publicly waives the Leth Mere seal, releases the order and accepts responsibility in sworn Assembly testimony.; Rima secures independent Assembly counsel, confidential identity screening and optional shielded remote testimony for Leth Mere survivors entering admission hearings.; Rima refuses Ines's request to treat Morrow's Assembly appearance as sufficient legal redress for admission purposes.; Following disclosure and provision of protected routes, Reach survivors agree to participate in the admission hearings.; Odran withholds support from his four frontier defense worlds pending a reciprocal legal settlement, fearing selective prosecution of generations of personnel on disputed wartime facts.; leth mere opening votes suspended; reparations guarantee restores opening count; odran disclosure immunity demand; rima narrower reciprocal settlement; pays off: Morrow has agreed to expose her sealing order without exposing surviving witnesses to the same danger the seal purported to prevent.",
+        "guessed": {
+          "prediction": "Rima will demand that the independent review and protections for existing claims apply to Reach victims as well as Concord families, including the Leth Mere survivors.",
+          "guessed_in": "s007",
+          "fact": "leth-mere-protected-testimony-routes",
+          "statement": "Rima secures independent Assembly counsel, confidential identity screening and optional shielded remote testimony for Leth Mere survivors entering admission hearings.",
+          "revealed_in": "s008",
+          "early_by": 1,
+          "score": 0.83
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s009",
+        "what": "The independent sealed assessment confirms Teo's picket lost propulsion but retained a functioning weapons controller before destruction.; The preliminary review finds wartime command discretion does not foreclose Teo's claim; liability requires evidence of what the commander knew about the remaining threat, and the assessment supplies no verdict.; After the unfavorable weapons finding, Ines pays her share of the independent assessment and directs preparation to question Calloway about command knowledge.",
+        "guessed": {
+          "prediction": "The preliminary finding about Teo's ship will remain sealed through the admission vote, and Ines will eventually sacrifice more of his case than Rima has agreed to.",
+          "guessed_in": "s005",
+          "fact": "teo-command-knowledge-inquiry",
+          "statement": "The preliminary review finds wartime command discretion does not foreclose Teo's claim; liability requires evidence of what the commander knew about the remaining threat, and the assessment supplies no verdict.",
+          "revealed_in": "s009",
+          "early_by": 4,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s010",
+        "what": "Neri rejects Ines's polished appeal and submits his own signed public objection citing the released record; Hesh admits him to public questioning without offering a private bargain.; Morrow and Calloway accept incorporation into the admission instrument of reciprocal independent inspections for substantiated civilian-safety complaints, direct civilian access to an independent complaints body with published findings, and independent access to wartime records with reviewable protective redactions; these become binding on entry into force.; original votes restored by inspection guarantee; Ossal reaches population-wide consensus for admission conditional on retaining the border-protection obligations, raising firm commitments from 135 to 136 and binding Hesh to withdraw support if the conditions disappear.; After Ossal's conditional consensus, Neri remains on Morrow's staff without withdrawing his signed public criticism.; pays off: Neri has demanded concrete border protections that Morrow has not answered.; pays off: Neri has opened a public objection route into Ossal's deliberation; will it produce enforceable protections rather than another correction?",
+        "guessed": {
+          "prediction": "Access to wartime records will become a sticking point in the negotiations, and Neri will resist a deal that weakens it.",
+          "guessed_in": "s001",
+          "fact": "ossal-border-protection-obligations",
+          "statement": "Morrow and Calloway accept incorporation into the admission instrument of reciprocal independent inspections for substantiated civilian-safety complaints, direct civilian access to an independent complaints body with published findings, and independent access to wartime records with reviewable protective redactions; these become binding on entry into force.",
+          "revealed_in": "s010",
+          "early_by": 9,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s011",
+        "what": "Kesra's review of Vey Coil habitat operating records establishes that the Compact's requested extraction volume would consume emergency potable reserves.; Accredited Reach resource authorities on Halcyon can ratify operator-supported licenses; Calloway may convene negotiations but cannot override operator objections or ratify through his suspended resource mandate.; ownership error original votes withdrawn; The fifteen-year extraction licenses protect two years of habitat potable reserves, require public measurements and suspend extraction upon independently verified depletion of protected reserves.; Dessa accepts twenty percent less annual water than requested in exchange for Compact priority among lawful exports during ordinary shortages, without access to protected habitat reserves.; The Compact prepays new Reach collection infrastructure without acquiring ownership of the comet fields.; water delivery nondiversion condition; Reach resource authorities ratify the operator-supported licenses and Dessa delivers eleven Compact commitments, raising Ines's count from 136 to 147.; Compact prepayments do not fund the Concord inspection shifts and transfer facilities required for licensed deliveries; those require a separate appropriation.; pays off: The publicly announced water framework must become an enforceable agreement acceptable to both the Compact and Reach settlements.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s012",
+        "what": "The armistice claims court rejects postponement of Teo's hearing merely because admission is pending and holds that accession alone will not extinguish existing wrongful-death claims.; Rima and Ines complete Calloway's witness questions about command knowledge, retaining the functioning weapons controller as an issue rather than treating propulsion loss as proof of liability.; Ines declines a proposed admission-related ceremonial appearance on the morning after the vote so she can attend Teo's hearing.; pays off: Rima has won a collective demand that accession not quietly erase existing judicial claims.",
+        "guessed": {
+          "prediction": "The preliminary finding about Teo's ship will remain sealed through the admission vote, and Ines will eventually sacrifice more of his case than Rima has agreed to.",
+          "guessed_in": "s005",
+          "fact": "command-witness-questions-complete",
+          "statement": "Rima and Ines complete Calloway's witness questions about command knowledge, retaining the functioning weapons controller as an issue rather than treating propulsion loss as proof of liability.",
+          "revealed_in": "s012",
+          "early_by": 7,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s013",
+        "what": "Vell's authenticated report says he detained a Reach survey tender carrying undeclared targeting components and will disable an approaching recovery cutter if it crosses his exclusion line.; The report arrives forty-four hours before the vote, already nine hours old; the capital has nine hours to transmit an alternative that can reach Vell before his deadline.; Calloway authenticates the targeting components and acknowledges that they were shipped under a dual-use exception his delegation defended.; Odran makes verified border de-escalation an additional condition of his four worlds' support, beyond a reciprocal legal settlement.; Morrow orders preparations for unilateral Concord withdrawal to avert hostilities, knowing it would remove the usual patrol protection from frontier settlements.",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s014",
+        "what": "Vell's authenticated report says he detained a Reach survey tender carrying undeclared targeting components and will disable an approaching recovery cutter if it crosses his exclusion line.; The report arrives forty-four hours before the vote, already nine hours old; the capital has nine hours to transmit an alternative that can reach Vell before his deadline.; Calloway authenticates the targeting components and acknowledges that they were shipped under a dual-use exception his delegation defended.; Odran makes verified border de-escalation an additional condition of his four worlds' support, beyond a reciprocal legal settlement.; Morrow orders preparations for unilateral Concord withdrawal to avert hostilities, knowing it would remove the usual patrol protection from frontier settlements.; Odran offers four votes, still conditional on verified de-escalation, for reciprocal immunity for fully disclosed pre-armistice command decisions, replacing covered individual wartime claims with public findings and funded reparations; concealment voids immunity and new offenses remain prosecutable.; Calloway discloses that he ordered Teo's disabled picket destroyed because its remaining weapons capability still threatened a Reach evacuation corridor; the disclosure supplies his command account, not a judicial verdict.; After failing to obtain an exception for existing claims, Ines withdraws her scheduled hearing and publicly sponsors the settlement; enactment would extinguish her covered claim and prevent refiling.; Rima conducts a vote of the bereaved claimants' association that removes Ines as its representative after she sponsors the immunity settlement.; After approximately six hours of negotiation, Morrow and Calloway transmit matching orders establishing inspected custody of the tender, halting the cutter and excluding undeclared military cargo from the civilian corridor; compliance cannot be confirmed until replies return.; pays off: Ines promises Morrow that pursuing Teo's case and securing admission will not compromise each other.; pays off: Why was Teo's picket destroyed after it had lost propulsion?; pays off: What reciprocal legal settlement could win Odran's four worlds, and whose existing rights would it cost?",
+        "guessed": {
+          "prediction": "Odran will withhold his four votes even after an agreement is signed until evidence of compliance arrives from the border.",
+          "guessed_in": "s013",
+          "fact": "odran-verification-condition",
+          "statement": "Odran makes verified border de-escalation an additional condition of his four worlds' support, beyond a reciprocal legal settlement.",
+          "revealed_in": "s014",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s015",
+        "what": "After approximately six hours of negotiation, Morrow and Calloway transmit matching orders establishing inspected custody of the tender, halting the cutter and excluding undeclared military cargo from the civilian corridor; compliance cannot be confirmed until replies return.; Calloway authenticates the targeting components and acknowledges that they were shipped under a dual-use exception his delegation defended.; During the eighteen-hour wait, Mira publishes the authenticated military-cargo evidence despite Reach objections and refuses to claim verified standstill success.; Neri establishes that the first licensed water transfer requires Concord inspection shifts earlier than the current budget can fund.; Ines prioritizes emergency frontier verification over the newly identified inspection funding deadline, and Neri retains responsibility for carrying the warning forward.; opening commitments restored with funded inspections",
+        "guessed": {
+          "prediction": "Odran will withhold his four votes even after an agreement is signed until evidence of compliance arrives from the border.",
+          "guessed_in": "s013",
+          "fact": "matching-standstill-orders-sent",
+          "statement": "After approximately six hours of negotiation, Morrow and Calloway transmit matching orders establishing inspected custody of the tender, halting the cutter and excluding undeclared military cargo from the civilian corridor; compliance cannot be confirmed until replies return.",
+          "revealed_in": "s015",
+          "early_by": 2,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s016",
+        "what": "Twenty hours before the vote, authenticated replies confirm that the Reach cutter halted, inspected custody is in place and Vell relinquished his preferred interception position.; Vell submits the cargo evidence for an Assembly inquiry and requests additional civilian protection funding rather than permission to fire.; cargo defections recovered with inspection condition; After verified de-escalation, Odran releases his four commitments for the instrument containing the reciprocal settlement, raising Ines's count from 147 to 151.; After independently verifying reduced immediate danger, Rima files an amendment stripping wartime immunity from the admission instrument.; pays off: Will both frontier commands obey the matching orders before Vell's ultimatum becomes an exchange of fire?; pays off: Can Ines turn 135 firm commitments into the 151 votes required for admission?",
+        "guessed": {
+          "prediction": "The inspection funding promise will force Ines to negotiate a fresh concession elsewhere rather than simply recover two votes for free.",
+          "guessed_in": "s005",
+          "fact": "vell-inquiry-and-civilian-funding-submission",
+          "statement": "Vell submits the cargo evidence for an Assembly inquiry and requests additional civilian protection funding rather than permission to fire.",
+          "revealed_in": "s016",
+          "early_by": 11,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s017",
+        "what": "Rima presents her immunity-removal amendment as preserving judicial remedies and the possibility of refiling Ines's withdrawn claim, without promising a finding of liability.; On voting day Odran confirms that all four of his worlds will oppose admission if reciprocal immunity is removed.; Ines mobilizes her coalition to defeat Rima's immunity-removal amendment while publicly acknowledging the judicial remedies the settlement takes from claimants.; pays off: Rima has won a collective demand that accession not quietly erase existing judicial claims.",
+        "guessed": {
+          "prediction": "The preliminary finding will remain sealed through the admission vote, sparing Ines a damaging public argument against admission but costing her Rima's trust.",
+          "guessed_in": "s004",
+          "fact": "rima-amendment-preserves-refiling",
+          "statement": "Rima presents her immunity-removal amendment as preserving judicial remedies and the possibility of refiling Ines's withdrawn claim, without promising a finding of liability.",
+          "revealed_in": "s017",
+          "early_by": 13,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s018",
+        "what": "Ines mobilizes her coalition to defeat Rima's immunity-removal amendment while publicly acknowledging the judicial remedies the settlement takes from claimants.; Odran offers four votes, still conditional on verified de-escalation, for reciprocal immunity for fully disclosed pre-armistice command decisions, replacing covered individual wartime claims with public findings and funded reparations; concealment voids immunity and new offenses remain prosecutable.; After failing to obtain an exception for existing claims, Ines withdraws her scheduled hearing and publicly sponsors the settlement; enactment would extinguish her covered claim and prevent refiling.; After verified de-escalation, Odran releases his four commitments for the instrument containing the reciprocal settlement, raising Ines's count from 147 to 151.; Hesh certifies that the final admission text retains Ossal's binding inspection, civilian-complaints and wartime-records conditions.; Admission passes 151 to 149 with the Compact's eleven and Odran's four votes; Rima votes against, and the enacted reciprocal settlement extinguishes covered claims including Ines's while imposing disclosure and funded-reparation duties.; After passage Calloway offers Ines a private conversation about Teo; she directs his evidence to the public commission instead, and he agrees.; neri signs settlement defense; pays off: Can Ines turn 135 firm commitments into the 151 votes required for admission?; pays off: Neri has demanded concrete border protections that Morrow has not answered.; pays off: Rima distinguishes her continued support for Ines's case from Denvair's uncommitted vote.; pays off: The publicly announced water framework must become an enforceable agreement acceptable to both the Compact and Reach settlements.; pays off: Neri has opened a public objection route into Ossal's deliberation; will it produce enforceable protections rather than another correction?; pays off: Ossal's support depends on the new inspection, complaints and records obligations surviving into the final admission instrument.; pays off: Will the Assembly enact the immunity settlement Ines has sponsored at the cost of her hearing and representative authority?; pays off: Ines promises Morrow that pursuing Teo's case and securing admission will not compromise each other.; pays off: What reciprocal legal settlement could win Odran's four worlds, and whose existing rights would it cost?",
+        "guessed": {
+          "prediction": "Preserving existing judicial claims will become a condition of Denvair's vote, putting Rima directly across the negotiating table from Ines.",
+          "guessed_in": "s006",
+          "fact": "immunity-removal-amendment-defeated",
+          "statement": "Ines mobilizes her coalition to defeat Rima's immunity-removal amendment while publicly acknowledging the judicial remedies the settlement takes from claimants.",
+          "revealed_in": "s018",
+          "early_by": 12,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s019",
+        "what": "On the morning reserved for Teo's hearing, formal notice dismisses Ines's covered claim under the enacted settlement, without adjudicating liability and with refiling barred.; The association asks Ines not to attend its memorial as its representative; Rima makes clear that this does not bar her from attending privately as Teo's sister.; Rima lodges their prepared brief with the public commission as an unadjudicated public account, retaining independently reviewable protections for civilian locations and claiming neither disproof nor vindication.; pays off: Ines and Rima finally have a court date and a prospective witness who has accepted service.; pays off: Independent protection of civilian locations must not leave the preserved targeting record permanently beyond accountability.; pays off: Why was Teo's picket destroyed after it had lost propulsion?",
+        "guessed": {
+          "prediction": "Ines will ultimately accept a settlement that prevents Teo's case from proceeding as Rima intended, despite preserving public findings and reparations.",
+          "guessed_in": "s008",
+          "fact": "teo-claim-formally-dismissed",
+          "statement": "On the morning reserved for Teo's hearing, formal notice dismisses Ines's covered claim under the enacted settlement, without adjudicating liability and with refiling barred.",
+          "revealed_in": "s019",
+          "early_by": 11,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s020",
+        "what": "The documented emergency appropriation for the first water delivery is eighteen million Concord accounting units for inspection staff and transfer facilities; without it the delivery will be missed.; The first appropriation canvass is eight commitments short of passage; several admission supporters oppose it because their own inspection services remain understaffed.; Ines assigns Neri to bring affected settlements directly into the emergency appropriation negotiations, and he accepts.; pays off: The licensed water cannot be delivered without separately funded Concord inspection shifts and transfer facilities.",
+        "guessed": {
+          "prediction": "A delegation will demand a politically costly concession in exchange for funding the inspection shifts and transfer facilities.",
+          "guessed_in": "s011",
+          "fact": "first-delivery-emergency-cost",
+          "statement": "The documented emergency appropriation for the first water delivery is eighteen million Concord accounting units for inspection staff and transfer facilities; without it the delivery will be missed.",
+          "revealed_in": "s020",
+          "early_by": 9,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      }
+    ]
+  }
+}

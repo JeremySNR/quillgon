@@ -1,0 +1,300 @@
+[
+  {
+    "id": "s001",
+    "title": "Neither announcement",
+    "pov": "neri-pell",
+    "purpose": "Give Ines the admission assignment and make Neri risk his place on the staff rather than supply reassuring language that leaves settlements like his unprotected.",
+    "beats": [
+      "Morrow orders Ines to turn 135 commitments into 151, then asks Neri for announcements covering both admission and defeat.",
+      "Neri starts both drafts during the meeting, but neither lets him explain what admission would actually guarantee his border mining colony.",
+      "Neri gives Morrow a third document demanding inspections, civilian complaints procedures and access to wartime records before either announcement calls the border protected.",
+      "Morrow assigns Neri to Ines instead of answering; Ines makes him responsible for defending his objections while helping find the missing votes."
+    ],
+    "outcome": "Ines takes responsibility for the missing sixteen votes; Neri gains direct access to her work but becomes accountable for more than criticism.",
+    "ending": "action"
+  },
+  {
+    "id": "s002",
+    "title": "The morning after",
+    "pov": "rima-denet",
+    "purpose": "Give Rima and Ines a tangible victory in their years of legal work, then make Rima protect that work from an admission campaign led by her closest ally.",
+    "beats": [
+      "Rima brings Ines the armistice claims court's confirmation: their first wrongful-death hearing will open the morning after the admission vote.",
+      "Calloway arrives as Reach envoy; Rima identifies the retired admiral who signed Teo's death notice as their prospective witness and presents the summons.",
+      "Calloway accepts service without requesting political accommodation, then asks Ines when admission negotiations can begin.",
+      "Morrow asks whether Ines can carry both assignments; Ines keeps the case and promises that neither responsibility will compromise the other.",
+      "Rima commits to continuing their case but refuses Ines a commitment from Denvair, leaving her friend's vote outside the government's 135."
+    ],
+    "outcome": "The hearing has a date and an accepting prospective witness; Ines also becomes his negotiating counterpart, while Rima separates legal solidarity from electoral support.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s003",
+    "title": "Water is not a subsidy",
+    "pov": "neri-pell",
+    "purpose": "Open a credible route to eleven votes while forcing Neri to choose between pleasing his new supervisor and letting his childhood certify protections nobody has negotiated.",
+    "beats": [
+      "Dessa rejects Ines's shipping subsidies and offers the Compact's votes only for water another government cannot withhold during drought.",
+      "Calloway rejects permanent foreign ownership because Reach settlements depend on the same fields, defeating Ines's attempt to bridge the opening positions.",
+      "Ines assembles temporary extraction rights, ecological limits and infrastructure financing, persuading Dessa and Calloway to continue without committing their governments.",
+      "Ines publicly announces the negotiating basis, making withdrawal politically expensive, then asks Neri to supply a personal endorsement.",
+      "Neri refuses to lend his mining-colony childhood and asks who can halt shipments endangering civilians, denying Ines the reassurance she expected."
+    ],
+    "outcome": "The Compact's eleven votes become negotiable rather than committed; Ines binds herself publicly to a framework without securing Neri's endorsement.",
+    "ending": "question"
+  },
+  {
+    "id": "s004",
+    "title": "The exhibit she cannot use",
+    "pov": "rima-denet",
+    "purpose": "Make Teo's case materially stronger while requiring Rima to surrender an immediate campaign advantage to protect the hearing she and Ines have spent years pursuing.",
+    "beats": [
+      "Rima obtains preservation of Teo's complete targeting record at the evidence conference; Calloway accepts preservation rather than contesting its scope.",
+      "The preliminary release establishes that Teo's picket lost propulsion before destruction, giving Rima stronger grounds for the wrongful-death claim.",
+      "Rima seeks immediate publication, but Calloway requests protection for civilian evacuation locations embedded in the complete record.",
+      "Rima rejects protection controlled by the Reach and wins independent sealed review, accepting delayed publication to secure usable evidence.",
+      "Ines backs the protective order, and Rima withdraws her request to circulate the preliminary release as a campaign exhibit."
+    ],
+    "outcome": "The complete record is preserved under independent sealed review; Rima gains stronger evidence but gives up immediate use of its most persuasive preliminary finding.",
+    "ending": "action"
+  },
+  {
+    "id": "s005",
+    "title": "Approved for release",
+    "pov": "neri-pell",
+    "purpose": "Force Neri to move beyond withholding endorsements and create a usable channel for objections, risking his standing with the staff employing him.",
+    "beats": [
+      "Reach representatives challenge the ownership mistranslation, and two worlds among Ines's original 135 withdraw their commitments, refusing further unenforceable resource assurances.",
+      "Calloway announces his resource mandate's suspension; Hesh confirms Ossal's binding four-day deliberation has already admitted the defective statement.",
+      "Mira's reassuring correction collapses when the approval trail identifies her authorization, and she publishes the source, revisions and approvals for public challenge.",
+      "Ines restores the count from 133 to 135 by publicly pledging no licensed transfers before separately funded Concord inspections can enforce license terms, without diverting domestic inspectors.",
+      "Neri persuades Hesh to recognize public objections citing the released record, gaining access before consensus closes without securing Ossal's support."
+    ],
+    "outcome": "Two original commitments are withdrawn and recovered, returning the count to 135 but making licensed transfers dependent on additional inspection funding rather than diverted domestic capacity. Calloway cannot negotiate resources, and Ossal cannot be reassured through its delegate; Mira's disclosure gives Neri a public means of challenging the evidence.",
+    "ending": "action"
+  },
+  {
+    "id": "s006",
+    "title": "Not a declaration against peace",
+    "pov": "rima-denet",
+    "purpose": "Make Rima preserve an independent legal campaign without surrendering it either to blanket opposition or to her friendship with Ines.",
+    "beats": [
+      "Claimants confront Rima with Mira's published record and demand a blanket declaration against admission, threatening to turn their legal association into an opposition campaign.",
+      "Rima's appeal to their progress in court fails when claimants demand protection for cases beyond Teo's, exposing the limits of her partnership with Ines.",
+      "Rima defeats the blanket declaration by winning agreement that accession must not quietly extinguish existing judicial claims.",
+      "When Ines arrives seeking help containing the backlash, Rima delivers the adopted demand as Denvair's delegate rather than offering private reassurance.",
+      "Ines seeks Calloway's endorsement of Morrow's wartime judicial record, leaving Rima with a formal demand the government has acknowledged but not guaranteed."
+    ],
+    "outcome": "The association adopts a legal objective instead of blanket opposition; Rima delivers it independently, and Ines commits to seeking an endorsement from Calloway.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s007",
+    "title": "The signature beneath the assurance",
+    "pov": "neri-pell",
+    "purpose": "Destroy the judicial assurance Neri has been assigned to write and require him to question his employer's authority in front of her.",
+    "beats": [
+      "Ines requests Calloway's judicial endorsement at the assurance conference; he supplies Morrow's certified sealing order instead, destroying the premise of Neri's assignment.",
+      "Calloway identifies the concealed Leth Mere evidence and explains his protective withholding, leaving Ines unable to dismiss the order as bargaining pressure.",
+      "Neri asks whose safety still requires silence; Ines brings Morrow into the conference rather than letting him draft around the discovery.",
+      "Morrow admits protection became avoidance of scrutiny and asks Ines to preserve the seal until admission, making Neri's proposed assurance knowingly false.",
+      "Ines refuses a denial and offers protected disclosure followed by sworn testimony; Morrow accepts the plan rather than replacing her deputy."
+    ],
+    "outcome": "The endorsement is abandoned. Morrow authorizes immediate protective measures and commits to releasing the sealing order and testifying the next day.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s008",
+    "title": "An appearance is not a remedy",
+    "pov": "rima-denet",
+    "purpose": "Force Rima to act for Reach survivors as well as Concord claimants, risking the court-based strategy on which her authority and friendship with Ines depend.",
+    "beats": [
+      "Morrow waives the Leth Mere seal under oath, exposing concealed deliberate civilian killings and prompting two of the original 135 supporters to suspend their commitments.",
+      "Rima secures independent protected testimony routes and Reach survivors enter the hearings, but she refuses Ines's request to count Morrow's appearance as redress.",
+      "Ines recovers both commitments by publicly pledging ring-fenced, independently administered Concord reparations funding as an admission condition, unavailable for other delivery obligations.",
+      "Withholding four worlds, Odran demands reciprocal disclosure immunity, public findings and reparations: reciprocal courts still risk veterans' homes and pensions on selectively available records, while command discretion must be proved at trial.",
+      "Rima counters with pooled records, funded defense and immunity only for compelled testimony in reciprocal courts, preserving individual claims; Odran agrees to consult his worlds without committing them."
+    ],
+    "outcome": "Morrow's concealment becomes public and Reach survivors gain protected access. Ines restores two lost original commitments only by guaranteeing protected reparations funding, while Odran demands disclosure immunity and Rima puts a narrower court-based alternative into negotiation.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s009",
+    "title": "Disabled is not harmless",
+    "pov": "rima-denet",
+    "purpose": "Keep Teo's claim viable while showing why command discretion cannot satisfy Odran; let Rima advance a reciprocal settlement that protects defendants without sacrificing individual remedies.",
+    "beats": [
+      "The independent assessor confirms propulsion loss to Rima and Ines, then identifies a functioning weapons controller that defeats their simplest account of Teo's death.",
+      "Rima tests command discretion; the assessor says the functioning controller leaves the commander's understanding unresolved, requiring inquiry rather than foreclosing liability.",
+      "Ines argues that reciprocal courts still leave Odran's personnel facing proceedings over disputed wartime facts before any command-discretion defense can protect them.",
+      "Rima proposes reciprocal pretrial screening under shared evidence rules and funded defense, filtering unsupported claims without extinguishing viable ones.",
+      "Ines pays her assessment share, commissions Calloway's command-knowledge questions and agrees to take Rima's alternative to Odran, without securing Denvair's vote."
+    ],
+    "outcome": "The assessment preserves Teo's claim but exposes the limits of command discretion as political reassurance. Ines funds command-knowledge questioning and agrees to carry Rima's reciprocal screening-and-defense proposal to Odran, while Denvair's vote remains uncommitted.",
+    "ending": "action"
+  },
+  {
+    "id": "s010",
+    "title": "Keep the objection",
+    "pov": "neri-pell",
+    "purpose": "Make Neri risk his employment by putting his own name behind criticism, then require him to remain responsible for the imperfect obligations his questioning wins.",
+    "beats": [
+      "Two original supporters withdraw over Morrow's Leth Mere disclosure, cutting Ines's count to 133 as Neri submits his signed objection rather than her polished appeal.",
+      "Hesh admits Neri to public questioning but refuses Ines a private route to Ossal's support.",
+      "Neri makes Morrow and Calloway answer together on inspections, civilian complaints and wartime records.",
+      "Ines wins back both supporters with binding reciprocal protections and a ban on diverting existing inspectors to water transfers; Morrow and Calloway accept incorporation.",
+      "Hesh announces Ossal's conditional consensus, bringing the count to 136; Neri stays on staff with his objection public and the staffing promise to fulfill."
+    ],
+    "outcome": "Two original commitments are lost over Leth Mere and recovered only through binding protections that prohibit diverting existing inspectors to new water transfers. Ossal then supplies the 136th commitment, conditional on its protections remaining intact; Neri stays employed with his objection public.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s011",
+    "title": "Reserved water",
+    "pov": "neri-pell",
+    "purpose": "Require Neri to make civilian safeguards workable while Ines recovers original commitments lost over the ownership disclosure through a concession that makes delivery harder to fund.",
+    "beats": [
+      "Neri documents Vey Coil's endangered emergency reserves; Calloway brings Kesra into negotiations rather than substituting personal assurances for operator consent.",
+      "Three original supporters send written withdrawals over the published ownership error, refusing delivery promises dependent on stripping their inspection services; Ines falls from 136 to 133.",
+      "Neri preserves Kesra's safeguards as Dessa accepts reduced volume, priority only among lawful exports and infrastructure prepayment without ownership.",
+      "Ines recovers the three by accepting a binding prohibition on diverting existing member-world inspection capacity to fulfill the licenses.",
+      "Accredited Reach authorities ratify and Dessa delivers eleven commitments, bringing Ines to 147, but Concord must separately fund additional inspection capacity and transfer facilities."
+    ],
+    "outcome": "Three of the original 135 withdraw over the ownership disclosure, dropping the count to 133. Ines restores them through a binding inspection-capacity nondiversion condition, then gains the Compact's eleven for 147. Habitat reserves remain protected, but delivery requires additional Concord capacity and an unfunded appropriation.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s012",
+    "title": "Keep the morning",
+    "pov": "rima-denet",
+    "purpose": "Give Rima a concrete procedural victory and an evening of renewed partnership, increasing what she will lose if Ines later abandons their hearing.",
+    "beats": [
+      "Rima receives the court's authenticated refusal to postpone Teo's hearing merely because admission is pending, securing the date against political convenience.",
+      "Ines brings a conflicting ceremonial invitation; Rima refuses to make attendance at their hearing another test she must administer.",
+      "Rima and Ines finish questions about Calloway's command knowledge, retaining unfavorable evidence instead of building their examination around propulsion loss alone.",
+      "Ines declines the ceremonial appearance and reserves the hearing morning, giving Rima a practical commitment rather than another promise of separation."
+    ],
+    "outcome": "The court preserves the hearing and confirms accession alone cannot extinguish the claims. Their questioning is complete, and Ines clears the morning to attend.",
+    "ending": "action"
+  },
+  {
+    "id": "s013",
+    "title": "Before the answer can arrive",
+    "pov": "neri-pell",
+    "purpose": "Make Neri confront a threat to settlements like his own when the protections bearing his name cannot yet restrain either government.",
+    "beats": [
+      "Vell's authenticated report confronts Neri and the assembled negotiators with a detained Reach tender and an approaching cutter he threatens to disable.",
+      "Calloway authenticates the cargo and acknowledges his delegation's exception, depriving Ines of a defensible demand for unconditional release.",
+      "Odran adds verified de-escalation to his voting conditions, making an agreement in the capital insufficient to deliver his bloc.",
+      "Neri asks Morrow to invoke the inspection obligations; she makes him confront their delayed commencement and orders unilateral withdrawal preparations.",
+      "Neri identifies the settlements withdrawal would expose; Morrow retains that fallback, while Ines convenes a settlement conference before the transmission window closes."
+    ],
+    "outcome": "The cargo allegation is substantiated, Odran adds an operational condition, and Morrow prepares a withdrawal that Neri cannot support as civilian protection.",
+    "ending": "action"
+  },
+  {
+    "id": "s014",
+    "title": "Withdrawn before testimony",
+    "pov": "rima-denet",
+    "purpose": "Force Rima to choose between preserving Ines's representative authority and honoring the claimants whose attainable judicial remedy Ines sacrifices.",
+    "beats": [
+      "Rima tables reciprocal sealed review with command-discretion protections and existing claims intact; Odran asks who spares frontier personnel years of summonses and defense costs.",
+      "Calloway discloses ordering Teo's destruction to protect an evacuation corridor; Rima presses her prepared questions, demonstrating why a plausible command defense still requires contested proceedings.",
+      "Odran rejects reciprocal courts and Ines's existing-claims exception as equal exposure, not finality, offering four votes conditional on verified de-escalation for disclosure immunity, public findings and funded reparations.",
+      "Ines withdraws her hearing and publicly sponsors the settlement over Rima's refusal to exchange adjudication for findings.",
+      "Rima conducts the association's vote removing Ines; Morrow and Calloway transmit matching orders before the window closes, leaving compliance unknown."
+    ],
+    "outcome": "Ines sacrifices her hearing and representative office for a settlement offer. Matching orders leave the capital in time, but Odran's votes await verification.",
+    "ending": "image"
+  },
+  {
+    "id": "s015",
+    "title": "Not an all-clear",
+    "pov": "neri-pell",
+    "purpose": "Make Neri help publish evidence that frightens his own border community and costs original commitments, while their recovery turns his unfunded inspection deadline into a binding delivery constraint.",
+    "beats": [
+      "Ines briefs Mira and Neri on the transmitted orders; Calloway requests withholding cargo evidence to protect the detained Reach crew.",
+      "Mira refuses suppression and recruits Neri to distinguish authenticated evidence from unverified standstill results; he discovers first-transfer inspection shifts precede available funding.",
+      "Mira publishes without an all-clear; two worlds from the original 135 withdraw their commitments over the cargo exception, cutting the count from 147 to 145.",
+      "Ines restores the count to 147 by accepting their demand for ring-fenced, publicly verified inspection funding before first-transfer clearance, even if water delivery slips.",
+      "Ines prioritizes frontier verification over an immediate appropriation fight; Neri takes responsibility for the hardened deadline, while Mira refuses reporters' demands to call the standstill successful."
+    ],
+    "outcome": "Publication of the authenticated cargo evidence costs two original commitments, dropping the count to 145. Ines restores 147 by accepting ring-fenced, publicly verified inspection funding as a binding prerequisite for first-transfer clearance. The funding remains unsecured, and frontier verification takes priority over the appropriation fight.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s016",
+    "title": "Verified, not absolved",
+    "pov": "rima-denet",
+    "purpose": "Make Rima concede a genuine success to the coalition that has sacrificed her legal campaign, then turn her opposition into a specific legislative challenge.",
+    "beats": [
+      "Four worlds from the original 135 publicly withdraw over the published military cargo, cutting Ines's 147 to 143 as authenticated frontier replies arrive.",
+      "Rima demands the operational evidence and acknowledges Vell's costly compliance and turn toward civilian protection funding and an Assembly inquiry.",
+      "Ines recovers the four by accepting a binding hold on licensed water transfers until new inspection shifts are funded and staffed without diverting existing inspectors, risking delayed deliveries.",
+      "With 147 restored, Odran releases his four for the verified standstill and reciprocal settlement, allowing Ines to announce 151.",
+      "Rima publicly concedes the standstill's achievement, then files her immunity-removal amendment, forcing Ines to defend the settlement's legal price."
+    ],
+    "outcome": "Ines repairs a four-vote loss through an inspection-funding condition that endangers water deliveries; Odran's four then bring the restored 147 to 151. Rima accepts the standstill and challenges immunity.",
+    "ending": "action"
+  },
+  {
+    "id": "s017",
+    "title": "What the findings cannot give",
+    "pov": "rima-denet",
+    "purpose": "Give Rima her last attainable chance to preserve judicial remedies, including Ines's, while forcing her to risk a direct public rejection by her former partner.",
+    "beats": [
+      "Rima presents her immunity-removal amendment and offers Ines a route back to judicial proceedings rather than another account of Teo's death.",
+      "Ines invokes public findings and reparations; Rima makes her acknowledge that neither can deliver the judicial liability finding their completed questions sought.",
+      "Odran confirms that his four worlds will oppose admission without reciprocal immunity, denying Rima the coalition's decisive votes.",
+      "Ines asks her coalition to defeat the amendment, naming the claimants' lost remedy instead of questioning their commitment to peace.",
+      "The Assembly defeats Rima's amendment; she refuses to endorse the surviving instrument and retains Denvair's opposition."
+    ],
+    "outcome": "Rima loses the legislative route to preserving covered claims. Ines keeps the coalition by publicly defending the deprivation itself, not by denying it.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s018",
+    "title": "One hundred and forty-nine against",
+    "pov": "neri-pell",
+    "purpose": "Make Neri witness his border protections become binding and decide whether to endorse a peace that takes judicial remedies from claimants.",
+    "beats": [
+      "Ines rejoins staff upstairs with the defeated amendment and surviving settlement; Neri carries the final text downstairs without dropping his inspection-funding warning.",
+      "Hesh certifies Ossal's conditions intact; Dessa delivers eleven votes, Odran four, and admission passes with Rima opposed, enacting immunity, disclosure and reparations.",
+      "Morrow asks Neri to sign a defense of admission that states plainly which judicial remedies the settlement has removed.",
+      "Within Neri's hearing, Calloway offers Ines a private conversation about Teo; she directs his evidence to the public commission, and he agrees.",
+      "Neri signs the defense, judging admission worth its price while naming the lost remedies, margin, dissent and inspection-funding warning; Morrow accepts his endorsement."
+    ],
+    "outcome": "Admission passes 151 to 149, extinguishing Ines's covered claim and imposing public duties. Neri puts his name to a defense of the settlement that acknowledges the lost judicial remedies, dissent and unfinished obligations.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s019",
+    "title": "No finding on the merits",
+    "pov": "rima-denet",
+    "purpose": "Make Rima surrender her campaign for a judicial outcome without surrendering its evidence, while deciding whether her broken partnership leaves Ines any place beside her.",
+    "beats": [
+      "Rima meets Ines at the claims registry, where the formal dismissal replaces the hearing they prepared together.",
+      "Rima delivers the association's memorial message; Ines accepts losing its platform but asks whether she must also stay away as Teo's sister.",
+      "Rima distinguishes private mourning from representation, refusing both to ban Ines and to forgive her on the association's behalf.",
+      "Ines asks what becomes of their completed brief; Rima commits it to the commission without presenting its allegations as established findings.",
+      "Rima lodges their protected public account, preserving the unanswered command questions while accepting that the court will never hear them."
+    ],
+    "outcome": "The court case is formally closed. Ines loses the memorial's representative role but not her right to mourn; Rima preserves their brief without claiming vindication.",
+    "ending": "image"
+  },
+  {
+    "id": "s020",
+    "title": "Eight short again",
+    "pov": "neri-pell",
+    "purpose": "Make Neri take responsibility for choosing which constituency must wait: keeping his job now means helping affected settlements bargain over a real appropriation.",
+    "beats": [
+      "Neri presents the delivery budget and fresh canvass: admission supporters oppose funding Concord inspections while their own services remain understaffed.",
+      "Mira demands a priority and a defensible figure; Neri documents the eighteen-million cost and backs delivery funding ahead of relieving member-world inspection shortages.",
+      "Morrow makes the appropriation today's priority and sends Ines to find the money rather than another announcement.",
+      "Ines assigns Neri to bring affected settlements, including those his priority leaves waiting for inspection resources, into negotiations; he accepts responsibility for facing both constituencies.",
+      "Ines takes the new count and heads downstairs to begin, leaving Neri to arrange the settlement consultations."
+    ],
+    "outcome": "The unfunded delivery becomes today's emergency appropriation campaign, ahead of relief for existing inspection shortages. Neri accepts negotiations with both constituencies, Mira gains a documented figure, and Ines goes downstairs with a fresh deficit.",
+    "ending": "action"
+  }
+]

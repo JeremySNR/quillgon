@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AppProvider, useApp } from './lib/app';
+import { DialogsProvider } from './components/confirm';
 import { CommandPalette, Sidebar, StatusBar, Toasts, TopBar, useRail, useShortcuts } from './components/shell';
 import { Welcome } from './views/welcome';
 import { Dashboard } from './views/dashboard';
@@ -11,6 +12,13 @@ import { Characters, Threads } from './views/entities';
 import { ReaderReport } from './views/reader';
 import { HistoryView } from './views/history';
 import { SettingsView } from './views/settings';
+import { Covers } from './views/covers';
+import { Sessions } from './views/sessions';
+import { Shaping } from './views/shaping';
+import { RevisionReview } from './views/revision';
+import { TimelineView } from './views/timeline';
+import { NotebookView } from './views/notebook';
+import { ShareView } from './views/share';
 import { cx, isMac, loadPref } from './lib/util';
 
 function Shell() {
@@ -27,7 +35,8 @@ function Shell() {
   }, [project?.book.title]);
 
   if (loading) return <div className="welcome" />;
-  if (!project)
+  // The home screen: with no book open, or when you ask for your books from inside one.
+  if (!project || route.view === 'books')
     return (
       <>
         <Welcome />
@@ -38,7 +47,7 @@ function Shell() {
   const view = (() => {
     switch (route.view) {
       case 'build':
-        return <Build step={route.id} />;
+        return project.life ? <Shaping /> : <Build step={route.id} />;
       case 'outline':
         return <Outline />;
       case 'scene':
@@ -55,6 +64,18 @@ function Shell() {
         return <HistoryView id={route.id} />;
       case 'settings':
         return <SettingsView tab={route.id} />;
+      case 'covers':
+        return <Covers key={project.dir} />;
+      case 'timeline':
+        return project.life ? <TimelineView /> : <Dashboard />;
+      case 'notebook':
+        return project.life ? <NotebookView /> : <Dashboard />;
+      case 'share':
+        return project.life ? <ShareView /> : <Dashboard />;
+      case 'revision':
+        return project.life && route.id ? <RevisionReview key={route.id} chapter={route.id} /> : <Dashboard />;
+      case 'sessions':
+        return project.life ? <Sessions id={route.id} /> : <Dashboard />;
       default:
         return <Dashboard />;
     }
@@ -62,9 +83,10 @@ function Shell() {
 
   return (
     <div className={cx('app', rail && 'rail', focus && route.view === 'scene' && 'focus')}>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <Sidebar rail={rail} onToggle={toggleRail} />
       <TopBar />
-      <main className="main" id="main">
+      <main className="main" id="main" tabIndex={-1}>
         {view}
       </main>
       <StatusBar />
@@ -76,8 +98,10 @@ function Shell() {
 
 export function App() {
   return (
-    <AppProvider>
-      <Shell />
-    </AppProvider>
+    <DialogsProvider>
+      <AppProvider>
+        <Shell />
+      </AppProvider>
+    </DialogsProvider>
   );
 }

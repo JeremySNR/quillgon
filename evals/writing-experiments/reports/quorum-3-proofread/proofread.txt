@@ -1,0 +1,32 @@
+  Reading the whole book for slips between scenes
+  Fixing slips in “Eleven or None”
+  Fixing a problem in the draft
+  Noting what the fix changed
+  Fixing slips in “Who Keeps the Evidence”
+  Fixing 3 problems in the draft
+  Noting what the fix changed
+  Fixing slips in “Copies Beyond Recall”
+  Fixing a problem in the draft
+  Noting what the fix changed
+  Fixing slips in “Two Cases, One Demand”
+  Fixing 2 problems in the draft
+  Noting what the fix changed
+  Fixing slips in “The Terms They Have Not Seen”
+  Fixing a problem in the draft
+  Noting what the fix changed
+# Proofread 2026-12-12T18-19-32Z
+20 scenes read, 8 slips found, 5 scenes fixed.
+
+## One scene against another
+- s003: Medium: In s001, the rescue grant expires on Friday, and this scene takes place the following day. It cannot now have six weeks remaining. (“Its rescue station had six weeks left on a grant that took fourteen weeks to renew.”) → Change this sentence to: "Its rescue station’s grant ran only until Friday, and renewal took fourteen weeks."
+- s006: Medium: This speaker is Calloway, who is male in the character notes and surrounding scenes, but this scene repeatedly refers to him as female. (““I’ve read the assessment,” she said.”) → Change "she said" here to "he said". Throughout this scene, correct female pronouns referring to Calloway, including "She slid the packet", "Calloway moved her hand", and Ines looking "at her". Change "neither woman moved" to "neither negotiator moved".
+- s006: Medium: Morrow is female throughout the surrounding scenes and in the character notes, but this exchange and the scene’s final line refer to her as male. (““He is the First Speaker. He doesn’t personally answer every archive petition.””) → Change this quotation to "She is the First Speaker. She doesn’t personally answer every archive petition." Change "His name is on this one" to "Her name is on this one", "his present office" to "her present office", "Then he’ll know where to start" to "Then she’ll know where to start", and the final "tell you his answer" to "tell you her answer".
+- s008: Medium: In s001, this same room has a table designed for twelve. The number of chairs can change, but the table’s stated capacity contradicts its introduction. (“The Upper Staff Room had four chairs around a table meant for six.”) → Change "a table meant for six" to "a table meant for twelve".
+- s010: Medium: Ines is still the association’s chair until her removal in s016, but this scene treats the chair as a separate person who drafted and subsequently approves the declaration. (““Their chair.””) → Change "Their chair" to "Their secretary". Later in this scene, change "The association’s chair returned the draft" to "The association’s secretary returned the draft".
+
+## Done too often
+- s006: The opening repeats the room-furnishing inventory and seating joke already used at the beginnings of s001, s002 and s003. (“The room had eleven places on one side of the table and four on the other. Tavin had been given a chair at the end, where he could obstruct either delegation without belonging to it.”) → Open with Tavin turning over the PUBLIC ACCESS card. Move his position at the end of the table into the ensuing action and omit the inventory of places.
+- s010: This is another opening built around obstructive furniture and an institutional joke, repeating the opening device from s001, s002, s003 and s006. (“The room had acquired a second table since Tavin’s last visit. Someone had put it across the end of the first, making a shape around which no useful meeting could happen.”) → Open on the producer’s offer of eight uninterrupted minutes. Bring Ines into the room immediately afterward and cut the opening table arrangement and its associated fire-inspection exchange.
+- s012: The same gratitude immediately turning into resentment has already been explicitly described in s002, s007 and s008. This later formulation repeats the emotional explanation rather than adding a new response. (“Tavin was grateful for that and resented having anything to be grateful for.”) → Cut this sentence. Keep "There was no useful softness in his answer" and proceed directly to Tavin’s question about Morrow.
+
+14 min

@@ -1,7 +1,11 @@
 export * from './adapter/types.js';
 export * from './adapter/structured.js';
-export { AnthropicBackend, strictify } from './adapter/anthropic.js';
+export { AnthropicBackend } from './adapter/anthropic.js';
+export { nativeSchema, strictify, stripInventedNulls, type SchemaDialect } from './adapter/schema.js';
+export { undash, undashAll } from './adapter/dashes.js';
 export { OpenAICompatibleBackend } from './adapter/openai.js';
+export { idleLimitMs, OpenAIBackend } from './adapter/responses.js';
+export { CodexBackend, codexEnv } from './adapter/codex.js';
 export { RecordReplayBackend, requestKey } from './adapter/record.js';
 export * from './agents/index.js';
 export { ModelSuite, type SuiteContext } from './suite.js';

@@ -6,3 +6,6 @@ out/
 .DS_Store
 coverage/
 .vite/
+.vercel/
+release/
+evals/runs/

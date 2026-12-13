@@ -1,0 +1,70 @@
+{
+  "id": "2026-12-12T22-05-48Z",
+  "ran_at": "2026-12-12T22:05:48.073Z",
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "slips": [
+    {
+      "scene": "s009",
+      "kind": "repeat",
+      "quote": "Her thumb hovered over the confirmation for a moment. Then it went.",
+      "problem": "This is the fourth hesitation with a finger or thumb suspended over a send control, following similar beats in s002, s003 and s008.",
+      "fix": "Cut these two sentences. The preceding sentence, 'She sent him the notice.', already establishes the transfer."
+    },
+    {
+      "scene": "s017",
+      "kind": "repeat",
+      "quote": "Morrow let the answer stand.",
+      "problem": "This exact reaction has already appeared in s001, s007 and s008.",
+      "fix": "Delete this sentence and continue directly with the preparation of the two orders at eleven twenty-three."
+    },
+    {
+      "scene": "s019",
+      "kind": "inconsistency",
+      "quote": "On Ines’s table, beneath the count, the hearing order showed its printed time: 09:30.",
+      "problem": "In s001, the confirmed hearing is scheduled for the afternoon after the vote, not the morning.",
+      "fix": "Replace the sentence with 'On Ines’s table, beneath the count, the hearing order still listed the hearing for the following afternoon.'"
+    },
+    {
+      "scene": "s019",
+      "kind": "repeat",
+      "quote": "For several seconds there was only the movement of paper.",
+      "problem": "The construction in which a consequential pause registers only through a minor background sound or movement has already been used in s008, s012 and s014.",
+      "fix": "Delete this sentence and continue with 'Then the chamber’s request lights began to multiply.'"
+    },
+    {
+      "scene": "s020",
+      "kind": "inconsistency",
+      "quote": "Your appointment has not been restored to the orders. The offer I renewed remains open.",
+      "problem": "Morrow explicitly withdrew the chief-of-staff offer in s009, and no subsequent renewal is established; this dialogue reverses that loss.",
+      "fix": "Replace both sentences with 'The chief-of-staff offer remains withdrawn.' Keep the following exchange about leaving the directory unchanged."
+    }
+  ],
+  "fixed": [
+    "s009",
+    "s017",
+    "s019",
+    "s020"
+  ],
+  "failed": []
+}

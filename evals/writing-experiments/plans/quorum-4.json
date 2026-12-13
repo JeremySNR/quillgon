@@ -1,0 +1,301 @@
+[
+  {
+    "id": "s001",
+    "title": "Thirty places",
+    "pov": "rima-dast",
+    "purpose": "Make Rima's home colony compete with the government's defining promise, forcing her to accept work on admission without obtaining the transport her patients need.",
+    "beats": [
+      "Rima brings Tarn Cut's authenticated clinic request into Morrow's staff meeting, making thirty patients compete with the admission agenda.",
+      "Morrow gives Rima admission copy instead of a transport commitment, turning her access to power into another obligation.",
+      "Ines accepts Morrow's demand for twelve additional votes, while Othra's unstarted consensus closes off the prospect of a quick commitment.",
+      "Rima challenges the claim that no suitable transport is available, and Olan lets her examine the campaign's transport allocation.",
+      "Rima finds the suitable ship near Tarn Cut reserved for reconciliation publicity, but Olan refuses to release a reservation he cannot independently surrender."
+    ],
+    "outcome": "Morrow puts Rima to work selling admission, and Ines accepts responsibility for reaching 151. Rima identifies the ship that could take her patients, but leaves it reserved for publicity rather than evacuation.",
+    "ending": "image"
+  },
+  {
+    "id": "s002",
+    "title": "No arrival photograph",
+    "pov": "olan-vey",
+    "purpose": "Force Olan to spend professional credibility protecting a distinction his arrival coverage was designed to blur: Ines can negotiate without offering personal reconciliation.",
+    "beats": [
+      "Olan presents the exclusive arrival arrangements he promised the press pool, asking Ines to help make Calloway's welcome look informal.",
+      "Ines identifies Calloway as the admiral who signed Teo's death notice, making Olan's proposed image untenable.",
+      "Morrow offers another negotiator, but Ines refuses to surrender the assignment she has just accepted.",
+      "Olan abandons his attempt to preserve a smaller photograph opportunity and cancels the informal arrival pictures outright.",
+      "Olan tells the pool its promised exclusive access is withdrawn, taking responsibility rather than offering Ines's bereavement as compensation."
+    ],
+    "outcome": "Ines refuses a replacement negotiator. Olan withdraws the pool's promised exclusive photographs and owns the broken commitment without disclosing her private reason.",
+    "ending": "action"
+  },
+  {
+    "id": "s003",
+    "title": "Eleven copies of the same refusal",
+    "pov": "olan-vey",
+    "purpose": "Make Olan's attempt to restore reliable briefing access cost him control of the government's message, while exposing the human necessity behind Orris's obstruction.",
+    "beats": [
+      "Olan gives Orris his briefing room to replace eleven contradictory delegation accounts with one attributable position, staking his damaged credibility on orderly access.",
+      "Orris publishes the Compact's binding agreement and Ines's separate inducements, turning a clarification into evidence that the government has tried to divide her worlds.",
+      "Ines offers to discuss individual needs privately, but Orris directs reporters to the failing reservoirs behind the common demand.",
+      "Olan asks Orris whether any member can accept a separate settlement; her public refusal binds her as firmly as it blocks Ines."
+    ],
+    "outcome": "Orris makes the binding pact and every separate inducement public in Olan's briefing room. Ines loses confidential divide-and-count bargaining, Olan loses the day's message, and Orris publicly rules out separate settlements.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s004",
+    "title": "Unused by whom",
+    "pov": "rima-dast",
+    "purpose": "Force Rima to choose between being useful to Ines and refusing language that erases another population's dependence, while turning a writing assignment into a material constraint.",
+    "beats": [
+      "Ines gives Rima the published Compact demands and asks for readable copy presenting perpetual extraction rights as the admission concession.",
+      "Rima asks Calloway whose existing supply the proposed language omits, making him substantiate his objection rather than offer diplomatic reassurance.",
+      "Calloway identifies the fields as settlement supply and emergency reserves, then refuses perpetual rights even at the cost of the Compact votes.",
+      "Rima refuses to call the fields unused wealth, sacrificing the quick deliverable Ines wanted from her.",
+      "Ines abandons separate offers and commissions a common supply model protecting both populations' minimum needs, replacing Rima's sales assignment with an evidentiary one."
+    ],
+    "outcome": "Calloway rejects perpetual extraction rights and Rima withholds the promised promotional copy. Ines ends separate bargaining and commissions a shared minimum-needs model, spending scarce negotiating time on evidence instead of claiming a concession.",
+    "ending": "action"
+  },
+  {
+    "id": "s005",
+    "title": "Whose roof",
+    "pov": "rima-dast",
+    "purpose": "Destroy Rima's hope that writing humane language is enough to make her useful, and force her to choose between defending her professional competence and substantiating Othra's objection.",
+    "beats": [
+      "Rima watches Morrow deliver her roof metaphor as Othra's public translation turns welcome into ownership, putting Rima's authorship at stake.",
+      "Thren suspends the scheduled government presentation, denying Ines access to the population whose vote she needs.",
+      "Ines offers corrected wording and a private assurance; Thren refuses to treat either as evidence about admission's powers.",
+      "Asked by Ines to defend her intended meaning, Rima retrieves Tarn Cut's employer housing contracts instead.",
+      "Rima supplies clauses linking shared shelter to control of water and movement, giving Thren evidence against the government's harmless-metaphor defense."
+    ],
+    "outcome": "Thren cancels the government's scheduled access despite Ines's correction. Rima supplies contracts that undermine her own defense as a speechwriter, leaving Ines without either the presentation or an innocent explanation of its language.",
+    "ending": "image"
+  },
+  {
+    "id": "s006",
+    "title": "Keep both",
+    "pov": "olan-vey",
+    "purpose": "Make Olan choose between the favorable interview that could repair his damaged press relationships and a public record the government cannot tidy away.",
+    "beats": [
+      "A broadcaster offers Olan a favorable Morrow interview if the corrected broadcast quietly replaces the ownership version in the government's public archive.",
+      "Olan asks Thren whether replacement would repair access; Thren refuses private assurances and asks what the public would lose.",
+      "Olan archives both versions with an explicit correction, and the broadcaster withdraws the promised interview.",
+      "Thren offers an unedited evidentiary submission on treaty powers, accompanied by independently written dissent, instead of restoring the canceled presentation.",
+      "Ines accepts the conditions before Olan can offer editorial coordination, surrendering control over the case he must explain."
+    ],
+    "outcome": "Olan preserves both broadcasts and loses the favorable interview. Ines accepts a replacement submission with independent dissent, but the canceled presentation stays canceled and the government loses editorial control over its route back.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s007",
+    "title": "Not the water terms",
+    "pov": "olan-vey",
+    "purpose": "Make Olan discover Morrow's concealment while Ines must accept testimony from Teo's death-notice signatory and challenge her own leader.",
+    "beats": [
+      "Olan asks Calloway for defensible water terms; Calloway files the Lethan petition, but Ines refuses the sworn testimony from Teo's death-notice signatory.",
+      "Calloway refuses to return to water; Morrow acknowledges her original protective seal, giving Olan a witness-safety defense.",
+      "Ines takes the testimony and asks why protection required continued secrecy; Morrow admits renewing the blanket seal after narrower safeguards became possible.",
+      "Olan refuses to prepare a statement resting solely on the original danger, leaving Morrow without the defense she expected from him.",
+      "Ines persuades Morrow to authorize publication of the finding and complete renewal history while withholding witness identities."
+    ],
+    "outcome": "Calloway files the petition, and Morrow admits the later renewals before her staff and the Reach envoy. Ines accepts Calloway's testimony despite his signature on Teo's death notice and obtains authority to publish the finding and complete renewal history without witness identities.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s008",
+    "title": "The missing years",
+    "pov": "rima-dast",
+    "purpose": "Make Rima risk her usefulness to Ines by demanding an accountable publication decision rather than silently improving a misleading summary.",
+    "beats": [
+      "Assigned the public chronology, Rima compares the proposed summary with the authorized records and discovers that the later renewals have disappeared.",
+      "Rima brings the omission to Ines instead of repairing it, requiring her superior to choose explicitly whether the government will publish its damaging history.",
+      "Ines authorizes the complete chronology, and Olan publishes it without hiding the renewals behind the original witness-safety rationale.",
+      "Sen confronts Ines with the published chronology and withdraws his four Charter worlds, reducing her affirmative count to 135.",
+      "Ines offers to direct the review; Sen demands independent custody, but she refuses to surrender witness arrangements."
+    ],
+    "outcome": "Publication leaves Ines at 135, and her refusal of independent custody makes her own authority an obstacle to recovering Sen's votes. Sen credits her disclosure but distinguishes her insistence on controlling the remedy from Morrow's responsibility for maintaining the seal.",
+    "ending": "reversal"
+  },
+  {
+    "id": "s009",
+    "title": "Not a passenger statement",
+    "pov": "rima-dast",
+    "purpose": "Make Rima secure transport through an accountable allocation decision rather than personal favor, risking the assignment that has given her access to Ines.",
+    "beats": [
+      "Rima refuses to sign Ines's revised speech and submits her documented dissent to the allocation hearing, making her objection an attributable public act.",
+      "Ines invokes Othra's submission terms but threatens Rima's team assignment unless she revises the dissent, testing whether independence survives an inconvenient author.",
+      "Rima relinquishes the assignment rather than revise, and Ines confirms that she remains employed as a speechwriter.",
+      "Rima puts the transport's empty medical berths and Tarn Cut's closure deadline before Ilvo, forcing comparison with the publicity reservation.",
+      "Ilvo releases the transport for evacuation over Olan's stated tour commitments, and Rima refuses any accompanying claim of border endorsement."
+    ],
+    "outcome": "Ilvo releases the publicity transport for Tarn Cut, canceling the reconciliation tour's ship allocation. Rima submits her dissent unchanged and loses her submission-team assignment while retaining her speechwriting job.",
+    "ending": "action"
+  },
+  {
+    "id": "s010",
+    "title": "The case without the tour",
+    "pov": "olan-vey",
+    "purpose": "Force Olan to replace the pictures he promised with evidence he cannot control, risking his remaining credibility with reporters without turning Rima into a grateful witness.",
+    "beats": [
+      "Reporters confront Olan about the canceled tour; he refuses substitute patient interviews, leaving them without the access his office had promised.",
+      "Ines entrusts Olan with the complete admission submission, including Rima's unchanged dissent, rather than another speech to repair the day's coverage.",
+      "Olan delivers the treaty, Lethan findings, provisional water accounts and dissent to Thren, who opens them to Othra without government editorial conditions.",
+      "Thren begins the four-day consensus, closing the government's route to a replacement promotional presentation.",
+      "An authenticated departure notice reaches Olan; he tells the waiting publicity crew that the patients have departed in their transport."
+    ],
+    "outcome": "Olan delivers the complete case and Thren begins Othra's consensus with Rima's dissent intact. The thirty patients depart aboard the reassigned transport, leaving Olan's publicity crew behind without the tour or a rescue endorsement.",
+    "ending": "image"
+  },
+  {
+    "id": "s011",
+    "title": "As of nine hours ago",
+    "pov": "olan-vey",
+    "purpose": "Make Olan mistake accurate facts for sufficient grounds to prejudge Vell's next decision, winning Morrow's backing for a public test of command.",
+    "beats": [
+      "Olan receives the hospital receipt and Vell's authenticated report: thirty patients safe, prohibited weapons found, civilian water carriers trapped.",
+      "Calloway confirms provincial authorization to Morrow, denying Olan an invented threat but exposing his own government's limits.",
+      "Morrow transmits release orders; Orris demands the trapped carriers for Compact delivery, but Ines refuses to promise cargo the capital cannot presently move.",
+      "Over Ines's warning that circumstances can change, Olan wins Morrow's permission to call continued blanket detention after receipt of her order a failure of command.",
+      "At the briefing, Olan publishes both timestamps and the outward delay, refuses to certify present control, and publicly commits Morrow to that judgment."
+    ],
+    "outcome": "Olan accurately dates the frontier evidence but commits Morrow publicly to treating continued blanket detention after receipt of her order as a failure of Vell's command. The patients are confirmed safe, but Orris leaves without promised carriers.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s012",
+    "title": "Who pays the penalty",
+    "pov": "rima-dast",
+    "purpose": "Give Rima consequential work without restoring the assignment she surrendered: she must help construct protections she can defend without lending her name to admission.",
+    "beats": [
+      "Invited as a contract tester, Rima answers Orris's demand for failures by exposing penalties recoverable from workers' wages.",
+      "Orris refuses weaker delivery remedies, so Rima wins direct worker enforcement and protected safety stoppages instead.",
+      "Ines cancels both prestige projects despite Rima's defense of the approach hall's step-free public petition entrance, leaving visitors dependent on escorted access after signing.",
+      "Orris limits financing to certification by the scheduled voting day's close rather than immobilize scarce funds indefinitely; Calloway requires the same expiry for council authority over emergency reserves.",
+      "Joining for approval, Morrow accepts those limits but refuses to promise executive concessions to avoid renegotiation; the framework goes for council authorization with Rima's analysis attributed separately from endorsement."
+    ],
+    "outcome": "Rima secures worker protections without weakening delivery penalties, but Ines preserves veterans' support by canceling projects including an accessible public entrance Rima defends, leaving escorted access necessary after signing. Morrow approves the framework knowing postponement would release the Reach mandate and require fresh financing; Rima's attributed contribution remains separate from endorsement.",
+    "ending": "action"
+  },
+  {
+    "id": "s013",
+    "title": "The same public record",
+    "pov": "olan-vey",
+    "purpose": "Make Olan correct his judgment of Orris and assume responsibility for the agreement's human cost, while establishing its expiration terms and preserving the public evidence needed at the frontier.",
+    "beats": [
+      "Olan dismisses Orris's demand for financing at certification as another price for votes; she refuses to make failing reservoirs wait for canceled-project savings.",
+      "Ines restores part of the draft veterans-support charge as bridging finance; Olan retracts his accusation and promises to report the resulting support delays until restored.",
+      "Calloway secures the limited council mandate and Orris commits eleven worlds, reaching 146; Morrow acknowledges that mandate and financing expire at scheduled voting-day close, protecting council discretion and freeing funds for alternative water supplies.",
+      "Vell's 09:40 request reports Reach escorts and seeks authority to hold the whole cordon; Calloway publicly authenticates the provincial weapons authorization and authorizes neutral seizure.",
+      "Olan transmits agreement, mandate and seizure authority together without claiming receipt, binding his office to the veterans' follow-up rather than celebrating a costless bargain."
+    ],
+    "outcome": "Olan retracts his accusation against Orris and undertakes continuing public accounting for delayed veterans' support, while her eleven commitments raise the count to 146 under mandate and financing terms Morrow acknowledges will expire at scheduled voting-day close. Calloway's public authentication and neutral-seizure authority are transmitted to Vell with the agreement, without any claim of receipt.",
+    "ending": "image"
+  },
+  {
+    "id": "s014",
+    "title": "The evidence does not retire with him",
+    "pov": "olan-vey",
+    "purpose": "Make Olan give up his remaining ability to protect Morrow through interpretation: preserving his professional credibility now requires defending a captain whose evidence damages admission.",
+    "beats": [
+      "Vell's authenticated log reaches Olan before the briefing, confirming civilian release while documenting the armed escorts that confronted Morrow's delayed order.",
+      "Ines proposes making Vell's removal the announcement's center, offering Olan a clean break between the government and the cordon.",
+      "Olan rejects the implication that removal disproves Vell's weapons findings; Ines loses the reassuring account she wanted him to deliver.",
+      "Calloway accepts publication of the captain's account, surrendering any suggestion that his seizure authorization exposed an imaginary threat.",
+      "Olan gives reporters the full log and authenticated weapons evidence, allowing questions to center on genuine Reach rearmament rather than government vindication."
+    ],
+    "outcome": "Olan publishes Vell's complete authenticated account alongside the weapons evidence, refusing to sell his removal as exoneration of the Reach. The carriers are confirmed released without battle, but admission's opponents receive verified evidence instead of a discredited captain.",
+    "ending": "question"
+  },
+  {
+    "id": "s015",
+    "title": "The reasons travel with it",
+    "pov": "rima-dast",
+    "purpose": "Give Rima the unsettling experience of helping secure a decision she still will not endorse, while making her independent contribution impossible to absorb into government publicity.",
+    "beats": [
+      "Thren receives Othra's completed instruction with Rima, whose dissent remains attached to the affirmative decision rather than disappearing into its supporting papers.",
+      "Rima asks which objections Othra rejected; Thren identifies enforceable limits and published evidence against Morrow's government as the grounds for admission.",
+      "Ines arrives seeking the instruction, and Thren gives her a vote whose stated reasons deny the government's speech any persuasive credit.",
+      "Rima carries the affirmative instruction to Ines alongside her unchanged dissent, allowing useful work without supplying a personal endorsement.",
+      "Ines records Othra's support and reaches 147, accepting that the reasons must accompany the number."
+    ],
+    "outcome": "Thren delivers an affirmative instruction with Rima's dissent still attached, and Ines records the 147th vote. The government gains support but loses any claim that its original speech won Othra over.",
+    "ending": "image"
+  },
+  {
+    "id": "s016",
+    "title": "What postponement requires",
+    "pov": "olan-vey",
+    "purpose": "Put Olan's loyalty to Morrow against his need to remain a credible public servant, then force him to obtain administrative evidence rather than make another announcement defensible through qualifications.",
+    "beats": [
+      "Ines reports Othra's affirmative instruction and 147; Sen offers his four votes for Morrow's departure and independent statutory custody of records and witness protection.",
+      "Ines offers recusal and oversight, but Sen rejects Morrow's appointment and budget powers and Ines's continued supervision of implementation: he demands her resignation and exclusion as designer of the executive-led remedy, not author of the seal.",
+      "Morrow cites the negotiated voting-day expiries of the Reach mandate and Compact financing but orders postponement, preferring costly renegotiation to surrendering executive authority.",
+      "Ilvo refuses a costless-delay assurance and requires departments to assess the expiring commitments by who bears replacement costs before Olan briefs.",
+      "Olan assigns Rima the evidence brief; Ilvo opens the underlying mandates and financing schedules without restoring her submission-team assignment."
+    ],
+    "outcome": "Morrow orders postponement, knowingly accepting renegotiation rather than the resignations and statutory independence Sen demands. Olan assigns Rima an authorized investigation of who bears delay's costs instead of offering a reassuring briefing.",
+    "ending": "action"
+  },
+  {
+    "id": "s017",
+    "title": "What expires",
+    "pov": "ines-tavaro",
+    "purpose": "Make Ines contest and then concede the loss of her working life, while Rima's evidence establishes who would bear the already-known costs of delay.",
+    "beats": [
+      "Rima's review shows Ines who bears the known expiry costs: Compact water users awaiting financed deliveries and Reach workers awaiting enforceable protections throughout renegotiation.",
+      "Sen demands Ines's departure for defending executive control of the Lethan remedy, distinguishing her responsibility from Morrow's seal renewals.",
+      "Ines offers witness recusal but seeks implementation control; Sen refuses her continued direction of transition staff and withholds his four votes.",
+      "Against Morrow's instruction, Ines concedes resignation and exclusion, and Ilvo accepts ninety days as nonparty caretaker with the civil service retained.",
+      "As Rima signs the completed agreement's evidence annex, Ines entrusts the protections she negotiated to staff she can no longer direct."
+    ],
+    "outcome": "Ines completes the transition agreement against Morrow's instruction, securing Sen's four votes only after conceding her resignation and exclusion from implementation. Ilvo accepts the caretaker role, and Rima signs the evidence annex supporting the departure of the administration employing her.",
+    "ending": "action"
+  },
+  {
+    "id": "s018",
+    "title": "Not afterward",
+    "pov": "ines-tavaro",
+    "purpose": "Force Ines to defend immediate admission against Morrow's preference for renegotiation, then secure the majority at the cost of her office and their future political partnership.",
+    "beats": [
+      "Ines brings the agreement and postponement cost assessment, admitting she negotiated Morrow's departure without permission.",
+      "Morrow defends letting the known deadlines expire and renegotiating rather than surrendering executive authority; Ines argues for admission now.",
+      "Pressed to defend her exclusion, Ines offers records-only recusal; Sen refuses four votes while the architect of the executive-led Lethan remedy directs implementation, distinguishing her failed safeguard from Morrow's concealment.",
+      "Ines accepts resignation and exclusion, then asks to remain Morrow's political partner afterward; Morrow refuses her but signs rather than reopen admission negotiations.",
+      "Olan publishes the agreement and both resignations; Sen publicly commits his caucus, giving Ines the majority without the partnership she hoped to preserve."
+    ],
+    "outcome": "Morrow signs, and publication of the agreement and both resignations secures Sen's four commitments, bringing the count to 151. Ines wins the majority on terms that end her authority upon certification and loses Morrow's willingness to work with her afterward.",
+    "ending": "dialogue"
+  },
+  {
+    "id": "s019",
+    "title": "No closing photograph",
+    "pov": "rima-dast",
+    "purpose": "Let Rima witness admission become enforceable while losing both her political superiors and the comforting closing image her profession expects her to supply.",
+    "beats": [
+      "Rima accompanies the delegation downstairs with the published transition and a press plan still expecting an image of personal reconciliation.",
+      "Orris delivers the Compact votes despite objections over Reach weapons, and Sen delivers his caucus without endorsing Morrow's conduct.",
+      "Thren casts Othra's instructed vote; certification turns the narrow majority into admission and removes Ines's and Morrow's authority.",
+      "Calloway offers Ines Teo's surviving operational record, making a private offer where Rima had expected a public gesture.",
+      "Ines accepts the record but refuses the reconciliation photograph, and Rima sends the result without supplying a substitute image of forgiveness."
+    ],
+    "outcome": "Admission passes 151 to 149, and certification activates the water agreement, transfers the Lethan records and ends both women's authority. Ines accepts Teo's record but denies the press office its reconciliation photograph, leaving Rima to report success without that emotional closure.",
+    "ending": "image"
+  },
+  {
+    "id": "s020",
+    "title": "Return of Property",
+    "pov": "ines-tavaro",
+    "purpose": "Put Ines inside the loss of the working life she traded for admission, making her relinquish a useful intervention while Rima challenges the caretaker without her former sponsor.",
+    "beats": [
+      "Ines returns for her belongings as Ilvo replaces Rima's expected victory copy with Havren's flood emergency and Olan demands verified casualties.",
+      "Rima challenges inspection staff taking evacuation berths; Ilvo requires an alternative preserving the inspections needed to assess safe landing sites.",
+      "Ines tries the emergency ledger to help, but its refusal confronts her with the authority she surrendered while her colleagues continue working.",
+      "Ines gives Rima the transport controller's contact instead of calling herself; Rima accepts without asking her to stay or intervene.",
+      "Rima wins a hold on the reassignment and presses for inspection alternatives as Ines hands Ilvo her badge before the argument is finished."
+    ],
+    "outcome": "Rima secures a hold on the berth reassignment and takes responsibility for challenging the capacity plan. Ines passes on her useful contact instead of calling, collects her belongings and returns her badge while the work continues without her.",
+    "ending": "dialogue"
+  }
+]

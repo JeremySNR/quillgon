@@ -5,35 +5,11 @@ import { CSS } from '@dnd-kit/utilities';
 import { AlertTriangle, GripVertical, Lock, Plus, ListTree, Hammer, FileText } from 'lucide-react';
 import { post, put } from '../lib/api';
 import { useApp } from '../lib/app';
-import type { SceneSummary, Snapshot, Structure } from '../lib/types';
+import type { SceneSummary, Snapshot } from '../lib/types';
 import { cx, firstName, plural } from '../lib/util';
 import { Avatar, Badge, Button, Chip, Empty, Kbd, SyncBadge } from '../components/ui';
 
-type Row = { key: string; kind: 'act' | 'chapter' | 'scene'; id: string };
-
-function flatten(st: Structure): Row[] {
-  const rows: Row[] = [];
-  for (const a of st.acts) {
-    rows.push({ key: `act:${a.id}`, kind: 'act', id: a.id });
-    for (const c of a.chapters) {
-      rows.push({ key: `ch:${c.id}`, kind: 'chapter', id: c.id });
-      for (const s of c.scenes) rows.push({ key: s, kind: 'scene', id: s });
-    }
-  }
-  return rows;
-}
-
-function rebuild(st: Structure, rows: Row[]): Structure {
-  const next: Structure = structuredClone(st);
-  const chapters = new Map(next.acts.flatMap((a) => a.chapters).map((c) => [c.id, c]));
-  for (const c of chapters.values()) c.scenes = [];
-  let current: Structure['acts'][number]['chapters'][number] | undefined = next.acts[0]?.chapters[0];
-  for (const r of rows) {
-    if (r.kind === 'chapter') current = chapters.get(r.id);
-    else if (r.kind === 'scene' && current) current.scenes.push(r.id);
-  }
-  return next;
-}
+import { flatten, rebuild, type Row } from '../lib/outline';
 
 export function Outline() {
   const { project: p, go, toast, refresh, markSaved } = useApp();
@@ -49,8 +25,8 @@ export function Outline() {
   if (!p.structure.acts.length)
     return (
       <div className="page">
-        <Empty icon={<ListTree />} title="No outline yet" actions={<Button variant="primary" icon={<Hammer />} onClick={() => go('build', 'structure')}>Choose a structure</Button>}>
-          The outline appears once you pick an act and chapter structure. Start with your intent and plot points in Build.
+        <Empty icon={<ListTree />} title="No manuscript yet" actions={<Button variant="primary" icon={<Hammer />} onClick={() => go('build', 'structure')}>Choose a structure</Button>}>
+          Your manuscript appears here once you choose a structure of acts and chapters. Start with your book brief and turning points in Story planning.
         </Empty>
       </div>
     );
@@ -67,7 +43,7 @@ export function Outline() {
           message: n ? `Reordering affects ${plural(n, 'scene')}` : 'Scenes reordered',
           detail: n ? 'Some characters now talk about things before they learn them.' : undefined,
           action: n
-            ? { label: 'Review ripple', run: () => post('/ripple/start', { change: r.change }).then(() => go('ripple')) }
+            ? { label: 'See what else this affects', run: () => post('/ripple/start', { change: r.change }).then(() => go('ripple')) }
             : { label: 'Undo', run: () => put('/structure', { structure: rebuild(p.structure, prev) }).then(refresh) },
         });
       }
@@ -111,10 +87,10 @@ export function Outline() {
       <div className="page-inner wide">
         <div className="page-head">
           <div>
-            <h1>Outline</h1>
+            <span className="eyebrow">THE BIG PICTURE</span><h1>Manuscript</h1>
             <p className="sub">
-              Drag scenes to reorder them, or select one and press <Kbd>⌥</Kbd>
-              <Kbd>↑</Kbd>/<Kbd>↓</Kbd>. If the new order breaks what characters know, you’ll be offered a ripple.
+              Your story, scene by scene. Drag to reorder, or use <Kbd>⌥</Kbd>
+              <Kbd>↑</Kbd>/<Kbd>↓</Kbd>. Open a scene to keep writing.
             </p>
           </div>
         </div>
@@ -148,7 +124,7 @@ export function Outline() {
                         <span className="faint num">{words(c.scenes).toLocaleString('en')} w</span>
                         <Button size="sm" variant="ghost" iconOnly icon={<Plus />} tip="Add a scene to this chapter" onClick={() => addScene(c.id)} />
                       </div>
-                      {empty && <div className="faint" style={{ padding: '12px 16px' }}>No scenes yet. Plan cards in Build, or add one.</div>}
+                      {empty && <div className="faint" style={{ padding: '12px 16px' }}>No scenes yet. Plan them in Story planning, or add one.</div>}
                     </div>
                   </HeaderRow>
                 );
@@ -175,8 +151,8 @@ export function Outline() {
           <div className="banner warning" style={{ marginTop: 16 }}>
             <AlertTriangle />
             <div className="banner-body">
-              <span className="banner-title">Scenes not placed in the outline</span>
-              <span>{p.unplaced.join(', ')}</span>
+              <span className="banner-title">Scenes not placed in any chapter</span>
+              <span>{p.unplaced.map((id) => byId.get(id)?.card.title || 'Untitled').join(', ')}</span>
             </div>
           </div>
         )}
@@ -220,15 +196,15 @@ function SceneRow({ s, p, last, selected, onSelect, onOpen, onMove }: { s: Scene
       }}
       tabIndex={0}
       role="button"
-      aria-label={`${s.id} ${c.title}`}
+      aria-label={`Scene ${s.index + 1}: ${c.title}`}
     >
       <button className="handle" {...attributes} {...listeners} aria-label={`Drag ${c.title}`} onClick={(e) => e.stopPropagation()}>
         <GripVertical />
       </button>
-      <span className="sid mono">{s.id}</span>
+      <span className="sid mono">{s.index + 1}</span>
       <span className="stitle">
         {pov && <Avatar id={pov.id} name={pov.bio.name} />}
-        <span>{c.title || 'Untitled'}</span>
+        <button className="scene-title-link" onClick={(e) => { e.stopPropagation(); onOpen(); }}>{c.title || 'Untitled'}</button>
       </span>
       <span className="purpose" title={c.purpose}>
         {s.excerpt ? <span className="serif" style={{ fontSize: 13 }}>{s.excerpt}</span> : c.purpose || <span className="faint">No purpose yet</span>}
@@ -246,7 +222,7 @@ function SceneRow({ s, p, last, selected, onSelect, onOpen, onMove }: { s: Scene
             {s.issues.length + s.contradictions.length}
           </Badge>
         )}
-        {c.lock !== 'none' && <Lock size={13} className="faint" aria-label={`${c.lock} locked`} />}
+        {c.lock !== 'none' && <Lock size={13} className="faint" aria-label={c.lock === 'card' ? 'Plan locked' : c.lock === 'prose' ? 'Text locked' : 'Plan and text locked'} />}
         <span className="faint num" style={{ fontSize: 'var(--fs-caption)', minWidth: 40, textAlign: 'right' }}>
           {s.words ? `${s.words} w` : ''}
         </span>

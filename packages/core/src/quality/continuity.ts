@@ -3,13 +3,17 @@ import type { Project } from '../project.js';
 import { sceneOrder, stateAt } from '../project.js';
 import type { GraphStore } from '../store.js';
 import { proseHash } from '../sync.js';
-import { timestamp } from '../util.js';
+import { mapLimit, MODEL_CONCURRENCY, timestamp } from '../util.js';
 
 export interface ContinuityIssue {
   kind: 'dead-acts' | 'unknown-fact' | 'payoff-before-setup' | 'time-backwards' | 'location-jump' | 'model';
   scene: string;
   severity: 'low' | 'medium' | 'high';
   message: string;
+  /** For unknown-fact: who, what, and the later scene whose card has them learn it. */
+  character?: string;
+  fact?: string;
+  planned?: string;
 }
 
 const SLOTS = ['dawn', 'morning', 'midday', 'noon', 'afternoon', 'dusk', 'evening', 'night', 'midnight'];
@@ -57,8 +61,14 @@ export function mechanicalContinuity(p: Project): ContinuityIssue[] {
     for (const m of mentions) {
       const at = stateAt(p, m.character, sid, order);
       if (!p.characters.has(m.character)) continue;
-      if (!at || !at.snapshot.knows.includes(m.fact))
-        issues.push({ kind: 'unknown-fact', scene: sid, severity: 'high', message: `${name(m.character)} speaks about "${m.fact}" in ${sid} without knowing it` });
+      if (!at || !at.snapshot.knows.includes(m.fact)) {
+        // Often the prose has brought a planned reveal forward: say where the cards place it.
+        const planned = order.slice(idx + 1).find((s) => p.scenes.get(s)!.card.deltas.some((d) => d.character === m.character && d.learns.includes(m.fact)));
+        const message = planned
+          ? `${name(m.character)} speaks about "${m.fact}" in ${sid}, but the cards have them learn it later, in ${planned}`
+          : `${name(m.character)} speaks about "${m.fact}" in ${sid} without knowing it`;
+        issues.push({ kind: 'unknown-fact', scene: sid, severity: 'high', message, character: m.character, fact: m.fact, ...(planned ? { planned } : {}) });
+      }
     }
 
     // Location jump with no travel time between consecutive scenes.
@@ -113,22 +123,25 @@ export async function runContinuity(store: GraphStore, agents: AgentSuite | null
   const pairs: Record<string, string> = { ...prior.pairs };
   if (agents && opts.model !== false) {
     const order = sceneOrder(p);
-    for (let i = 1; i < order.length; i++) {
-      const a = p.scenes.get(order[i - 1])!;
-      const b = p.scenes.get(order[i])!;
-      if (!a.prose || !b.prose) continue;
+    // Each pair of neighbours is its own question, so the changed pairs are checked a few at a time.
+    const found = await mapLimit(order.slice(1), MODEL_CONCURRENCY, async (bid, n): Promise<{ issues: ContinuityIssue[]; key?: string; hash?: string }> => {
+      const a = p.scenes.get(order[n])!;
+      const b = p.scenes.get(bid)!;
+      if (!a.prose || !b.prose) return { issues: [] };
       const key = `${a.id}>${b.id}`;
       const h = proseHash(a.prose.body + b.prose.body);
-      if (pairs[key] === h) {
-        model.push(...prior.model.filter((m) => m.scene === a.id || m.scene === b.id).filter((m) => !model.includes(m)));
-        continue;
-      }
-      opts.progress?.('continuity', `Checking ${a.id} → ${b.id}`);
+      if (pairs[key] === h) return { issues: prior.model.filter((m) => m.scene === a.id || m.scene === b.id) };
+      opts.progress?.('continuity', `Checking “${a.card.title || a.id}” against “${b.card.title || b.id}”`);
       const states = b.card.characters.map((c) => ({ character: c, name: p.characters.get(c)?.bio.name ?? c, after_a: stateAt(p, c, a.id, order)?.snapshot ?? null }));
       const out = await agents.continuity({ a: { id: a.id, card: a.card, prose: a.prose.body }, b: { id: b.id, card: b.card, prose: b.prose.body }, states });
-      for (const c of out.contradictions) model.push({ kind: 'model', scene: c.scene, severity: c.severity, message: c.description });
-      pairs[key] = h;
-      checked.push(key);
+      return { issues: out.contradictions.map((c) => ({ kind: 'model' as const, scene: c.scene, severity: c.severity, message: c.description })), key, hash: h };
+    });
+    for (const f of found) {
+      for (const issue of f.issues) if (!model.includes(issue)) model.push(issue);
+      if (f.key && f.hash) {
+        pairs[f.key] = f.hash;
+        checked.push(f.key);
+      }
     }
   }
   const report: ContinuityReport = { ran_at: new Date().toISOString(), mechanical, model, checked_pairs: checked };

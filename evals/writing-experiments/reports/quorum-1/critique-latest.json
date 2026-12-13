@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "kind": "flat-escalation",
+      "where": "s012, s013, s014",
+      "evidence": "In all three scenes, Ines proposes funded replacement of civil claims without criminal immunity or protection for official concealment. Each time Calloway acknowledges that broader immunity is not financially necessary and rejects the alternative as his political price. Even after the strike-order revelation, the negotiation returns to the same offer and answer.",
+      "suggestion": "Make the narrower counteroffer once, in s013 after Calloway's strike order is registered. Let s012 establish his proposed package and initial jurisdictional condition. Replace s014's live renegotiation with association members confronting Ines over the already documented refusal and requiring her recommendation before deciding whether to remove her. Preserve the distinction between financial necessity and political price without proving it three times.",
+      "severity": "high"
+    },
+    {
+      "kind": "flat-escalation",
+      "where": "s015, s018, s019",
+      "evidence": "Ossul repeatedly asks why Concord money should protect Morrow and Calloway while victims lose their hearings. Ines repeatedly answers with the same evidence, acknowledges that testimony cannot replace judgment, cites the remaining safeguards and attaches Nera's opposition. s019 even returns to 'the day before the vote' after s018 has already staged that day's substantive challenge.",
+      "suggestion": "Keep the substantive population objection and full answer in s015. Let s018 concentrate on publication of the original inspection order and the Compact auditors' independent decision. Open s019 on vote morning, with the opposition receipt and Ossul's binding result. This preserves meaningful scrutiny while making the final movement advance from argument to verification to irreversible enactment.",
+      "severity": "high"
+    },
+    {
+      "kind": "other",
+      "where": "s012, s015",
+      "evidence": "In s012, the cross-party group demands exclusive selection of Concord commissioners: 'Ines writes that exclusive selection power into the draft; Morrow accepts having no nomination or veto right.' A delegation then signs a conditional recommitment. In s015, a holdout raises the same objection and Ines again offers the group control of those nominations, now presented as the consequential concession that unlocks the coalition.",
+      "suggestion": "Make the nomination concession occur only once. Leave the demand unresolved in s012, with any renewed support expressly provisional on its adoption. In s015, publicly settle the nomination power and obtain signatures against the completed text. The coalition then returns because of a new decision rather than because an already granted provision is offered again.",
+      "severity": "medium"
+    },
+    {
+      "kind": "rushed",
+      "where": "s011, s015, s019",
+      "evidence": "The collapse of confidence is dramatised in s011, but its repair is largely compressed into 'their commitments return against the same treaty version,' producing 139 non-Compact commitments in s015. In s019, 'two wavering supporters' seek claimant exemptions, receive neither exemptions nor private undertakings, and then disappear from the action before the exact 151-vote result. Their decisions are necessary but not dramatised.",
+      "suggestion": "Use space recovered from the repeated immunity exchanges to follow one suspended delegation through a distinct reason for returning, rather than letting commission appointments stand in for every restored commitment. At the gallery rail, show the wavering supporters deciding to accept the unchanged treaty despite losing their requests. If their requests never seriously threaten their votes, remove the wavering framing rather than introducing suspense that resolves without a choice.",
+      "severity": "medium"
+    }
+  ],
+  "strengths": [
+    "The personal cost is structural rather than ornamental: the case that exposes the concealment helps produce the settlement that extinguishes it, while Ines also loses her elected office and her working intimacy with Nera.",
+    "The water bargain gives competing claims material force. Community ownership, urgent ration needs and valid judgments obstruct one another without making any claimant simply wrong.",
+    "Mina, Nera, Lio and Vell make consequential choices that Ines cannot substitute for or fully control. Their participation feels like an ensemble rather than a series of helpers delivering her solution.",
+    "The ending preserves disagreement and unfinished work. Nera helps a compensation applicant without endorsing immunity, Calloway supplies testimony without receiving forgiveness, and the next crisis exposes a concrete failure of admission."
+  ],
+  "level": "book",
+  "ran_at": "2026-12-12T12:29:03.314Z",
+  "mechanical": []
+}

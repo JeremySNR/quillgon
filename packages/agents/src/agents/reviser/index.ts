@@ -1,13 +1,5 @@
-import { ProseOutput, ReviseCardInput, ReviseCardOutput, ReviseLinesInput, ReviseProseInput } from '@quillgon/core';
+import { ProseOutput, ReviseCardInput, ReviseCardOutput, ReviseProseInput } from '@quillgon/core';
 import { defineAgent, json } from '../define.js';
-
-export const reviseLines = defineAgent({
-  name: 'reviser',
-  task: 'revise-lines',
-  input: ReviseLinesInput,
-  output: ProseOutput,
-  render: (i) => [`# Job: revise flagged lines only`, json('Flags', i.flags), `## Prose\n${i.prose}`].join('\n\n'),
-});
 
 export const reviseCard = defineAgent({
   name: 'reviser',
@@ -31,6 +23,8 @@ export const reviseProse = defineAgent({
   task: 'revise-prose',
   input: ReviseProseInput,
   output: ProseOutput,
+  // Minimal edits to existing prose: at high effort a scene took about four minutes.
+  effort: 'medium',
   maxTokens: 32000,
   render: (i) =>
     [

@@ -1,22 +1,37 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, FolderOpen, Sparkles, ArrowRight, Clock } from 'lucide-react';
+import { ArrowLeft, BookOpen, FolderOpen, Feather, ArrowRight, Clock } from 'lucide-react';
 import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
 import { ago } from '../lib/util';
-import { Button, Field } from '../components/ui';
+import { Badge, Button, Field, Segmented } from '../components/ui';
+import { ThemeToggle } from '../components/shell';
+import { ApiKeyCard } from '../components/api-key';
+
+type Kind = 'novel' | 'life-story' | 'memoir';
+const KINDS: { value: Kind; label: string; desc: string }[] = [
+  { value: 'novel', label: 'A novel', desc: 'Plan, draft and revise fiction' },
+  { value: 'life-story', label: 'A life story', desc: 'A whole life, gathered by interview' },
+  { value: 'memoir', label: 'A memoir', desc: 'One part of a life, told with hindsight' },
+];
 
 export function Welcome() {
-  const { refresh, toast, go } = useApp();
-  const [recent, setRecent] = useState<{ dir: string; title: string; opened: string }[]>([]);
+  const { project, refresh, toast, go, fail } = useApp();
+  const [recent, setRecent] = useState<{ dir: string; title: string; opened: string; kind?: Kind }[]>([]);
+  const [kind, setKind] = useState<Kind>('novel');
+  const [subject, setSubject] = useState<'self' | 'other'>('self');
+  const [subjectName, setSubjectName] = useState('');
+  const [audience, setAudience] = useState<'family' | 'public'>('family');
+  const [born, setBorn] = useState('');
   const [title, setTitle] = useState('');
   const [dir, setDir] = useState('');
   const [words, setWords] = useState(12000);
-  const [offline, setOffline] = useState(false);
+  const [lifeWords, setLifeWords] = useState(50000);
+  const [provider, setProvider] = useState('openai');
   const [openPath, setOpenPath] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    get('/health').then((h) => setRecent(h.recent ?? []));
+    get('/health').then((h) => setRecent(h.recent ?? []), fail('Could not reach the Quillgon server'));
   }, []);
 
   const open = async (d: string) => {
@@ -35,8 +50,17 @@ export function Welcome() {
     if (!title.trim()) return;
     setBusy(true);
     try {
-      await post('/init', { title, dir: dir || `~/Novels/${title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-')}`, target_words: words, offline });
-      go('build');
+      const life = kind !== 'novel';
+      await post('/init', {
+        title,
+        dir: dir || `~/${life ? 'Books' : 'Novels'}/${title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-')}`,
+        target_words: life ? lifeWords : words,
+        offline: provider === 'offline',
+        codex: provider === 'codex',
+        kind,
+        ...(life ? { subject, subject_name: subject === 'other' ? subjectName.trim() : '', audience, born: born.trim() } : {}),
+      });
+      go(life ? 'sessions' : 'build');
       await refresh();
     } catch (e) {
       toast({ kind: 'error', message: 'Could not create the book', detail: (e as Error).message });
@@ -50,52 +74,108 @@ export function Welcome() {
       await post('/open-sample');
       go('dashboard');
       await refresh();
+    } catch (e) {
+      toast({ kind: 'error', message: 'Could not open the sample', detail: (e as Error).message });
     } finally {
       setBusy(false);
     }
   };
   const choose = async () => {
-    const d = await window.quillgon?.chooseFolder?.();
+    const d = await window.quillgon?.chooseFolder?.().catch(fail('Could not choose a folder'));
     if (d) open(d);
   };
 
   return (
     <div className="welcome">
+      <div className="welcome-theme">
+        {project && (
+          <Button variant="ghost" size="sm" icon={<ArrowLeft />} onClick={() => go('dashboard')}>
+            Back to {project.book.title}
+          </Button>
+        )}
+        <ThemeToggle />
+      </div>
       <div className="welcome-inner">
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: 20 }}>
           <span className="brand-mark" style={{ width: 52, height: 52, borderRadius: 14 }}>
-            <BookOpen size={26} strokeWidth={2.2} />
+            <Feather size={36} strokeWidth={1.4} />
           </span>
         </div>
         <h1>Quillgon</h1>
-        <p className="tag">Plan it, write it, change your mind. The story stays consistent and every change waits for your approval.</p>
+        <p className="tag">Plan and write a book with an AI writing partner, from the first idea to the last page. You stay in charge of every decision.</p>
         <div className="welcome-grid">
           <div className="card">
             <h3>Start a new book</h3>
+            <p className="muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>You only need a title to begin. Quillgon then asks about your idea and plans the story with you, one step at a time.</p>
             <div className="stack">
+              <Field label="What are you writing?">
+                <div className="kinds" role="radiogroup" aria-label="Kind of book">
+                  {KINDS.map((k) => (
+                    <button key={k.value} type="button" role="radio" aria-checked={kind === k.value} className="kind" onClick={() => setKind(k.value)}>
+                      <span className="kind-name">{k.label}</span>
+                      <span className="kind-desc">{k.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              {kind !== 'novel' && (
+                <>
+                  <Field label="Whose story is it?" hint={subject === 'other' ? 'The ghostwriter will interview them, and write in their voice.' : 'The ghostwriter will interview you, and write in your voice.'}>
+                    <Segmented value={subject} options={[{ value: 'self', label: 'Mine' }, { value: 'other', label: 'Someone else’s' }]} onChange={setSubject} />
+                  </Field>
+                  {subject === 'other' && (
+                    <Field label="Their name">
+                      <input className="input" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} placeholder="Margaret Ellis" />
+                    </Field>
+                  )}
+                  <div className="grid-2">
+                    <Field label="Who is it for?">
+                      <Segmented value={audience} options={[{ value: 'family', label: 'Family' }, { value: 'public', label: 'Publishing it' }]} onChange={setAudience} />
+                    </Field>
+                    <Field label="Year of birth" hint="Optional; for ages on the timeline.">
+                      <input className="input" value={born} onChange={(e) => setBorn(e.target.value)} placeholder="1948" inputMode="numeric" />
+                    </Field>
+                  </div>
+                </>
+              )}
               <Field label="Title">
                 <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Your title" autoFocus onKeyDown={(e) => e.key === 'Enter' && create()} />
               </Field>
-              <div className="grid-2">
-                <Field label="Target length">
+              {kind === 'novel' ? (
+                <Field label="How long should it be?" hint="A guide for planning, not a limit. You can change it later.">
                   <select className="select" value={words} onChange={(e) => setWords(Number(e.target.value))}>
-                    <option value={12000}>Novella · 12k words</option>
-                    <option value={40000}>Short novel · 40k</option>
-                    <option value={80000}>Novel · 80k</option>
-                    <option value={110000}>Long novel · 110k</option>
+                    <option value={12000}>Novella · about 50 pages (12,000 words)</option>
+                    <option value={40000}>Short novel · about 160 pages (40,000 words)</option>
+                    <option value={80000}>Novel · about 320 pages (80,000 words)</option>
+                    <option value={110000}>Long novel · about 440 pages (110,000 words)</option>
                   </select>
                 </Field>
-                <Field label="Models">
-                  <select className="select" value={offline ? 'offline' : 'claude'} onChange={(e) => setOffline(e.target.value === 'offline')}>
-                    <option value="claude">Claude (API key)</option>
-                    <option value="offline">Offline (try it out)</option>
+              ) : (
+                <Field label="How long should it be?" hint="A guide for planning, not a limit. You can change it later.">
+                  <select className="select" value={lifeWords} onChange={(e) => setLifeWords(Number(e.target.value))}>
+                    <option value={25000}>A family book · about 100 pages (25,000 words)</option>
+                    <option value={50000}>A memoir · about 200 pages (50,000 words)</option>
+                    <option value={80000}>A full autobiography · about 320 pages (80,000 words)</option>
                   </select>
                 </Field>
-              </div>
-              <Field label="Folder" hint="Each book is a folder of plain Markdown and YAML, tracked with git.">
-                <input className="input" value={dir} onChange={(e) => setDir(e.target.value)} placeholder={`~/Novels/${title.replace(/\s+/g, '-') || 'my-book'}`} />
-              </Field>
-              <Button variant="primary" size="lg" disabled={!title.trim() || busy} onClick={create} icon={<Sparkles />}>
+              )}
+              {provider === 'openai' && <ApiKeyCard provider="openai" compact />}
+              <details className="advanced">
+                <summary>More options</summary>
+                <div className="stack">
+                  <Field label="Where the AI comes from" hint={provider === 'codex' ? 'Sign in to ChatGPT with “codex login” on this computer first. Your plan’s limits apply.' : provider === 'offline' ? 'No AI and no cost: Quillgon fills in placeholder text so you can look around.' : 'The usual choice: you pay OpenAI for what you use.'}>
+                    <select className="select" value={provider} onChange={(e) => setProvider(e.target.value)}>
+                      <option value="openai">OpenAI, with your own key</option>
+                      <option value="codex">A ChatGPT plan, through Codex</option>
+                      <option value="offline">Practice mode (no AI)</option>
+                    </select>
+                  </Field>
+                  <Field label="Where to save it" hint={`Leave empty to save in ${kind === 'novel' ? 'Novels' : 'Books'} in your home folder.`}>
+                    <input className="input" value={dir} onChange={(e) => setDir(e.target.value)} placeholder={`~/${kind === 'novel' ? 'Novels' : 'Books'}/${title.replace(/\s+/g, '-') || 'my-book'}`} />
+                  </Field>
+                </div>
+              </details>
+              <Button variant="primary" size="lg" disabled={!title.trim() || busy} onClick={create} icon={<Feather />}>
                 Create book
               </Button>
             </div>
@@ -112,13 +192,14 @@ export function Welcome() {
                         <div className="primary-text serif">{r.title}</div>
                         <div className="secondary-text">{r.dir}</div>
                       </span>
+                      {r.kind && r.kind !== 'novel' && <Badge kind="accent">{r.kind === 'memoir' ? 'Memoir' : 'Life story'}</Badge>}
                       <span className="end faint">{ago(r.opened)}</span>
                     </button>
                   ))}
                 </div>
               )}
               <div className="row">
-                <input className="input grow" value={openPath} onChange={(e) => setOpenPath(e.target.value)} placeholder="/path/to/book" onKeyDown={(e) => e.key === 'Enter' && openPath && open(openPath)} />
+                <input className="input grow" value={openPath} onChange={(e) => setOpenPath(e.target.value)} placeholder="The folder your book is in" aria-label="Folder of the book to open" onKeyDown={(e) => e.key === 'Enter' && openPath && open(openPath)} />
                 {window.quillgon?.chooseFolder ? (
                   <Button icon={<FolderOpen />} onClick={choose}>
                     Browse
@@ -133,7 +214,7 @@ export function Welcome() {
             <div className="card">
               <h3>Explore the sample</h3>
               <p className="muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>
-                <span className="serif" style={{ color: 'var(--text)' }}>The Tidekeeper’s Ledger</span> is a 12-scene Cornish mystery, already written. Change a fact and watch the ripple.
+                <span className="serif" style={{ color: 'var(--text)' }}>The Tidekeeper’s Ledger</span> is a short Cornish mystery, already written. A safe place to try things: change a detail and see what else in the story it affects.
               </p>
               <Button onClick={sample} disabled={busy} icon={<BookOpen />}>
                 Open the sample novella

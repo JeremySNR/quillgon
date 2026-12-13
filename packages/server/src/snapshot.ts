@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import {
   costSummary,
   latestReaderReport,
+  bookHealth,
   mechanicalContinuity,
   obligationIssues,
+  openIssues,
   readStyleStatus,
   Ripple,
   sceneOrder,
@@ -15,10 +17,18 @@ import {
   type GraphStore,
 } from '@quillgon/core';
 import { suiteMode } from '@quillgon/agents';
+import { voiceStatus } from './dictation.js';
 
 export function excerpt(text: string, n = 220): string {
   const t = text.replace(/\s+/g, ' ').trim();
   return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)) + '…';
+}
+
+/** The last week of the system's own health, newest first, a few of each. */
+function health(store: GraphStore) {
+  const h = bookHealth(store);
+  const recent = <T extends { ts: string }>(xs: T[]) => [...xs].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 8);
+  return { calls: h.calls, failed: recent(h.failed), lowered: recent(h.lowered), slow: recent(h.slow), repairs: recent(h.repairs), fixes: recent(h.fixes), counts: { failed: h.failed.length, lowered: h.lowered.length, slow: h.slow.length, repairs: h.repairs.length, fixes: h.fixes.length } };
 }
 
 /** Everything the UI needs to render the shell and the overview screens, in one payload. */
@@ -27,8 +37,10 @@ export async function projectSnapshot(engine: Engine) {
   const p = store.project;
   const order = sceneOrder(p);
   const places = scenePlaces(p);
-  const mech = mechanicalContinuity(p);
-  const latestContinuity = readJson<{ ran_at: string; model: ContinuityIssue[] }>(store, 'continuity-latest.json');
+  // Issues the author dismissed as not a problem stay out of every count.
+  const mech = openIssues(store, mechanicalContinuity(p));
+  const latest = readJson<{ ran_at: string; model: ContinuityIssue[] }>(store, 'continuity-latest.json');
+  const latestContinuity = latest ? { ...latest, model: openIssues(store, latest.model ?? []) } : null;
   const issuesByScene = new Map<string, ContinuityIssue[]>();
   for (const i of [...mech, ...(latestContinuity?.model ?? [])]) issuesByScene.set(i.scene, [...(issuesByScene.get(i.scene) ?? []), i]);
   const reader = latestReaderReport(store);
@@ -54,6 +66,7 @@ export async function projectSnapshot(engine: Engine) {
       issues: issuesByScene.get(id) ?? [],
       engagement: reader?.engagement.find((e) => e.scene === id)?.engagement ?? null,
       style: styleStatus[id] ?? null,
+      notes: (s.notes?.notes ?? []).filter((n) => n.status === 'open').length,
     };
   });
   const unplaced = [...p.scenes.keys()].filter((id) => !order.includes(id));
@@ -61,6 +74,7 @@ export async function projectSnapshot(engine: Engine) {
   return {
     dir: store.dir,
     mode: suiteMode(store),
+    dictation: voiceStatus(p),
     book: p.book,
     intent: p.intent,
     structure: p.structure,
@@ -71,6 +85,17 @@ export async function projectSnapshot(engine: Engine) {
     obligations: [...p.obligations.values()],
     obligationIssues: obligationIssues(p),
     idea: p.idea,
+    life:
+      p.book.kind === 'novel'
+        ? null
+        : {
+            stories: [...p.stories.values()],
+            sessions: [...p.sessions.values()]
+              .map((x) => ({ id: x.id, title: x.title, started: x.started, ended: x.ended, minutes: x.minutes, speaker: x.speaker, turns: x.turns.length, summary: x.summary }))
+              .sort((a, b) => b.started.localeCompare(a.started)),
+            questions: p.questions.questions,
+            notebook: p.notebook,
+          },
     characters: [...p.characters.values()].map((c) => ({ id: c.id, bio: c.bio, voice: c.voice, state: c.state })),
     timeline: p.timeline,
     locations: p.locations.locations,
@@ -79,9 +104,10 @@ export async function projectSnapshot(engine: Engine) {
     critique: critique ? { ran_at: critique.ran_at, findings: critique.findings.length + critique.mechanical.length } : null,
     issues: store.issues,
     continuity: { mechanical: mech, model: latestContinuity?.model ?? [], ran_at: latestContinuity?.ran_at ?? null },
+    health: health(store),
     voice: voice ? { ran_at: voice.ran_at, warnings: voice.warnings } : null,
     reader: reader
-      ? { id: reader.id, ran_at: reader.ran_at, mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }
+      ? { id: reader.id, ran_at: reader.ran_at, mode: reader.mode ?? 'prose', mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }
       : null,
     ripple: ripple?.summary() ?? null,
     proposals: engine.pipeline.proposals.list(),
@@ -114,6 +140,7 @@ export function sceneDetail(store: GraphStore, id: string) {
     sync: sceneSync(s),
     prev: idx > 0 ? order[idx - 1] : null,
     next: idx >= 0 && idx < order.length - 1 ? order[idx + 1] : null,
+    notes: s.notes?.notes ?? [],
     states: s.card.characters.map((c) => ({
       character: c,
       before: store.stateBefore(c, id)?.snapshot ?? null,

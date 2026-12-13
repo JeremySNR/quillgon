@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ZodType } from 'zod';
-import type { AgentName, Intent } from '@quillgon/core';
+import type { AgentName, Book, Intent, ModelConfig, ModelTier } from '@quillgon/core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +14,10 @@ export interface AgentDef<I, O> {
   output: ZodType<O>;
   render(input: I): string;
   maxTokens?: number;
+  /** Tier for this task when the book has not routed the agent itself; else the agent's default. */
+  tier?: ModelTier;
+  /** Reasoning effort for this task, used with `tier` (a book's own routing keeps its tier's effort). */
+  effort?: ModelConfig['effort'];
 }
 
 export function defineAgent<I, O>(def: AgentDef<I, O>): AgentDef<I, O> {
@@ -21,8 +25,8 @@ export function defineAgent<I, O>(def: AgentDef<I, O>): AgentDef<I, O> {
 }
 
 /** Built-in prompt for an agent; a project may override it with prompts/<agent>.md. */
-export function builtinPrompt(name: AgentName | 'shared'): string {
-  const file = name === 'shared' ? path.join(here, 'shared.md') : path.join(here, name, 'prompt.md');
+export function builtinPrompt(name: AgentName | 'shared' | 'shared-life'): string {
+  const file = name === 'shared' || name === 'shared-life' ? path.join(here, `${name}.md`) : path.join(here, name, 'prompt.md');
   return fs.readFileSync(file, 'utf8');
 }
 
@@ -35,15 +39,23 @@ export function loadPrompt(name: AgentName, projectDir?: string): string {
 }
 
 /** The intent and its hard rules always go in the system prompt. */
-export function intentBlock(intent: Intent): string {
+export function intentBlock(intent: Intent, book?: Pick<Book, 'kind' | 'life' | 'title'>, opts: { notes?: boolean } = {}): string {
   const lines = ['# This book'];
-  if (intent.premise) lines.push(`Premise: ${intent.premise}`);
+  const life = book && book.kind !== 'novel';
+  if (life) {
+    lines.push(`A ${book.kind === 'memoir' ? 'memoir' : 'life story'}${book.title ? `, "${book.title}"` : ''}, written for ${book.life.audience === 'family' ? 'family and friends' : 'publication'}.`);
+    if (intent.premise) lines.push(`What it is really about: ${intent.premise}`);
+  } else if (intent.premise) lines.push(`Premise: ${intent.premise}`);
   if (intent.themes.length) lines.push(`Themes: ${intent.themes.join('; ')}`);
   if (intent.tone) lines.push(`Tone: ${intent.tone}`);
   if (intent.ending_type) lines.push(`Ending: ${intent.ending_type}`);
   if (intent.hard_rules.length) {
-    lines.push('', '## Hard rules (never break these)');
+    lines.push('', life ? '## Hard rules and topics off limits (never break these)' : '## Hard rules (never break these)');
     for (const r of intent.hard_rules) lines.push(`- ${r}`);
+  }
+  // The author's own ideas and notes, for the agents that plan: options to build from, not rules.
+  if (opts.notes && intent.notes.trim()) {
+    lines.push('', "## The author's notes and kept ideas", 'Ideas the author wants considered. They are not rules: use the strongest of them, and build scenes from them rather than leaving them out. Where a note is tentative ("possible", "may"), you may use it, change it or leave it.', '', intent.notes.trim());
   }
   return lines.join('\n');
 }

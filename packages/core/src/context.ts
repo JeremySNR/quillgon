@@ -1,15 +1,16 @@
 import type { Project } from './project.js';
-import { sceneOrder, stateAt, stateBefore } from './project.js';
+import { sceneOrder, stateBefore } from './project.js';
 import type { ProjectIndex } from './index-db.js';
 import type { WriterInput } from './agents/contracts.js';
 import { obligationsForScene } from './obligations.js';
 import { styleRules } from './style-sheet.js';
+import { pickSamples, storySoFar, tail, wordsPerScene } from './scope.js';
 
 /**
  * Writer context per scene. Deliberately scoped: full-manuscript context makes the
  * writer summarise and hedge; scoped context makes it write.
  */
-export function writerContext(p: Project, sceneId: string, index: ProjectIndex | null): WriterInput {
+export function writerContext(p: Project, sceneId: string, index: ProjectIndex | null, opts: { variant?: number } = {}): WriterInput {
   const order = sceneOrder(p);
   const idx = order.indexOf(sceneId);
   const scene = p.scenes.get(sceneId);
@@ -34,32 +35,70 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
         .similar(`${card.title}\n${card.purpose}\n${card.beats.join('\n')}`, { exclude: [sceneId, order[idx - 1] ?? ''], limit: 3 })
         .map((r) => p.scenes.get(r.scene))
         .filter((s) => s?.prose)
-        .map((s) => ({ id: s!.id, excerpt: excerpt(s!.prose!.body, 900) }))
+        // As a summary, never as prose: earlier generated scenes shown as text get imitated.
+        .map((s) => ({ id: s!.id, summary: `${s!.card.title ? `${s!.card.title}. ` : ''}${s!.card.purpose} ${s!.card.outcome}`.trim() }))
     : [];
-  const scenesTotal = Math.max(order.length, 1);
+  const query = `${card.title}\n${card.purpose}\n${card.beats.join('\n')}`;
   return {
     intent: p.intent,
     book: { title: p.book.title, pov_mode: p.book.pov_mode, tense: p.book.tense },
     card,
-    previous_prose: prev?.prose?.body ?? null,
+    previous_tail: prev?.prose?.body ? tail(prev.prose.body) : null,
+    story_so_far: storySoFar(p, sceneId),
     recent_cards: recent,
     states,
     voices,
     threads,
     facts,
-    style_samples: p.style.samples,
-    banned_patterns: p.style.banned.map((b) => b.source),
+    style_samples: pickSamples(p.style.samples, query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
-    target_words: Math.round(p.book.target_words / scenesTotal / 50) * 50 || 1200,
+    target_words: wordsPerScene(p),
+    plan_use: p.book.writing?.plan_use ?? 'freely',
+    place: p.locations.locations.find((l) => l.id === card.location)?.name ?? card.location,
+    people: [...speaking].filter((c) => p.characters.has(c)).map((c) => {
+      const ch = p.characters.get(c)!;
+      return { name: ch.bio.name, role: ch.bio.role ?? '', pronoun: pronounOf(ch.bio), talks: ch.voice.speech_patterns[0] ?? '' };
+    }),
+    fixed: fixedFigures(facts.map((f) => f.statement)),
+    openings: order
+      .slice(Math.max(0, idx - 6), idx)
+      .map((id) => firstSentence(p.scenes.get(id)?.prose?.body ?? ''))
+      .filter(Boolean),
     obligations: obligationsForScene(p, sceneId, order),
-    style_rules: styleRules(p),
+    style_rules: styleRules(p, { forWriter: true }),
   };
 }
 
-function excerpt(text: string, n: number): string {
-  if (text.length <= n) return text;
-  const cut = text.slice(0, n);
-  return cut.slice(0, cut.lastIndexOf(' ')) + ' …';
+/** "he", "she" or "they" as the character's own sheet uses it; empty when the sheet does not say. */
+export function pronounOf(bio: object): string {
+  const text = Object.values(bio)
+    .flat()
+    .filter((v) => typeof v === 'string')
+    .join(' ')
+    .toLowerCase();
+  const n = (re: RegExp) => (text.match(re) ?? []).length;
+  const counts: [string, number][] = [
+    ['he', n(/\b(he|him|his|himself)\b/g)],
+    ['she', n(/\b(she|her|hers|herself)\b/g)],
+    ['they', n(/\b(they|them|their|themself|themselves)\b/g)],
+  ];
+  counts.sort((a, b) => b[1] - a[1]);
+  // Other people are named in a sheet too, so the lead has to be clear.
+  return counts[0][1] >= 2 && counts[0][1] >= counts[1][1] * 2 ? counts[0][0] : '';
+}
+
+const FIGURE = /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty|sixty|hundred|thousand|million|monday|tuesday|wednesday|thursday|friday|saturday|sunday|days?|weeks?|months?|years?|hours?|minutes?|deadline|expires?)\b/i;
+
+/** The facts that carry a number or a date: what slips between scenes when it is not in front of the writer. The newest win when there are many. */
+export function fixedFigures(statements: string[], limit = 14): string[] {
+  return statements.filter((s) => FIGURE.test(s)).slice(-limit);
+}
+
+function firstSentence(prose: string): string {
+  const para = prose.trim().split(/\n\s*\n/)[0] ?? '';
+  const m = para.match(/^.*?[.!?](?=\s|$)/s);
+  const s = (m ? m[0] : para).replace(/\s+/g, ' ').trim();
+  return s.length > 200 ? `${s.slice(0, 200)}…` : s;
 }
 
 export interface DialogueLine {

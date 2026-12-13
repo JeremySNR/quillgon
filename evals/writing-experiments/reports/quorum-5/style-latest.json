@@ -1,0 +1,122 @@
+{
+  "s001": {
+    "scene": "s001",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:08:09.714Z"
+  },
+  "s002": {
+    "scene": "s002",
+    "enforced": 0,
+    "guided": 2,
+    "checked_at": "2026-12-12T21:10:33.214Z"
+  },
+  "s003": {
+    "scene": "s003",
+    "enforced": 0,
+    "guided": 2,
+    "checked_at": "2026-12-12T21:12:48.304Z"
+  },
+  "s004": {
+    "scene": "s004",
+    "enforced": 0,
+    "guided": 1,
+    "checked_at": "2026-12-12T21:15:16.827Z"
+  },
+  "s005": {
+    "scene": "s005",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:17:45.784Z"
+  },
+  "s006": {
+    "scene": "s006",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:20:07.222Z"
+  },
+  "s007": {
+    "scene": "s007",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:22:43.406Z"
+  },
+  "s008": {
+    "scene": "s008",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:24:57.974Z"
+  },
+  "s009": {
+    "scene": "s009",
+    "enforced": 0,
+    "guided": 1,
+    "checked_at": "2026-12-12T21:27:46.739Z"
+  },
+  "s010": {
+    "scene": "s010",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:32:23.708Z"
+  },
+  "s011": {
+    "scene": "s011",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:35:02.365Z"
+  },
+  "s012": {
+    "scene": "s012",
+    "enforced": 1,
+    "guided": 1,
+    "checked_at": "2026-12-12T21:40:36.493Z"
+  },
+  "s013": {
+    "scene": "s013",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:42:57.303Z"
+  },
+  "s014": {
+    "scene": "s014",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:44:54.203Z"
+  },
+  "s015": {
+    "scene": "s015",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:47:18.154Z"
+  },
+  "s016": {
+    "scene": "s016",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:49:59.900Z"
+  },
+  "s017": {
+    "scene": "s017",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:55:31.529Z"
+  },
+  "s018": {
+    "scene": "s018",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T21:57:56.682Z"
+  },
+  "s019": {
+    "scene": "s019",
+    "enforced": 1,
+    "guided": 4,
+    "checked_at": "2026-12-12T22:00:09.255Z"
+  },
+  "s020": {
+    "scene": "s020",
+    "enforced": 0,
+    "guided": 0,
+    "checked_at": "2026-12-12T22:02:28.013Z"
+  }
+}

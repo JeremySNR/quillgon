@@ -1,22 +1,30 @@
 import type { AgentSuite, ExtractInput, ExtractOutput } from '../agents/contracts.js';
+import { relevantFacts } from '../scope.js';
 import type { Contradiction, Fact, SceneCard, StateSnapshot } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
 import { sceneOrder, stateBefore } from '../project.js';
 import { factsDiff } from '../impact.js';
 import { uniq } from '../util.js';
 import { obligationStatusAfter } from '../obligations.js';
+import { repairBook } from '../invariants.js';
 
 export function extractInput(store: GraphStore, sceneId: string, prose?: string): ExtractInput {
   const p = store.project;
   const s = store.scene(sceneId);
   const order = sceneOrder(p);
+  const text = prose ?? s.prose?.body ?? '';
+  const statesBefore = s.card.characters.map((c) => ({ character: c, snapshot: stateBefore(p, c, sceneId, order)?.snapshot ?? null }));
   return {
     card: s.card,
-    prose: prose ?? s.prose?.body ?? '',
+    prose: text,
     characters: [...p.characters.values()].map((c) => ({ id: c.id, name: c.bio.name, aliases: c.bio.aliases })),
-    facts: p.factGlossary.facts,
+    // The glossary the prose is most likely to touch, so known facts keep their ids.
+    facts: relevantFacts(p, {
+      must: [...s.card.reveals, ...s.card.mentions.map((m) => m.fact), ...statesBefore.flatMap((b) => b.snapshot?.knows ?? [])],
+      query: `${s.card.purpose} ${s.card.outcome} ${text.slice(0, 6000)}`,
+    }),
     locations: p.locations.locations.map((l) => ({ id: l.id, name: l.name })),
-    states_before: s.card.characters.map((c) => ({ character: c, snapshot: stateBefore(p, c, sceneId, order)?.snapshot ?? null })),
+    states_before: statesBefore,
     obligations: [...p.obligations.values()].filter(
       (o) => s.card.sets_up.includes(o.id) || s.card.pays_off.includes(o.id) || (o.status === 'open' && o.setup_scene && order.indexOf(o.setup_scene) < order.indexOf(sceneId)),
     ),
@@ -69,13 +77,34 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   const s = store.scene(sceneId);
   const facts = output.facts;
   const diff = factsDiff(s.facts?.facts ?? [], facts);
+  // A writer left to find its own way is not held to the plan's route, only to where it ends
+  // and what comes out: a different route is not a departure.
+  const free = (store.project.book.writing?.plan_use ?? 'freely') === 'freely';
+  const ROUTE = /^(beats|mentions|unsaid|purpose|title|then|now)\b/;
+  if (free) output.contradictions = output.contradictions.filter((c) => !ROUTE.test(c.field));
   const contradictions = compareWithCard(s.card, output);
 
-  // Snapshots at the end of this scene: state before + what the prose says changed.
+  // Snapshots at the end of this scene: state before + what the prose says changed. A
+  // character often knows something all along and only says it, which the extractor may not
+  // call learning. So what the prose shows they know counts, and so does what the card plans
+  // them to know here when the prose has them speak about it; otherwise the continuity check
+  // flags them for speaking about their own knowledge.
   const states: Record<string, StateSnapshot> = {};
   for (const st of output.states) {
-    const before = input.states_before.find((b) => b.character === st.character)?.snapshot;
-    const knows = uniq([...(before?.knows ?? []), ...st.learns]).filter((f) => !st.forgets.includes(f));
+    // A character the prose brings in who is not on the card still has a past.
+    const before = input.states_before.find((b) => b.character === st.character)?.snapshot ?? stateBefore(store.project, st.character, sceneId)?.snapshot;
+    const planned = s.card.deltas.find((d) => d.character === st.character)?.learns ?? [];
+    // In their first scene there is no earlier snapshot: what they knew before the story
+    // began is what this scene's existing snapshot has beyond what the card teaches here.
+    const current = store.project.characters.get(st.character)?.state[sceneId];
+    const prior = before ? [] : (current?.knows ?? []).filter((f) => !planned.includes(f));
+    // A fact first established in this very scene (new to the glossary) is something that
+    // happens in front of the people present: one of them speaking about it is not a leak.
+    const coined = new Set(output.new_facts.map((f) => f.id));
+    const shown = facts
+      .filter((f) => f.subject === st.character && (f.predicate === 'knows' || (f.predicate === 'mentions' && (planned.includes(f.object) || coined.has(f.object)))))
+      .map((f) => f.object);
+    const knows = uniq([...(before?.knows ?? []), ...prior, ...st.learns, ...shown]).filter((f) => !st.forgets.includes(f));
     states[st.character] = {
       knows,
       wants: st.wants ?? before?.wants ?? '',
@@ -142,6 +171,8 @@ export function applyExtraction(store: GraphStore, r: ExtractionResult, opts: { 
     if (status !== o.status) store.saveObligation({ ...o, status });
   }
   if (opts.adoptCard) store.saveCard(r.proposedCard, { adoptIntoProse: true });
+  // The rules hold whatever the extractor said.
+  repairBook(store);
   store.markExtracted(r.scene, { facts: r.facts, contradictions: opts.adoptCard ? [] : r.contradictions, obligations: r.output.obligations ?? [] });
 }
 

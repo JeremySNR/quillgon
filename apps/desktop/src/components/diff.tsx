@@ -31,7 +31,7 @@ export function ProseDiff({ before, after, context = 1 }: { before: string; afte
     );
   });
   flush('end');
-  if (!changed.some(Boolean)) return <div className="prose-diff muted">No changes to the prose.</div>;
+  if (!changed.some(Boolean)) return <div className="prose-diff muted">No changes to the text.</div>;
   return <div className="prose-diff">{out}</div>;
 }
 
@@ -115,13 +115,13 @@ const LABELS: Partial<Record<keyof SceneCard, string>> = {
   location: 'Location',
   time: 'Time',
   purpose: 'Purpose',
-  beats: 'Beats',
+  beats: 'What happens, step by step',
   characters: 'Characters',
   threads_touched: 'Threads',
   plot_points: 'Plot points',
   reveals: 'Reveals',
   mentions: 'Who speaks of what',
-  deltas: 'State changes',
+  deltas: 'What changes for each character',
   outcome: 'Outcome',
 };
 
@@ -138,14 +138,14 @@ export function CardDiff({ before, after, facts, names }: { before: SceneCard; a
       const fmt = (m: { character: string; fact: string }) => `${names(m.character)} → ${factLabel(facts, m.fact)}`;
       v = <ListDiff a={(a as SceneCard['mentions']).map(fmt)} b={(b as SceneCard['mentions']).map(fmt)} />;
     } else if (k === 'deltas') {
-      const fmt = (d: SceneCard['deltas'][number]) => `${names(d.character)}${d.learns.length ? ` learns ${d.learns.map((f) => factLabel(facts, f)).join('; ')}` : ''}${d.forgets.length ? ` forgets ${d.forgets.join(', ')}` : ''}${d.location ? ` → ${d.location}` : ''}`;
+      const fmt = (d: SceneCard['deltas'][number]) => `${names(d.character)}${d.learns.length ? ` learns ${d.learns.map((f) => factLabel(facts, f)).join('; ')}` : ''}${d.forgets.length ? ` forgets ${d.forgets.map((f) => factLabel(facts, f)).join('; ')}` : ''}${d.location ? ` → ${d.location}` : ''}`;
       v = <ListDiff a={(a as SceneCard['deltas']).map(fmt)} b={(b as SceneCard['deltas']).map(fmt)} />;
     } else if (k === 'reveals') {
       v = <ListDiff a={a as string[]} b={b as string[]} render={(x) => factLabel(facts, x)} />;
     } else if (k === 'beats') {
       v = <ListDiff a={a as string[]} b={b as string[]} />;
     } else {
-      v = <ListDiff a={a as string[]} b={b as string[]} render={(x) => <Chip id={x}>{x}</Chip>} />;
+      v = <ListDiff a={a as string[]} b={b as string[]} render={(x) => <Chip id={x}>{k === 'characters' ? names(x) : x.replace(/-/g, ' ')}</Chip>} />;
     }
     rows.push(
       <div className="field-diff" key={k}>
@@ -154,6 +154,6 @@ export function CardDiff({ before, after, facts, names }: { before: SceneCard; a
       </div>,
     );
   }
-  if (!rows.length) return <p className="muted">The card is unchanged.</p>;
+  if (!rows.length) return <p className="muted">The scene plan is unchanged.</p>;
   return <div>{rows}</div>;
 }

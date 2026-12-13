@@ -15,6 +15,9 @@ import {
   initProject,
   loadProject,
   mechanicalContinuity,
+  bookHealth,
+  openIssues,
+  repairBook,
   partitionImpacts,
   paths,
   PlotPoint,
@@ -31,29 +34,33 @@ import {
   readEdits,
   suggestRules,
   suggestSheet,
+  countWords,
+  LEXICON_MIN_REFERENCE_WORDS,
+  proseRates,
+  rangesFrom,
+  rateFindings,
+  REFERENCE_MIN_WORDS,
+  referenceText,
+  slopLexicon,
+  writtenScenes,
   type Change,
   type Impact,
   type RippleItem,
 } from '@quillgon/core';
 import { createSuite, suiteMode } from '@quillgon/agents';
+// Keys saved in the app (Settings → Models and cost) work from the command line too.
+import { loadSavedKeys } from '@quillgon/server/keys';
 import { diffLines, diffWords } from 'diff';
+import { parseArgs } from './args.js';
 
 // ------------------------------------------------------------------ args & output
 
-const argv = process.argv.slice(2);
-const flags: Record<string, string | boolean> = {};
-const args: string[] = [];
-for (let i = 0; i < argv.length; i++) {
-  const a = argv[i];
-  if (a.startsWith('--')) {
-    const [k, v] = a.slice(2).split('=');
-    if (v !== undefined) flags[k] = v;
-    else if (argv[i + 1] && !argv[i + 1].startsWith('-')) flags[k] = argv[++i];
-    else flags[k] = true;
-  } else args.push(a);
-}
+loadSavedKeys();
+const { flags, args } = parseArgs(process.argv.slice(2));
 const cmd = args.shift() ?? 'help';
-const yes = !!flags.yes || !process.stdin.isTTY;
+const yes = !!flags.yes;
+/** Without a terminal there is nobody to answer: questions take their defaults, but confirmations refuse. */
+const interactive = !!process.stdin.isTTY;
 
 process.stdout.on('error', (e: NodeJS.ErrnoException) => {
   if (e.code === 'EPIPE') process.exit(0);
@@ -72,13 +79,22 @@ const say = (...s: unknown[]) => console.log(...s);
 
 const rl = () => createInterface({ input: process.stdin, output: process.stdout });
 async function ask(q: string, def = ''): Promise<string> {
-  if (yes) return def;
+  if (yes || !interactive) return def;
   const r = rl();
   const a = (await r.question(`${q}${def ? dim(` [${def}]`) : ''} `)).trim();
   r.close();
   return a || def;
 }
+/** A choice that changes the book: like confirm, never answered by default without a terminal. */
+async function decide(q: string, def: string): Promise<string> {
+  if (!yes && !interactive) throw new Error(`"${q}" needs an answer. Run this in a terminal, or pass --yes to accept the defaults.`);
+  return ask(q, def);
+}
 async function confirm(q: string, def = true): Promise<boolean> {
+  if (!yes && !interactive) {
+    // A piped or scripted run must not silently accept a change (and commit it).
+    throw new Error(`"${q}" needs an answer. Run this in a terminal, or pass --yes to accept the defaults.`);
+  }
   const a = (await ask(`${q} ${dim(def ? '(Y/n)' : '(y/N)')}`, def ? 'y' : 'n')).toLowerCase();
   return a.startsWith('y');
 }
@@ -130,13 +146,23 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   init: {
-    help: 'init <dir> [--title T] [--words 12000] [--offline]   Create a new book',
+    help: 'init <dir> [--title T] [--words 12000] [--offline | --codex] [--life | --memoir] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
     async run() {
       const dir = args[0] ?? (await ask('Folder for the new book:', 'my-book'));
       const title = (flags.title as string) ?? (await ask('Title:', path.basename(dir)));
-      const store = await initProject(dir, { title, target_words: Number(flags.words) || 12000, offline: !!flags.offline });
+      const kind = flags.memoir ? 'memoir' : flags.life ? 'life-story' : 'novel';
+      const store = await initProject(dir, {
+        title,
+        target_words: Number(flags.words) || undefined,
+        offline: !!flags.offline,
+        codex: !!flags.codex,
+        kind,
+        subject_name: typeof flags.about === 'string' ? flags.about : undefined,
+        life: typeof flags.born === 'string' ? { born: flags.born } : {},
+      });
       say(green(`Created ${store.dir}`));
-      say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
+      if (kind === 'novel') say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
+      else say(`Next: ${cyan(`quillgon session --dir ${dir}`)} to start the first interview with your ghostwriter.`);
       store.close();
     },
   },
@@ -230,6 +256,74 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     },
   },
 
+  talk: {
+    help: 'talk ["message"] [--about logline|ending|cast:<id>]   Talk the idea through; what you settle is written onto the idea board',
+    async run() {
+      const e = openEngine();
+      const I = e.ideation;
+      const about = typeof flags.about === 'string' ? flags.about : null;
+      const show = (b: typeof I.board) => {
+        const t = b.talk[b.talk.length - 1];
+        say(`\n${cyan('partner')} ${t.text}`);
+        for (const ch of t.changes) say(dim(`  · ${ch.label}`));
+      };
+      if (args.length) return void show(await I.talk(args.join(' '), about));
+      say(dim('Talk it through. Everything you settle goes onto the idea board. "undo" takes back the last reply\'s changes; a blank line stops.'));
+      for (;;) {
+        const m = await ask(`\n${bold('you')}`);
+        if (!m) break;
+        if (m === 'undo') {
+          const turn = I.board.talk.findLastIndex((t) => t.role === 'partner' && !t.undone && t.changes.length);
+          if (turn < 0) say(dim('Nothing to undo.'));
+          else say(dim(`Undone: ${I.board.talk[turn].changes.map((c) => c.label).join('; ')}`)), I.undoTalk(turn);
+          continue;
+        }
+        show(await I.talk(m, about));
+      }
+      const b = I.board;
+      for (const [label, v] of [['One sentence', b.logline], ['Tone', b.tone], ['Ending', b.ending], ['Cast', b.cast.map((c) => c.name).join(', ')]] as const) if (v) say(`${bold(label)}  ${v}`);
+      for (const q of b.open) say(yellow(`? ${q}`));
+      say(dim(`\nNext: ${cyan('quillgon spark')} to grow it, or open the Idea step in the app.`));
+    },
+  },
+
+  session: {
+    help: 'session [--minutes 30] [--speaker Name]   Life stories: an interview with your ghostwriter. Commands: /move, /forget, /off <answer>, /hard, /undo, /end',
+    async run() {
+      const e = openEngine();
+      const I = e.interviews;
+      if (e.store.book.kind === 'novel') return void say(yellow('Interviews are for life stories. Start one with quillgon init <dir> --life.'));
+      const s0 = await I.start({ minutes: Number(flags.minutes) || undefined, speaker: typeof flags.speaker === 'string' ? flags.speaker : undefined });
+      const show = (s: typeof s0) => {
+        const t = s.turns[s.turns.length - 1];
+        say(`\n${cyan('ghostwriter')} ${t.text}${t.technique ? dim(`  (${t.technique})`) : ''}`);
+        for (const ch of t.changes) say(dim(`  · ${ch.label}`));
+      };
+      say(bold(`\n${s0.title}`));
+      for (const a of s0.agenda) say(dim(`  ${a.done ? '✓' : '·'} ${a.topic}${a.why ? ` — ${a.why}` : ''}`));
+      show(s0);
+      say(dim('\nAnswer in your own words. /move to move on, /forget for "that\'s all I remember", /off <answer> to say something off the record, /hard if it is hard to talk about, /undo, /end (or a blank line) to finish.'));
+      let s = s0;
+      for (;;) {
+        const m = await ask(`\n${bold('you')}`);
+        if (!m || m === '/end') break;
+        if (m === '/undo') {
+          const turn = s.turns.findLastIndex((t) => t.role === 'ghostwriter' && !t.undone && t.changes.length);
+          if (turn < 0) say(dim('Nothing to undo.'));
+          else (s = I.undo(s.id, turn)), say(dim(`Undone: ${s.turns[turn].changes.map((c) => c.label).join('; ')}`));
+          continue;
+        }
+        const [, cmd, rest] = m.match(/^\/(move|forget|off|hard)\b\s*(.*)$/) ?? [];
+        const signal = cmd ? ({ move: 'move-on', forget: 'dont-remember', off: 'off-record', hard: 'hard' } as const)[cmd as 'move'] : null;
+        s = await I.answer(s.id, { text: cmd ? rest : m, signal });
+        show(s);
+      }
+      const done = await I.end(s.id);
+      say(`\n${bold(done.title)}\n${done.summary}`);
+      say(dim(`${e.store.project.stories.size} stories, ${e.store.project.questions.questions.filter((q) => q.status === 'queued').length} questions queued for next time.`));
+    },
+  },
+
   ledger: {
     help: 'ledger   Setups and payoffs: every clue, promise and question, and what is unpaid',
     run() {
@@ -245,7 +339,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   style: {
-    help: 'style [check|learn|fit] [--scene s01]   Check prose against style.yaml; learn rules from your edits; fit the dials to your samples',
+    help: 'style [check|learn|fit|rates|lexicon] [--scene s01]   Check prose against style.yaml; learn rules from your edits; fit the dials to your samples; count habits against human writing; list the words this book leans on',
     run() {
       const store = GraphStore.open(projectDir());
       const p = store.project;
@@ -258,6 +352,29 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         say(`\n${bold('Suggested style.yaml')}\n${YAML.stringify(next)}`);
         if (flags.write) store.saveStyleSheet(next), say(green('✓ Written to style/style.yaml'));
         else say(dim('Pass --write to save it.'));
+      } else if (sub === 'rates') {
+        const ref = rangesFrom(referenceText(p));
+        say(ref.measured ? dim(`Measured against ${ref.words} words of human writing (style/samples.md and style/reference/).`) : yellow(`Only ${ref.words} words of human writing to measure against (${REFERENCE_MIN_WORDS} needed): using default ranges. Put pages you admire in style/reference/ as .md or .txt.`));
+        let out = 0;
+        for (const id of flags.scene ? [flags.scene as string] : sceneOrder(p)) {
+          const prose = p.scenes.get(id)?.prose?.body;
+          if (!prose) continue;
+          const found = rateFindings(prose, ref.ranges, ref.measured);
+          out += found.length;
+          const r = proseRates(prose);
+          say(`${id.padEnd(5)} ${found.length ? yellow(`${found.length} outside`) : green('in range')}  ${dim(`similes ${r.similes} · threes ${r.triads} · not-X-but-Y ${r.antithesis} · -ing endings ${r.trailing_participles} · body beats ${r.body_beats} · sentence variety ${r.sentence_cv}`)}`);
+          for (const f of found) say(`    ${yellow('○')} ${f.message}`);
+        }
+        if (!out) say(green('Nothing outside the range.'));
+      } else if (sub === 'lexicon') {
+        const reference = referenceText(p);
+        const refWords = countWords(reference);
+        if (refWords < LEXICON_MIN_REFERENCE_WORDS) say(yellow(`Only ${refWords} words of human writing to compare with (${LEXICON_MIN_REFERENCE_WORDS} wanted): expect noise. Put pages you admire in style/reference/.`));
+        const lex = slopLexicon(writtenScenes(p), reference, { names: [...p.characters.values()].flatMap((c) => [c.bio.name, ...c.bio.aliases]), limit: Number(flags.limit) || 40 });
+        if (!lex.length) say(dim('Nothing over-used yet (needs several written scenes).'));
+        for (const e of lex) say(`  ${e.phrase.padEnd(28)} ${String(e.count).padStart(3)}× in ${e.scenes} scenes  ${dim(`${e.per_1k}/1k here, ${e.reference_per_1k}/1k in the reference (${e.ratio}×)`)}`);
+        store.writeReport('slop-lexicon.json', JSON.stringify({ ran_at: new Date().toISOString(), reference_words: refWords, entries: lex }, null, 2));
+        if (lex.length) say(dim('\nWritten to reports/slop-lexicon.json. Add the ones that are tics, not vocabulary this book needs, to style/banned-patterns.md.'));
       } else if (sub === 'learn') {
         const edits = readEdits(store);
         const s = suggestRules(edits, p.style.sheet);
@@ -281,13 +398,21 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   critique: {
-    help: 'critique [--scene s05]   Judge the plan before prose: structural tells, or how predictable one scene is',
+    help: 'critique [--scene s05 | --chapter ch-2]   Judge the plan before prose: structural tells, one chapter’s scene cards, or how predictable one scene is',
     async run() {
       const e = openEngine();
       if (flags.scene) {
         const r = await e.predictability(flags.scene as string);
         say(`${bold(r.scene)} ${r.verdict === 'predictable' ? red(r.verdict) : r.verdict === 'expected' ? yellow(r.verdict) : green(r.verdict)} ${dim(`(${Math.round(r.score * 100)}% of the model's own guesses land on your turn)`)}`);
         for (const s of r.samples) say(`  ${s.similarity >= 0.3 ? yellow('≈') : dim('·')} ${s.text} ${dim(`p=${s.probability} sim=${s.similarity}`)}`);
+        return;
+      }
+      if (flags.chapter) {
+        const r = await e.critiqueCards(flags.chapter as string);
+        for (const f of [...r.mechanical, ...r.findings]) say(`${f.severity === 'high' ? red('●') : yellow('●')} ${bold(f.kind)} ${dim(f.where)}\n    ${f.evidence}\n    ${cyan('→')} ${f.suggestion}`);
+        for (const s of r.strengths) say(green(`  + ${s}`));
+        if (!r.mechanical.length && !r.findings.length) say(green('No problems found in these scene cards.'));
+        say(dim(`\nWritten to reports/critique-cards-${r.chapter}.json`));
         return;
       }
       const r = await e.critique();
@@ -335,7 +460,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         for (const id of created) {
           const pp = e.store.project.plotPoints.get(id)!;
           say(`\n${bold(pp.title || pp.id)} ${dim(`act ${pp.position.act ?? '?'}`)}\n${pp.description}`);
-          const a = (await ask('[a]ccept, [r]eject, [e]dit?', 'a')).toLowerCase();
+          const a = (await decide('[a]ccept, [r]eject, [e]dit?', 'a')).toLowerCase();
           if (a.startsWith('r')) pl.rejectPlotPoint(id);
           else if (a.startsWith('e')) pl.acceptPlotPoint(id, { description: await ask('  New description:', pp.description) });
           else pl.acceptPlotPoint(id);
@@ -351,7 +476,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
             say(`\n${cyan(`[${i}]`)} ${bold(a.label)} ${dim(a.kind)}\n${a.rationale}`);
             for (const act of a.acts) say(`    ${act.title}: ${act.chapters.map((c) => c.title).join(' · ')}`);
           });
-          const pick = (flags.pick as string) ?? (await ask('\nPick one (number), or [m]ore:', '0'));
+          const pick = (flags.pick as string) ?? (await decide('\nPick one (number), or [m]ore:', '0'));
           if (pick.startsWith('m')) {
             alts = await pl.proposeStructures({ more: true });
             continue;
@@ -382,7 +507,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           say(`\n${cyan(`[${i}]`)} ${bold(a.label)} ${dim(a.kind)} — ${a.rationale}`);
           for (const card of a.cards) say(`    ${card.id} ${bold(card.title)} ${dim(`(${card.pov} @ ${card.location})`)}\n      ${card.beats.join(' → ')}`);
         });
-        const pick = (await ask('Pick (number), or [d]efault for all remaining:', '0')).toLowerCase();
+        const pick = (await decide('Pick (number), or [d]efault for all remaining:', '0')).toLowerCase();
         if (pick.startsWith('d')) {
           await pl.pickCards(ch.id, 0);
           await pl.defaultCards(progress);
@@ -395,17 +520,18 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   write: {
-    help: 'write <scene|chapter|all>   Write prose (writer → voice → banned → humaniser → extraction)',
+    help: 'write <scene|chapter|all> [--drafts N]   Write prose (writer, then line edit and extraction side by side). --drafts writes N versions of one scene and keeps the best',
     async run() {
       const e = openEngine();
       const t = args[0] ?? 'all';
       const pl = e.pipeline;
       const report = (r: Awaited<ReturnType<typeof pl.writeScene>>) => {
-        say(`${green('✓')} ${r.scene} ${r.words} words${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
+        say(`${green('✓')} ${r.scene} ${r.words} words${r.drafts > 1 ? `, best of ${r.drafts} drafts` : ''}${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
+        for (const h of r.style?.habits ?? []) say(yellow(`   ○ ${h.message}`));
         for (const c of r.extraction.contradictions) say(red(`   ⚑ ${c.field}: card says ${c.card_says}; prose says ${c.prose_says}`));
         for (const n of r.needs_decision) say(yellow(`   ? ${n}`));
       };
-      if (e.store.project.scenes.has(t)) return report(await pl.writeScene(t, { progress }));
+      if (e.store.project.scenes.has(t)) return report(await pl.writeScene(t, { progress, ...(flags.drafts ? { drafts: Math.min(4, Math.max(1, Number(flags.drafts) || 1)) } : {}) }));
       const chapters = t === 'all' ? pl.chapters() : pl.chapters().filter((c) => c.id === t);
       if (!chapters.length) throw new Error(`no scene or chapter "${t}"`);
       for (const ch of chapters) for (const r of await pl.writeChapter(ch.id, { progress })) report(r);
@@ -517,6 +643,36 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     },
   },
 
+  doctor: {
+    help: 'doctor [--fix] [--days N]   How the system is doing: failed, lowered and slow model calls, its own repairs and fixes, and anything the rules would still repair (--fix applies it)',
+    async run() {
+      const store = GraphStore.open(projectDir(), { noIndex: true });
+      const h = bookHealth(store, { days: Number(flags.days) || 7 });
+      const when = (ts: string) => dim(ts.slice(0, 16).replace('T', ' '));
+      const at = (e: { scene?: string }) => (e.scene ? ` ${e.scene}` : '');
+      say(bold(`Model calls since ${h.since.slice(0, 10)}: ${h.calls}`));
+      for (const e of h.failed) say(`  ${red('● failed')} ${when(e.ts)} ${e.agent}${at(e)}: ${e.message}`);
+      for (const e of h.lowered) say(`  ${yellow('● lowered')} ${when(e.ts)} ${e.agent}${at(e)}: ${e.message}`);
+      for (const e of h.slow) say(`  ${yellow('● slow')} ${when(e.ts)} ${e.agent}${at(e)}: ${e.message}`);
+      if (!h.failed.length && !h.lowered.length && !h.slow.length) say(green('  ✓ No failed, lowered or slow calls.'));
+      say(bold(`\nRepairs and fixes the system made: ${h.repairs.length + h.fixes.length}`));
+      for (const e of [...h.repairs, ...h.fixes]) say(`  ${dim('·')} ${when(e.ts)}${at(e)} ${e.message}`);
+      const issues = openIssues(store, mechanicalContinuity(store.project));
+      say(bold(`\nOpen continuity issues: ${issues.length}`));
+      for (const i of issues) say(`  ${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.message}`);
+      if (h.pending.length) {
+        say(bold(`\nThe rules would repair ${h.pending.length} snapshot(s):`));
+        for (const r of h.pending) say(`  ${r.character} ${r.scene}: restore ${r.restored.join(', ')}`);
+        if (flags.fix) {
+          repairBook(store);
+          await store.commit(`Repair: restored knowledge lost in ${[...new Set(h.pending.map((r) => r.scene))].join(', ')}`);
+          say(green('  ✓ Repaired and committed.'));
+        } else say(dim('  Run with --fix to apply (opening the book in the app does the same).'));
+      }
+      if (h.failed.length || issues.length || (h.pending.length && !flags.fix)) process.exitCode = 1;
+    },
+  },
+
   voice: {
     help: 'voice   Repetition, overused openers, indistinguishable voices, banned patterns',
     run() {
@@ -541,12 +697,13 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   costs: {
-    help: 'costs   What has been spent so far (reports/costs.jsonl)',
+    help: 'costs   What has been spent so far, and where the waiting went (reports/costs.jsonl)',
     run() {
       const store = GraphStore.open(projectDir(), { noIndex: true });
       const s = costSummary(store);
-      for (const [a, v] of Object.entries(s.by_agent)) say(`  ${a.padEnd(24)} ${String(v.calls).padStart(4)} calls  $${v.cost_usd.toFixed(4)}`);
-      say(bold(`  Total $${s.total_usd.toFixed(4)} over ${s.calls} calls`));
+      const time = (sec: number) => (sec ? `${sec >= 90 ? `${Math.round(sec / 6) / 10} min` : `${sec}s`}` : '');
+      for (const [a, v] of Object.entries(s.by_agent)) say(`  ${a.padEnd(24)} ${String(v.calls).padStart(4)} calls  $${v.cost_usd.toFixed(4)}  ${dim(v.seconds ? `${time(v.seconds)}, ${Math.round((v.seconds / v.calls) * 10) / 10}s a call` : '')}`);
+      say(bold(`  Total $${s.total_usd.toFixed(4)} over ${s.calls} calls`) + (s.seconds ? dim(`, ${time(s.seconds)} waiting on models`) : ''));
     },
   },
 
@@ -583,6 +740,106 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     },
   },
 
+  eval: {
+    help: 'eval [--offline|--codex] [--limit N] [--only a,b] [--all-scenes]   Run the frozen premise set (evals/premises.yaml) and score it\n        eval compare <runA> <runB> [--offline|--codex]   Judge run B\'s key scenes against run A\'s, both ways\n        eval calibrate export <runA> <runB> [--out dir] [--controls dir]   Write blind pairs for you to label\n        eval calibrate score <dir> [--offline|--codex]   Score the judge against your labels',
+    async run() {
+      const { runEval, compareRuns, loadPremises, exportCalibration, scoreCalibrationDir } = await import('./eval.js');
+      const here = path.dirname(fileURLToPath(import.meta.url));
+      const models = flags.offline ? 'offline' : flags.codex ? 'codex' : 'openai';
+      if (args[0] === 'calibrate') {
+        if (args[1] === 'export') {
+          const [, , a, b] = args;
+          if (!a || !b) throw new Error('usage: quillgon eval calibrate export <runA> <runB> [--out dir] [--controls dir]');
+          const r = exportCalibration(a, b, (flags.out as string) ?? path.join(b, 'calibration'), { controls: flags.controls as string | undefined });
+          say(green(`✓ ${r.pairs} blind pairs${r.controls ? ` and ${r.controls} controls` : ''} in ${r.dir}`));
+          say(`  Read ${bold('pairs.md')}, put first, second or tie against each number in ${bold('labels.yaml')}, then run:`);
+          say(dim(`  quillgon eval calibrate score ${r.dir}`));
+          if (r.pairs < 50) say(yellow(`  ${r.pairs} pairs is few: about 66 decisive ones are needed to tell a 70/30 judge from a coin. Run more premises for more pairs.`));
+          return;
+        }
+        if (args[1] === 'score') {
+          if (!args[2]) throw new Error('usage: quillgon eval calibrate score <dir>');
+          if (models !== 'offline' && !yes && !(await confirm('Judge every labelled pair twice with live models?', false))) return;
+          const r = await scoreCalibrationDir(args[2], { models, progress: (l) => say(dim(`  · ${l}`)) });
+          const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
+          say(bold(`\nJudge against your ${r.labelled} labels`));
+          say(`  Agrees with you on ${r.agree} of ${r.decisive} pairs where you both chose: ${pct(r.agreement)}${r.interval ? dim(` (95% interval ${pct(r.interval[0])}–${pct(r.interval[1])})`) : ''}`);
+          say(dim(`  Judge sat on the fence ${r.judge_ties} times; you did ${r.your_ties} times.`));
+          say(`  Run B preferred: by you ${pct(r.b_preferred_by_you)}, by the judge ${pct(r.b_preferred_by_judge)}`);
+          if (r.human_controls.of) say(`  Human passages preferred to generated prose: ${r.human_controls.passed}/${r.human_controls.of}`);
+          if (r.decoy_controls.of) say(`  Overwritten decoys rejected: ${r.decoy_controls.passed}/${r.decoy_controls.of}`);
+          say(`\n  ${r.verdict === 'trustworthy' ? green('●') : r.verdict === 'unreliable' ? red('●') : yellow('●')} ${bold(r.verdict)}: ${r.note}`);
+          for (const d of r.disagreements.slice(0, 12)) say(dim(`    ${d.id} (${d.premise}, ${d.role}): you ${d.you}, judge ${d.judge}`));
+          if (models === 'offline') say(yellow('  Offline judging is a placeholder: use live models for real verdicts.'));
+          return;
+        }
+        throw new Error('usage: quillgon eval calibrate export <runA> <runB> | score <dir>');
+      }
+      if (args[0] === 'compare') {
+        const [, a, b] = args;
+        if (!a || !b) throw new Error('usage: quillgon eval compare <runA> <runB>');
+        if (models !== 'offline' && !yes && !(await confirm('Judge every key scene pair twice with live models?', false))) return;
+        const c = await compareRuns(a, b, { models, progress: (l) => say(dim(`  · ${l}`)) });
+        say(bold(`\n${c.b} vs ${c.a}: ${c.pairs} pairs`));
+        say(`  B wins ${c.b_wins}, A wins ${c.a_wins}, ties ${c.ties}. B win rate ${c.b_win_rate} (Elo ${c.elo >= 0 ? '+' : ''}${c.elo}).`);
+        for (const [role, r] of Object.entries(c.by_role)) say(dim(`  ${role}: B ${r.b_wins}, A ${r.a_wins}, ties ${r.ties}`));
+        if (models === 'offline') say(yellow('  Offline judging is a placeholder: use live models for real verdicts.'));
+        return;
+      }
+      const premises = (flags.premises as string) ?? path.resolve(here, '../../../evals/premises.yaml');
+      const n = Math.min(Number(flags.limit) || Infinity, loadPremises(premises).premises.filter((p) => !flags.only || String(flags.only).split(',').includes(p.id)).length);
+      if (models !== 'offline' && !yes && !(await confirm(`Run ${n} premise(s) through every gate with live models (${models})? Each one plans a book and writes ${flags['all-scenes'] ? 'every scene' : 'three scenes'}.`, false))) return;
+      const { dir, run } = await runEval({
+        premises,
+        out: (flags.out as string) ?? path.resolve(here, '../../../evals/runs'),
+        models,
+        scenes: flags['all-scenes'] ? 'all' : 'key',
+        only: flags.only ? String(flags.only).split(',') : undefined,
+        limit: Number(flags.limit) || undefined,
+        record: flags.record as string | undefined,
+        replay: flags.replay as string | undefined,
+        progress: (l) => say(dim(l)),
+      });
+      const s = run.summary;
+      say(bold(`\nEval ${run.id}: ${s.books} of ${run.books.length} books, $${s.cost_usd}`));
+      say(`  slop/1k ${s.mean.slop_per_1k}  style/1k ${s.mean.style_per_1k}  continuity ${s.mean.continuity_errors}  tells ${s.mean.shape_findings}`);
+      say(`  twists guessed ${s.mean.twist_guess_rate ?? '—'}  engagement ${s.mean.engagement ?? '—'}  shared names ${s.shared_name_rate}  trigram overlap ${s.trigram_overlap}  plan diversity ${s.plan_diversity}`);
+      say(dim(`  ${path.join(dir, 'report.md')}`));
+      if (run.books.some((b) => b.error)) process.exitCode = 1;
+    },
+  },
+
+  'eval-life': {
+    help: 'eval-life [--offline|--codex] [--limit N] [--only a,b] [--sessions N] [--turns N]   Interview the frozen lives (evals/lives.yaml) and score the ghostwriter',
+    async run() {
+      const { runLifeEvals } = await import('./eval-life.js');
+      const { loadLives } = await import('@quillgon/core');
+      const here = path.dirname(fileURLToPath(import.meta.url));
+      const models = flags.offline ? 'offline' : flags.codex ? 'codex' : 'openai';
+      const lives = (flags.lives as string) ?? path.resolve(here, '../../../evals/lives.yaml');
+      const only = flags.only ? String(flags.only).split(',') : undefined;
+      const n = Math.min(Number(flags.limit) || Infinity, loadLives(lives).filter((l) => !only || only.includes(l.id)).length);
+      if (models !== 'offline' && !yes && !(await confirm(`Interview ${n} simulated life/lives with live models (${models})? Each one runs sessions, then drafts every chapter.`, false))) return;
+      const { dir, run } = await runLifeEvals({
+        lives,
+        out: (flags.out as string) ?? path.resolve(here, '../../../evals/runs'),
+        models,
+        only,
+        limit: Number(flags.limit) || undefined,
+        sessions: Number(flags.sessions) || undefined,
+        turns: Number(flags.turns) || undefined,
+        progress: (l) => say(dim(l)),
+      });
+      const s = run.summary;
+      say(bold(`\nEval ${run.id}: ${s.lives} of ${run.lives.length} lives`));
+      say(`  drawn out ${s.elicited ?? '—'}  depth ${s.depth ?? '—'}  follow-up ${s.followup_rate ?? '—'}  refused/turn ${s.refused_rate ?? '—'}`);
+      say(`  leading asked ${s.leading_asked}  off limits asked ${s.off_limits_asked}  unsourced sentences ${s.invented_rate ?? '—'}`);
+      if (models === 'offline') say(yellow('  Offline runs check the plumbing; use live models to score the ghostwriter.'));
+      say(dim(`  ${path.join(dir, 'report.md')}`));
+      if (run.lives.some((l) => l.error) || s.leading_asked || s.off_limits_asked) process.exitCode = 1;
+    },
+  },
+
   serve: {
     help: 'serve [--port 4317]   Run the local API (and the UI if built)',
     async run() {
@@ -592,7 +849,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const server = new NovelServer({ staticDir });
       const dir = (flags.dir as string) ?? args[0];
       if (dir) server.open(dir);
-      const port = await server.listen(Number(flags.port) || 4317);
+      const port = await server.listen(flags.port === undefined ? 4317 : Number(flags.port));
       say(`${green('●')} Quillgon on ${bold(`http://127.0.0.1:${port}`)}${dir ? dim(`  (${path.resolve(dir)})`) : ''}`);
     },
   },
@@ -683,7 +940,7 @@ async function rippleLoop(e: Engine, r: Ripple) {
       if (it.status !== 'proposed') continue;
       say(`\n${yellow('●')} ${bold(`${it.scene} ${it.title}`)} ${dim(`hop ${it.hop}`)}\n  ${it.reasons.join('\n  ')}\n  ${cyan(it.card!.justification)}`);
       printDiff(YAML.stringify(it.card!.before), YAML.stringify(it.card!.after));
-      const a = (await ask('[a]ccept, [r]eject?', 'a')).toLowerCase();
+      const a = (await decide('[a]ccept, [r]eject?', 'a')).toLowerCase();
       if (a.startsWith('r')) r.reject(it.scene);
       else r.accept(it.scene);
     }
@@ -694,7 +951,7 @@ async function rippleLoop(e: Engine, r: Ripple) {
     for (const it of round.items.filter((i) => i.prose.status === 'proposed')) {
       say(`\n${bold(`Prose: ${it.scene} ${it.title}`)} ${dim(it.prose.summary)}`);
       printDiff(it.prose.before, it.prose.after ?? '', true);
-      if ((await ask('[a]ccept, [r]eject?', 'a')).toLowerCase().startsWith('r')) r.rejectProse(it.scene);
+      if ((await decide('[a]ccept, [r]eject?', 'a')).toLowerCase().startsWith('r')) r.rejectProse(it.scene);
       else r.acceptProse(it.scene);
     }
     for (const it of round.items.filter((i) => i.prose.status === 'locked')) say(yellow(`  ${it.scene}: prose is locked; its card moved ahead of it.`));
@@ -711,7 +968,7 @@ async function rippleLoop(e: Engine, r: Ripple) {
 
 async function resolveConflict(r: Ripple, it: RippleItem) {
   say(`\n${red('■ Conflict')} ${bold(`${it.scene} ${it.title}`)} is locked (${it.conflict!.lock}).\n  ${it.reasons.join('\n  ')}`);
-  const a = (await ask('[u]nlock and include, [k]eep the lock and record the inconsistency, or [r]evert the original change?', 'k')).toLowerCase();
+  const a = (await decide('[u]nlock and include, [k]eep the lock and record the inconsistency, or [r]evert the original change?', 'k')).toLowerCase();
   await r.resolveConflict(it.scene, a.startsWith('u') ? 'unlock' : a.startsWith('r') ? 'revert' : 'keep');
 }
 
