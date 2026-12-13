@@ -1,0 +1,722 @@
+{
+  "source": "scripts/concepts/quorum.md",
+  "target": "~/Novels/Quorum-4",
+  "minutes": 121,
+  "cost_usd": 7.26,
+  "plot_points": 12,
+  "structure": {
+    "kind": "wildcard",
+    "label": "The Dissent Copy",
+    "chapters": 11,
+    "scenes": 20
+  },
+  "plan_check": [
+    {
+      "chapter": "ch01",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch02",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch03",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch04",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch05",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch06",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch07",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch08",
+      "scenes": 1,
+      "problems": []
+    },
+    {
+      "chapter": "ch09",
+      "scenes": 2,
+      "problems": []
+    },
+    {
+      "chapter": "ch10",
+      "scenes": 3,
+      "problems": []
+    },
+    {
+      "chapter": "ch11",
+      "scenes": 1,
+      "problems": []
+    }
+  ],
+  "shape": [],
+  "open_decisions": [],
+  "scene_words": 2000,
+  "critique_before": {
+    "findings": [
+      {
+        "kind": "other",
+        "where": "s002, s007, s017-s020",
+        "evidence": "The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost.",
+        "suggestion": "Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers.",
+        "severity": "high"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s006, s011, s013, s014, s018",
+        "evidence": "Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006.",
+        "suggestion": "Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement.",
+        "severity": "medium"
+      },
+      {
+        "kind": "no-moral-ambiguity",
+        "where": "s012-s013",
+        "evidence": "The water agreement protects both populations' minimum needs, preserves delivery penalties, adds worker protections, and preserves veterans' support by sacrificing 'the ceremonial crown refurbishment and new diplomatic approach hall.' No one has been given a defensible stake in those projects, so the financing converts a potential conflict between deserving constituencies into an easy cut to prestige.",
+        "suggestion": "Make one canceled project serve a concrete public purpose and give an existing participant responsibility for defending it. Carry its lost benefit beyond the signing. Alternatively retain part of the veterans-allocation trade-off, so securing the guarantees leaves Ines answerable to people whose legitimate needs she has reduced rather than entirely protected.",
+        "severity": "medium"
+      },
+      {
+        "kind": "other",
+        "where": "s012-s013, s016-s018",
+        "evidence": "Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations.",
+        "suggestion": "Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "severity": "high"
+      },
+      {
+        "kind": "other",
+        "where": "s008, s016-s018",
+        "evidence": "Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer.",
+        "suggestion": "Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers.",
+        "severity": "high"
+      }
+    ],
+    "mechanical": []
+  },
+  "plan_revisions": [
+    {
+      "scene": "s002",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": false,
+      "justification": "Olan's sacrifice of promised press access drives this opening scene, so his viewpoint remains appropriate; the requested Ines viewpoints and intervening negotiation with Calloway belong in later scenes."
+    },
+    {
+      "scene": "s006",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement."
+      ],
+      "changed": false,
+      "justification": "s006 already provides the first decisive break with message control that the edit explicitly preserves; the required variation and self-correction belong to later scenes."
+    },
+    {
+      "scene": "s007",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": true,
+      "justification": "Preserved Olan's viewpoint and all disclosures while making Ines initially refuse, then accept, testimony from the man who signed Teo's death notice."
+    },
+    {
+      "scene": "s008",
+      "reasons": [
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Made Ines refuse independent witness custody, grounding Sen's later challenge to her continuing authority in her own choice rather than responsibility for Morrow's renewals."
+    },
+    {
+      "scene": "s011",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement."
+      ],
+      "changed": true,
+      "justification": "Replaced Olan's rejection of reassurance with a premature public judgment of Vell's command, preserving the verified facts while giving Olan a position he may have to correct."
+    },
+    {
+      "scene": "s012",
+      "reasons": [
+        "no-moral-ambiguity: The water agreement protects both populations' minimum needs, preserves delivery penalties, adds worker protections, and preserves veterans' support by sacrificing 'the ceremonial crown refurbishment and new diplomatic approach hall.' No one has been given a defensible stake in those projects, so the financing converts a potential conflict between deserving constituencies into an easy cut to prestige. Suggested: Make one canceled project serve a concrete public purpose and give an existing participant responsibility for defending it. Carry its lost benefit beyond the signing. Alternatively retain part of the veterans-allocation trade-off, so securing the guarantees leaves Ines answerable to people whose legitimate needs she has reduced rather than entirely protected.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery."
+      ],
+      "changed": true,
+      "justification": "Gave the canceled approach hall a public-access purpose Rima defends, and made financing and mandate expiry explicit terms Morrow knowingly accepts before authorization."
+    },
+    {
+      "scene": "s013",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement.",
+        "no-moral-ambiguity: The water agreement protects both populations' minimum needs, preserves delivery penalties, adds worker protections, and preserves veterans' support by sacrificing 'the ceremonial crown refurbishment and new diplomatic approach hall.' No one has been given a defensible stake in those projects, so the financing converts a potential conflict between deserving constituencies into an easy cut to prestige. Suggested: Make one canceled project serve a concrete public purpose and give an existing participant responsibility for defending it. Carry its lost benefit beyond the signing. Alternatively retain part of the veterans-allocation trade-off, so securing the guarantees leaves Ines answerable to people whose legitimate needs she has reduced rather than entirely protected.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery."
+      ],
+      "changed": true,
+      "justification": "Made Olan retract his own accusation against Orris, retained a veterans-support cost through bridge financing, and established the mandate and financing deadlines with Morrow's acknowledgment."
+    },
+    {
+      "scene": "s014",
+      "reasons": [
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement."
+      ],
+      "changed": false,
+      "justification": "This card already provides the s014 culmination the note asks to retain: Olan defends Vell's damaging evidence against Ines's preferred framing; the requested behavioral variation and self-correction belong in the intervening scenes."
+    },
+    {
+      "scene": "s016",
+      "reasons": [
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Made Morrow knowingly choose renegotiation despite the negotiated expiries and made Ines's exclusion a disputed condition of Sen's votes, grounded in her executive-led remedy."
+    },
+    {
+      "scene": "s017",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Shifted to Ines's viewpoint, made the expiry review expose the distribution of known costs, and made her exclusion a contested condition of Sen's four votes."
+    },
+    {
+      "scene": "s018",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers.",
+        "flat-escalation: Olan repeatedly makes essentially the same mature choice: he 'archives both versions,' rejects reassurance about frontier control, sacrifices 'a clean victory announcement,' refuses to scapegoat Vell, and rejects a misleading succession release. The subject changes, but his move remains publishing the fuller record at the expense of a favorable interpretation. He has largely reached his stated endpoint by s006. Suggested: Keep s006 as his first decisive break with message control and s014 as its hardest culmination. Make an intervening scene require a different move: a public commitment he must negotiate, a judgment he gets wrong despite accurate facts, or a choice about protecting a source. In s013, require him to correct his own earlier position rather than merely relinquish another clean announcement.",
+        "other: Only after Morrow orders postponement does the expiry review establish that delay would release the Reach council from its mandate and terminate Compact financing. In s017 this is described as 'eliminating postponement as a way to preserve the existing admission package.' These newly foregrounded rules remove Morrow's alternative just when the climax needs her consent, although she has been directing the negotiations. Suggested: Establish the expiration dates and their political reasons when the financing and council mandate are negotiated in s012-s013. Let Morrow knowingly argue that a costly renegotiation is preferable to surrendering executive authority. Then make s017 reveal the scale or distribution of that cost, rather than the existence of the deadline. Her eventual signature will be a harder political choice, not a concession to a late administrative discovery.",
+        "other: Sen's stated price in s016 is 'Morrow's departure and independent statutory custody.' In s017, 'Ines adds her own resignation and exclusion from implementation.' The plan identifies this as the personal price of the majority, but does not establish why Sen requires it or why the agreement cannot work without it. Morrow explicitly challenges whether it is a gesture, yet the card supplies no substantive answer. Suggested: Make Ines's exclusion a disputed bargaining condition. Sen can ground it in her executive-led remedy from s008, requiring her to offer a lesser safeguard and lose that argument before conceding her office. Specify why departure is necessary for the votes, while distinguishing her responsibility from Morrow's. This makes her lost working life an extracted price rather than an additional sacrifice she volunteers."
+      ],
+      "changed": true,
+      "justification": "Shifted to Ines's viewpoint, made her exclusion a contested condition of Sen's votes, treated postponement as a known political choice, and removed Olan's repeated release-rejection beat."
+    },
+    {
+      "scene": "s019",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": false,
+      "justification": "Rima's choice to report admission without manufacturing forgiveness resolves her own arc here; Ines's decisive betrayal, final exclusion and intervening Calloway negotiation require changes in other scenes."
+    },
+    {
+      "scene": "s020",
+      "reasons": [
+        "other: The premise centers Ines, but every chapter is assigned to Rima or Olan. Even the decisive betrayal occurs in 'Rima's viewpoint,' while 'In Olan's viewpoint, she brings Morrow the completed agreement.' Her final exclusion is likewise witnessed by Rima. Ines makes consequential choices, but the plan consistently places the reader outside their private cost. Suggested: Give Ines the viewpoint in s017 or s018 and in s020. Preserve Rima's and Olan's viewpoints where their own goals drive events. Also use one intervening negotiation with Calloway to put Ines's grief under pressure, rather than leaving the death notice and operational record primarily as opening and closing markers."
+      ],
+      "changed": true,
+      "justification": "Moved the viewpoint and opening arrival to Ines so her exclusion and decision not to intervene carry the private cost, while preserving Rima's independent challenge and every reveal."
+    }
+  ],
+  "critique": {
+    "findings": [
+      {
+        "kind": "flat-escalation",
+        "where": "s016, s017, s018",
+        "evidence": "In s016, Sen rejects recusal and demands Ines's resignation and exclusion. In s017, Ines again offers recusal and implementation control, then concedes: she \"completes the transition agreement\" after accepting resignation and exclusion. Yet s018 repeats the settled negotiation: \"Ines offers records-only recusal; Sen refuses four votes,\" and Ines accepts the same price again. The climax makes her surrender twice rather than making the first surrender change the conflict.",
+        "suggestion": "Keep the counteroffer, refusal and irreversible concession in s017. Remove Sen's renewed veto and Ines's renewed recusal offer from s018. Make s018 exclusively the confrontation that cannot happen earlier: Ines admits negotiating without permission, Morrow decides whether to ratify her own removal, and their future partnership ends. Publication then converts the already negotiated terms into binding commitments.",
+        "severity": "high"
+      },
+      {
+        "kind": "unpaid-setup",
+        "where": "s002, s004, s007, s012, s013, s019",
+        "evidence": "The premise's central personal collision is established when Ines identifies Calloway as Teo's death-notice signatory. Its clearest subsequent confrontation is s007, where she initially refuses his testimony before accepting it. Much of the actual relationship-building then passes through Rima's resource questions and Olan's publication decisions. At s019, the operational record arrives, but the emotional action returns to the already established refusal of a reconciliation photograph. The pair's working relationship receives less development than the surrounding institutional machinery.",
+        "suggestion": "Keep the ensemble viewpoints, but put Ines and Calloway directly against each other in the decisive negotiation in s013. Have Ines demand his public authentication and neutral-seizure authority while Calloway insists that she publish the genuine Reach security concerns alongside the violations. Each must entrust the other with politically dangerous truth. In s019, let the record handover draw its meaning from that earned factual trust, and drop the renewed press expectation of personal reconciliation already rejected in s002.",
+        "severity": "medium"
+      },
+      {
+        "kind": "unpaid-setup",
+        "where": "s011, s014",
+        "evidence": "s011 explicitly promises a consequential error: Olan will \"mistake accurate facts for sufficient grounds to prejudge Vell's next decision\" and publicly commit Morrow to treating continued detention as command failure. In s014, the changed circumstances arrive, but Olan's reckoning becomes another demonstration of his integrity: he rejects Ines's scapegoating account and publishes the evidence. He never explicitly corrects his own premature standard or confronts his contribution to making Vell's removal politically necessary.",
+        "suggestion": "Make Olan's correction part of the s014 briefing. He should publicly withdraw the blanket judgment he secured in s011 and distinguish Vell's relief from proof that his conduct was unjustified. Let Ines resist admitting that the capital prejudged its captain, so publication requires Olan to expose his own error and the administration's, not merely defend the evidence against someone else's misleading interpretation.",
+        "severity": "medium"
+      },
+      {
+        "kind": "flat-escalation",
+        "where": "s013, s014, s015, s016, s017, s018, s019",
+        "evidence": "s014 ends with a strong threatened consequence: \"admission's opponents receive verified evidence instead of a discredited captain.\" But the authenticated rearmament does not subsequently alter anyone's terms or make a commitment visibly conditional. The count remains 146 until Othra and Sen supply their planned additions. s019 summarizes the missing struggle as Orris delivering her votes \"despite objections over Reach weapons.\" The disclosure changes the available argument, but not the action.",
+        "suggestion": "Use some of the space recovered from the repeated Sen negotiation to dramatize Orris's response to the weapons evidence. Have her suspend the unconditional commitment and require continuing neutral inspection of the trade route, extending Calloway's one-time seizure authorization into a restriction his council must accept. Carry that unresolved authorization toward the roll call. Her eventual eleven votes would then settle an active political risk rather than confirm a number effectively secured in s013.",
+        "severity": "medium"
+      }
+    ],
+    "mechanical": []
+  },
+  "outline": {
+    "mean": 3.05,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Thirty places",
+        "engagement": 3
+      },
+      {
+        "scene": "s002",
+        "title": "No arrival photograph",
+        "engagement": 3
+      },
+      {
+        "scene": "s003",
+        "title": "Eleven copies of the same refusal",
+        "engagement": 3
+      },
+      {
+        "scene": "s004",
+        "title": "Unused by whom",
+        "engagement": 3
+      },
+      {
+        "scene": "s005",
+        "title": "Whose roof",
+        "engagement": 3
+      },
+      {
+        "scene": "s006",
+        "title": "Keep both",
+        "engagement": 3
+      },
+      {
+        "scene": "s007",
+        "title": "Not the water terms",
+        "engagement": 3
+      },
+      {
+        "scene": "s008",
+        "title": "The missing years",
+        "engagement": 3
+      },
+      {
+        "scene": "s009",
+        "title": "Not a passenger statement",
+        "engagement": 3
+      },
+      {
+        "scene": "s010",
+        "title": "The case without the tour",
+        "engagement": 3
+      },
+      {
+        "scene": "s011",
+        "title": "As of nine hours ago",
+        "engagement": 3
+      },
+      {
+        "scene": "s012",
+        "title": "Who pays the penalty",
+        "engagement": 3
+      },
+      {
+        "scene": "s013",
+        "title": "The same public record",
+        "engagement": 3
+      },
+      {
+        "scene": "s014",
+        "title": "The evidence does not retire with him",
+        "engagement": 3
+      },
+      {
+        "scene": "s015",
+        "title": "The reasons travel with it",
+        "engagement": 3
+      },
+      {
+        "scene": "s016",
+        "title": "What postponement requires",
+        "engagement": 3
+      },
+      {
+        "scene": "s017",
+        "title": "What expires",
+        "engagement": 4
+      },
+      {
+        "scene": "s018",
+        "title": "Not afterward",
+        "engagement": 3
+      },
+      {
+        "scene": "s019",
+        "title": "No closing photograph",
+        "engagement": 3
+      },
+      {
+        "scene": "s020",
+        "title": "Return of Property",
+        "engagement": 3
+      }
+    ],
+    "boredom": [],
+    "predictions": 38,
+    "confusions": 9
+  },
+  "twists": {
+    "total": 19,
+    "telegraphed": 8,
+    "unearned": 0
+  },
+  "prose": {
+    "mean": 3.6,
+    "engagement": [
+      {
+        "scene": "s001",
+        "title": "Thirty places",
+        "engagement": 4
+      },
+      {
+        "scene": "s002",
+        "title": "No arrival photograph",
+        "engagement": 4
+      },
+      {
+        "scene": "s003",
+        "title": "Eleven copies of the same refusal",
+        "engagement": 4
+      },
+      {
+        "scene": "s004",
+        "title": "Unused by whom",
+        "engagement": 3
+      },
+      {
+        "scene": "s005",
+        "title": "Whose roof",
+        "engagement": 3
+      },
+      {
+        "scene": "s006",
+        "title": "Keep both",
+        "engagement": 3
+      },
+      {
+        "scene": "s007",
+        "title": "Not the water terms",
+        "engagement": 4
+      },
+      {
+        "scene": "s008",
+        "title": "The missing years",
+        "engagement": 3
+      },
+      {
+        "scene": "s009",
+        "title": "Not a passenger statement",
+        "engagement": 4
+      },
+      {
+        "scene": "s010",
+        "title": "The case without the tour",
+        "engagement": 3
+      },
+      {
+        "scene": "s011",
+        "title": "As of nine hours ago",
+        "engagement": 4
+      },
+      {
+        "scene": "s012",
+        "title": "Who pays the penalty",
+        "engagement": 4
+      },
+      {
+        "scene": "s013",
+        "title": "The same public record",
+        "engagement": 3
+      },
+      {
+        "scene": "s014",
+        "title": "The evidence does not retire with him",
+        "engagement": 4
+      },
+      {
+        "scene": "s015",
+        "title": "The reasons travel with it",
+        "engagement": 3
+      },
+      {
+        "scene": "s016",
+        "title": "What postponement requires",
+        "engagement": 3
+      },
+      {
+        "scene": "s017",
+        "title": "What expires",
+        "engagement": 4
+      },
+      {
+        "scene": "s018",
+        "title": "Not afterward",
+        "engagement": 4
+      },
+      {
+        "scene": "s019",
+        "title": "No closing photograph",
+        "engagement": 4
+      },
+      {
+        "scene": "s020",
+        "title": "Return of Property",
+        "engagement": 4
+      }
+    ],
+    "boredom": [],
+    "predictions": 29,
+    "confusions": 0,
+    "unresolved": 0,
+    "twists": [
+      {
+        "scene": "s002",
+        "what": "Reach envoy Sereth Calloway is the retired admiral whose signature appears on the death notice of Ines's brother Teo, killed aboard a picket ship in the war's final year.; After identifying Calloway as the signatory of Teo's death notice, Ines refuses Morrow's offer to assign a replacement negotiator.; Olan has promised the press pool exclusive access for informal photographs of Calloway's arrival.; Olan cancels the informal arrival photographs rather than frame Ines's first meeting with Calloway as personal reconciliation.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s003",
+        "what": "Orris publicly produces a binding agreement that none of the eleven Compact worlds will support admission without enforceable comet-field access, and rules out separate settlements.; The Compact worlds' reservoirs are failing, making deferred negotiations inadequate to their supply needs.; Orris publishes every separate inducement Ines offered Compact members, including credit, infrastructure and committee influence.",
+        "guessed": null,
+        "fairness": 3,
+        "verdict": "good"
+      },
+      {
+        "scene": "s004",
+        "what": "The Reach comet fields supply existing Reach settlements and hold their emergency water reserves.; Calloway rejects perpetual extraction rights because they would compromise Reach settlements' supply and emergency reserves.; Ines abandons separate Compact offers and commissions a common supply model accounting for both populations' minimum water needs.",
+        "guessed": {
+          "prediction": "The verified figures will show that meeting the Compact's demands would threaten the Reach's own reserves, forcing Ines to find a concession beyond simply granting access.",
+          "guessed_in": "s003",
+          "fact": "calloway-rejects-perpetual-rights",
+          "statement": "Calloway rejects perpetual extraction rights because they would compromise Reach settlements' supply and emergency reserves.",
+          "revealed_in": "s004",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s005",
+        "what": "Ten days before the vote, Othra's public translation renders Morrow's Rima-written promise to bring forty worlds under one roof as bringing them under one owner.; Thren suspends the government's scheduled presentation to Othra after the ownership translation.; Thren refuses Ines's corrected wording and private assurance as substitutes for evidence about the treaty's actual powers.; Tarn Cut's employer housing contracts invoke shared shelter while granting employers control over workers' water and movement.",
+        "guessed": null,
+        "fairness": 3,
+        "verdict": "good"
+      },
+      {
+        "scene": "s006",
+        "what": "A broadcaster offers a favorable Morrow interview on condition that the corrected broadcast quietly replace the ownership version in the government's public archive.; Olan preserves the original and corrected broadcasts in the public archive with an explicit correction.; The broadcaster withdraws the favorable Morrow interview after Olan preserves both broadcast versions.; Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.; Ines accepts Thren's evidentiary submission conditions, including independent dissent the government cannot edit.",
+        "guessed": null,
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s007",
+        "what": "Nine days before the vote, Calloway files a formal disclosure petition supported by sworn testimony concerning the Concord massacre of Reach evacuees at Lethan.; Morrow signed the original judicial seal on the Lethan investigation because disclosure threatened surviving witnesses with reprisals.; Morrow renewed the blanket Lethan seal after narrower safeguards could have protected witnesses without suppressing the finding.; At Ines's urging, Morrow authorizes publication of the Lethan finding and complete renewal history while protecting witness identities.",
+        "guessed": null,
+        "fairness": 3,
+        "verdict": "good"
+      },
+      {
+        "scene": "s008",
+        "what": "Nine days before the vote, Calloway files a formal disclosure petition supported by sworn testimony concerning the Concord massacre of Reach evacuees at Lethan.; Morrow signed the original judicial seal on the Lethan investigation because disclosure threatened surviving witnesses with reprisals.; Morrow renewed the blanket Lethan seal after narrower safeguards could have protected witnesses without suppressing the finding.; At Ines's urging, Morrow authorizes publication of the Lethan finding and complete renewal history while protecting witness identities.; The proposed public summary supplied for Rima's chronology omits Morrow's later renewals of the Lethan seal.; Eight days before the vote, Ines explicitly approves and Olan publishes the complete Lethan chronology, including the later renewals but excluding protected witness identities.; Following publication, Sen's four Charter worlds withdraw support for admission, reducing the affirmative count from 139 to 135.; Sen rejects an executive-led response to Lethan because the same executive maintained the seal.; pays off: Morrow has authorized disclosure of the finding and complete renewal history without exposing witnesses.",
+        "guessed": {
+          "prediction": "Ines will eventually have to support a condition of admission that Morrow opposes, invoking the same distinction between protecting peace and protecting her leadership.",
+          "guessed_in": "s007",
+          "fact": "lethan-publication-authorized",
+          "statement": "At Ines's urging, Morrow authorizes publication of the Lethan finding and complete renewal history while protecting witness identities.",
+          "revealed_in": "s008",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s009",
+        "what": "Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.; Ines accepts Thren's evidentiary submission conditions, including independent dissent the government cannot edit.; Seven days before the vote, Rima refuses to sign Ines's revised admission speech and submits a signed dissent citing Concord publicity transport reservations and Reach budgets protecting military medical stocks while civilian clinics lack supplies.; The publicity transport has thirty empty, usable medical berths, and Tarn Cut's authenticated clinic closure deadline falls before the next ordinary medical transport but permits evacuation by the nearby ship.; As permanent head of the civil service, Ilvo chairs the official transport allocation hearing and can release a publicity reservation when documented medical urgency takes precedence.; After Ines threatens her submission-team assignment unless she revises the dissent, Rima relinquishes that assignment, refuses revision and remains employed as a speechwriter.; Ilvo's allocation ruling releases the forward-positioned publicity transport to evacuate Tarn Cut's thirty patients and cancels its reconciliation-tour allocation.; Rima expressly refuses to let the evacuation be represented as her endorsement or Tarn Cut's endorsement of admission, and the press office is barred from presenting it that way.",
+        "guessed": {
+          "prediction": "The independent dissent will identify a real enforcement or appeal problem that Ines cannot honestly dismiss, forcing a substantive concession to Othra.",
+          "guessed_in": "s006",
+          "fact": "ines-accepts-unedited-terms",
+          "statement": "Ines accepts Thren's evidentiary submission conditions, including independent dissent the government cannot edit.",
+          "revealed_in": "s009",
+          "early_by": 3,
+          "score": 0.67
+        },
+        "fairness": 4,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s010",
+        "what": "With Ines's authorization, Olan delivers Thren the treaty, published Lethan findings and renewal chronology, itemized provisional water accounts identifying unresolved terms, and Rima's unedited dissent.; Seven days before the admission vote, Thren opens the complete unedited submission to Othra and begins its four-day population-wide consensus.; Late seven days before the vote, an authenticated notice received after the necessary signal delay confirms that the reassigned transport has departed Tarn Cut with all thirty patients; arrival is not yet confirmed.; pays off: Will the government use its nearby publicity transport to evacuate Tarn Cut's thirty patients?; pays off: The government must put its admission case before Othra alongside evidence of actual treaty powers and independently written dissent.",
+        "guessed": {
+          "prediction": "Ines will need Rima's help again before the vote, but Rima will refuse to return on the old terms.",
+          "guessed_in": "s009",
+          "fact": "othra-complete-case-delivered",
+          "statement": "With Ines's authorization, Olan delivers Thren the treaty, published Lethan findings and renewal chronology, itemized provisional water accounts identifying unresolved terms, and Rima's unedited dissent.",
+          "revealed_in": "s010",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s011",
+        "what": "Six days before the vote, an authenticated receiving-hospital notice confirms that all thirty Tarn Cut patients arrived alive; the Tarn Cut clinic remains closed.; At 15:10 Halcyon time, Olan receives Vell's authenticated report timestamped 06:10: the Concord picket detained a Reach convoy carrying prohibited weapons beneath civilian freight.; Vell's reported inspection cordon also detains civilian water carriers, and a second convoy is approaching the cordon.; Before the briefing, Calloway confirms to Morrow's government that frightened Reach provincial authorities authorized the prohibited shipments without Reach council approval.; At 15:25 Halcyon time, Morrow transmits an order to transfer the contraband to neutral custody and release civilian traffic; the nine-hour outward delay prevents arrival before 00:25 the following day.; Orris asks that the trapped water carriers be earmarked for Compact delivery; Ines refuses to promise their cargo or movement from Halcyon.; At the afternoon briefing, Olan publishes the frontier report's 06:10 timestamp, Morrow's 15:25 order timestamp and the nine-hour outward delay, refusing to assert present frontier control.; pays off: The thirty patients have departed Tarn Cut, but have they reached receiving hospitals safely?",
+        "guessed": null,
+        "fairness": 5,
+        "verdict": "good"
+      },
+      {
+        "scene": "s012",
+        "what": "The first delivery-guarantee draft permits extraction employers to recover nondelivery penalties through wage deductions and leaves safety stoppages unprotected.; The revised agreement bars penalty recovery from wages, protects safety stoppages from retaliation, and gives workers direct standing before an independent treaty arbitration panel empowered to order back pay, reinstatement and safety compliance.; Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.; The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.; The eleven Compact worlds guarantee purchases against scheduled deliveries; operators post financial security from which automatic nondelivery penalties are paid, without overriding the Reach reserve floor or worker protections.; Rima permits attribution of her water-contract analysis but does not withdraw her dissent, endorse admission or regain her former submission-team assignment.; Ilvo's authenticated expiry review establishes that the Reach council's current ratification mandate lapses at the close of the scheduled voting day without certification, releasing the council from that mandate.; The Compact delivery agreement's initial financing commitments terminate without certification by the scheduled voting day's close; postponement would require fresh financing commitments.",
+        "guessed": {
+          "prediction": "The trapped water carriers will become part of the Compact negotiations, but securing their cargo will require agreement from the owners rather than a promise from Ines.",
+          "guessed_in": "s011",
+          "fact": "water-joint-authority-reserve-floor",
+          "statement": "The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.",
+          "revealed_in": "s012",
+          "early_by": 1,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s013",
+        "what": "The revised agreement bars penalty recovery from wages, protects safety stoppages from retaliation, and gives workers direct standing before an independent treaty arbitration panel empowered to order back pay, reinstatement and safety compliance.; Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.; water veterans support delay; The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.; The eleven Compact worlds guarantee purchases against scheduled deliveries; operators post financial security from which automatic nondelivery penalties are paid, without overriding the Reach reserve floor or worker protections.; Calloway obtains and publishes a recorded Reach council mandate approving the negotiated water terms and forbidding him to waive the reserve floor or worker protections; it also empowers him to authenticate provincial contraband and consent to neutral seizure.; Orris formally relinquishes the Compact's exclusive-ownership demand and commits all eleven worlds to admission under the water agreement, raising the affirmative count from 135 to 146.; Ilvo's authenticated expiry review establishes that the Reach council's current ratification mandate lapses at the close of the scheduled voting day without certification, releasing the council from that mandate.; The Compact delivery agreement's initial financing commitments terminate without certification by the scheduled voting day's close; postponement would require fresh financing commitments.; At 09:40 five days before the vote, the capital receives Vell's 00:40 request, sent after receiving Morrow's order: Reach patrols escort the approaching convoy, and he seeks permission to hold all traffic until every vessel is searched.; On the water agreement's public record, Calloway authenticates the provincial authorization of illegal weapons shipments and, under his council mandate, authorizes neutral seizure of the contraband rather than blanket detention of civilian traffic.; After 09:40 five days before the vote, Olan transmits the agreement, recorded mandate and public seizure authorization to Vell; the nine-hour delay means receipt cannot yet be claimed.; pays off: Can the Compact obtain enforceable water access without sacrificing the Reach settlements' existing supply and emergency reserves?",
+        "guessed": {
+          "prediction": "The trapped water carriers will become part of the Compact negotiations, but securing their cargo will require agreement from the owners rather than a promise from Ines.",
+          "guessed_in": "s011",
+          "fact": "water-joint-authority-reserve-floor",
+          "statement": "The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.",
+          "revealed_in": "s013",
+          "early_by": 2,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "good"
+      },
+      {
+        "scene": "s014",
+        "what": "Four days before the vote, Vell's authenticated decision log confirms that armed Reach escorts approached after Morrow's order arrived; his request to maintain the entire cordon required an eighteen-hour round trip for an answer.; Vell's authenticated log confirms receipt of Calloway's public authentication and seizure authorization and the water agreement's civilian enforcement terms, which he cited as grounds for releasing civilian traffic without awaiting fresh permission.; Vell's authenticated log confirms that he transferred the contraband to neutral custody, released the water carriers and other civilian traffic, and accepted relief of command rather than prolong the confrontation; no battle ended the emergency.; At the accountability briefing four days before the vote, Olan publishes Vell's complete authenticated decision log with the verified weapons evidence, explicitly rejecting the inference that relief of command disproves genuine Reach rearmament.; pays off: Will Morrow's delayed release order reach a situation in which Vell can still let civilian traffic through without renewed war?",
+        "guessed": {
+          "prediction": "Vell will escalate the confrontation before 00:25, leaving Morrow unable to call it disobedience of this order even though it undermines her public position.",
+          "guessed_in": "s011",
+          "fact": "vell-log-changed-situation",
+          "statement": "Four days before the vote, Vell's authenticated decision log confirms that armed Reach escorts approached after Morrow's order arrived; his request to maintain the entire cordon required an eighteen-hour round trip for an answer.",
+          "revealed_in": "s014",
+          "early_by": 3,
+          "score": 0.67
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s015",
+        "what": "Three days before the vote, Othra's completed consensus instructs Thren to support admission because enforceable limits and published evidence against Morrow's government survived scrutiny, not because the original speech persuaded it.; Rima's signed dissent remains attached to Othra's affirmative instruction without revision or any attribution of personal endorsement.; Othra's affirmative instruction raises the admission count from 146 to 147, four short of the required 151.; pays off: The government must put its admission case before Othra alongside evidence of actual treaty powers and independently written dissent.; pays off: What voting instruction will Othra's four-day consensus return after considering the government's evidence and Rima's dissent?",
+        "guessed": {
+          "prediction": "Opponents of admission will use Morrow's renewals to argue that the government cannot be trusted to enforce the treaty's protections.",
+          "guessed_in": "s007",
+          "fact": "othra-affirmative-instruction",
+          "statement": "Three days before the vote, Othra's completed consensus instructs Thren to support admission because enforceable limits and published evidence against Morrow's government survived scrutiny, not because the original speech persuaded it.",
+          "revealed_in": "s015",
+          "early_by": 8,
+          "score": 0.5
+        },
+        "fairness": 4,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s016",
+        "what": "Sen offers all four Charter votes for Morrow's resignation upon certification and independent statutory commission custody of the Lethan records and witness protection.; Ines's proposed recusal and stronger oversight would leave Morrow controlling appointments and budgets, so Sen rejects them as insufficient independence.; Morrow instructs Ines to seek postponement rather than negotiate her government's departure.; Ilvo refuses to certify postponement as administratively costless and requires departments to identify expiring mandates and financial commitments before its consequences can be credibly briefed.; Olan assigns Rima the postponement evidence brief, and Ilvo authorizes access to the underlying mandates and financing schedules without restoring her admission submission-team assignment.",
+        "guessed": {
+          "prediction": "Ines will accept independent custody to recover the Charter votes, giving an outside body access to records that can further damage Morrow.",
+          "guessed_in": "s008",
+          "fact": "sen-final-four-vote-offer",
+          "statement": "Sen offers all four Charter votes for Morrow's resignation upon certification and independent statutory commission custody of the Lethan records and witness protection.",
+          "revealed_in": "s016",
+          "early_by": 8,
+          "score": 1
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s017",
+        "what": "Ines and Sen complete an agreement for publication: upon certification Morrow resigns, Ilvo becomes a ninety-day nonparty caretaker, the civil-service team remains, and an Assembly-appointed statutory commission receives the Lethan records and control of witness protection with a protected budget.; Ines includes her own resignation effective upon certification and accepts exclusion from directing admission implementation or witness arrangements.; pays off: Which commitments would expire if Morrow postpones admission, and can delay actually preserve the agreement?",
+        "guessed": {
+          "prediction": "Ines will accept independent custody to recover the Charter votes, giving an outside body access to records that can further damage Morrow.",
+          "guessed_in": "s008",
+          "fact": "completed-transition-agreement",
+          "statement": "Ines and Sen complete an agreement for publication: upon certification Morrow resigns, Ilvo becomes a ninety-day nonparty caretaker, the civil-service team remains, and an Assembly-appointed statutory commission receives the Lethan records and control of witness protection with a protected budget.",
+          "revealed_in": "s017",
+          "early_by": 9,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s018",
+        "what": "After Ines admits negotiating without permission, Morrow signs the completed transition agreement to preserve admission on the scheduled date.; Morrow explicitly refuses Ines's request that they remain political partners after leaving office.; Publication of the signed transition agreement and both resignations secures Sen's four public commitments, raising the affirmative count from 147 to 151.",
+        "guessed": {
+          "prediction": "Ines will eventually have to support a condition of admission that Morrow opposes, invoking the same distinction between protecting peace and protecting her leadership.",
+          "guessed_in": "s007",
+          "fact": "morrow-signs-transition",
+          "statement": "After Ines admits negotiating without permission, Morrow signs the completed transition agreement to preserve admission on the scheduled date.",
+          "revealed_in": "s018",
+          "early_by": 11,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s019",
+        "what": "The Assembly admits the forty Reach worlds by 151 votes to 149 and adopts the transition provisions; certification activates the water agreement, transfers the Lethan records to the independent commission, ends Morrow's and Ines's authority and begins Ilvo's caretaker term.; After certification, Calloway offers Ines Teo's surviving operational record without requesting forgiveness or suggesting a concealed explanation for his death.; Ines accepts Teo's surviving operational record but declines the public reconciliation photograph anticipated by the press office.; pays off: Ines accepts personal responsibility for turning 139 affirmative votes into the 151 needed for admission.; pays off: What consequence beyond executive-managed disclosure will satisfy the Charter worlds' demand for accountability over Lethan?; pays off: Can the Compact obtain enforceable water access without sacrificing the Reach settlements' existing supply and emergency reserves?",
+        "guessed": {
+          "prediction": "Ines will accept independent custody to recover the Charter votes, giving an outside body access to records that can further damage Morrow.",
+          "guessed_in": "s008",
+          "fact": "admission-certified-151-149",
+          "statement": "The Assembly admits the forty Reach worlds by 151 votes to 149 and adopts the transition provisions; certification activates the water agreement, transfers the Lethan records to the independent commission, ends Morrow's and Ines's authority and begins Ilvo's caretaker term.",
+          "revealed_in": "s019",
+          "early_by": 11,
+          "score": 0.83
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      },
+      {
+        "scene": "s020",
+        "what": "The morning after certification, floods on Havren, which voted against admission, displace victory preparations; Olan lacks verified casualty figures.; A proposed Havren transport order would reassign evacuation berths to inspectors needed to assess safe landing sites; the order has not been issued.; When Ines tries to open the emergency ledger the morning after certification, access is refused because her official authority has already been removed.; Ines has a direct contact for the duty transport controller and passes it to Rima without making an official call herself.; At Rima's challenge, Ilvo holds the proposed berth reassignment before issuance, delaying the inspection party's allocation while Rima contests the capacity plan.; Ines collects her belongings and surrenders her access badge to Ilvo during the continuing flood emergency meeting.; pays off: Ilvo separates administrative continuity from assurances that protect the incumbent government.",
+        "guessed": {
+          "prediction": "The verified figures will show that meeting the Compact's demands would threaten the Reach's own reserves, forcing Ines to find a concession beyond simply granting access.",
+          "guessed_in": "s003",
+          "fact": "ines-badge-returned",
+          "statement": "Ines collects her belongings and surrenders her access badge to Ilvo during the continuing flood emergency meeting.",
+          "revealed_in": "s020",
+          "early_by": 17,
+          "score": 0.5
+        },
+        "fairness": 5,
+        "verdict": "guessable"
+      }
+    ]
+  }
+}

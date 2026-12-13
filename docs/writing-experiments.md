@@ -2,7 +2,7 @@
 
 A record of the experiments behind Quillgon's writing pipeline (December 2026): each change, why it was made, how it was measured and what the measurement said. The README gives the summary; this is the working log, including the changes that did not help.
 
-All figures come from the scripts in `scripts/` and can be re-run. They are small samples (six to ten scenes, one book at a time), so read a difference of 0.2 in a score or two or three blind pairings as noise.
+All figures come from the scripts in `scripts/` and can be re-run. The full manuscripts of every Quorum build and the raw reports behind each figure are in [evals/writing-experiments](../evals/writing-experiments/README.md). They are small samples (six to ten scenes, one book at a time), so read a difference of 0.2 in a score or two or three blind pairings as noise.
 
 ## How things are measured
 

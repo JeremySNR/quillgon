@@ -1,0 +1,1149 @@
+{
+  "id": "2026-12-12T19-13-25Z",
+  "ran_at": "2026-12-12T19:13:25.998Z",
+  "scope": "book (outline)",
+  "mode": "outline",
+  "twists": [
+    {
+      "scene": "s002",
+      "what": "Reach envoy Sereth Calloway is the retired admiral whose signature appears on the death notice of Ines's brother Teo, killed aboard a picket ship in the war's final year.; After identifying Calloway as the signatory of Teo's death notice, Ines refuses Morrow's offer to assign a replacement negotiator.; Olan has promised the press pool exclusive access for informal photographs of Calloway's arrival.; Olan cancels the informal arrival photographs rather than frame Ines's first meeting with Calloway as personal reconciliation.",
+      "guessed": null,
+      "fairness": 3,
+      "verdict": "good"
+    },
+    {
+      "scene": "s003",
+      "what": "Orris publicly produces a binding agreement that none of the eleven Compact worlds will support admission without enforceable comet-field access, and rules out separate settlements.; The Compact worlds' reservoirs are failing, making deferred negotiations inadequate to their supply needs.; Orris publishes every separate inducement Ines offered Compact members, including credit, infrastructure and committee influence.",
+      "guessed": null,
+      "fairness": 2,
+      "verdict": "unearned"
+    },
+    {
+      "scene": "s004",
+      "what": "The Reach comet fields supply existing Reach settlements and hold their emergency water reserves.; Calloway rejects perpetual extraction rights because they would compromise Reach settlements' supply and emergency reserves.; Ines abandons separate Compact offers and commissions a common supply model accounting for both populations' minimum water needs.",
+      "guessed": {
+        "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+        "guessed_in": "s003",
+        "fact": "reach-comet-emergency-reserve",
+        "statement": "The Reach comet fields supply existing Reach settlements and hold their emergency water reserves.",
+        "revealed_in": "s004",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s005",
+      "what": "Ten days before the vote, Othra's public translation renders Morrow's Rima-written promise to bring forty worlds under one roof as bringing them under one owner.; Thren suspends the government's scheduled presentation to Othra after the ownership translation.; Thren refuses Ines's corrected wording and private assurance as substitutes for evidence about the treaty's actual powers.; Tarn Cut's employer housing contracts invoke shared shelter while granting employers control over workers' water and movement.",
+      "guessed": {
+        "prediction": "Rima will use the admission campaign's own promise of reconciliation to challenge keeping the ship for publicity, making her an uncomfortable ally for Morrow.",
+        "guessed_in": "s001",
+        "fact": "roof-rendered-as-ownership",
+        "statement": "Ten days before the vote, Othra's public translation renders Morrow's Rima-written promise to bring forty worlds under one roof as bringing them under one owner.",
+        "revealed_in": "s005",
+        "early_by": 4,
+        "score": 0.5
+      },
+      "fairness": 3,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s006",
+      "what": "A broadcaster offers a favorable Morrow interview on condition that the corrected broadcast quietly replace the ownership version in the government's public archive.; Olan preserves the original and corrected broadcasts in the public archive with an explicit correction.; The broadcaster withdraws the favorable Morrow interview after Olan preserves both broadcast versions.; Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.; Ines accepts Thren's evidentiary submission conditions, including independent dissent the government cannot edit.",
+      "guessed": {
+        "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+        "guessed_in": "s005",
+        "fact": "othra-unedited-submission-terms",
+        "statement": "Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.",
+        "revealed_in": "s006",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s007",
+      "what": "Nine days before the vote, Calloway files a formal disclosure petition supported by sworn testimony concerning the Concord massacre of Reach evacuees at Lethan.; Morrow signed the original judicial seal on the Lethan investigation because disclosure threatened surviving witnesses with reprisals.; Morrow renewed the blanket Lethan seal after narrower safeguards could have protected witnesses without suppressing the finding.; At Ines's urging, Morrow authorizes publication of the Lethan finding and complete renewal history while protecting witness identities.",
+      "guessed": null,
+      "fairness": 2,
+      "verdict": "unearned"
+    },
+    {
+      "scene": "s008",
+      "what": "Nine days before the vote, Calloway files a formal disclosure petition supported by sworn testimony concerning the Concord massacre of Reach evacuees at Lethan.; Morrow signed the original judicial seal on the Lethan investigation because disclosure threatened surviving witnesses with reprisals.; Morrow renewed the blanket Lethan seal after narrower safeguards could have protected witnesses without suppressing the finding.; At Ines's urging, Morrow authorizes publication of the Lethan finding and complete renewal history while protecting witness identities.; The proposed public summary supplied for Rima's chronology omits Morrow's later renewals of the Lethan seal.; Eight days before the vote, Ines explicitly approves and Olan publishes the complete Lethan chronology, including the later renewals but excluding protected witness identities.; Following publication, Sen's four Charter worlds withdraw support for admission, reducing the affirmative count from 139 to 135.; Sen rejects an executive-led response to Lethan because the same executive maintained the seal.; pays off: Morrow has authorized disclosure of the finding and complete renewal history without exposing witnesses.",
+      "guessed": {
+        "prediction": "Calloway's willingness to expose Concord wrongdoing while protecting witnesses will make Ines trust him professionally before she can forgive him personally.",
+        "guessed_in": "s007",
+        "fact": "lethan-disclosure-petition",
+        "statement": "Nine days before the vote, Calloway files a formal disclosure petition supported by sworn testimony concerning the Concord massacre of Reach evacuees at Lethan.",
+        "revealed_in": "s008",
+        "early_by": 1,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s009",
+      "what": "Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.; Ines accepts Thren's evidentiary submission conditions, including independent dissent the government cannot edit.; Seven days before the vote, Rima refuses to sign Ines's revised admission speech and submits a signed dissent citing Concord publicity transport reservations and Reach budgets protecting military medical stocks while civilian clinics lack supplies.; The publicity transport has thirty empty, usable medical berths, and Tarn Cut's authenticated clinic closure deadline falls before the next ordinary medical transport but permits evacuation by the nearby ship.; As permanent head of the civil service, Ilvo chairs the official transport allocation hearing and can release a publicity reservation when documented medical urgency takes precedence.; After Ines threatens her submission-team assignment unless she revises the dissent, Rima relinquishes that assignment, refuses revision and remains employed as a speechwriter.; Ilvo's allocation ruling releases the forward-positioned publicity transport to evacuate Tarn Cut's thirty patients and cancels its reconciliation-tour allocation.; Rima expressly refuses to let the evacuation be represented as her endorsement or Tarn Cut's endorsement of admission, and the press office is barred from presenting it that way.",
+      "guessed": {
+        "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+        "guessed_in": "s005",
+        "fact": "othra-unedited-submission-terms",
+        "statement": "Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.",
+        "revealed_in": "s009",
+        "early_by": 4,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s010",
+      "what": "With Ines's authorization, Olan delivers Thren the treaty, published Lethan findings and renewal chronology, itemized provisional water accounts identifying unresolved terms, and Rima's unedited dissent.; Seven days before the admission vote, Thren opens the complete unedited submission to Othra and begins its four-day population-wide consensus.; Late seven days before the vote, an authenticated notice received after the necessary signal delay confirms that the reassigned transport has departed Tarn Cut with all thirty patients; arrival is not yet confirmed.; pays off: Will the government use its nearby publicity transport to evacuate Tarn Cut's thirty patients?; pays off: The government must put its admission case before Othra alongside evidence of actual treaty powers and independently written dissent.",
+      "guessed": {
+        "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+        "guessed_in": "s005",
+        "fact": "othra-complete-case-delivered",
+        "statement": "With Ines's authorization, Olan delivers Thren the treaty, published Lethan findings and renewal chronology, itemized provisional water accounts identifying unresolved terms, and Rima's unedited dissent.",
+        "revealed_in": "s010",
+        "early_by": 5,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s011",
+      "what": "Six days before the vote, an authenticated receiving-hospital notice confirms that all thirty Tarn Cut patients arrived alive; the Tarn Cut clinic remains closed.; At 15:10 Halcyon time, Olan receives Vell's authenticated report timestamped 06:10: the Concord picket detained a Reach convoy carrying prohibited weapons beneath civilian freight.; Vell's reported inspection cordon also detains civilian water carriers, and a second convoy is approaching the cordon.; Before the briefing, Calloway confirms to Morrow's government that frightened Reach provincial authorities authorized the prohibited shipments without Reach council approval.; At 15:25 Halcyon time, Morrow transmits an order to transfer the contraband to neutral custody and release civilian traffic; the nine-hour outward delay prevents arrival before 00:25 the following day.; Orris asks that the trapped water carriers be earmarked for Compact delivery; Ines refuses to promise their cargo or movement from Halcyon.; At the afternoon briefing, Olan publishes the frontier report's 06:10 timestamp, Morrow's 15:25 order timestamp and the nine-hour outward delay, refusing to assert present frontier control.; pays off: The thirty patients have departed Tarn Cut, but have they reached receiving hospitals safely?",
+      "guessed": {
+        "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+        "guessed_in": "s003",
+        "fact": "orris-carrier-earmark-refused",
+        "statement": "Orris asks that the trapped water carriers be earmarked for Compact delivery; Ines refuses to promise their cargo or movement from Halcyon.",
+        "revealed_in": "s011",
+        "early_by": 8,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s012",
+      "what": "The first delivery-guarantee draft permits extraction employers to recover nondelivery penalties through wage deductions and leaves safety stoppages unprotected.; The revised agreement bars penalty recovery from wages, protects safety stoppages from retaliation, and gives workers direct standing before an independent treaty arbitration panel empowered to order back pay, reinstatement and safety compliance.; Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.; The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.; The eleven Compact worlds guarantee purchases against scheduled deliveries; operators post financial security from which automatic nondelivery penalties are paid, without overriding the Reach reserve floor or worker protections.; Rima permits attribution of her water-contract analysis but does not withdraw her dissent, endorse admission or regain her former submission-team assignment.; Ilvo's authenticated expiry review establishes that the Reach council's current ratification mandate lapses at the close of the scheduled voting day without certification, releasing the council from that mandate.; The Compact delivery agreement's initial financing commitments terminate without certification by the scheduled voting day's close; postponement would require fresh financing commitments.",
+      "guessed": {
+        "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+        "guessed_in": "s003",
+        "fact": "water-prestige-cuts-published",
+        "statement": "Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.",
+        "revealed_in": "s012",
+        "early_by": 9,
+        "score": 0.5
+      },
+      "fairness": 3,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s013",
+      "what": "The revised agreement bars penalty recovery from wages, protects safety stoppages from retaliation, and gives workers direct standing before an independent treaty arbitration panel empowered to order back pay, reinstatement and safety compliance.; Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.; water veterans support delay; The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.; The eleven Compact worlds guarantee purchases against scheduled deliveries; operators post financial security from which automatic nondelivery penalties are paid, without overriding the Reach reserve floor or worker protections.; Calloway obtains and publishes a recorded Reach council mandate approving the negotiated water terms and forbidding him to waive the reserve floor or worker protections; it also empowers him to authenticate provincial contraband and consent to neutral seizure.; Orris formally relinquishes the Compact's exclusive-ownership demand and commits all eleven worlds to admission under the water agreement, raising the affirmative count from 135 to 146.; Ilvo's authenticated expiry review establishes that the Reach council's current ratification mandate lapses at the close of the scheduled voting day without certification, releasing the council from that mandate.; The Compact delivery agreement's initial financing commitments terminate without certification by the scheduled voting day's close; postponement would require fresh financing commitments.; At 09:40 five days before the vote, the capital receives Vell's 00:40 request, sent after receiving Morrow's order: Reach patrols escort the approaching convoy, and he seeks permission to hold all traffic until every vessel is searched.; On the water agreement's public record, Calloway authenticates the provincial authorization of illegal weapons shipments and, under his council mandate, authorizes neutral seizure of the contraband rather than blanket detention of civilian traffic.; After 09:40 five days before the vote, Olan transmits the agreement, recorded mandate and public seizure authorization to Vell; the nine-hour delay means receipt cannot yet be claimed.; pays off: Can the Compact obtain enforceable water access without sacrificing the Reach settlements' existing supply and emergency reserves?",
+      "guessed": {
+        "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+        "guessed_in": "s003",
+        "fact": "water-prestige-cuts-published",
+        "statement": "Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.",
+        "revealed_in": "s013",
+        "early_by": 10,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s014",
+      "what": "Four days before the vote, Vell's authenticated decision log confirms that armed Reach escorts approached after Morrow's order arrived; his request to maintain the entire cordon required an eighteen-hour round trip for an answer.; Vell's authenticated log confirms receipt of Calloway's public authentication and seizure authorization and the water agreement's civilian enforcement terms, which he cited as grounds for releasing civilian traffic without awaiting fresh permission.; Vell's authenticated log confirms that he transferred the contraband to neutral custody, released the water carriers and other civilian traffic, and accepted relief of command rather than prolong the confrontation; no battle ended the emergency.; At the accountability briefing four days before the vote, Olan publishes Vell's complete authenticated decision log with the verified weapons evidence, explicitly rejecting the inference that relief of command disproves genuine Reach rearmament.; pays off: Will Morrow's delayed release order reach a situation in which Vell can still let civilian traffic through without renewed war?",
+      "guessed": {
+        "prediction": "The approaching convoy will give Vell a defensible reason to maintain some detention after receiving Morrow's order, forcing Olan to choose between qualifying his public judgment and condemning him.",
+        "guessed_in": "s011",
+        "fact": "vell-log-changed-situation",
+        "statement": "Four days before the vote, Vell's authenticated decision log confirms that armed Reach escorts approached after Morrow's order arrived; his request to maintain the entire cordon required an eighteen-hour round trip for an answer.",
+        "revealed_in": "s014",
+        "early_by": 3,
+        "score": 0.83
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s015",
+      "what": "Three days before the vote, Othra's completed consensus instructs Thren to support admission because enforceable limits and published evidence against Morrow's government survived scrutiny, not because the original speech persuaded it.; Rima's signed dissent remains attached to Othra's affirmative instruction without revision or any attribution of personal endorsement.; Othra's affirmative instruction raises the admission count from 146 to 147, four short of the required 151.; pays off: The government must put its admission case before Othra alongside evidence of actual treaty powers and independently written dissent.; pays off: What voting instruction will Othra's four-day consensus return after considering the government's evidence and Rima's dissent?",
+      "guessed": {
+        "prediction": "Preserving the original broadcast will give opponents material to use against Morrow, but it will also give Thren a concrete reason to keep dealing with Olan.",
+        "guessed_in": "s006",
+        "fact": "othra-affirmative-instruction",
+        "statement": "Three days before the vote, Othra's completed consensus instructs Thren to support admission because enforceable limits and published evidence against Morrow's government survived scrutiny, not because the original speech persuaded it.",
+        "revealed_in": "s015",
+        "early_by": 9,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s016",
+      "what": "Sen offers all four Charter votes for Morrow's resignation upon certification and independent statutory commission custody of the Lethan records and witness protection.; Ines's proposed recusal and stronger oversight would leave Morrow controlling appointments and budgets, so Sen rejects them as insufficient independence.; Morrow instructs Ines to seek postponement rather than negotiate her government's departure.; Ilvo refuses to certify postponement as administratively costless and requires departments to identify expiring mandates and financial commitments before its consequences can be credibly briefed.; Olan assigns Rima the postponement evidence brief, and Ilvo authorizes access to the underlying mandates and financing schedules without restoring her admission submission-team assignment.",
+      "guessed": {
+        "prediction": "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review, giving up control she considers necessary to protect witnesses.",
+        "guessed_in": "s008",
+        "fact": "sen-final-four-vote-offer",
+        "statement": "Sen offers all four Charter votes for Morrow's resignation upon certification and independent statutory commission custody of the Lethan records and witness protection.",
+        "revealed_in": "s016",
+        "early_by": 8,
+        "score": 0.83
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s017",
+      "what": "Ines and Sen complete an agreement for publication: upon certification Morrow resigns, Ilvo becomes a ninety-day nonparty caretaker, the civil-service team remains, and an Assembly-appointed statutory commission receives the Lethan records and control of witness protection with a protected budget.; Ines includes her own resignation effective upon certification and accepts exclusion from directing admission implementation or witness arrangements.; pays off: Which commitments would expire if Morrow postpones admission, and can delay actually preserve the agreement?",
+      "guessed": {
+        "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+        "guessed_in": "s005",
+        "fact": "completed-transition-agreement",
+        "statement": "Ines and Sen complete an agreement for publication: upon certification Morrow resigns, Ilvo becomes a ninety-day nonparty caretaker, the civil-service team remains, and an Assembly-appointed statutory commission receives the Lethan records and control of witness protection with a protected budget.",
+        "revealed_in": "s017",
+        "early_by": 12,
+        "score": 0.5
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s018",
+      "what": "After Ines admits negotiating without permission, Morrow signs the completed transition agreement to preserve admission on the scheduled date.; Morrow explicitly refuses Ines's request that they remain political partners after leaving office.; Publication of the signed transition agreement and both resignations secures Sen's four public commitments, raising the affirmative count from 147 to 151.",
+      "guessed": {
+        "prediction": "Morrow will ultimately accept resignation rather than publicly take responsibility for destroying the admission agreement, but she will regard Ines's decision as a personal betrayal.",
+        "guessed_in": "s017",
+        "fact": "morrow-signs-transition",
+        "statement": "After Ines admits negotiating without permission, Morrow signs the completed transition agreement to preserve admission on the scheduled date.",
+        "revealed_in": "s018",
+        "early_by": 1,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "good"
+    },
+    {
+      "scene": "s019",
+      "what": "The Assembly admits the forty Reach worlds by 151 votes to 149 and adopts the transition provisions; certification activates the water agreement, transfers the Lethan records to the independent commission, ends Morrow's and Ines's authority and begins Ilvo's caretaker term.; After certification, Calloway offers Ines Teo's surviving operational record without requesting forgiveness or suggesting a concealed explanation for his death.; Ines accepts Teo's surviving operational record but declines the public reconciliation photograph anticipated by the press office.; pays off: Ines accepts personal responsibility for turning 139 affirmative votes into the 151 needed for admission.; pays off: What consequence beyond executive-managed disclosure will satisfy the Charter worlds' demand for accountability over Lethan?; pays off: Can the Compact obtain enforceable water access without sacrificing the Reach settlements' existing supply and emergency reserves?",
+      "guessed": {
+        "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+        "guessed_in": "s003",
+        "fact": "admission-certified-151-149",
+        "statement": "The Assembly admits the forty Reach worlds by 151 votes to 149 and adopts the transition provisions; certification activates the water agreement, transfers the Lethan records to the independent commission, ends Morrow's and Ines's authority and begins Ilvo's caretaker term.",
+        "revealed_in": "s019",
+        "early_by": 16,
+        "score": 0.67
+      },
+      "fairness": 4,
+      "verdict": "guessable"
+    },
+    {
+      "scene": "s020",
+      "what": "The morning after certification, floods on Havren, which voted against admission, displace victory preparations; Olan lacks verified casualty figures.; A proposed Havren transport order would reassign evacuation berths to inspectors needed to assess safe landing sites; the order has not been issued.; When Ines tries to open the emergency ledger the morning after certification, access is refused because her official authority has already been removed.; Ines has a direct contact for the duty transport controller and passes it to Rima without making an official call herself.; At Rima's challenge, Ilvo holds the proposed berth reassignment before issuance, delaying the inspection party's allocation while Rima contests the capacity plan.; Ines collects her belongings and surrenders her access badge to Ilvo during the continuing flood emergency meeting.; pays off: Ilvo separates administrative continuity from assurances that protect the incumbent government.",
+      "guessed": {
+        "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+        "guessed_in": "s005",
+        "fact": "ines-emergency-ledger-revoked",
+        "statement": "When Ines tries to open the emergency ledger the morning after certification, access is refused because her official authority has already been removed.",
+        "revealed_in": "s020",
+        "early_by": 15,
+        "score": 0.5
+      },
+      "fairness": 5,
+      "verdict": "guessable"
+    }
+  ],
+  "scenes": [
+    "s001",
+    "s002",
+    "s003",
+    "s004",
+    "s005",
+    "s006",
+    "s007",
+    "s008",
+    "s009",
+    "s010",
+    "s011",
+    "s012",
+    "s013",
+    "s014",
+    "s015",
+    "s016",
+    "s017",
+    "s018",
+    "s019",
+    "s020"
+  ],
+  "log": [
+    {
+      "believes": "Rima has found a ship that could carry thirty patients from her home colony, but the government is keeping it reserved for reconciliation publicity. Morrow is making admission the priority, putting Rima to work promoting it while Ines takes responsibility for finding twelve more votes to reach 151.",
+      "expects": "Rima will keep pressing for the ship while working on the admission campaign, and Ines will start discovering what those twelve votes will cost.",
+      "confusions": [
+        {
+          "id": "1a",
+          "text": "Who is Othra, and what consensus needs to be reached before anyone can commit to helping Rima's patients?"
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "I stalled at the reference to Othra's unstarted consensus because I could not connect it to who actually has authority to release the ship.",
+      "would_cut": "",
+      "engagement": 3,
+      "predictions": [
+        "Rima will use the admission campaign's own promise of reconciliation to challenge keeping the ship for publicity, making her an uncomfortable ally for Morrow."
+      ],
+      "fairness": null,
+      "scene": "s001"
+    },
+    {
+      "believes": "Ines is willing to negotiate with the man who signed her brother's death notice, but she will not let that be presented as forgiveness. Olan accepts that boundary and takes responsibility for breaking his promise to the press without exposing her grief.",
+      "expects": "Ines will meet Calloway with a strictly professional welcome, while Olan faces questions about the cancelled access.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The final restatement of Ines refusing a replacement and Olan withdrawing the photographs repeated what I already understood.",
+      "would_cut": "The repeated account of the refusal and cancellation at the end.",
+      "engagement": 3,
+      "predictions": [
+        "Calloway will cooperate with Ines without asking for forgiveness, making it harder for her to keep him at a purely professional distance.",
+        "The withdrawn photographs will prompt press speculation about a split over admission, even though Olan protects Ines's private reason."
+      ],
+      "fairness": 3,
+      "scene": "s002"
+    },
+    {
+      "believes": "Orris's eleven worlds need comet-field access because their reservoirs are failing, and they have bound themselves to refuse admission without it. By publishing Ines's separate offers in Olan's briefing room, Orris has shut down private bargaining and made it harder for herself to compromise too.",
+      "expects": "Ines will have to negotiate with the Compact as a bloc and find out who would lose from granting enforceable comet-field access. Olan will face questions about the offers rather than the admission message he wanted to deliver.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The final list of what everyone loses repeated what I had already understood from Orris publishing the offers and refusing separate settlements.",
+      "would_cut": "The closing recap of the three political consequences.",
+      "engagement": 3,
+      "predictions": [
+        "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields."
+      ],
+      "fairness": 2,
+      "scene": "s003"
+    },
+    {
+      "believes": "The comet fields are already supporting Reach settlements, so giving the Compact perpetual access could put another population's water supply at risk. Rima refuses to sell that as unused wealth, and Ines accepts the delay of working out what both populations actually need.",
+      "expects": "The shared supply model will expose a shortage or a limit neither side wants to accept, and Ines will have to take that evidence back to Orris without the concession she wanted.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing recap repeats Calloway's refusal, Rima withholding the copy and Ines ordering the model after I had already understood those decisions.",
+      "would_cut": "The final two sentences, which repeat the outcome.",
+      "engagement": 3,
+      "predictions": [
+        "Ines will win the Compact's votes with a limited water-sharing agreement rather than perpetual rights, and securing that agreement will cost her support elsewhere.",
+        "Rima will use the admission campaign's own promise of reconciliation to challenge keeping the patient ship reserved for publicity."
+      ],
+      "fairness": 4,
+      "scene": "s004"
+    },
+    {
+      "believes": "Othra hears Morrow's promise of shelter as a claim of ownership, and Thren wants evidence about admission's actual powers rather than reassurance about intentions. Rima chooses to supply evidence supporting that fear, even though it undermines her own speech and costs Ines access to people whose votes she needs.",
+      "expects": "Ines will have to show what the treaty actually permits and forbids before Thren will reopen access. I expect tension with Rima over her decision to produce the contracts rather than defend the speech.",
+      "confusions": [
+        {
+          "id": "5a",
+          "text": "I still cannot quite place Othra: is it a world, a people, or a political body? What authority does Thren hold within it?"
+        },
+        {
+          "id": "5b",
+          "text": "What is Tarn Cut's connection to Othra? I understand why the contracts make the metaphor troubling, but not whose experience Rima is documenting."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "The final return to the cancelled presentation repeated the consequence I already understood from Thren's refusal.",
+      "would_cut": "The closing restatement that Ines has lost both the presentation and an innocent explanation.",
+      "engagement": 3,
+      "predictions": [
+        "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+        "Rima will refuse to defend the patient ship's publicity reservation using the same comforting language she has now helped disprove."
+      ],
+      "fairness": 3,
+      "scene": "s005"
+    },
+    {
+      "believes": "Olan has chosen to preserve the government's mistake in public rather than buy a friendly interview by quietly erasing it. Thren is allowing a different route back through evidence and independent dissent, and Ines accepts that opening without regaining control of what will be said.",
+      "expects": "The treaty submission will expose a real limit or ambiguity that reassuring language cannot solve. Olan will have to explain that publicly without the favorable interview he was counting on.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The final recap repeats Olan's lost interview and Ines's acceptance of independent dissent after both choices were already clear.",
+      "would_cut": "The closing recap of the two choices and their costs.",
+      "engagement": 3,
+      "predictions": [
+        "The independent dissent will identify a treaty power over water or movement that forces Ines to negotiate an explicit protection, complicating her bargain with the Compact.",
+        "Preserving the original broadcast will give opponents material to use against Morrow, but it will also give Thren a concrete reason to keep dealing with Olan."
+      ],
+      "fairness": 4,
+      "scene": "s006"
+    },
+    {
+      "believes": "Morrow originally concealed the Lethan massacre investigation to protect witnesses, but kept the finding secret after that no longer required a blanket seal. Ines accepts evidence from the man who signed Teo's death notice and, with Olan refusing to defend continued secrecy, gets Morrow to authorize disclosure without exposing witnesses.",
+      "expects": "Publication will threaten the admission coalition and force Olan to explain both the massacre and Morrow's responsibility for keeping its finding secret.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing account of Ines accepting the testimony and obtaining publication authority repeated what I had just learned, so my attention slipped there.",
+      "would_cut": "The final repetition of the testimony acceptance and publication decision.",
+      "engagement": 3,
+      "predictions": [
+        "Admission opponents will use Morrow's renewal history to argue that her government cannot be trusted, even though she authorizes its release.",
+        "Calloway's willingness to expose Concord wrongdoing while protecting witnesses will make Ines trust him professionally before she can forgive him personally."
+      ],
+      "fairness": 2,
+      "scene": "s007"
+    },
+    {
+      "believes": "Rima catches a public summary that would conceal Morrow's later renewals, and makes Ines take responsibility for publishing the full history. That honesty costs four votes, but Sen's objection now also concerns Ines: he will not accept a remedy controlled by the same government that kept the finding secret.",
+      "expects": "Ines will have to find a form of independent oversight that protects witnesses without leaving her in control. I expect Rima to face some friction for forcing the publication decision into the open.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The renewed decision about publishing the renewal history felt like going over the choice Morrow and Ines had already made in the previous scene. My attention returned when Sen withdrew his votes and challenged Ines's control of the remedy.",
+      "would_cut": "Some of the repeated confirmation that the full renewal history must be published.",
+      "engagement": 3,
+      "predictions": [
+        "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review, giving up control she considers necessary to protect witnesses.",
+        "Opponents will use the published renewals to challenge Morrow's credibility even as Ines tries to distinguish disclosure from an adequate remedy."
+      ],
+      "fairness": 4,
+      "scene": "s008"
+    },
+    {
+      "believes": "Rima has secured evacuation for Tarn Cut's patients by making the government justify its transport priorities in an accountable hearing, not by accepting a favor. Ines has accepted independent dissent in principle but punishes Rima for refusing to change hers, removing her from the submission team while keeping her employed.",
+      "expects": "Rima's unchanged dissent will accompany the treaty submission, leaving Ines to defend both the admission terms and her treatment of its author. The canceled tour allocation will also force Olan to find another way to make the public case for admission.",
+      "confusions": [
+        {
+          "id": "9a",
+          "text": "What revision does Ines demand from Rima's dissent? I understand the threat, but not what Ines thinks must be removed or changed."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "The repeated statements that Ilvo releases the transport and Rima loses her assignment went over outcomes I had already understood.",
+      "would_cut": "The final recap repeating the transport release, unchanged dissent and assignment loss.",
+      "engagement": 3,
+      "predictions": [
+        "Rima's dissent will make the treaty submission credible to Thren, but Ines's removal of her will raise doubts about whether that independence is safe in practice.",
+        "The evacuation will not buy an admission endorsement from Tarn Cut, and Ines will have to accept that providing help does not entitle her to their votes.",
+        "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review."
+      ],
+      "fairness": 4,
+      "scene": "s009"
+    },
+    {
+      "believes": "Ines and Olan have handed Othra the admission case with its unresolved problems and Rima's dissent intact, accepting that they cannot control the response. The thirty patients have finally left Tarn Cut, but their evacuation gives the government neither its promised publicity nor an endorsement.",
+      "expects": "Othra's consensus will produce concrete conditions rather than a simple endorsement, with only three days left to negotiate before the vote. Reporters will press Olan about the canceled access while the submission gives them harder questions about secrecy and water rights.",
+      "confusions": [
+        {
+          "id": "5b",
+          "text": "I still do not know Tarn Cut's relationship to Othra, or whose experience the contracts in Rima's evidence document."
+        },
+        {
+          "id": "9a",
+          "text": "I still do not know what change Ines wanted in Rima's dissent before removing her from the submission team."
+        }
+      ],
+      "resolved_confusions": [
+        "1a",
+        "5a"
+      ],
+      "dipped": "The closing recap repeats that the complete submission was delivered and that the patients departed. Once the departure notice arrived, I already understood both outcomes.",
+      "would_cut": "The repeated confirmation at the end that Thren has the intact dissent and the publicity crew has no tour.",
+      "engagement": 3,
+      "predictions": [
+        "Othra will demand explicit protections over water and movement before supporting admission, complicating the Compact bargain.",
+        "Rima's unchanged dissent will help make the submission credible, but her removal from the team will undermine the government's claim to welcome independent scrutiny.",
+        "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review."
+      ],
+      "fairness": 4,
+      "scene": "s010"
+    },
+    {
+      "believes": "The patients have arrived alive, but the frontier inspection has caught civilian water carriers alongside genuinely prohibited weapons. Olan is careful about what the government knows now, yet commits Morrow to judging Vell's next decision before they can know what circumstances he will face.",
+      "expects": "The second convoy will change the situation before Morrow's order arrives, making Olan's public test harder to apply fairly. Orris will keep pressing for the detained water carriers as the admission vote approaches.",
+      "confusions": [
+        {
+          "id": "11a",
+          "text": "This scene says six days remain before the vote, but the previous scene left me thinking there were only three."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "The closing sentences repeat Olan's commitment about continued blanket detention after the summary has already explained it.",
+      "would_cut": "The second statement that Olan accurately dates the evidence but publicly commits Morrow to judging Vell's command.",
+      "engagement": 3,
+      "predictions": [
+        "The approaching convoy will give Vell a defensible reason to maintain some detention after receiving Morrow's order, forcing Olan to choose between qualifying his public judgment and condemning him.",
+        "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review.",
+        "Orris will make access to the trapped water shipments part of the price for Compact support."
+      ],
+      "fairness": 4,
+      "scene": "s011"
+    },
+    {
+      "believes": "The water deal now offers the Compact reliable deliveries without surrendering Reach ownership, essential reserves or workers' protections. Ines is protecting veterans' support by canceling prestige projects, but one cancellation also sacrifices independent public access for visitors who need a step-free entrance. Rima has helped make the agreement defensible without endorsing admission, while the financing and Reach mandate now make postponement costly.",
+      "expects": "The council will scrutinize the agreement, and Ines will have to defend the accessible entrance's cancellation as a real loss rather than dismissing everything cut as ceremonial. Any threat to delay the vote will now put both financing and Reach authorization at risk.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "My attention drifted while sorting out the separate expiry conditions for financing, emergency-reserve authority and the Reach mandate. I understood the danger of postponement before I had all those distinctions straight.",
+      "would_cut": "",
+      "engagement": 3,
+      "predictions": [
+        "An opponent will use postponement as leverage because missing the deadline would unravel commitments that Ines cannot simply renew herself.",
+        "The canceled accessible entrance will become a concrete challenge to Ines's claim that she has funded the agreement by cutting prestige rather than necessary services.",
+        "Rima will defend the worker protections she helped secure while continuing to oppose or withhold endorsement of admission."
+      ],
+      "fairness": 3,
+      "scene": "s012"
+    },
+    {
+      "believes": "The Compact has accepted enforceable water deliveries without taking ownership or overriding Reach reserves and worker protections, bringing admission to 146 votes. But getting money there in time means delaying veterans' support, and Olan has had to admit Orris was protecting people rather than merely extracting a price. Calloway has also given Vell a publicly documented alternative to detaining all civilian traffic, though the capital cannot yet know his response.",
+      "expects": "Vell's response will test whether targeted seizure can actually replace blanket detention with Reach escorts present. Meanwhile, Olan will have to explain the veterans' delays, and any attempt to postpone the vote will threaten both the financing and Calloway's mandate.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing recap repeats Olan's retraction, the eleven commitments and the transmission without confirmed receipt. I already understood those consequences.",
+      "would_cut": "The repeated closing recap.",
+      "engagement": 3,
+      "predictions": [
+        "An opponent will use postponement as leverage because it would unravel both the financing and the Reach council mandate.",
+        "Vell will argue that the escorts make targeted seizure unsafe, forcing the government to distinguish a defensible security concern from an unjustified blanket detention.",
+        "Olan's promise to keep reporting veterans' support delays will become politically painful after the agreement's initial success."
+      ],
+      "fairness": 4,
+      "scene": "s013"
+    },
+    {
+      "believes": "Vell released civilian traffic and surrendered the contraband to neutral custody, using Calloway's authorization and the water agreement to act without waiting for another reply. Olan now refuses to let Vell's removal obscure the genuine weapons evidence, even though publishing it gives admission's opponents a stronger case.",
+      "expects": "Admission opponents will use the authenticated weapons evidence to demand a delay or stronger safeguards. Ines will have to answer that evidence directly rather than treating Vell's removal as proof that the frontier problem is settled.",
+      "confusions": [
+        {
+          "id": "14a",
+          "text": "Was Vell removed for his earlier blanket detention, for requesting that it continue, or for something else? Now that he has released the civilians using the government's terms, I am not sure what specific decision cost him his command."
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "The closing account of Olan publishing the log and weapons evidence repeats what I had just understood about his refusal to present Vell's removal as vindication.",
+      "would_cut": "The second statement that Olan publishes the complete authenticated account alongside the weapons evidence.",
+      "engagement": 3,
+      "predictions": [
+        "Admission opponents will seek postponement on security grounds, using the verified weapons to threaten the financing deadline and Calloway's expiring mandate.",
+        "Olan's publication of the full log will make it harder for Ines to dismiss Vell's security concerns, even while defending civilian release."
+      ],
+      "fairness": 4,
+      "scene": "s014"
+    },
+    {
+      "believes": "Othra supports admission because scrutiny produced enforceable protections, not because it accepted the government's sales pitch. Rima has helped secure the 147th vote without withdrawing her dissent or letting Ines count her as a personal supporter.",
+      "expects": "Ines will turn to the remaining four votes, probably Sen's, while opponents use the weapons evidence to press for postponement. She will have to present Othra's support with its uncomfortable reasons intact.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing restatement that Thren delivers the instruction and Ines records vote 147 repeats the result I had just understood.",
+      "would_cut": "The second account of delivering the instruction and recording the 147th vote.",
+      "engagement": 3,
+      "predictions": [
+        "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review.",
+        "Admission opponents will seek postponement on security grounds, threatening the financing deadline and Calloway's expiring mandate.",
+        "Rima will insist that any public announcement of Othra's support include her dissent, creating another disagreement with Ines over what the government can claim."
+      ],
+      "fairness": 4,
+      "scene": "s015"
+    },
+    {
+      "believes": "Sen's four votes are available, but only if Morrow leaves office and the Lethan remedy passes out of executive control, including Ines's supervision. Morrow would rather postpone admission and reopen the bargains than accept those terms, while Olan and Ilvo refuse to present that choice as harmless.",
+      "expects": "Rima's investigation will identify people who would pay for postponement, putting Olan under pressure to publish findings that undermine Morrow's decision. Ines will try to keep the admission agreement alive while confronting how much of Sen's objection to her authority is justified.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing sentences repeat Morrow's postponement order and Rima's assignment after I already understood both decisions.",
+      "would_cut": "The repeated account of the postponement order and evidence assignment at the end.",
+      "engagement": 3,
+      "predictions": [
+        "Rima will establish that postponement imposes concrete costs on people the government promised to protect, and Olan will release that evidence despite its damage to Morrow.",
+        "Sen's demand for Ines's exclusion will become the personal price of securing admission: she will have to surrender authority over the Lethan remedy rather than merely accept outside oversight."
+      ],
+      "fairness": 4,
+      "scene": "s016"
+    },
+    {
+      "believes": "Ines has accepted that saving admission means losing not just her job but any authority over carrying out the protections she negotiated. Sen's four votes now depend on a transition agreement that removes both her and Morrow, while Rima's evidence makes clear that postponement would leave water users and Reach workers paying for the government's survival.",
+      "expects": "Morrow will confront Ines over an agreement made against her instructions. The next obstacle is whether Morrow will actually resign so that the promised votes and transition can take effect.",
+      "confusions": [
+        {
+          "id": "17a",
+          "text": "How can Ines complete an agreement committing Morrow to resign when Morrow has explicitly opposed those terms? Is this still a proposal requiring Morrow's acceptance, or can certification trigger her departure without it?"
+        }
+      ],
+      "resolved_confusions": [],
+      "dipped": "The review of expiring water deliveries and worker protections held me less than Ines's negotiation with Sen, because I already understood that postponement would put those commitments at risk.",
+      "would_cut": "",
+      "engagement": 4,
+      "predictions": [
+        "Morrow will ultimately accept resignation rather than publicly take responsibility for destroying the admission agreement, but she will regard Ines's decision as a personal betrayal.",
+        "After admission, Ines will see a decision about implementation that she wants to intervene in and have to honor her promise not to direct the staff."
+      ],
+      "fairness": 4,
+      "scene": "s017"
+    },
+    {
+      "believes": "Morrow has chosen to preserve admission rather than let the deadlines expire, but she will not forgive Ines enough to keep working with her afterward. The signed resignations have secured Sen's four public commitments, bringing the count to 151, with Ines's authority ending upon certification.",
+      "expects": "The actual vote still has to happen. I expect Ines to help carry it through knowing that success means leaving office without either control over implementation or a future political partnership with Morrow.",
+      "confusions": [],
+      "resolved_confusions": [
+        "17a"
+      ],
+      "dipped": "When Ines offered records-only recusal and Sen again explained why she could not direct implementation, I felt we were reopening a condition she had already accepted in the previous scene.",
+      "would_cut": "The repeated closing account of Morrow signing and the published resignations securing the same four commitments.",
+      "engagement": 3,
+      "predictions": [
+        "Admission will pass, but Ines will encounter an implementation decision she wants to influence and have to honor her exclusion.",
+        "Morrow will stand by her signature through the vote without withdrawing her refusal to work with Ines afterward."
+      ],
+      "fairness": 4,
+      "scene": "s018"
+    },
+    {
+      "believes": "Admission has passed 151 to 149, and the promises now take effect: water access, independent custody of the Lethan records, and the end of Morrow's and Ines's authority. Ines accepts Teo's surviving record from Calloway, but she will not let that private acceptance become a public claim that she has forgiven him.",
+      "expects": "I expect to see the next morning under Ilvo, with the staff handling an immediate problem and Ines having to leave its solution to other people.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The final sentences repeat the vote, the transfer of authority, and the refused photograph after I had already understood all three.",
+      "would_cut": "The second account of certification and Ines accepting the record while refusing the photograph.",
+      "engagement": 3,
+      "predictions": [
+        "An implementation problem will arise that Ines knows how to address, but she will honor her exclusion rather than direct the staff.",
+        "Teo's record will give Ines something personal to keep without reversing what she knows about his death or making her forgive Calloway."
+      ],
+      "fairness": 4,
+      "scene": "s019"
+    },
+    {
+      "believes": "Ines has lost the working life she traded for admission, and knowing how to help no longer gives her the right to take charge. Ilvo and Rima are already arguing through the next emergency, helping a world that voted against admission while Ines hands back her badge.",
+      "expects": "The staff will keep working on the evacuation and inspection problem after Ines leaves. Rima will have to make her challenge hold up without relying on Ines to settle it.",
+      "confusions": [],
+      "resolved_confusions": [],
+      "dipped": "The closing account repeats Rima getting the reassignment held and Ines passing on the contact and returning her badge. I had already understood what she was giving up.",
+      "would_cut": "The repeated account of the berth hold and badge return at the end of the summary.",
+      "engagement": 3,
+      "predictions": [
+        "Ines will leave without resolving the transport dispute herself, and Rima will remain responsible for finding an alternative that preserves both evacuation capacity and landing-site inspections."
+      ],
+      "fairness": 5,
+      "scene": "s020"
+    }
+  ],
+  "engagement": [
+    {
+      "scene": "s001",
+      "title": "Thirty places",
+      "engagement": 3
+    },
+    {
+      "scene": "s002",
+      "title": "No arrival photograph",
+      "engagement": 3
+    },
+    {
+      "scene": "s003",
+      "title": "Eleven copies of the same refusal",
+      "engagement": 3
+    },
+    {
+      "scene": "s004",
+      "title": "Unused by whom",
+      "engagement": 3
+    },
+    {
+      "scene": "s005",
+      "title": "Whose roof",
+      "engagement": 3
+    },
+    {
+      "scene": "s006",
+      "title": "Keep both",
+      "engagement": 3
+    },
+    {
+      "scene": "s007",
+      "title": "Not the water terms",
+      "engagement": 3
+    },
+    {
+      "scene": "s008",
+      "title": "The missing years",
+      "engagement": 3
+    },
+    {
+      "scene": "s009",
+      "title": "Not a passenger statement",
+      "engagement": 3
+    },
+    {
+      "scene": "s010",
+      "title": "The case without the tour",
+      "engagement": 3
+    },
+    {
+      "scene": "s011",
+      "title": "As of nine hours ago",
+      "engagement": 3
+    },
+    {
+      "scene": "s012",
+      "title": "Who pays the penalty",
+      "engagement": 3
+    },
+    {
+      "scene": "s013",
+      "title": "The same public record",
+      "engagement": 3
+    },
+    {
+      "scene": "s014",
+      "title": "The evidence does not retire with him",
+      "engagement": 3
+    },
+    {
+      "scene": "s015",
+      "title": "The reasons travel with it",
+      "engagement": 3
+    },
+    {
+      "scene": "s016",
+      "title": "What postponement requires",
+      "engagement": 3
+    },
+    {
+      "scene": "s017",
+      "title": "What expires",
+      "engagement": 4
+    },
+    {
+      "scene": "s018",
+      "title": "Not afterward",
+      "engagement": 3
+    },
+    {
+      "scene": "s019",
+      "title": "No closing photograph",
+      "engagement": 3
+    },
+    {
+      "scene": "s020",
+      "title": "Return of Property",
+      "engagement": 3
+    }
+  ],
+  "mean_engagement": 3.05,
+  "confusions": [
+    {
+      "id": "1a",
+      "scene": "s001",
+      "text": "Who is Othra, and what consensus needs to be reached before anyone can commit to helping Rima's patients?",
+      "resolved_in": "s010"
+    },
+    {
+      "id": "5a",
+      "scene": "s005",
+      "text": "I still cannot quite place Othra: is it a world, a people, or a political body? What authority does Thren hold within it?",
+      "resolved_in": "s010"
+    },
+    {
+      "id": "5b",
+      "scene": "s005",
+      "text": "What is Tarn Cut's connection to Othra? I understand why the contracts make the metaphor troubling, but not whose experience Rima is documenting.",
+      "resolved_in": null
+    },
+    {
+      "id": "9a",
+      "scene": "s009",
+      "text": "What revision does Ines demand from Rima's dissent? I understand the threat, but not what Ines thinks must be removed or changed.",
+      "resolved_in": null
+    },
+    {
+      "id": "5b",
+      "scene": "s010",
+      "text": "I still do not know Tarn Cut's relationship to Othra, or whose experience the contracts in Rima's evidence document.",
+      "resolved_in": null
+    },
+    {
+      "id": "9a",
+      "scene": "s010",
+      "text": "I still do not know what change Ines wanted in Rima's dissent before removing her from the submission team.",
+      "resolved_in": null
+    },
+    {
+      "id": "11a",
+      "scene": "s011",
+      "text": "This scene says six days remain before the vote, but the previous scene left me thinking there were only three.",
+      "resolved_in": null
+    },
+    {
+      "id": "14a",
+      "scene": "s014",
+      "text": "Was Vell removed for his earlier blanket detention, for requesting that it continue, or for something else? Now that he has released the civilians using the government's terms, I am not sure what specific decision cost him his command.",
+      "resolved_in": null
+    },
+    {
+      "id": "17a",
+      "scene": "s017",
+      "text": "How can Ines complete an agreement committing Morrow to resign when Morrow has explicitly opposed those terms? Is this still a proposal requiring Morrow's acceptance, or can certification trigger her departure without it?",
+      "resolved_in": "s018"
+    }
+  ],
+  "predictions": [
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "reach-comet-emergency-reserve",
+      "statement": "The Reach comet fields supply existing Reach settlements and hold their emergency water reserves.",
+      "revealed_in": "s004",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "common-supply-model-commissioned",
+      "statement": "Ines abandons separate Compact offers and commissions a common supply model accounting for both populations' minimum water needs.",
+      "revealed_in": "s004",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Rima will use the admission campaign's own promise of reconciliation to challenge keeping the ship for publicity, making her an uncomfortable ally for Morrow.",
+      "guessed_in": "s001",
+      "fact": "roof-rendered-as-ownership",
+      "statement": "Ten days before the vote, Othra's public translation renders Morrow's Rima-written promise to bring forty worlds under one roof as bringing them under one owner.",
+      "revealed_in": "s005",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "The withdrawn photographs will prompt press speculation about a split over admission, even though Olan protects Ines's private reason.",
+      "guessed_in": "s002",
+      "fact": "wording-correction-insufficient",
+      "statement": "Thren refuses Ines's corrected wording and private assurance as substitutes for evidence about the treaty's actual powers.",
+      "revealed_in": "s005",
+      "early_by": 3,
+      "score": 0.5
+    },
+    {
+      "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+      "guessed_in": "s005",
+      "fact": "othra-unedited-submission-terms",
+      "statement": "Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.",
+      "revealed_in": "s006",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Calloway's willingness to expose Concord wrongdoing while protecting witnesses will make Ines trust him professionally before she can forgive him personally.",
+      "guessed_in": "s007",
+      "fact": "lethan-disclosure-petition",
+      "statement": "Nine days before the vote, Calloway files a formal disclosure petition supported by sworn testimony concerning the Concord massacre of Reach evacuees at Lethan.",
+      "revealed_in": "s008",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Calloway's willingness to expose Concord wrongdoing while protecting witnesses will make Ines trust him professionally before she can forgive him personally.",
+      "guessed_in": "s007",
+      "fact": "lethan-publication-authorized",
+      "statement": "At Ines's urging, Morrow authorizes publication of the Lethan finding and complete renewal history while protecting witness identities.",
+      "revealed_in": "s008",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "charter-withdrawal-count-135",
+      "statement": "Following publication, Sen's four Charter worlds withdraw support for admission, reducing the affirmative count from 139 to 135.",
+      "revealed_in": "s008",
+      "early_by": 5,
+      "score": 0.5
+    },
+    {
+      "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+      "guessed_in": "s005",
+      "fact": "othra-unedited-submission-terms",
+      "statement": "Thren offers access through an unedited submission addressing actual treaty powers and accompanied by independently written dissent, not through restoration of the canceled presentation.",
+      "revealed_in": "s009",
+      "early_by": 4,
+      "score": 0.5
+    },
+    {
+      "prediction": "The independent dissent will identify a treaty power over water or movement that forces Ines to negotiate an explicit protection, complicating her bargain with the Compact.",
+      "guessed_in": "s006",
+      "fact": "ines-accepts-unedited-terms",
+      "statement": "Ines accepts Thren's evidentiary submission conditions, including independent dissent the government cannot edit.",
+      "revealed_in": "s009",
+      "early_by": 3,
+      "score": 0.5
+    },
+    {
+      "prediction": "Rima will use the admission campaign's own promise of reconciliation to challenge keeping the ship for publicity, making her an uncomfortable ally for Morrow.",
+      "guessed_in": "s001",
+      "fact": "rima-signed-border-dissent",
+      "statement": "Seven days before the vote, Rima refuses to sign Ines's revised admission speech and submits a signed dissent citing Concord publicity transport reservations and Reach budgets protecting military medical stocks while civilian clinics lack supplies.",
+      "revealed_in": "s009",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+      "guessed_in": "s005",
+      "fact": "othra-complete-case-delivered",
+      "statement": "With Ines's authorization, Olan delivers Thren the treaty, published Lethan findings and renewal chronology, itemized provisional water accounts identifying unresolved terms, and Rima's unedited dissent.",
+      "revealed_in": "s010",
+      "early_by": 5,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "orris-carrier-earmark-refused",
+      "statement": "Orris asks that the trapped water carriers be earmarked for Compact delivery; Ines refuses to promise their cargo or movement from Halcyon.",
+      "revealed_in": "s011",
+      "early_by": 8,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-prestige-cuts-published",
+      "statement": "Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.",
+      "revealed_in": "s012",
+      "early_by": 9,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-joint-authority-reserve-floor",
+      "statement": "The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.",
+      "revealed_in": "s012",
+      "early_by": 9,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-purchase-delivery-guarantees",
+      "statement": "The eleven Compact worlds guarantee purchases against scheduled deliveries; operators post financial security from which automatic nondelivery penalties are paid, without overriding the Reach reserve floor or worker protections.",
+      "revealed_in": "s012",
+      "early_by": 9,
+      "score": 0.5
+    },
+    {
+      "prediction": "Rima's dissent will make the treaty submission credible to Thren, but Ines's removal of her will raise doubts about whether that independence is safe in practice.",
+      "guessed_in": "s009",
+      "fact": "rima-contract-test-not-endorsement",
+      "statement": "Rima permits attribution of her water-contract analysis but does not withdraw her dissent, endorse admission or regain her former submission-team assignment.",
+      "revealed_in": "s012",
+      "early_by": 3,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-prestige-cuts-published",
+      "statement": "Ines publishes replacement initial financing drawn from cancellation of the Spire's ceremonial crown refurbishment and new diplomatic approach hall, removing the draft charge on veterans' support.",
+      "revealed_in": "s013",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-veterans-support-delay",
+      "statement": "water veterans support delay",
+      "revealed_in": "s013",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-joint-authority-reserve-floor",
+      "statement": "The water agreement creates a jointly governed Reach-Compact extraction authority, retains Reach title to the comet fields and prohibits exports below a binding reserve floor based on Reach settlement needs.",
+      "revealed_in": "s013",
+      "early_by": 10,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "water-purchase-delivery-guarantees",
+      "statement": "The eleven Compact worlds guarantee purchases against scheduled deliveries; operators post financial security from which automatic nondelivery penalties are paid, without overriding the Reach reserve floor or worker protections.",
+      "revealed_in": "s013",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "compact-endorses-count-146",
+      "statement": "Orris formally relinquishes the Compact's exclusive-ownership demand and commits all eleven worlds to admission under the water agreement, raising the affirmative count from 135 to 146.",
+      "revealed_in": "s013",
+      "early_by": 10,
+      "score": 0.67
+    },
+    {
+      "prediction": "An opponent will use postponement as leverage because missing the deadline would unravel commitments that Ines cannot simply renew herself.",
+      "guessed_in": "s012",
+      "fact": "postponement-terminates-delivery-financing",
+      "statement": "The Compact delivery agreement's initial financing commitments terminate without certification by the scheduled voting day's close; postponement would require fresh financing commitments.",
+      "revealed_in": "s013",
+      "early_by": 1,
+      "score": 0.5
+    },
+    {
+      "prediction": "The approaching convoy will give Vell a defensible reason to maintain some detention after receiving Morrow's order, forcing Olan to choose between qualifying his public judgment and condemning him.",
+      "guessed_in": "s011",
+      "fact": "vell-hold-request-arrives",
+      "statement": "At 09:40 five days before the vote, the capital receives Vell's 00:40 request, sent after receiving Morrow's order: Reach patrols escort the approaching convoy, and he seeks permission to hold all traffic until every vessel is searched.",
+      "revealed_in": "s013",
+      "early_by": 2,
+      "score": 1.17
+    },
+    {
+      "prediction": "Ines will win the Compact's votes with a limited water-sharing agreement rather than perpetual rights, and securing that agreement will cost her support elsewhere.",
+      "guessed_in": "s004",
+      "fact": "calloway-public-seizure-authorization",
+      "statement": "On the water agreement's public record, Calloway authenticates the provincial authorization of illegal weapons shipments and, under his council mandate, authorizes neutral seizure of the contraband rather than blanket detention of civilian traffic.",
+      "revealed_in": "s013",
+      "early_by": 9,
+      "score": 0.67
+    },
+    {
+      "prediction": "The approaching convoy will give Vell a defensible reason to maintain some detention after receiving Morrow's order, forcing Olan to choose between qualifying his public judgment and condemning him.",
+      "guessed_in": "s011",
+      "fact": "water-and-seizure-record-transmitted",
+      "statement": "After 09:40 five days before the vote, Olan transmits the agreement, recorded mandate and public seizure authorization to Vell; the nine-hour delay means receipt cannot yet be claimed.",
+      "revealed_in": "s013",
+      "early_by": 2,
+      "score": 0.67
+    },
+    {
+      "prediction": "The approaching convoy will give Vell a defensible reason to maintain some detention after receiving Morrow's order, forcing Olan to choose between qualifying his public judgment and condemning him.",
+      "guessed_in": "s011",
+      "fact": "vell-log-changed-situation",
+      "statement": "Four days before the vote, Vell's authenticated decision log confirms that armed Reach escorts approached after Morrow's order arrived; his request to maintain the entire cordon required an eighteen-hour round trip for an answer.",
+      "revealed_in": "s014",
+      "early_by": 3,
+      "score": 0.83
+    },
+    {
+      "prediction": "Ines will win the Compact's votes with a limited water-sharing agreement rather than perpetual rights, and securing that agreement will cost her support elsewhere.",
+      "guessed_in": "s004",
+      "fact": "vell-release-transfer-relief-confirmed",
+      "statement": "Vell's authenticated log confirms that he transferred the contraband to neutral custody, released the water carriers and other civilian traffic, and accepted relief of command rather than prolong the confrontation; no battle ended the emergency.",
+      "revealed_in": "s014",
+      "early_by": 10,
+      "score": 0.5
+    },
+    {
+      "prediction": "Preserving the original broadcast will give opponents material to use against Morrow, but it will also give Thren a concrete reason to keep dealing with Olan.",
+      "guessed_in": "s006",
+      "fact": "othra-affirmative-instruction",
+      "statement": "Three days before the vote, Othra's completed consensus instructs Thren to support admission because enforceable limits and published evidence against Morrow's government survived scrutiny, not because the original speech persuaded it.",
+      "revealed_in": "s015",
+      "early_by": 9,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will recover Sen's four votes only by accepting independent authority over the Lethan review, giving up control she considers necessary to protect witnesses.",
+      "guessed_in": "s008",
+      "fact": "sen-final-four-vote-offer",
+      "statement": "Sen offers all four Charter votes for Morrow's resignation upon certification and independent statutory commission custody of the Lethan records and witness protection.",
+      "revealed_in": "s016",
+      "early_by": 8,
+      "score": 0.83
+    },
+    {
+      "prediction": "Ines will win the Compact's votes with a limited water-sharing agreement rather than perpetual rights, and securing that agreement will cost her support elsewhere.",
+      "guessed_in": "s004",
+      "fact": "morrow-orders-postponement",
+      "statement": "Morrow instructs Ines to seek postponement rather than negotiate her government's departure.",
+      "revealed_in": "s016",
+      "early_by": 12,
+      "score": 0.5
+    },
+    {
+      "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+      "guessed_in": "s005",
+      "fact": "completed-transition-agreement",
+      "statement": "Ines and Sen complete an agreement for publication: upon certification Morrow resigns, Ilvo becomes a ninety-day nonparty caretaker, the civil-service team remains, and an Assembly-appointed statutory commission receives the Lethan records and control of witness protection with a protected budget.",
+      "revealed_in": "s017",
+      "early_by": 12,
+      "score": 0.5
+    },
+    {
+      "prediction": "The evacuation will not buy an admission endorsement from Tarn Cut, and Ines will have to accept that providing help does not entitle her to their votes.",
+      "guessed_in": "s009",
+      "fact": "ines-resignation-bars-implementation",
+      "statement": "Ines includes her own resignation effective upon certification and accepts exclusion from directing admission implementation or witness arrangements.",
+      "revealed_in": "s017",
+      "early_by": 8,
+      "score": 0.5
+    },
+    {
+      "prediction": "Morrow will ultimately accept resignation rather than publicly take responsibility for destroying the admission agreement, but she will regard Ines's decision as a personal betrayal.",
+      "guessed_in": "s017",
+      "fact": "morrow-signs-transition",
+      "statement": "After Ines admits negotiating without permission, Morrow signs the completed transition agreement to preserve admission on the scheduled date.",
+      "revealed_in": "s018",
+      "early_by": 1,
+      "score": 0.67
+    },
+    {
+      "prediction": "Ines will secure the Compact's votes through a collective water-access deal that costs her support from worlds currently controlling the comet fields.",
+      "guessed_in": "s003",
+      "fact": "admission-certified-151-149",
+      "statement": "The Assembly admits the forty Reach worlds by 151 votes to 149 and adopts the transition provisions; certification activates the water agreement, transfers the Lethan records to the independent commission, ends Morrow's and Ines's authority and begins Ilvo's caretaker term.",
+      "revealed_in": "s019",
+      "early_by": 16,
+      "score": 0.67
+    },
+    {
+      "prediction": "Calloway will cooperate with Ines without asking for forgiveness, making it harder for her to keep him at a purely professional distance.",
+      "guessed_in": "s002",
+      "fact": "teo-operational-record-offered",
+      "statement": "After certification, Calloway offers Ines Teo's surviving operational record without requesting forgiveness or suggesting a concealed explanation for his death.",
+      "revealed_in": "s019",
+      "early_by": 17,
+      "score": 0.67
+    },
+    {
+      "prediction": "Thren will demand an explicit treaty protection against control of water and movement, tying this dispute to the water-access bargain Ines is already trying to make.",
+      "guessed_in": "s005",
+      "fact": "ines-emergency-ledger-revoked",
+      "statement": "When Ines tries to open the emergency ledger the morning after certification, access is refused because her official authority has already been removed.",
+      "revealed_in": "s020",
+      "early_by": 15,
+      "score": 0.5
+    },
+    {
+      "prediction": "Calloway will cooperate with Ines without asking for forgiveness, making it harder for her to keep him at a purely professional distance.",
+      "guessed_in": "s002",
+      "fact": "ines-transport-controller-contact",
+      "statement": "Ines has a direct contact for the duty transport controller and passes it to Rima without making an official call herself.",
+      "revealed_in": "s020",
+      "early_by": 18,
+      "score": 0.5
+    }
+  ],
+  "boredom": [],
+  "verdict": null
+}
