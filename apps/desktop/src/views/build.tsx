@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, MessageCircleQuestion, Pin, Plus, RefreshCw, Sparkles, Wand2, X, PenLine, Telescope, Shuffle, Layers, BookText, Pencil, ScanSearch, Link2 } from 'lucide-react';
+import { ArrowRight, Check, MessageCircleQuestion, Pin, RefreshCw, Sparkles, Wand2, X, PenLine, Telescope, Shuffle, Layers, BookText, Pencil, ScanSearch, Link2 } from 'lucide-react';
 import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
 import { StepError } from '../components/step-error';
@@ -57,7 +57,7 @@ export function Build({ step }: { step?: string }) {
 
 // ------------------------------------------------------------------ 1. intent
 
-function IntentStep({ state, reload, job }: { state: PipelineState | null; reload: () => void; job: any }) {
+function IntentStep({ state, reload, job: _job }: { state: PipelineState | null; reload: () => void; job: any }) {
   const { project: p, job: run, refresh, toast, go } = useApp();
   const iv = state?.interview;
   const [premise, setPremise] = useState(p!.intent.premise || iv?.premise || '');
@@ -183,8 +183,8 @@ function IntentStep({ state, reload, job }: { state: PipelineState | null; reloa
 
 // ------------------------------------------------------------------ 2. plot points
 
-function PlotPointsStep({ reload, job }: { reload: () => void; job: any }) {
-  const { project: p, job: run, refresh, go, toast } = useApp();
+function PlotPointsStep({ reload, job: _job }: { reload: () => void; job: any }) {
+  const { project: p, job: run, refresh, go } = useApp();
   const [desc, setDesc] = useState('');
   const [act, setAct] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -324,7 +324,7 @@ function ProposedPoint({ pp }: { pp: { id: string; title: string; description: s
 
 // ------------------------------------------------------------------ 3. structure
 
-function StructureStep({ state, reload, job }: { state: PipelineState | null; reload: () => void; job: any }) {
+function StructureStep({ state, reload, job: _job }: { state: PipelineState | null; reload: () => void; job: any }) {
   const { project: p, job: run, refresh, go, toast } = useApp();
   const [busy, setBusy] = useState(false);
   const alts = state?.structures?.alternatives ?? [];
@@ -452,7 +452,7 @@ function StructureStep({ state, reload, job }: { state: PipelineState | null; re
 
 // ------------------------------------------------------------------ 4. cards
 
-function CardsStep({ state, reload, job }: { state: PipelineState | null; reload: () => void; job: any }) {
+function CardsStep({ state, reload, job: _job }: { state: PipelineState | null; reload: () => void; job: any }) {
   const { project: p, job: run, refresh, go, toast, fail } = useApp();
   const chapters = p!.structure.acts.flatMap((a) => a.chapters.map((c) => ({ ...c, act: a.title })));
   const first = chapters.find((c) => !c.scenes.length)?.id ?? chapters[0]?.id;
@@ -601,7 +601,7 @@ function CardsStep({ state, reload, job }: { state: PipelineState | null; reload
 
 // ------------------------------------------------------------------ 5. prose
 
-function ProseStep({ job }: { job: any }) {
+function ProseStep({ job: _job }: { job: any }) {
   const { project: p, job: run, go, toast, refresh } = useApp();
   const confirm = useConfirm();
   const [busy, setBusy] = useState<string | null>(null);

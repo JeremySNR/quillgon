@@ -60,7 +60,7 @@ export function FindingList({ findings, empty }: { findings: ShapeFinding[]; emp
 
 /** The whole-plan critic: run it before writing, when changing the plan is cheap. */
 export function PlanCritique() {
-  const { project: p, job: run, jobs, toast } = useApp();
+  const { project: p, job: run, toast } = useApp();
   const [c, setC] = useState<Critique | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {

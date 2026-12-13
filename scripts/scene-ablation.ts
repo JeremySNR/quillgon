@@ -17,7 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import type * as Zod from 'zod';
 import { GraphStore, mapLimit, runStylePasses, sceneOrder, writerContext } from '@quillgon/core';
-import { createSuite, ModelAdapter, OpenAIBackend, writer } from '@quillgon/agents';
+import { createSuite, intentBlock, ModelAdapter, OpenAIBackend, parseWriterText, writer } from '@quillgon/agents';
 import { loadSavedKeys } from '@quillgon/server/keys';
 
 const { z } = createRequire(new URL('../packages/core/package.json', import.meta.url))('zod') as typeof Zod;
@@ -47,10 +47,13 @@ const adapter = new ModelAdapter({ openai: new OpenAIBackend() }, () => book as 
 // --set plan: which part of the scene plan hurts. "outcome" is the unguided prompt held to the
 // plan's outcome and reveals; "nobeats" is the whole plan and its context without the beats.
 // --set brief: the app's writer finding its own way ("freely") against following the beats ("closely").
-const SETS = { stages: ['unguided', 'plan', 'writer', 'edited'], plan: ['unguided', 'outcome', 'nobeats', 'plan'], brief: ['unguided', 'writer', 'closely'] } as const;
+const SETS = { stages: ['unguided', 'plan', 'writer', 'edited'], plan: ['unguided', 'outcome', 'nobeats', 'plan'], brief: ['unguided', 'writer', 'closely'], trial: ['unguided', 'writer', 'trial'] } as const;
 type Variant = (typeof SETS)[keyof typeof SETS][number];
 const VARIANTS: readonly Variant[] = SETS[(flag('set') ?? 'stages') as keyof typeof SETS];
-if (!VARIANTS) throw new Error('--set is "stages", "plan" or "brief"');
+if (!VARIANTS) throw new Error('--set is "stages", "plan", "brief" or "trial"');
+// --set trial --prompt <file>: the app's writer against the same brief under a different writer prompt, to try a wording before it goes in the app.
+const trialPrompt = flag('prompt') ? fs.readFileSync(flag('prompt')!, 'utf8') : '';
+if (VARIANTS.includes('trial' as Variant) && !trialPrompt) throw new Error('--set trial needs --prompt <file>');
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 const READER = `You are an experienced fiction editor at a publishing house, reading submissions. You have read thousands of manuscripts and you are not easily impressed: most competent writing is only competent. You judge what is on the page, as a reader would meet it, not the ambition behind it. You do not know or care who or what wrote anything you are shown.`;
@@ -93,6 +96,7 @@ const results = await mapLimit(picks, 3, async (id) => {
     plan: () => bare('ablation.plan', writer.render({ ...ctx, style_rules: [], style_samples: '' })),
     writer: async () => (await suite.write(ctx)).prose.trim(),
     closely: async () => (await suite.write({ ...ctx, plan_use: 'closely' })).prose.trim(),
+    trial: async () => parseWriterText(await adapter.completeText({ agent: 'ablation.trial', tier: 'frontier', system: [trialPrompt, intentBlock(p.intent, p.book)].join('\n\n'), maxTokens: 32000, messages: [{ role: 'user', content: writer.render(ctx) }] })).prose.replace(/\s*—\s*/g, ', ').trim(),
     edited: async () => '',
   };
   await Promise.all(VARIANTS.filter((v) => v !== 'edited').map(async (v) => (texts[v] = await make[v]())));

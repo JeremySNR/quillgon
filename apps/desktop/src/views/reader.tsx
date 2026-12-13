@@ -13,7 +13,7 @@ import type { TwistCheck } from '../lib/types';
 import { EngagementChart } from '../components/chart';
 
 export function ReaderReport() {
-  const { project: p, job: run, go, jobs, toast } = useApp();
+  const { project: p, job: run, go, toast } = useApp();
   const [list, setList] = useState<{ id: string; ran_at: string; scope: string; mean: number }[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,6 @@ export function ReaderReport() {
       setBusy(false);
     }
   };
-  const job = jobs[jobs.length - 1];
   const written = p.scenes.filter((s) => s.sync !== 'unwritten').length;
   const canRead = mode === 'outline' ? p.scenes.length > 0 : written > 0;
   const selEntry = report?.log.find((e) => e.scene === sel);

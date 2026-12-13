@@ -39,7 +39,7 @@ function severity(it: RippleItem): string {
 }
 
 export function RippleReview() {
-  const { project: p, go, toast, refresh, jobs, fail } = useApp();
+  const { project: p, go, toast, refresh, fail } = useApp();
   const confirm = useConfirm();
   const [data, setData] = useState<RippleData | null | undefined>(undefined);
   const [sel, setSel] = useState<string | null>(null);
@@ -218,7 +218,6 @@ export function RippleReview() {
     );
 
   const names = (id: string) => firstName(p.characters, id);
-  const job = jobs[jobs.length - 1];
   const pendingCards = items.filter((i) => i.status === 'pending').length;
   const pendingProse = items.filter((i) => i.prose.status === 'pending').length;
 

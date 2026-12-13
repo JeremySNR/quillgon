@@ -260,7 +260,6 @@ export function SceneEditor({ id }: { id: string }) {
       </div>
     );
 
-  const job = jobs[jobs.length - 1];
   const sceneNumber = (sid: string) => p.scenes.findIndex((s) => s.id === sid) + 1;
   const sync = detail.sync.state;
   const chars = p.characters;
