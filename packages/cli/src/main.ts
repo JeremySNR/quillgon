@@ -335,7 +335,10 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       for (const o of os) say(`  ${(o.status === 'paid' ? green : o.status === 'dropped' ? dim : yellow)(o.status.padEnd(7))} ${dim(o.kind.padEnd(13))} ${(o.setup_scene ?? '—').padEnd(5)} → ${(o.payoff_scene ?? '—').padEnd(5)} ${o.description}`);
       if (!os.length) say(dim('  The ledger is empty. Cards add to it as they are planned.'));
       const issues = obligationIssues(p);
-      for (const i of issues) say(`${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.message}`);
+      for (const i of issues) {
+        say(`${i.severity === 'high' ? red('●') : yellow('●')} ${i.scene} ${i.message}`);
+        if (i.reportedPayoffs) say(dim(`  Check ${i.reportedPayoffs.join(', ')} for a possible payoff.`));
+      }
       if (issues.length) process.exitCode = 1;
     },
   },
