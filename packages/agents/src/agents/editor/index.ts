@@ -32,6 +32,10 @@ export const editorial = {
     name: 'editor', task: 'assess', ...C.assess, maxTokens: 6000,
     render: (i) => [
       '# Assessment',
+      i.knowledge?.length && [
+        json('Possible losses of knowledge in the new draft', i.knowledge),
+        'For evidence, check each listed scene, character and fact against the revised pages alone. Include a finding only if the character explicitly received, witnessed or supplied this information before relying on it. Cite a single uninterrupted passage of 5–95 words, copied exactly from a listed source scene in the REVISED manuscript. Prefer a short passage that survived from the original. Give the source scene and explain how the passage proves the person had access in time. A mention, assumption, appearance in the room, plot summary or assertion that they know is insufficient. Omit doubtful cases. Report any actual knowledge leak in conflicts.',
+      ].join('\n'),
       json('Selected interventions', i.proposals),
       i.notes && `Author’s instructions\n${i.notes}`,
       ...i.originals.map((s) => `## Before editing ${s.scene}\n${s.prose}`),

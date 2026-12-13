@@ -20,6 +20,7 @@ import { clip, tail } from '../scope.js';
 import { styleRules } from '../style-sheet.js';
 import { hashValue, wordCount } from '../util.js';
 import { applyExtraction, runExtraction, type ExtractionResult } from './extraction.js';
+import { checkKnowledge, knowledgeQuestions } from './knowledge.js';
 import { Proposals } from './pipeline.js';
 import { runStylePasses, type Progress } from './style-passes.js';
 
@@ -128,8 +129,8 @@ function stage(store: GraphStore, scene: string, after: Redraft) {
   store.saveProse(scene, after.prose, 'generated');
 }
 
-function safetyChecks(before: GraphStore, draft: GraphStore, edits: DraftChange[], proposals: Intervention[]) {
-  const warnings: string[] = [];
+function safetyChecks(before: GraphStore, draft: GraphStore, edits: DraftChange[], proposals: Intervention[], review: EditorialCheck) {
+  const warnings = checkKnowledge(before.project, draft, edits, review);
   const blockers: string[] = [];
   const problems = new Set(before.errors().map((i) => hashValue(i)));
   for (const error of draft.errors()) if (!problems.has(hashValue(error))) blockers.push(`${error.file} ${error.message}`);
@@ -301,7 +302,8 @@ export class NovelEditor {
       }, null, { similarity: false }).impacts.filter((i) => i.scene !== scene);
       edits.push({ scene, before, after, extraction, impacts });
     }
-    const { warnings, blockers } = safetyChecks(this.store, scratch, edits, proposals);
+    const knowledge = knowledgeQuestions(this.store.project, scratch.project, edits);
+    const sources = new Set(knowledge.flatMap((q) => q.sources));
     progress?.('editor', 'Checking linked changes and their consequences', { done: edits.length, total: ids.length, safe: true });
     const manuscript = scratch.order().map((sid) => {
       const s = scratch.scene(sid);
@@ -309,11 +311,12 @@ export class NovelEditor {
       // consequences against the other scenes without resending the whole novel.
       const text = s.prose!.body;
       const context = [clip(text, 340), s.card.outcome, tail(text, 85)].join('\n');
-      return `## ${sid}\n${targets.has(sid) ? text : context}`;
+      return `## ${sid}\n${targets.has(sid) || sources.has(sid) ? text : context}`;
     }).join('\n\n');
-    const review = EditorialCheck.parse(await tasks.assess({ proposals, notes: instruction, manuscript, originals: edits.map((e) => ({ scene: e.scene, prose: e.before })) }));
+    const review = EditorialCheck.parse(await tasks.assess({ knowledge, proposals, notes: instruction, manuscript, originals: edits.map((e) => ({ scene: e.scene, prose: e.before })) }));
     this.assertSource(session.source);
     if (this.session(id).preview?.id !== session.preview?.id) throw new Error('A newer preview is already available');
+    const { warnings, blockers } = safetyChecks(this.store, scratch, edits, proposals, review);
     session.preview = { id: randomUUID(), selected, notes, edits, warnings, blockers, review };
     this.proposals.set(KEY, session);
     return session;
@@ -366,7 +369,7 @@ export class NovelEditor {
       applyExtraction(scratch, change.extraction);
     }
     if (approved.size) throw new Error('Incomplete linked edit');
-    const { blockers, warnings } = safetyChecks(this.store, scratch, preview.edits, group);
+    const { blockers, warnings } = safetyChecks(this.store, scratch, preview.edits, group, EditorialCheck.parse(preview.review));
     if (blockers.length) throw new Error(blockers.join('\n'));
     if ((warnings.length || preview.review.conflicts.length) && !acknowledge) throw new Error('Review and acknowledge the consistency warnings before accepting');
     const scenes = preview.edits.map((e) => e.scene);

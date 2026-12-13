@@ -59,13 +59,32 @@ export const Redraft = z.object({
 });
 export type Redraft = z.infer<typeof Redraft>;
 
+export const KnowledgeQuestion = z.object({
+  scene: Id,
+  character: Id,
+  name: text,
+  fact: Id,
+  statement: text,
+  sources: z.array(Id),
+});
+export type KnowledgeQuestion = z.infer<typeof KnowledgeQuestion>;
+export const KnowledgeEvidence = z.object({
+  scene: Id,
+  character: Id,
+  fact: Id,
+  source: Id,
+  quote: text,
+  reason: text,
+});
 export const EditorialCheckInput = z.object({
+  knowledge: z.array(KnowledgeQuestion).optional(),
   manuscript: text,
   originals: z.array(z.object({ scene: Id, prose: text })),
   proposals: z.array(Intervention),
   notes: z.string(),
 });
 export const EditorialCheck = z.object({
+  evidence: z.array(KnowledgeEvidence).optional(),
   effect: text,
   remaining: z.array(z.string()),
   conflicts: z.array(z.object({ scene: Id, problem: text })),
