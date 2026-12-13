@@ -149,7 +149,7 @@ The detailed plan and the long rulebook were making scenes worse (the previous w
 - **Plans that do not go slack.** The planner and its critic refuse the shapes that make a long story predictable: a setback undone in the scene that raised it, a question settled twice, a character making the same move a third time, an outcome that is a status report and not an event.
 - **A proofread across the whole book.** Scenes written one at a time drift between themselves: a deadline moves, someone who was "he" becomes "she", the same opening turns up six times. So the brief names the people present, the figures already fixed and how the last scenes opened, and when the book is written one read of all of it finds what still slipped and corrects only those scenes (`scripts/proof.ts`, and "Proofread the whole book" on the Reader report page). On the first book it was tried on, that moved the tough reader's grade from 5 to 6 and removed every continuity complaint.
 - **A plan revised until its check is satisfied.** The plan check's findings are sent back to the scenes they name, the plan is checked again, and it goes round once more if serious problems remain ("Revise the plan to fix these" in the app).
-- **Honest numbers.** A full short novel (20 scenes, about 40,000 words) builds end to end in about two hours for about $7 with the default models. Across the last three builds of the same book the tough reader scored the scenes 3.9 to 4.0 out of 5 (an unplanned scene by the same model scores 4.0, a published one 4.5) and graded the book 6 out of 10 each time: above a competent manuscript, short of publishable without an author's hand. What still holds it there is consistent and is told to you in the report: characters who argue in the same precise way, a few stock gestures, and too little of the private life behind the public choice.
+- **Honest numbers.** In the archived experiments, a short novel of about 40,000 words took about two hours and cost about $7 with the earlier model settings. Across the last three builds of the same book the tough reader scored the scenes 3.9 to 4.0 out of 5 (an unplanned scene by the same model scores 4.0, a published one 4.5) and graded the book 6 out of 10 each time. The reader kept finding characters who argue in the same precise way, a few stock gestures, and too little of the private life behind the public choice.
 
 The full log of what was tested, what each change did to the scores and what did not help is in [docs/writing-experiments.md](docs/writing-experiments.md), and the full manuscripts and raw evaluation reports are in [evals/writing-experiments](evals/writing-experiments/README.md).
 
@@ -202,20 +202,24 @@ Books are stored in local Markdown and YAML files. Connected AI providers receiv
 
 ### 🔌 Connect a model
 
-**OpenAI is the default**, using the Responses API through the official OpenAI SDK. Set `OPENAI_API_KEY` in the environment that launches Quillgon, then restart it. API usage is billed separately from ChatGPT/Codex subscriptions. Models per tier live in each book's `book.yaml`, and you can change them under Settings → Models. Defaults (editable prices in USD per million tokens):
+**New OpenAI novels use Hybrid E.** Set `OPENAI_API_KEY` in the environment that launches Quillgon, then restart it. Quillgon uses the Responses API through the official OpenAI SDK. API usage is billed separately from ChatGPT and Codex subscriptions. Each book stores its own model settings in `book.yaml`.
 
 | Tier | Default | Used by |
 | --- | --- | --- |
-| frontier | `gpt-6.1-sol` | muse, interviewer, planner, writer, reviser, critic, judge |
-| mid | `gpt-6.1-sol` | extractor, line editor (style, habits and character voice in one pass) |
-| small | `gpt-6-luna` | continuity |
-| reader | `gpt-6.1-sol` | simulated reader (another vendor can reduce shared biases) |
+| frontier | `gpt-6.1-sol` | planning, writing, revision, whole-book proofreading, critique and judging |
+| mid | `gpt-6.1-terra` | line editing for style, habits and character voice |
+| small | `gpt-6-luna` | fact extraction, scene continuity checks and brainstorming chat |
+| reader | `gpt-6.1-sol` | simulated reader |
 
-**Effort is set per agent as well as per tier**, because it is most of the wait. The judge gives a one-line verdict and runs at `low`; the writer drafts at `medium` because the scene is already planned on its card. Change either under Settings → Models, or with `efforts:` in `book.yaml`. `quillgon costs` shows how long each agent's calls took.
+**Existing books keep their settings.** To switch a novel, open **Settings → AI and cost**, select **OpenAI, your own key**, choose **Use Hybrid E** if shown, then **Save**. The preset replaces custom model choices, including a separate scene writer, job assignments and effort overrides. It leaves the manuscript and scene plans alone. Practice mode, Codex, memoirs and life stories keep their previous defaults.
 
-**A model just for drafting scenes** is optional: set `models.writer` in `book.yaml` (or Settings → Models → Scene writer) to point the writer at a fiction-tuned or open-weight model behind an OpenAI-compatible endpoint, while planning, judging and extraction stay on their tiers. The writer answers in plain text, so any chat-completions server will do.
+The preset assigns `agents.extractor` to `small`. Both extraction and line editing use medium effort. The whole-book proofreader uses Sol even though individual continuity checks use Luna. Terra's editable estimates of $1 per million input tokens and $5 per million output tokens are provisional. Check the [OpenAI model catalog](https://developers.openai.com/api/docs/models) for availability and pricing.
 
-Anthropic (`ANTHROPIC_API_KEY`) and OpenAI-compatible Chat Completions endpoints remain available per tier. Existing explicit provider settings are preserved. Select **OpenAI API** in Settings to apply the new defaults to an existing book. The [OpenAI model catalog](https://developers.openai.com/api/docs/models) lists current availability and prices; stored prices are estimates rather than invoices.
+**Effort is set per agent as well as per tier.** The judge gives a one-line verdict and runs at `low`. The writer drafts at `medium` because the scene is already planned on its card. Change either under Settings → AI and cost, or with `efforts:` in `book.yaml`. `quillgon costs` shows how long each agent's calls took.
+
+**A model just for drafting scenes** is optional. Set `models.writer` in `book.yaml` (or Settings → AI and cost → Advanced → Scene writer) to point the writer at a fiction-tuned or open-weight model behind an OpenAI-compatible endpoint, while planning, judging and extraction stay on their tiers. The writer answers in plain text, so any chat-completions server will do.
+
+Anthropic (`ANTHROPIC_API_KEY`) and OpenAI-compatible Chat Completions endpoints remain available per tier.
 
 <details>
 <summary><strong>Use your Codex subscription instead of an API key</strong></summary>

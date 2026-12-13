@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { GraphStore } from './store.js';
-import { DEFAULT_MODELS, CODEX_MODELS, DEFAULT_LIFE, type BookKind, type LifeSettings } from './schemas/index.js';
+import { BASE_MODELS, CODEX_MODELS, HYBRID_E, DEFAULT_LIFE, type BookKind, type LifeSettings } from './schemas/index.js';
 import { openingQuestions } from './life.js';
 import { slugify } from './util.js';
 
@@ -54,6 +54,9 @@ export async function initProject(dir: string, opts: InitOptions) {
   fs.writeFileSync(path.join(root, 'book.yaml'), `title: ${JSON.stringify(opts.title)}\n`);
   const store = GraphStore.open(root);
   const offline = { provider: 'offline' as const, model: 'offline', price_in: 0, price_out: 0 };
+  const setup = opts.offline
+    ? { models: { frontier: offline, mid: offline, small: offline, reader: offline } }
+    : opts.codex ? { models: CODEX_MODELS } : life ? { models: BASE_MODELS } : HYBRID_E;
   const subject = opts.life?.subject ?? (opts.subject_name?.trim() ? 'other' : 'self');
   const narratorName = opts.subject_name?.trim() || 'Me';
   const narrator = life ? (subject === 'self' && !opts.subject_name?.trim() ? 'me' : slugify(narratorName)) : null;
@@ -66,7 +69,7 @@ export async function initProject(dir: string, opts: InitOptions) {
     // story has no premise to find: it starts with the interview.
     stage: life ? 'intent' : 'idea',
     ...(life ? { pov_mode: 'first' as const, tense: 'past' as const } : {}),
-    models: opts.offline ? { frontier: offline, mid: offline, small: offline, reader: offline } : opts.codex ? CODEX_MODELS : DEFAULT_MODELS,
+    ...setup,
     ...(life ? { life: { ...DEFAULT_LIFE, ...opts.life, subject, narrator } } : {}),
   });
   store.saveIntent({});

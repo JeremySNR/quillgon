@@ -70,16 +70,24 @@ export type AgentName = z.infer<typeof AgentName>;
  */
 export const RETIRED_AGENTS: readonly AgentName[] = ['voice'];
 
-export const DEFAULT_MODELS: Record<ModelTier, ModelConfig> = {
+/** Keep the original fallbacks for books with missing tiers and for life stories. */
+export const BASE_MODELS: Record<ModelTier, ModelConfig> = {
   frontier: { provider: 'openai', model: 'gpt-6.1-sol', effort: 'high', price_in: 2, price_out: 10 },
   mid: { provider: 'openai', model: 'gpt-6.1-sol', effort: 'medium', price_in: 2, price_out: 10 },
   small: { provider: 'openai', model: 'gpt-6-luna', effort: 'low', price_in: 0.1, price_out: 0.5 },
   reader: { provider: 'openai', model: 'gpt-6.1-sol', effort: 'medium', price_in: 2, price_out: 10 },
 };
 
+/** Hybrid E for new OpenAI novels. Terra's editable prices are estimates per million tokens. */
+export const DEFAULT_MODELS: Record<ModelTier, ModelConfig> = {
+  ...BASE_MODELS,
+  mid: { provider: 'openai', model: 'gpt-6.1-terra', effort: 'medium', price_in: 1, price_out: 5 },
+  small: { ...BASE_MODELS.small, effort: 'medium' },
+};
+
 /** Empty model lets Codex choose a model available to the signed-in account. */
 export const CODEX_MODELS: Record<ModelTier, ModelConfig> = Object.fromEntries(
-  ModelTier.options.map((tier) => [tier, { provider: 'codex', model: '', effort: DEFAULT_MODELS[tier].effort, price_in: 0, price_out: 0 }]),
+  ModelTier.options.map((tier) => [tier, { provider: 'codex', model: '', effort: BASE_MODELS[tier].effort, price_in: 0, price_out: 0 }]),
 ) as Record<ModelTier, ModelConfig>;
 
 /**
@@ -223,6 +231,19 @@ export const Book = z.object({
   life: LifeSettings.default(DEFAULT_LIFE),
 });
 export type Book = z.infer<typeof Book>;
+
+// Persist the extractor route in book.yaml. Changing the global agent defaults would
+// silently move extraction in existing books and in custom provider configurations.
+export const HYBRID_E = {
+  models: DEFAULT_MODELS,
+  agents: { extractor: 'small' },
+  efforts: {},
+} satisfies Pick<Book, 'models' | 'agents' | 'efforts'>;
+
+/** Shared by generation, the cost estimate and the settings editor. */
+export function modelForTier(models: Book['models'], tier: ModelTier): ModelConfig {
+  return { ...BASE_MODELS[tier], ...models[tier] };
+}
 
 // ---------------------------------------------------------------- intent.md (frontmatter)
 

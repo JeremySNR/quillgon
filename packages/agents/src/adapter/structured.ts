@@ -1,5 +1,5 @@
 import { z, type ZodType } from 'zod';
-import { DEFAULT_MODELS, type Book, type ModelConfig, type ModelTier } from '@quillgon/core';
+import { modelForTier, type Book, type ModelConfig, type ModelTier } from '@quillgon/core';
 import type { Backend, Message, RawRequest, RawResponse, UsageRecord } from './types.js';
 import { BackendError, OutputLimitError, RefusalError, SchemaFailure } from './types.js';
 import { stripInventedNulls } from './schema.js';
@@ -152,7 +152,7 @@ export class ModelAdapter {
     const models = this.book().models;
     const own = slot && models[slot];
     // A slot model replaces the tier's whole config: another provider's effort or prices must not leak in.
-    const base = own ? own : { ...DEFAULT_MODELS[tier], ...(models[tier] ?? {}) };
+    const base = own ?? modelForTier(models, tier);
     return { ...base, ...(effort && !own ? { effort } : {}) } as ModelConfig;
   }
 

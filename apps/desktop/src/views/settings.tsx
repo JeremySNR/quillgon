@@ -8,7 +8,7 @@ import { Badge, Button, Field, Segmented } from '../components/ui';
 import { StyleSettings } from './style-settings';
 import { ApiKeyCard } from '../components/api-key';
 import { VoiceSettings } from './voice-settings';
-import { DEFAULT_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT } from '@quillgon/core/schemas';
+import { BASE_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, HYBRID_E, modelForTier } from '@quillgon/core/schemas';
 
 const TABS = [
   { id: 'book', label: 'Book', icon: BookOpen },
@@ -159,7 +159,6 @@ function BookSettings() {
 
 const TIERS = ['frontier', 'mid', 'small', 'reader'] as const;
 const AGENTS = ['interviewer', 'planner', 'writer', 'reviser', 'extractor', 'humaniser', 'judge', 'critic', 'reader', 'continuity'] as const;
-const AGENT_DEFAULT: Record<string, string> = { interviewer: 'frontier', planner: 'frontier', writer: 'frontier', reviser: 'frontier', extractor: 'mid', humaniser: 'mid', judge: 'frontier', critic: 'frontier', reader: 'reader', continuity: 'small' };
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 
 function ModelSettings() {
@@ -167,12 +166,18 @@ function ModelSettings() {
   const save = useSaver();
   const [b, setB] = useState<Book>(p!.book);
   useEffect(() => setB(p!.book), [p!.book]);
-  const tier = (t: (typeof TIERS)[number]) => ({ ...DEFAULT_MODELS[t], ...(b.models[t] ?? {}) });
+  const defaults = b.kind === 'novel' ? HYBRID_E.models : BASE_MODELS;
+  const tier = (t: (typeof TIERS)[number]) => modelForTier(b.models, t);
   const setTier = (t: (typeof TIERS)[number], patch: object) => setB({ ...b, models: { ...b.models, [t]: { ...tier(t), ...patch } } });
   const offline = tier('frontier').provider === 'offline';
+  const openAI = TIERS.every((t) => tier(t).provider === 'openai');
+  const hybrid = b.kind === 'novel' && openAI && !b.models.writer
+    && b.agents.extractor === HYBRID_E.agents.extractor && Object.keys(b.agents).length === 1
+    && !Object.keys(b.efforts).length
+    && TIERS.every((t) => tier(t).model === defaults[t].model && tier(t).effort === defaults[t].effort);
   const usesAnthropic = TIERS.some((t) => tier(t).provider === 'anthropic');
   // One dial for thinking time; "custom" when the models have been set one by one.
-  const base = (t: (typeof TIERS)[number]) => ((tier(t).provider === 'codex' ? CODEX_MODELS : DEFAULT_MODELS)[t] as { effort?: string }).effort ?? 'medium';
+  const base = (t: (typeof TIERS)[number]) => (tier(t).provider === 'codex' ? CODEX_MODELS : defaults)[t].effort ?? 'medium';
   const thinking = TIERS.every((t) => (tier(t).effort ?? 'medium') === base(t)) ? 'standard' : TIERS.every((t) => tier(t).effort === 'low') ? 'low' : TIERS.every((t) => tier(t).effort === 'high') ? 'high' : 'custom';
   return (
     <div className="stack lg">
@@ -182,15 +187,19 @@ function ModelSettings() {
         <div className="row">
           <h3 className="grow">Where the AI comes from</h3>
           <Segmented
-            value={offline ? 'offline' : TIERS.every((t) => tier(t).provider === 'codex') ? 'codex' : TIERS.every((t) => tier(t).provider === 'openai') ? 'live' : 'custom'}
+            value={offline ? 'offline' : TIERS.every((t) => tier(t).provider === 'codex') ? 'codex' : openAI ? 'live' : 'custom'}
             options={[
               { value: 'live', label: 'OpenAI, your own key' },
               { value: 'codex', label: 'ChatGPT plan (Codex)' },
               { value: 'offline', label: 'Practice mode' },
             ]}
             onChange={(v) => {
-              const models = Object.fromEntries(TIERS.map((t) => [t, v === 'offline' ? { provider: 'offline', model: 'offline', price_in: 0, price_out: 0 } : v === 'codex' ? CODEX_MODELS[t] : DEFAULT_MODELS[t]]));
-              setB({ ...b, models });
+              if (v === 'live' && b.kind === 'novel') {
+                if (!openAI) setB({ ...b, ...HYBRID_E });
+                return;
+              }
+              const models = Object.fromEntries(TIERS.map((t) => [t, v === 'offline' ? { provider: 'offline', model: 'offline', price_in: 0, price_out: 0 } : v === 'codex' ? CODEX_MODELS[t] : defaults[t]]));
+              setB({ ...b, models, agents: hybrid ? {} : b.agents });
             }}
           />
         </div>
@@ -201,6 +210,17 @@ function ModelSettings() {
               ? 'Uses your ChatGPT plan. Sign in first by running “codex login” on this computer. Your plan’s limits apply, and nothing is charged per use.'
               : 'The usual choice. Quillgon uses the OpenAI key above, and you pay OpenAI for what you use.'}
         </p>
+        {openAI && b.kind === 'novel' && (
+          <div className="row wrap">
+            <p className="muted grow">
+              Hybrid E uses Sol to plan, write, revise, proofread and review. Terra edits the lines and Luna records story facts.
+              {!hybrid && ' Applying it resets the models, job assignments and effort settings for this book when you save.'}
+            </p>
+            {hybrid
+              ? <Badge kind="accent">Hybrid E</Badge>
+              : <Button icon={<RotateCcw />} onClick={() => setB({ ...b, ...HYBRID_E })}>Use Hybrid E</Button>}
+          </div>
+        )}
         {!offline && (
           <Field label="How hard the AI thinks" hint="More thorough takes longer and costs more. Standard suits most books.">
             <Segmented
@@ -213,7 +233,7 @@ function ModelSettings() {
               ]}
               onChange={(v) => {
                 if (v === 'custom') return;
-                const models = Object.fromEntries(TIERS.map((t) => [t, { ...tier(t), effort: v === 'standard' ? ((tier(t).provider === 'codex' ? CODEX_MODELS : DEFAULT_MODELS)[t] as { effort?: string }).effort : v }]));
+                const models = Object.fromEntries(TIERS.map((t) => [t, { ...tier(t), effort: v === 'standard' ? base(t) : v }]));
                 setB({ ...b, models: { ...b.models, ...models } as Book['models'] });
               }}
             />
@@ -237,7 +257,7 @@ function ModelSettings() {
         <details className="advanced">
           <summary>Advanced: choose the models yourself</summary>
           <div className="stack">
-          <p className="muted">Quillgon uses four models: its strongest for planning and writing, a middle one for tidying and note-taking, a small one for quick checks, and one for the test reader. Change these only if you know the model you want. Prices are in dollars per million tokens and are used for the cost estimates.</p>
+          <p className="muted">Each job uses one of four tiers. You can assign the same model to several tiers. Prices are estimates in dollars per million tokens.</p>
         {TIERS.map((t) => {
             const m = tier(t);
             return (
@@ -249,7 +269,7 @@ function ModelSettings() {
                   <input className="input mono" value={m.model} placeholder={m.provider === 'codex' ? 'Account default' : 'Model ID'} onChange={(e) => setTier(t, { model: e.target.value })} />
                 </Field>
                 <Field label="Provider">
-                  <select className="select" value={m.provider} onChange={(e) => setTier(t, e.target.value === 'codex' ? CODEX_MODELS[t] : e.target.value === 'openai' ? DEFAULT_MODELS[t] : { provider: e.target.value, model: e.target.value === 'anthropic' ? 'claude-sonnet-5-5' : '', effort: undefined, base_url: undefined, api_key_env: undefined, price_in: 0, price_out: 0 })}>
+                  <select className="select" value={m.provider} onChange={(e) => setTier(t, e.target.value === 'codex' ? CODEX_MODELS[t] : e.target.value === 'openai' ? defaults[t] : { provider: e.target.value, model: e.target.value === 'anthropic' ? 'claude-sonnet-5-5' : '', effort: undefined, base_url: undefined, api_key_env: undefined, price_in: 0, price_out: 0 })}>
                     <option value="openai">OpenAI Responses API</option>
                     <option value="codex">Codex subscription</option>
                     <option value="anthropic">Anthropic</option>
@@ -289,7 +309,7 @@ function ModelSettings() {
               {AGENTS.map((a) => (
                 <Field key={a} label={a}>
                   <div className="row">
-                    <select className="select" aria-label={`${a} tier`} value={b.agents[a] ?? AGENT_DEFAULT[a]} onChange={(e) => setB({ ...b, agents: { ...b.agents, [a]: e.target.value as never } })}>
+                    <select className="select" aria-label={`${a} tier`} value={b.agents[a] ?? DEFAULT_AGENT_TIERS[a]} onChange={(e) => setB({ ...b, agents: { ...b.agents, [a]: e.target.value as never } })}>
                       {TIERS.map((t) => (
                         <option key={t}>{t}</option>
                       ))}

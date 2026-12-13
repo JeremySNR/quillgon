@@ -1,4 +1,4 @@
-import { DEFAULT_AGENT_TIERS, DEFAULT_MODELS, type AgentName, type ModelTier } from '../schemas/index.js';
+import { DEFAULT_AGENT_TIERS, modelForTier, type AgentName, type ModelTier } from '../schemas/index.js';
 import type { Project } from '../project.js';
 import { sceneOrder } from '../project.js';
 import type { GraphStore } from '../store.js';
@@ -31,7 +31,7 @@ export interface Estimate {
 export function estimate(p: Project): Estimate {
   const tierOf = (a: AgentName): ModelTier => p.book.agents[a] ?? DEFAULT_AGENT_TIERS[a];
   // The scene writer may have a model of its own (book.models.writer).
-  const cfg = (a: AgentName) => (a === 'writer' && p.book.models.writer ? p.book.models.writer : { ...DEFAULT_MODELS[tierOf(a)], ...(p.book.models[tierOf(a)] ?? {}) });
+  const cfg = (a: AgentName) => (a === 'writer' && p.book.models.writer ? p.book.models.writer : modelForTier(p.book.models, tierOf(a)));
   const line = (stage: string, agent: AgentName, calls: number, inTok: number, outTok: number): EstimateLine => {
     const c = cfg(agent);
     const cost = c.provider === 'codex' ? 0 : (calls * (inTok * (c.price_in ?? 0) + outTok * (c.price_out ?? 0))) / 1e6;
