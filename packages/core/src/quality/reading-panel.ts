@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { hashValue } from '../util.js';
+import type { Project } from '../project.js';
 
 /** One anonymous pair of linked sequences per reader. The pages travel together,
  * so a reader can follow a change and its consequences in a single version. */
@@ -29,11 +30,23 @@ const Coding = z.record(z.string(), z.object({ noticed: z.boolean().nullable(), 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const prose = (s: string) => s.trim().split(/\n\s*\n/).map((p) => `<p>${escape(p)}</p>`).join('\n');
 
-function ballot(reader: string, pages: { heading: string; a: string; b: string; before?: string; after?: string }[]) {
-  const version = (side: 'a' | 'b') => pages.map((page) => `<section>
+interface ReadingSection {
+  heading: string;
+  text: string;
+  before?: string;
+  after?: string;
+}
+
+interface Copies {
+  original: ReadingSection[];
+  revision: ReadingSection[];
+}
+
+function ballot(reader: string, a: ReadingSection[], b: ReadingSection[]) {
+  const version = (pages: ReadingSection[]) => pages.map((page) => `<section>
 <h3>${escape(page.heading)}</h3>
 ${page.before ? `<aside>On the previous page${prose(page.before)}</aside>` : ''}
-${prose(page[side])}
+${prose(page.text)}
 ${page.after ? `<aside>On the next page${prose(page.after)}</aside>` : ''}
 </section>`).join('');
   return `<!doctype html>
@@ -54,8 +67,8 @@ button{background:#205441;color:white;border:0;border-radius:5px;padding:.8rem 1
 <small>PRIVATE READING COPY</small><h1>Two readings</h1>
 <p>Read A as a sequence, then B. Some passages may be the same. Read at your own pace. We want your first reaction in your own words.</p>
 <nav><a href="#a">Reading A</a><a href="#b">Reading B</a><a href="#answer">Your response</a></nav>
-<details id="a" open><summary>Reading A</summary>${version('a')}</details>
-<details id="b"><summary>Reading B</summary>${version('b')}</details>
+<details id="a" open><summary>Reading A</summary>${version(a)}</details>
+<details id="b"><summary>Reading B</summary>${version(b)}</details>
 <form id="answer"><h2>Your response</h2>
 <label>What stayed with you? What made a difference between the two readings, if anything?<textarea name="why" rows="4" required></textarea></label>
 <label>Where did you feel pulled along or start to lose interest?<textarea name="attention" rows="3" required></textarea></label>
@@ -85,6 +98,13 @@ document.querySelector('form').onsubmit=function(e){
 
 export function makeReadingPanel(pages: ReadingPair[]) {
   if (!pages.length || pages.some((p) => !p.original.trim() || !p.revision.trim())) throw new Error('A comparison needs complete pairs of pages');
+  const side = (key: keyof Copies) => pages.map((p) => ({
+    heading: p.heading, text: p[key], before: p.contextBefore, after: p.contextAfter,
+  }));
+  return assignReaders({ original: side('original'), revision: side('revision') });
+}
+
+function assignReaders({ original, revision }: Copies) {
   // Counterbalance order. For an odd panel, randomly choose which side has the extra reader.
   const order = [true, true, false, false, !!randomInt(2)];
   for (let i = order.length - 1; i > 0; i--) {
@@ -93,23 +113,47 @@ export function makeReadingPanel(pages: ReadingPair[]) {
   }
   return order.map((first) => {
     const reader = randomUUID();
-    const html = ballot(reader, pages.map((p) => ({
-      heading: p.heading, a: first ? p.revision : p.original, b: first ? p.original : p.revision,
-      before: p.contextBefore, after: p.contextAfter,
-    })));
+    const html = first ? ballot(reader, revision, original) : ballot(reader, original, revision);
     return { reader, revision: first ? 'A' as const : 'B' as const, html };
   });
 }
 
 export function saveReadingPanel(dir: string, pages: ReadingPair[], objectives: string[]) {
-  const panel = makeReadingPanel(pages);
+  writePanel(dir, makeReadingPanel(pages), hashValue(pages), objectives);
+}
+
+/** Match two independently drafted books without aligning their chapter breaks or exposing planning metadata. */
+export function saveWholeBookPanel(dir: string, original: Project, revision: Project, objectives: string[]) {
+  function sections(project: Project, side: string): ReadingSection[] {
+    const chapters = project.structure.acts.flatMap((a) => a.chapters);
+    if (!chapters.length) throw new Error(`The ${side} book has no chapters.`);
+    const seen = new Set<string>();
+    return chapters.map((chapter, i) => {
+      if (!chapter.scenes.length) throw new Error(`The ${side} book has an empty chapter (${i + 1}).`);
+      const scenes = chapter.scenes.map((id) => {
+        if (seen.has(id)) throw new Error(`Scene ${id} appears twice in the ${side} book.`);
+        seen.add(id);
+        const body = project.scenes.get(id)?.prose?.body.trim();
+        if (!body) throw new Error(`Missing prose for ${id} in the ${side} book.`);
+        return body;
+      });
+      return { heading: `Chapter ${i + 1}`, text: scenes.join('\n\n* * *\n\n') };
+    });
+  }
+  const copies = { original: sections(original, 'original'), revision: sections(revision, 'second') };
+  const fingerprint = (s: ReadingSection[]) => hashValue(s.map(({ text }) => text.replace(/\r\n?/g, '\n')));
+  if (fingerprint(copies.original) === fingerprint(copies.revision)) throw new Error('These two books have identical reading copies.');
+  writePanel(dir, assignReaders(copies), hashValue(copies), objectives);
+}
+
+function writePanel(dir: string, panel: ReturnType<typeof makeReadingPanel>, pages: string, objectives: string[]) {
   // Never replace existing answers, or mix another round's codebook into this one.
   fs.mkdirSync(dir, { mode: 0o700 });
   for (const sub of ['readers', 'responses', 'private']) fs.mkdirSync(path.join(dir, sub), { mode: 0o700 });
   const write = (name: string, content: string) => fs.writeFileSync(path.join(dir, name), content, { mode: 0o600, flag: 'wx' });
   panel.forEach((item, i) => write(`readers/reader-${i + 1}.html`, item.html));
   write('private/key.json', JSON.stringify(panel.map(({ reader, revision }) => ({ reader, revision })), null, 2));
-  write('private/criteria.json', JSON.stringify({ pages: hashValue(pages), objectives }, null, 2));
+  write('private/criteria.json', JSON.stringify({ pages, objectives }, null, 2));
   write('private/coding.json', JSON.stringify(Object.fromEntries(panel.map(({ reader }) => [reader, { noticed: null, seriousNewError: null }])), null, 2));
   write('README.txt', [
     'Give each reader a different HTML file from readers. Share only that file.',

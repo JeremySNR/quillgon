@@ -53,6 +53,27 @@ describe('quillgon CLI', () => {
     expect(status.out).toMatch(/12/);
   });
 
+  it('compares two complete projects locally without creating a working copy or an editorial letter', () => {
+    const first = copyFixture();
+    const second = copyFixture();
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'quillgon-panel-'));
+    try {
+      const prose = path.join(second, 'scenes/s12/prose.md');
+      fs.appendFileSync(prose, '\n\nAnother last line.\n');
+      const dest = path.join(parent, 'read');
+      const out = cli(first, ['edit', 'panel', '--against', second, '--out', dest, '--focus', 'Did the ending work?', '--json']);
+      expect(out.code, out.out).toBe(0);
+      expect(JSON.parse(out.out)).toEqual({ dir: dest });
+      expect(fs.readdirSync(path.join(dest, 'readers'))).toHaveLength(5);
+      expect(fs.readFileSync(path.join(dest, 'private/criteria.json'), 'utf8')).toContain('Did the ending work?');
+      expect(JSON.parse(cli(first, ['edit', 'score', dest]).out)).toMatchObject({ responses: 0, decision: 'pending' });
+      for (const p of [first, second]) expect(fs.existsSync(path.join(p, '.engine'))).toBe(false);
+      expect(cli(first, ['edit', 'panel', '--against', first, '--out', path.join(parent, 'same')]).code).toBe(1);
+    } finally {
+      for (const dir of [first, second, parent]) fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('keeps generated scene notes optional and refuses ambiguous editorial work', async () => {
     const dir = await book();
     const before = commits(dir);

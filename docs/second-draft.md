@@ -82,6 +82,14 @@ Numbers in `--choose` start at 1. Omit it to preview all eligible changes. Use `
 
 Export the panel **before** saving the preview. Give each of five readers one different HTML file from `readers/`. Share only that file. It contains unpublished text, works offline and lets the reader download their response. The A/B order varies across readers. Each sees the same linked scenes in both versions with adjacent context where available.
 
+To compare two complete projects, use the following command from a source checkout. Both books must have prose for every scene in the reading order. This works across different chapter layouts and requires no editorial preview or model calls.
+
+```sh
+pnpm quillgon edit panel --dir ./first-book --against ./second-book --out ./private-reading --focus "The reader identifies what made the refusal costly."
+```
+
+The second project counts as the revision for scoring. Each reader gets both complete texts, with numbered chapters in each book’s own order. The files exclude chapter titles, scene cards and editorial notes. Check the prose itself for identifying material before sharing. The optional focus goes only into the private criteria. If you leave it out, write the intended improvement into `private/criteria.json` before collecting feedback.
+
 Keep `private/` to yourself. Collect the five response files in `responses/`. Before opening the key, read the reasons against `private/criteria.json`. Set `noticed` to true only when the reader identifies an intended gain without prompting. Verify any serious new error against the pages and fill `seriousNewError` in `private/coding.json`. Use true or false for each judgement. Leave unresolved answers null.
 
 `quillgon edit score <folder>` counts each reader once, reports ties separately and stays pending until coding is complete unless a serious regression has already been found. A useful threshold for a pilot is four of five preferring the revision, three independently recognising the gain and zero serious new errors. That screens one book. Use other premises and whole-book readers before drawing conclusions about the method.

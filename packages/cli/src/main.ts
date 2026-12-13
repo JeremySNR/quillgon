@@ -44,6 +44,7 @@ import {
   slopLexicon,
   writtenScenes,
   scoreReadingPanel,
+  saveWholeBookPanel,
   type Change,
   type Impact,
   type RippleItem,
@@ -635,12 +636,24 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   edit: {
-    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".',
+    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".\n        edit panel --against <second book> --out <new folder> [--focus "…"]   Compare two complete books offline.',
     async run() {
       const action = args[0] ?? 'status';
       if (action === 'score') {
         if (!args[1]) throw new Error('Provide the reading panel folder.');
         return say(JSON.stringify(scoreReadingPanel(args[1]), null, 2));
+      }
+      if (action === 'panel' && flags.against !== undefined) {
+        if (typeof flags.against !== 'string' || !flags.against.trim() || typeof flags.out !== 'string' || !flags.out.trim()) {
+          throw new Error('Use edit panel --against <second book> --out <new folder>.');
+        }
+        if (!fs.existsSync(path.join(flags.against, paths.book))) throw new Error('The second folder must contain a book.yaml file.');
+        const dir = path.resolve(flags.out);
+        const original = loadProject(projectDir()).project;
+        const revision = loadProject(flags.against).project;
+        const focus = typeof flags.focus === 'string' ? flags.focus.trim() : '';
+        saveWholeBookPanel(dir, original, revision, focus ? [focus] : []);
+        return say(flags.json ? JSON.stringify({ dir }) : `Reading panel saved in ${dir}. Share only individual HTML files from readers.`);
       }
       const editor = openEngine().editor;
       const report = flags.json ? undefined : progress;
