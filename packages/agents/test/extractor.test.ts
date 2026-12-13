@@ -43,6 +43,33 @@ describe('phase 3: extractor', () => {
     expect(r.states.mara.knows).toContain('ink-mismatch');
   });
 
+  it('separates a reference to an open question from character knowledge without erasing genuine facts', async () => {
+    const { store, engine } = await fixtureEngine();
+    try {
+      const id = 'storm-entry';
+      const mention = { subject: 'mara', predicate: 'mentions' as const, object: id, confidence: 1 };
+      const fact = { id, statement: 'The ledger records a storm.' };
+      const extract = fixtureExtractor(store);
+      let referenced = true, coined = false;
+      engine.agents.extract = async (input) => ({
+        ...await extract(input),
+        new_facts: coined ? [fact] : [],
+        obligations: referenced ? [{ id, action: 'referenced' }] : [],
+        facts: [mention, { ...mention, predicate: 'knows' }, { ...mention, object: 'unrecorded' }],
+      });
+      const mentions = async () => (await runExtraction(store, engine.agents, 's02')).facts;
+      expect(await mentions()).toEqual([{ ...mention, predicate: 'knows' }, { ...mention, object: 'unrecorded' }]);
+      referenced = false;
+      expect(await mentions()).toContainEqual(mention);
+      referenced = true;
+      coined = true;
+      expect(await mentions()).toContainEqual(mention);
+      coined = false;
+      store.addFacts([fact]);
+      expect(await mentions()).toContainEqual(mention);
+    } finally { store.close(); }
+  });
+
   it('requires a named originator and a listener who learns the fact, without overriding later reveals', async () => {
     const { store, engine } = await fixtureEngine();
     const fact = 'expedition-cancelled';

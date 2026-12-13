@@ -95,6 +95,12 @@ export async function runExtraction(store: GraphStore, agents: AgentSuite, scene
   const input = extractInput(store, sceneId, prose);
   const output = await agents.extract(input);
   const s = store.scene(sceneId);
+  // An outstanding question can be referenced without revealing its answer.
+  // Some extractors also repeat the obligation ID as a fact that somebody
+  // mentions. Ignore only that duplicate, never a real or newly coined fact.
+  const referenced = new Set((output.obligations ?? []).filter((o) => o.action === 'referenced' && store.project.obligations.has(o.id)).map((o) => o.id));
+  const glossary = new Set([...store.project.factGlossary.facts, ...output.new_facts].map((f) => f.id));
+  output.facts = output.facts.filter((f) => f.predicate !== 'mentions' || !referenced.has(f.object) || glossary.has(f.object));
   const facts = output.facts;
   const diff = factsDiff(s.facts?.facts ?? [], facts);
   // A writer left to find its own way is not held to the plan's route, only to where it ends
