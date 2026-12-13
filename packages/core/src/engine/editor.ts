@@ -173,6 +173,7 @@ function safetyChecks(before: GraphStore, draft: GraphStore, edits: DraftChange[
         warnings.push(`${e.scene} may no longer pay off “${o.id}”.`);
       }
     }
+    for (const message of e.extraction.unattributed ?? []) warnings.push(`${e.scene} · ${message}`);
     for (const c of e.extraction.output.contradictions) {
       if (!c.field.startsWith('deltas')) warnings.push(`${e.scene} (${c.field}) ${c.prose_says}`);
     }

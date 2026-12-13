@@ -529,6 +529,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const report = (r: Awaited<ReturnType<typeof pl.writeScene>>) => {
         say(`${green('✓')} ${r.scene} ${r.words} words${r.drafts > 1 ? `, best of ${r.drafts} drafts` : ''}${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
         for (const h of r.style?.habits ?? []) say(yellow(`   ○ ${h.message}`));
+        for (const message of r.extraction.unattributed ?? []) say(yellow(`   ? ${message}`));
         for (const c of r.extraction.contradictions) say(red(`   ⚑ ${c.field}: card says ${c.card_says}; prose says ${c.prose_says}`));
         for (const n of r.needs_decision) say(yellow(`   ? ${n}`));
       };
@@ -553,6 +554,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const e = openEngine();
       const id = args[0];
       const r = await e.pipeline.reconcileProseEdit(id);
+      for (const message of r.extraction.unattributed ?? []) say(yellow(message));
       if (r.presentationOnly) return say(green('✓ Wording only: nothing in the graph changed.'));
       say(bold('Your edit changed these facts:'));
       for (const f of r.extraction.diff.removed) say(red(`  - ${f.subject} ${f.predicate} ${f.object}`));

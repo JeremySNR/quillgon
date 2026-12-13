@@ -557,6 +557,8 @@ export const SceneFacts = z.object({
   /** What the last extraction actually saw. Replaced on every re-extraction. */
   events: z.array(z.string()).optional(),
   facts: z.array(Fact).default([]),
+  /** Unknown cast IDs from the extractor. A clean extraction replaces the warning. */
+  unattributed: z.array(z.string()).optional(),
   /** Where the prose disagreed with the card at extraction. The scene is flagged until resolved. */
   contradictions: z.array(Contradiction).default([]),
   /** What the prose actually did with each obligation. */

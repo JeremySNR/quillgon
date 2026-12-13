@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyExtraction, loadProject, runExtraction, scoreFacts, sceneOrder } from '@quillgon/core';
+import { applyExtraction, draftProblems, loadProject, runExtraction, scoreFacts, sceneOrder } from '@quillgon/core';
 import { FIXTURE } from '../../core/test/helpers.js';
 import { fixtureEngine, fixtureExtractor } from './helpers.js';
 
@@ -41,6 +41,45 @@ describe('phase 3: extractor', () => {
     });
     const r = await runExtraction(store, { ...engine.agents, extract: recalls } as any, 's05');
     expect(r.states.mara.knows).toContain('ink-mismatch');
+  });
+
+  it('reports an invented speaker and keeps them out of the graph without asking for a prose rewrite', async () => {
+    const { store, engine } = await fixtureEngine();
+    try {
+      const extract = fixtureExtractor(store);
+      const id = 's02';
+      const alien = 'penrose';
+      const event = { subject: 'storm-entry', predicate: 'event' as const, object: 'ledger-storm-entry', confidence: .95 };
+      engine.agents.extract = async (input) => {
+        const original = await extract(input);
+        return {
+          ...original,
+          facts: [
+            ...original.facts, event,
+            { ...event, predicate: 'mentions' },
+            { ...event, subject: alien, predicate: 'knows' },
+          ],
+          states: [...original.states, { ...original.states[0], character: alien }],
+        };
+      };
+      const ex = await runExtraction(store, engine.agents, id);
+      expect(ex.unattributed).toHaveLength(3);
+      expect(ex.unattributed!.join()).toContain('ledger-storm-entry');
+      expect(ex.facts).toContainEqual(event);
+      expect(ex.facts.some((f) => f.subject === alien || (f.subject === event.subject && f.predicate === 'mentions'))).toBe(false);
+      expect(ex.states).not.toHaveProperty(alien);
+      expect(ex.proposedCard.deltas.some((d) => d.character === alien)).toBe(false);
+      expect(ex.proposedCard.mentions.some((m) => m.character === event.subject)).toBe(false);
+      expect(draftProblems(store.project, id, new Set(), [], ex)).toEqual([]);
+      applyExtraction(store, ex, { adoptCard: true });
+      store.reload();
+      expect(store.scene(id).facts?.unattributed).toEqual(ex.unattributed);
+      expect(store.project.characters.has(alien)).toBe(false);
+      engine.agents.extract = extract;
+      applyExtraction(store, await runExtraction(store, engine.agents, id));
+      store.reload();
+      expect(store.scene(id).facts?.unattributed).toBeUndefined();
+    } finally { store.close(); }
   });
 
   it('separates a reference to an open question from character knowledge without erasing genuine facts', async () => {

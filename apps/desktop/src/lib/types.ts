@@ -204,7 +204,7 @@ export interface SceneDetail {
   id: string;
   card: SceneCard;
   prose: { meta: ProseMeta; body: string } | null;
-  facts: { facts: Fact[]; contradictions: Contradiction[] } | null;
+  facts: { facts: Fact[]; contradictions: Contradiction[]; unattributed?: string[] } | null;
   sync: SyncReport;
   prev: string | null;
   next: string | null;

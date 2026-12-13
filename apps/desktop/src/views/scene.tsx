@@ -593,6 +593,18 @@ export function SceneEditor({ id }: { id: string }) {
               </div>
             ) : null}
             {!p.life && <SyncBanner state={sync} busy={!!busy} onReadBack={readBack} onRevise={() => regenerate('minimal')} onFresh={() => regenerate('fresh')} onKeep={() => withBusy('Marking', async () => void (await post(`/scenes/${id}/mark-in-sync`)))} cardDirty={cardDirty} />}
+            {detail.facts?.unattributed?.length ? (
+              <div className="banner warning">
+                <AlertTriangle />
+                <div className="banner-body">
+                  <span className="banner-title">Check who was involved</span>
+                  <p>The last reading used names outside the cast. These entries were left out of the story records.</p>
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {detail.facts.unattributed.map((message) => <li key={message}>{message}</li>)}
+                  </ul>
+                </div>
+              </div>
+            ) : null}
             {detail.facts?.contradictions.length ? (
               <div className="banner warning">
                 <AlertTriangle />
