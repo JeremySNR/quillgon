@@ -63,6 +63,9 @@ export class ModelSuite implements AgentSuite {
   }
 
   readonly editorial: NonNullable<AgentSuite['editorial']> = {
+    composition: (i) => this.run(A.editorial.composition, i),
+    passages: (i) => this.run(A.editorial.passages, i),
+    joins: (i) => this.run(A.editorial.joins, i),
     letter: (i) => this.run(A.editorial.letter, i),
     redraft: (i) => this.run(A.editorial.redraft, i, i.card.id),
     assess: (i) => this.run(A.editorial.assess, i),

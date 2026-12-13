@@ -607,8 +607,33 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     },
   },
 
+  compose: {
+    help: 'compose suggest|show|use|off   Review a voice and scene notes for a planned novel. Only suggest uses a model.',
+    async run() {
+      const action = args[0] ?? 'show';
+      const { editor, store } = openEngine();
+      if (store.book.kind !== 'novel') throw new Error('Scene notes are available for novels only.');
+      if (action === 'off' || action === 'use') {
+        const writing = { ...store.book.writing, use_composition: action === 'use' };
+        if (writing.use_composition) writing.composition = editor.suggestedComposition();
+        store.updateBook({ writing });
+        await store.commit(writing.use_composition ? 'Use voice and scene notes' : 'Turn off voice and scene notes');
+        return say(flags.json ? JSON.stringify({ enabled: writing.use_composition }) : writing.use_composition
+          ? 'Scene notes enabled. An existing chosen voice takes priority over the suggested voice.'
+          : 'Voice and scene notes disabled.');
+      }
+      if (action !== 'suggest' && action !== 'show') throw new Error('Choose suggest, show, use or off.');
+      const suggestion = action === 'suggest' ? await editor.compose() : editor.suggestedComposition();
+      if (flags.json) return say(JSON.stringify(suggestion));
+      say(bold('Voice'), suggestion.direction);
+      say(suggestion.sample);
+      for (const n of suggestion.notes) say(bold(n.scene), n.action);
+      say(dim('Run quillgon compose use to apply this suggestion to future drafts.'));
+    },
+  },
+
   edit: {
-    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…", preview with --choose 1,2 --notes "…".',
+    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".',
     async run() {
       const action = args[0] ?? 'status';
       if (action === 'score') {
@@ -620,10 +645,12 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       let s = editor.current();
       if (action === 'plan') {
         if (s) throw new Error('Review or discard the existing letter first.');
+        if (flags.relationships && flags.resistance) throw new Error('Choose one editorial pass at a time.');
         s = await editor.plan({
           budgetUSD: Number(flags.budget ?? 1),
           maxScenes: Number(flags.scenes ?? 5),
           repetitions: !flags['no-repetitions'],
+          pass: flags.relationships ? 'relationships' : flags.resistance ? 'resistance' : undefined,
           focus: String(flags.focus ?? ''),
         }, report);
       } else if (!s) {
@@ -657,6 +684,12 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         say(bold(`\n${i + 1}. ${p.title}`), p.problem, p.solution, dim(p.tradeoff));
         for (const t of p.changes) say(`  ${t.scene}  “${t.evidence}”\n  ${t.change}\n  Make space · ${t.cut}\n  Protect · “${t.keep}”`);
       });
+      if (s.passages && !s.preview) {
+        for (const change of s.passages) {
+          say(bold(change.scene), change.reason);
+          printDiff(change.original, change.replace);
+        }
+      }
       if (s.preview) {
         for (const e of s.preview.edits) {
           say(bold(e.scene), e.after.summary);

@@ -7,7 +7,8 @@ import {
   DirectionsOutput, EditorialCheck, EditorialLetter, EditorOptions, PortraitOutput, Redraft,
   type Intervention,
 } from '../agents/editor.js';
-import { editingReference, pointOfView } from '../craft.js';
+import { Composition } from '../schemas/index.js';
+import { compositionInput, compositionSource, editingReference, pointOfView } from '../craft.js';
 import { loadProject, sceneOrder, type Project, type SceneEntry } from '../project.js';
 import { latestReaderReport, readerPagesHash } from '../quality/reader.js';
 import { analyseImpact, type Impact } from '../impact.js';
@@ -21,6 +22,7 @@ import { styleRules } from '../style-sheet.js';
 import { hashValue, wordCount } from '../util.js';
 import { applyExtraction, runExtraction, type ExtractionResult } from './extraction.js';
 import { checkKnowledge, knowledgeQuestions } from './knowledge.js';
+import { applyPassages, planPassages, type PassageChange } from './passages.js';
 import { Proposals } from './pipeline.js';
 import { runStylePasses, type Progress } from './style-passes.js';
 
@@ -49,6 +51,7 @@ export interface EditorialSession {
   source: string;
   options: EditorOptions;
   letter: EditorialLetter;
+  passages?: PassageChange[];
   preview?: EditorialPreview;
   spent: number;
 }
@@ -121,11 +124,19 @@ function contextFor(p: Project, id: string, changes: DraftChange[]) {
   ].filter(Boolean).join('\n');
 }
 
-function stage(store: GraphStore, scene: string, after: Redraft) {
+function stage(store: GraphStore, scene: string, after: Redraft, session: EditorialSession) {
   const s = store.scene(scene);
   if (!editable(s)) throw new Error(`${scene} cannot be edited. Check its lock and sync state.`);
   // Keep graph identifiers, actors, world facts, author locks and obligations out of model control.
-  store.saveCard({ ...s.card, purpose: after.purpose, beats: after.beats, outcome: after.outcome });
+  if (session.options.pass) {
+    const changes = session.passages ?? [];
+    const source = { id: scene, title: s.card.title, prose: s.prose!.body.trim(), editable: true };
+    if (!changes.some((e) => e.scene === scene) || applyPassages(source, changes) !== after.prose) {
+      throw new Error('The preview does not match the proposed passages');
+    }
+  } else {
+    store.saveCard({ ...s.card, purpose: after.purpose, beats: after.beats, outcome: after.outcome });
+  }
   store.saveProse(scene, after.prose, 'generated');
 }
 
@@ -241,10 +252,20 @@ export class NovelEditor {
           ...reader.log.filter((s) => s.dipped || s.would_cut).map((s) => `${s.scene} ${s.dipped ?? ''} ${s.would_cut ?? ''}`),
         ].filter(Boolean).join('\n'), 4500)
       : undefined;
-    const letter = validateLetter(p, options, await this.limited(options.budgetUSD, () => tasks.letter({ options, scenes, reactions, voice: editingReference(p, 2000) }), (delta) => { spent += delta; }));
+    // An external reading is useful only if the pages it describes still match.
+    if (options.pass === 'resistance' && !options.focus) {
+      const objection = reader?.mode === 'prose' && reader.manuscriptHash === readerPagesHash(p) && reader.verdict?.weakest;
+      if (!objection) throw new Error('Describe the decision you want to test or run a new manuscript reading first');
+      options.focus = clip(objection, 2000);
+    }
+    const input = { options, scenes, reactions, voice: editingReference(p, 2000) };
+    const result = await this.limited(options.budgetUSD, async () => options.pass
+      ? planPassages(input, tasks, progress)
+      : { letter: await tasks.letter(input), passages: undefined }, (delta) => { spent += delta; });
+    const letter = validateLetter(p, options, result.letter);
     this.assertSource(source);
     if (this.current()) throw new Error('A newer editorial review has started');
-    const session = { id: randomUUID(), source, options, letter, spent };
+    const session = { id: randomUUID(), source, options, letter, spent, ...(result.passages && { passages: result.passages }) };
     this.proposals.set(KEY, session);
     return session;
   }
@@ -269,6 +290,7 @@ export class NovelEditor {
     if (!Array.isArray(selected) || !selected.length || selected.some((i) => !Number.isInteger(i) || !session.letter.proposals[i]) || new Set(selected).size !== selected.length)
       throw new Error('Choose one or more interventions from this letter');
     if (typeof notes !== 'string' || notes.length > 3000) throw new Error('Editorial notes must fit in 3,000 characters');
+    if (session.options.pass && notes.trim()) throw new Error('For passage edits, give instructions when planning the changes');
     const proposals = selected.map((i) => session.letter.proposals[i]);
     const targets = new Map(proposals.flatMap((v) => v.changes.map((c) => [c.scene, v] as const)));
     const ids = this.store.order().filter((sid) => targets.has(sid));
@@ -282,16 +304,26 @@ export class NovelEditor {
       const s = scratch.scene(scene);
       const before = s.prose!.body;
       const at = { scene, done: edits.length, total: ids.length };
-      progress?.('editor', `Rewriting ${scene} · ${s.card.title}`, { ...at, safe: true });
-      const after = Redraft.parse(await tasks.redraft({
-        card: s.card, prose: before, words: wordCount(before), assignment, notes: instruction,
-        context: contextFor(scratch.project, scene, edits),
-        style: [...styleRules(scratch.project, { forWriter: true }), editingReference(scratch.project, 2500)].join('\n'),
-      }));
-      // The line judge is only asked about wording within the new version.
-      const polished = await runStylePasses(scratch, this.agents, scene, after.prose, (step, detail) => progress?.(step, detail, at));
-      if (contains(polished.prose, task.keep)) after.prose = polished.prose;
-      stage(scratch, scene, after);
+      progress?.('editor', `${session.options.pass ? 'Checking passages in' : 'Rewriting'} ${scene} · ${s.card.title}`, { ...at, safe: true });
+      let after: Redraft;
+      if (session.options.pass) {
+        const prose = applyPassages({ id: scene, title: s.card.title, prose: before.trim(), editable: editable(s) }, session.passages ?? []);
+        // No prose generation, style repairs or changes to the scene card on this path.
+        after = {
+          prose, summary: task.change, purpose: s.card.purpose || s.card.title || scene,
+          outcome: s.card.outcome || 'Unchanged', beats: s.card.beats.length ? s.card.beats.slice(0, 8) : ['Unchanged'],
+        };
+      } else {
+        after = Redraft.parse(await tasks.redraft({
+          card: s.card, prose: before, words: wordCount(before), assignment, notes: instruction,
+          context: contextFor(scratch.project, scene, edits),
+          style: [...styleRules(scratch.project, { forWriter: true }), editingReference(scratch.project, 2500)].join('\n'),
+        }));
+        // The line judge is only asked about wording within the new version.
+        const polished = await runStylePasses(scratch, this.agents, scene, after.prose, (step, detail) => progress?.(step, detail, at));
+        if (contains(polished.prose, task.keep)) after.prose = polished.prose;
+      }
+      stage(scratch, scene, after, session);
       progress?.('extract', `Checking what changed in ${scene}`, at);
       const extraction = await runExtraction(scratch, this.agents, scene);
       applyExtraction(scratch, extraction);
@@ -365,7 +397,7 @@ export class NovelEditor {
     for (const change of preview.edits) {
       if (!approved.delete(change.scene) || change.scene !== change.extraction.scene || change.before !== scratch.scene(change.scene).prose?.body)
         throw new Error('The preview no longer matches the selected scenes');
-      stage(scratch, change.scene, Redraft.parse(change.after));
+      stage(scratch, change.scene, Redraft.parse(change.after), session);
       applyExtraction(scratch, change.extraction);
     }
     if (approved.size) throw new Error('Incomplete linked edit');
@@ -376,6 +408,35 @@ export class NovelEditor {
     const commit = await this.store.acceptPreview(scratch, `Second draft: ${scenes.join(', ')}`, check);
     this.proposals.delete(KEY);
     return { scenes, commit };
+  }
+
+  /** One proposal only. The author chooses whether to enable it in writing settings. */
+  async compose() {
+    const tasks = this.tasks;
+    const input = compositionInput(this.store.project);
+    if (!input.scenes.length || this.store.project.structure.acts.some((a) => a.chapters.some((c) => !c.scenes.length && c.planned_scenes))) {
+      throw new Error('Plan all the scenes before suggesting a narrative voice and scene notes');
+    }
+    const source = hashValue(input);
+    const suggestion = Composition.parse(await this.exclusively(() => tasks.composition(input)));
+    if (source !== compositionSource(this.store.project) || source !== compositionSource(loadProject(this.store.dir).project)) {
+      throw new Error('The plan changed while the editor was reading it. Generate fresh notes.');
+    }
+    const ids = new Set(input.scenes.map((s) => s.id));
+    if (!suggestion.notes.every((n) => ids.delete(n.scene)) || ids.size) throw new Error('The scene notes did not match the plan');
+    const result = { ...suggestion, source };
+    this.proposals.set('composition', result);
+    return result;
+  }
+
+  suggestedComposition() {
+    const suggestion = this.proposals.get<Awaited<ReturnType<NovelEditor['compose']>>>('composition');
+    if (!suggestion) throw new Error('Suggest a narrative voice and scene notes first');
+    if (this.store.book.kind !== 'novel' || suggestion.source !== compositionSource(this.store.project) ||
+        suggestion.source !== compositionSource(loadProject(this.store.dir).project)) {
+      throw new Error('The plan has changed. Generate fresh notes.');
+    }
+    return suggestion;
   }
 
   async portraits() {

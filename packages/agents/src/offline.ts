@@ -27,6 +27,19 @@ const STOP = new Set('nobody somebody someone everyone anyone nothing everything
 
 export class OfflineSuite implements AgentSuite {
   editorial: NonNullable<AgentSuite['editorial']> = {
+    async composition({ scenes }) {
+      return {
+        direction: 'Offline example. Stay close to what the viewpoint character notices.',
+        sample: 'The last train had gone. She waited on the platform until the lights went out.',
+        notes: scenes.map(({ id }) => ({ scene: id, action: 'Choose a moment to slow down.' })),
+      };
+    },
+    async passages() {
+      return { reading: 'Offline example. No changes to the relationship suggested.', patches: [] };
+    },
+    async joins() {
+      return { restore: [] };
+    },
     async letter({ scenes, options }) {
       const targets = scenes.filter((s) => s.editable).slice(0, Math.min(2, options.maxScenes));
       return {

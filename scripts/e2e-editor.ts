@@ -27,6 +27,9 @@ try {
   await page.goto(`${base}/#/settings/writing`);
   await page.getByLabel(/Remind the writer/).check();
   await page.getByLabel(/Give turning points/).check();
+  await button('Suggest voice and scene notes').click();
+  await page.getByLabel(/Use these notes for future drafts/).check();
+  await page.getByLabel('Narrative direction').fill('Let her notice the harbour sounds.');
   await button('Suggest portraits').click();
   await page.getByLabel(/Use the viewpoint/).check();
   await button('Try two openings').click();
@@ -34,6 +37,9 @@ try {
   await button('Save writing settings').click();
   await page.getByText('Writing settings saved', { exact: true }).waitFor();
   const settings = (await api('/project')).book.writing;
+  assert.equal(settings.composition.direction, 'Let her notice the harbour sounds.');
+  assert.ok(settings.use_composition && settings.composition.notes.length > 0);
+  assert.equal(settings.composition.source, (await api('/project')).compositionSource);
   assert.ok(settings.remember_prose && settings.use_portraits && settings.use_voice && settings.variable_lengths);
   console.log('Saved the optional writing controls.');
   const before = (await api('/scenes/s01')).prose.body;
@@ -79,6 +85,18 @@ try {
   await button('Plan a second draft').waitFor();
   assert.equal(await api('/editor'), null);
   console.log('Saved both scenes together and discarded a later proposal.');
+  const after = (await api('/scenes/s01')).prose.body;
+  for (const pass of ['relationships', 'resistance']) {
+    await page.getByLabel('Type of edit').selectOption(pass);
+    if (pass === 'resistance') await page.getByLabel(/Which decision feels unearned/).fill('Why would she hand over the key?');
+    await button('Plan a second draft').click();
+    await page.getByText('No eligible changes. The manuscript is unchanged.').waitFor();
+    assert.equal((await api('/editor')).options.pass, pass);
+    await button('Keep the original').click();
+    await button('Plan a second draft').waitFor();
+  }
+  assert.equal((await api('/scenes/s01')).prose.body, after);
+  console.log('Confirmed both passage-edit modes can leave a book alone.');
   assert.deepEqual(errors, []);
 } catch (error) {
   console.error(errors, (await page.locator('body').innerText()).slice(0, 1500));

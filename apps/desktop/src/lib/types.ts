@@ -162,6 +162,7 @@ export interface Snapshot {
   mode: 'offline' | 'live';
   dictation: DictationStatus;
   book: Book;
+  compositionSource?: string;
   intent: Intent;
   structure: Structure;
   scenes: SceneSummary[];

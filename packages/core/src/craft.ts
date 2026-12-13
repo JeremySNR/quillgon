@@ -2,6 +2,9 @@ import type { Project, SceneEntry } from './project.js';
 import { sceneOrder } from './project.js';
 import { clip, wordsPerScene } from './scope.js';
 import { proseHash } from './sync.js';
+import { hashValue } from './util.js';
+import type { CompositionInput } from './agents/editor.js';
+import type { z } from 'zod';
 import { authorSamples } from './style-sheet.js';
 
 /** Weights express relative space. Allocate the exact book target by largest remainder. */
@@ -85,16 +88,46 @@ export function pointOfView(p: Project, id: string): string {
   ].filter(Boolean).join('\n');
 }
 
+/** Deliberately omit book files, author notes, drafts, locks and the evolving character state.
+ * Writing the next page must not invalidate the directions for the rest of the novel. */
+export function compositionInput(p: Project): z.infer<typeof CompositionInput> {
+  const { title, genre, target_words: words, pov_mode: pov, tense } = p.book;
+  const { premise, themes, tone, hard_rules, ending_type, approved } = p.intent;
+  return {
+    title, genre, words, pov, tense,
+    intent: { premise, themes, tone, hard_rules, ending_type, approved },
+    cast: [...p.characters.values()].map(({ bio: { id, name, role } }) => ({ id, name, role })).sort((a, b) => a.id.localeCompare(b.id, 'en')),
+    scenes: sceneOrder(p).map((id) => {
+      const { title, pov, characters, purpose, outcome } = p.scenes.get(id)!.card;
+      return { id, title, pov, characters, purpose, outcome };
+    }),
+  };
+}
+
+export function compositionSource(p: Project): string {
+  return hashValue(compositionInput(p));
+}
+
+export function currentComposition(p: Project) {
+  const w = p.book.writing;
+  if (p.book.kind !== 'novel' || !w.use_composition || !w.composition) return;
+  if (w.composition.source !== compositionSource(p)) return;
+  return w.composition;
+}
+
 /** A selected fictional opening informs cadence. It is neither history nor an author's own pages. */
 export function voiceDirection(p: Project): string {
   const w = p.book.writing;
-  const v = w.use_voice && p.book.kind === 'novel' && w.voice_direction;
+  const chosen = w.use_voice && p.book.kind === 'novel' && w.voice_direction;
+  const v = chosen || currentComposition(p);
   if (!v) return '';
-  return [v.direction, w.voice_avoid && `Avoid this habit: ${w.voice_avoid}`, clip(v.sample, 1050)].filter(Boolean).join('\n\n');
+  return [v.direction, w.voice_avoid && `Avoid this habit: ${w.voice_avoid}`, chosen ? clip(v.sample, 1050) : v.sample].filter(Boolean).join('\n\n');
 }
 
 export function editingReference(p: Project, limit: number): string {
-  const direction = voiceDirection(p);
+  // The generated example is a prompt for the first draft. It must never
+  // become the benchmark that decides whether those pages survive an edit.
+  const direction = p.book.writing.use_voice && p.book.writing.voice_direction ? voiceDirection(p) : '';
   return [direction && `Chosen voice (fictional example, style only):\n${direction}`, authorSamples(p.style.samples)]
     .filter(Boolean).join('\n\n').slice(0, limit);
 }

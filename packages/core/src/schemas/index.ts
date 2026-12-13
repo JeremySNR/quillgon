@@ -186,6 +186,12 @@ export const VoiceDirection = z.object({
   sample: z.string().trim().min(1).max(10000),
 });
 
+export const Composition = z.object({
+  direction: z.string().trim().min(1).max(800),
+  sample: z.string().trim().min(1).max(1800),
+  notes: z.array(z.object({ scene: Id, action: z.string().trim().min(1).max(650) })).min(1),
+});
+
 export const Book = z.object({
   title: z.string().min(1),
   kind: BookKind.default('novel'),
@@ -231,6 +237,8 @@ export const Book = z.object({
       portraits: z.array(Portrait).optional(),
       /** Author-approved fictional details. Kept separate from model suggestions. */
       observations: z.record(Id, z.string().trim().max(600)).optional(),
+      use_composition: z.boolean().optional(),
+      composition: Composition.extend({ source: z.string().min(1) }).optional(),
       use_voice: z.boolean().optional(),
       voice_direction: VoiceDirection.optional(),
       voice_avoid: z.string().trim().max(400).optional(),

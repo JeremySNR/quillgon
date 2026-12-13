@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {
   costSummary,
+  compositionSource,
   latestReaderReport,
   readerPageStatus,
   bookHealth,
@@ -77,6 +78,7 @@ export async function projectSnapshot(engine: Engine) {
     mode: suiteMode(store),
     dictation: voiceStatus(p),
     book: p.book,
+    compositionSource: p.book.kind === 'novel' ? compositionSource(p) : undefined,
     intent: p.intent,
     structure: p.structure,
     scenes,

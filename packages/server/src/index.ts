@@ -1036,6 +1036,7 @@ export class NovelServer {
       engine.editor.discard(body.id);
       return { ok: true };
     });
+    r('POST', '/api/editor/composition', ({ engine, server }) => server.job('composition', () => engine.editor.compose()));
     r('POST', '/api/editor/portraits', ({ engine, server }) => server.job('portraits', () => engine.editor.portraits()));
     r('POST', '/api/editor/directions', ({ engine, server }) => server.job('directions', () => engine.editor.directions()));
 

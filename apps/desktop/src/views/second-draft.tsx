@@ -14,6 +14,7 @@ export function SecondDraft({ onSaved }: { onSaved: () => void }) {
   const [session, setSession] = useState<EditorialSession | null>();
   const [focus, setFocus] = useState('');
   const [repetitions, setRepetitions] = useState(true);
+  const [pass, setPass] = useState<'' | 'relationships' | 'resistance'>('');
   const [budget, setBudget] = useState('1');
   const [count, setCount] = useState('5');
   const [selected, setSelected] = useState<number[]>([]);
@@ -54,7 +55,7 @@ export function SecondDraft({ onSaved }: { onSaved: () => void }) {
     try {
       const result = session
         ? await job<EditorialSession>('/editor/preview', { id: session.id, selected, notes }, 'The second draft')
-        : await job<EditorialSession>('/editor/plan', { maxScenes: Number(count), budgetUSD: Number(budget), focus, repetitions }, 'The editorial letter');
+        : await job<EditorialSession>('/editor/plan', { maxScenes: Number(count), budgetUSD: Number(budget), focus, repetitions, pass: pass || undefined }, 'The editorial letter');
       show(result);
     } finally {
       setBusy(false);
@@ -108,17 +109,28 @@ export function SecondDraft({ onSaved }: { onSaved: () => void }) {
       {session === null && (
         <>
           <p className="muted">Read the whole novel for changes worth making. You choose what to preview and whether to save it. Locked scenes stay as they are.</p>
+          <Field label="Type of edit">
+            <select className="input" disabled={working} value={pass} onChange={(e) => setPass(e.target.value as typeof pass)}>
+              <option value="">Developmental edit · Rework linked scenes</option>
+              <option value="relationships">Private lives · Deepen one relationship</option>
+              <option value="resistance">A difficult choice · Make a turning point believable</option>
+            </select>
+          </Field>
+          {pass && <p className="muted">The editor suggests individual passages, then reads them together for conflicts. Preview checks each affected scene. The rest of the prose stays exactly as written.</p>}
+          {pass === 'resistance' && <Field label="Which decision feels unearned?" hint="Leave blank to use the weakest moment from the latest reading of these exact pages.">
+            <textarea className="textarea" maxLength={2000} rows={3} value={focus} onChange={(e) => setFocus(e.target.value)} />
+          </Field>}
           <details className="advanced">
             <summary>Priorities and spending limit</summary>
             <div className="stack">
-              <Field label="What do you want the editor to look at?">
+              {pass !== 'resistance' && <Field label="What do you want the editor to look at?">
                 <textarea className="textarea" maxLength={2000} rows={2} value={focus} onChange={(e) => setFocus(e.target.value)} />
-              </Field>
+              </Field>}
               <div className="grid-2">
                 <Field label="Maximum scenes"><input className="input num" type="number" min={1} max={20} value={count} onChange={(e) => setCount(e.target.value)} /></Field>
                 <Field label="Letter and previews (USD)" hint="Uses the prices under AI and cost. Stops before a request could exceed your limit."><input className="input num" type="number" min={.01} max={100} step={.01} value={budget} onChange={(e) => setBudget(e.target.value)} /></Field>
               </div>
-              <label className="row"><input type="checkbox" checked={repetitions} onChange={() => setRepetitions(!repetitions)} /> Look for repeated dramatic moves</label>
+              {!pass && <label className="row"><input type="checkbox" checked={repetitions} onChange={() => setRepetitions(!repetitions)} /> Look for repeated dramatic moves</label>}
             </div>
           </details>
           <div className="btn-row">
@@ -129,7 +141,8 @@ export function SecondDraft({ onSaved }: { onSaved: () => void }) {
       )}
       {session && (
         <>
-          <div className="editor-strength"><strong>Protect</strong><p>{session.letter.strengths}</p></div>
+          {session.options.pass === 'resistance' && <div><strong>Decision under review</strong><p>{session.options.focus}</p></div>}
+          <div className="editor-strength"><strong>{session.options.pass ? 'Editorial reading' : 'Protect'}</strong><p>{session.letter.strengths}</p></div>
           {session.letter.repetitions.length > 0 && (
             <details className="advanced">
               <summary>Patterns across the book</summary>
@@ -149,8 +162,15 @@ export function SecondDraft({ onSaved }: { onSaved: () => void }) {
                 <details key={c.scene} className="advanced">
                   <summary>{sceneName(c.scene)}</summary>
                   <div className="stack">
-                    <p className="serif">“{c.evidence}”</p><p>{c.change}</p>
-                    <p><strong>Make space</strong> · {c.cut}</p><p><strong>Keep</strong> · <span className="serif">“{c.keep}”</span></p>
+                    {session.passages ? session.passages.filter((e) => e.scene === c.scene).map((e) => (
+                      <div key={e.id} className="stack">
+                        <p>{e.reason}</p>
+                        <ProseDiff before={e.original} after={e.replace} />
+                      </div>
+                    )) : <>
+                      <p className="serif">“{c.evidence}”</p><p>{c.change}</p>
+                      <p><strong>Make space</strong> · {c.cut}</p><p><strong>Keep</strong> · <span className="serif">“{c.keep}”</span></p>
+                    </>}
                   </div>
                 </details>
               ))}
@@ -158,9 +178,9 @@ export function SecondDraft({ onSaved }: { onSaved: () => void }) {
           ))}
           {session.letter.proposals.length > 0 && (
             <>
-              <Field label="Your instructions for the selected changes">
+              {!session.passages && <Field label="Your instructions for the selected changes">
                 <textarea className="textarea" rows={2} maxLength={3000} disabled={working} value={notes} onChange={(e) => { setNotes(e.target.value); setAck(false); }} />
-              </Field>
+              </Field>}
               <div className="btn-row">
                 <Button icon={<BookOpenCheck />} disabled={working || !chosen.length || !needsPreview || session.spent >= session.options.budgetUSD} onClick={generate}>Preview {plural(chosen.length, 'scene')}</Button>
                 <span className="muted">Linked changes stay together.</span>

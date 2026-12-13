@@ -3,7 +3,7 @@ import { sceneOrder, stateBefore } from './project.js';
 import type { ProjectIndex } from './index-db.js';
 import type { WriterInput } from './agents/contracts.js';
 import { obligationsForScene } from './obligations.js';
-import { pastOutcome, pointOfView, proseMemory, sceneBudgets, voiceDirection } from './craft.js';
+import { currentComposition, pastOutcome, pointOfView, proseMemory, sceneBudgets, voiceDirection } from './craft.js';
 import { authorSamples, styleRules } from './style-sheet.js';
 import { pickSamples, storySoFar, tail, wordsPerScene } from './scope.js';
 
@@ -43,6 +43,7 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
         // As a summary, never as prose: earlier generated scenes shown as text get imitated.
         .map((s) => ({ id: s!.id, summary: `${s!.card.title ? `${s!.card.title}. ` : ''}${s!.card.purpose} ${s!.card.outcome}`.trim() }))
     : [];
+  const note = currentComposition(p)?.notes.find((n) => n.scene === sceneId);
   const query = `${card.title}\n${card.purpose}\n${card.beats.join('\n')}`;
   return {
     intent: p.intent,
@@ -73,7 +74,7 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
       .map((id) => firstSentence(p.scenes.get(id)?.prose?.body ?? ''))
       .filter(Boolean),
     obligations: obligationsForScene(p, sceneId, order),
-    style_rules: styleRules(p, { forWriter: true }),
+    style_rules: [...styleRules(p, { forWriter: true }), ...(note ? [`For this scene only, if the pages permit it: ${note.action}`] : [])],
   };
 }
 

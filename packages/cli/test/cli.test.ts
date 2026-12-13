@@ -53,6 +53,32 @@ describe('quillgon CLI', () => {
     expect(status.out).toMatch(/12/);
   });
 
+  it('keeps generated scene notes optional and refuses ambiguous editorial work', async () => {
+    const dir = await book();
+    const before = commits(dir);
+    const suggestion = cli(dir, ['compose', 'suggest', '--json']);
+    expect(suggestion.code, suggestion.out).toBe(0);
+    const notes = JSON.parse(suggestion.out);
+    expect(notes.notes).toHaveLength(12);
+    expect(commits(dir)).toBe(before);
+    expect(cli(dir, ['compose', 'use'])).toMatchObject({ code: 0 });
+    const saved = GraphStore.open(dir, { memoryIndex: true });
+    try {
+      expect(saved.book.writing.composition).toEqual(notes);
+      expect(saved.book.writing.use_composition).toBe(true);
+      expect(cli(dir, ['compose', 'off'])).toMatchObject({ code: 0 });
+      saved.reload();
+      expect(saved.book.writing.use_composition).toBe(false);
+      expect(saved.book.writing.composition).toEqual(notes);
+    } finally { saved.close(); }
+    const conflict = cli(dir, ['edit', 'plan', '--relationships', '--resistance']);
+    expect(conflict.code).toBe(1);
+    expect(conflict.out).toMatch(/one editorial pass/);
+    const plan = cli(dir, ['edit', 'plan', '--resistance', '--focus', 'Can he afford the fare?', '--json']);
+    expect(plan.code, plan.out).toBe(0);
+    expect(JSON.parse(plan.out).options).toMatchObject({ pass: 'resistance', focus: 'Can he afford the fare?' });
+  });
+
   it('a piped run never accepts a change on its own; --yes does', async () => {
     const dir = await book();
     // A scripted $EDITOR: Mara no longer knows who holds the debts at the end of s04.

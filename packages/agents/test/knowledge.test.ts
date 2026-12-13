@@ -88,3 +88,64 @@ describe('evidence for a fact lost on re-extraction', () => {
     } finally { store.close(); }
   });
 });
+
+describe('a named actor omitted by an earlier extraction', () => {
+  const scene = 's01';
+  const fact = 'lantern-dark';
+  const quote = 'Mara turned the wick down until the last scrap of light was gone.';
+  const noName = 'the wick down until the last scrap of light was gone.';
+
+  async function missedActor(opts: { absent?: boolean; noListener?: boolean; ambiguous?: boolean; low?: boolean } = {}) {
+    const { store, agents, engine } = await fixtureEngine();
+    const original = store.scene(scene);
+    store.addFacts([{ id: fact, statement: 'Mara extinguishes the light on the harbour wall.' }]);
+    store.saveProse(scene, original.prose!.body.trim() + '\n\n' + quote, 'generated');
+    const history = { subject: 'jory', predicate: 'knows', object: fact, confidence: 1 };
+    const previous = original.facts!.facts;
+    store.markExtracted(scene, { ...original.facts, facts: opts.absent ? previous : [...previous, history] });
+    if (opts.ambiguous) {
+      const jory = store.project.characters.get('jory')!;
+      store.saveCharacter({ bio: { ...jory.bio, aliases: [...jory.bio.aliases, 'Mara'] } });
+    }
+    const extract = fixtureExtractor(store);
+    agents.extract = async (input) => {
+      const out = await extract(input);
+      if (input.card.id !== scene) return out;
+      out.facts = [...previous, { subject: 'mara', predicate: 'mentions', object: fact, confidence: opts.low ? .7 : .95 }];
+      out.states.find((s) => s.character === 'jory')!.learns = opts.noListener ? [] : [fact];
+      return out;
+    };
+    const session = await engine.editor.plan({ maxScenes: 1 });
+    const preview = async (line: string) => {
+      agents.editorial.assess = async () => ({
+        evidence: [{ scene, fact, quote: line, source: scene, character: 'mara', reason: 'She turns down the wick herself.' }],
+        effect: 'The light goes out.', remaining: [], conflicts: [],
+      });
+      return (await engine.editor.preview(session.id, [0])).preview!;
+    };
+    return { store, session, engine, preview };
+  }
+
+  it('requires the named actor in the surviving passage and an explicit acknowledgment at save', async () => {
+    const { store, session, engine, preview } = await missedActor();
+    try {
+      expect((await preview(noName)).blockers.join()).toContain(fact);
+      const result = await preview(quote);
+      expect(result.blockers).toEqual([]);
+      expect(result.warnings.join()).toContain('Mara Penrose performs this action');
+      await expect(engine.editor.accept(session.id, result.id)).rejects.toThrow(/acknowledge/);
+      await engine.editor.accept(session.id, result.id, true);
+      store.reload();
+      expect(store.project.characters.get('mara')!.state[scene].knows).toContain(fact);
+    } finally { store.close(); }
+  });
+
+  it('keeps the block without earlier evidence, a clear name, a listener, or a confident extraction', async () => {
+    for (const opts of [{ absent: true }, { noListener: true }, { ambiguous: true }, { low: true }]) {
+      const { store, preview } = await missedActor(opts);
+      try {
+        expect((await preview(quote)).blockers.join()).toContain(fact);
+      } finally { store.close(); }
+    }
+  });
+});

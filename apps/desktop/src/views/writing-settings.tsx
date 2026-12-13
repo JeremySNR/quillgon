@@ -8,6 +8,7 @@ import { Button, Field, Working } from '../components/ui';
 import { StepError } from '../components/step-error';
 
 type Writing = Book['writing'];
+type Composition = NonNullable<Writing['composition']>;
 type Direction = NonNullable<Writing['voice_direction']>;
 type Portrait = NonNullable<Writing['portraits']>[number];
 
@@ -25,13 +26,19 @@ export function WritingSettings() {
   const sketch = useResumable('/editor/portraits', undefined, (j) => {
     if (j.state === 'done') patch({ portraits: j.result as Portrait[] });
   });
-  const running = audition ?? sketch;
+  const compositionJob = useResumable('/editor/composition', undefined, (j) => {
+    if (j.state === 'done') patch({ composition: j.result as Composition, use_composition: false });
+  });
+  const running = audition ?? sketch ?? compositionJob;
+  const composition = writing.composition;
+  const fresh = composition?.source === p.compositionSource;
   const working = busy || !!running;
   const selected = writing.voice_direction;
-  const suggest = async (kind: 'directions' | 'portraits') => {
+  const suggest = async (kind: 'directions' | 'portraits' | 'composition') => {
     setBusy(true);
     try {
-      if (kind === 'directions') setVoices(await job<Direction[]>('/editor/directions', {}, 'Trying two openings'));
+      if (kind === 'composition') patch({ composition: await job<Composition>('/editor/composition', {}, 'Reading the plan'), use_composition: false });
+      else if (kind === 'directions') setVoices(await job<Direction[]>('/editor/directions', {}, 'Trying two openings'));
       else patch({ portraits: await job<Portrait[]>('/editor/portraits', {}, 'Creating portraits') });
     } finally {
       setBusy(false);
@@ -78,6 +85,42 @@ export function WritingSettings() {
             </div>
           </details>
         )}
+      </div>
+      <div className="card stack">
+        <h3>Voice and scene notes</h3>
+        <p className="muted">Read the plan once to suggest how the novel might sound and where each scene could slow down or move quickly. Each writer sees only the note for that scene.</p>
+        <div><Button onClick={() => suggest('composition')} disabled={working || !p.scenes.length}>
+          {composition ? 'Suggest new scene notes' : 'Suggest voice and scene notes'}
+        </Button></div>
+        {!p.scenes.length && <p className="muted">Plan the scenes first.</p>}
+        <StepError path="/editor/composition" hidden={working} />
+        {composition && <>
+          {!fresh && <p role="alert">The outline or book brief changed. These notes are inactive. Generate new ones to use them.</p>}
+          <label className="row"><input type="checkbox" checked={fresh && !!writing.use_composition} disabled={!fresh}
+            onChange={(e) => patch({ use_composition: e.target.checked })} /> Use these notes for future drafts</label>
+          {writing.use_voice && selected && <p className="muted">Your chosen voice “{selected.title}” takes priority. The scene notes still apply when enabled.</p>}
+          <Field label="Narrative direction">
+            <textarea className="textarea" rows={4} maxLength={800} value={composition.direction}
+              onChange={(e) => patch({ composition: { ...composition, direction: e.target.value } })} />
+          </Field>
+          <details className="advanced">
+            <summary>Voice sample and {composition.notes.length} scene notes</summary>
+            <div className="stack">
+              <Field label="Fictional sample for tone and rhythm">
+                <textarea className="textarea prose" rows={7} maxLength={1800} value={composition.sample}
+                  onChange={(e) => patch({ composition: { ...composition, sample: e.target.value } })} />
+              </Field>
+              {composition.notes.map((n) => (
+                <Field key={n.scene} label={p.scenes.find((s) => s.id === n.scene)?.card.title || n.scene}>
+                  <textarea className="textarea" rows={3} maxLength={650} value={n.action}
+                    onChange={(e) => patch({ composition: { ...composition,
+                      notes: composition.notes.map((v) => v.scene === n.scene ? { ...v, action: e.target.value } : v),
+                    } })} />
+                </Field>
+              ))}
+            </div>
+          </details>
+        </>}
       </div>
       <div className="card stack">
         <h3>Private lives</h3>
@@ -141,7 +184,7 @@ export function WritingSettings() {
       {working && <Working job={running} fallback="Updating writing settings" />}
       <div className="btn-row">
         <Button icon={<Check />} variant="primary" disabled={working} onClick={save}>Save writing settings</Button>
-        <span className="muted">Portraits and sample openings each use a separate AI request.</span>
+        <span className="muted">Each suggestion uses an AI request. Saving uses none.</span>
       </div>
     </div>
   );
