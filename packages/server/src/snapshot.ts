@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {
   costSummary,
   latestReaderReport,
+  readerPageStatus,
   bookHealth,
   mechanicalContinuity,
   obligationIssues,
@@ -107,7 +108,7 @@ export async function projectSnapshot(engine: Engine) {
     health: health(store),
     voice: voice ? { ran_at: voice.ran_at, warnings: voice.warnings } : null,
     reader: reader
-      ? { id: reader.id, ran_at: reader.ran_at, mode: reader.mode ?? 'prose', mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }
+      ? { id: reader.id, pageStatus: readerPageStatus(p, reader), ran_at: reader.ran_at, mode: reader.mode ?? 'prose', mean: reader.mean_engagement, predictions: reader.predictions.length, confusions: reader.confusions.filter((c) => !c.resolved_in).length, boredom: reader.boredom }
       : null,
     ripple: ripple?.summary() ?? null,
     proposals: engine.pipeline.proposals.list(),

@@ -27,7 +27,7 @@ export class ModelSuite implements AgentSuite {
     const notes = PLANS.has(name);
     // The writer gets its own short prompt and the book's intent, not the pipeline's rules: every
     // instruction it is handed costs the scene something.
-    if (name === 'writer' && book.kind === 'novel') return [loadPrompt(name, this.ctx.projectDir), intentBlock(this.ctx.intent(), book, { notes })].join('\n\n---\n\n');
+    if ((name === 'writer' || name === 'editor') && book.kind === 'novel') return [loadPrompt(name, this.ctx.projectDir), intentBlock(this.ctx.intent(), book, { notes })].join('\n\n---\n\n');
     return [builtinPrompt(book.kind === 'novel' ? 'shared' : 'shared-life'), intentBlock(this.ctx.intent(), book, { notes }), loadPrompt(name, this.ctx.projectDir)].join('\n\n---\n\n');
   }
 
@@ -57,6 +57,18 @@ export class ModelSuite implements AgentSuite {
       scene,
     });
   }
+
+  withBudget<T>(limit: number, work: () => Promise<T>, reserve?: (delta: number) => void) {
+    return this.adapter.withBudget(limit, work, reserve);
+  }
+
+  readonly editorial: NonNullable<AgentSuite['editorial']> = {
+    letter: (i) => this.run(A.editorial.letter, i),
+    redraft: (i) => this.run(A.editorial.redraft, i, i.card.id),
+    assess: (i) => this.run(A.editorial.assess, i),
+    portraits: (i) => this.run(A.editorial.portraits, i),
+    directions: (i) => this.run(A.editorial.directions, i),
+  };
 
   private humaniserSkill(): string {
     if (!this.ctx.projectDir) return '';

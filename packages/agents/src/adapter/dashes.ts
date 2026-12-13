@@ -3,7 +3,7 @@
  * slip through. Fields that quote the author's own text back word for word keep it exactly,
  * because the engine matches them against that text.
  */
-const VERBATIM = new Set(['find', 'quote', 'quotes', 'verbatim']);
+const VERBATIM = new Set(['find', 'quote', 'quotes', 'verbatim', 'keep', 'evidence']);
 
 /** Rewrite em dashes (and spaced en dashes used as em dashes) as ordinary punctuation. */
 export function undash(text: string): string {

@@ -30,6 +30,7 @@ export const writer = {
     const closely = i.plan_use === 'closely';
     const parts: string[] = [];
     // The author's pages come first: examples near the top carry the most weight.
+    if (i.direction) parts.push(`# Chosen voice (style only, no events or lines to copy)\n\n${i.direction}`);
     if (i.style_samples) parts.push(`# Pages by the author (the voice to write in)\n\n${i.style_samples}`);
     parts.push(`# ${i.book.title}\n\nPoint of view: ${i.book.pov_mode}, ${i.book.tense} tense.`);
     if (i.story_so_far) parts.push(`## The story so far\n${i.story_so_far}`);
@@ -48,13 +49,16 @@ export const writer = {
         `- Where and when: ${i.place || c.location}${c.time ? `. ${c.time}` : ''}`,
         ...(others.length ? [`- Also there: ${others.join(', ')}`] : []),
         `- What it is for: ${c.purpose}`,
-        `- Where it must end up: ${c.outcome}`,
+        i.completed?.length
+          ? `- Earlier plan (may be out of date). Carry out only the parts still undone: ${c.outcome}`
+          : `- Where it must end up: ${c.outcome}`,
         ...(c.reveals.length ? [`- What comes out in it: ${c.reveals.map(fact).join('; ')}`] : []),
         ...must.map((m) => `- ${m}`),
         ...(c.ending ? [`- Last thing on the page: ${ENDS_ON[c.ending] ?? c.ending}`] : []),
       ].join('\n'),
     );
     // What drifts from scene to scene when nobody holds it still: who people are, and numbers.
+    if (i.perspective) parts.push(`## Private to the viewpoint character\n${i.perspective}\nLet this shape perception. Use only what fits. Never list or explain these notes.`);
     if (i.people.length)
       parts.push(
         `## The people in it\n${i.people
@@ -68,6 +72,11 @@ export const writer = {
       const voiced = i.voices.filter((v) => v.voice.sample_lines.length);
       if (voiced.length) parts.push(`## How they talk\n${voiced.map((v) => `- ${v.name}: ${v.voice.sample_lines.slice(0, 2).map((l) => `“${l}”`).join(' ')}`).join('\n')}`);
     }
+    if (i.completed?.length) parts.push([
+      '## Already happened on the page',
+      ...i.completed,
+      'These events take precedence over every part of the plan above. Where a requested action has already happened, write its consequence or discovery. Only witnesses know about it until someone tells the others.',
+    ].join('\n'));
     if (i.style_rules.length) parts.push(`## House style\n${i.style_rules.map((r) => `- ${r}`).join('\n')}`);
     parts.push(
       closely

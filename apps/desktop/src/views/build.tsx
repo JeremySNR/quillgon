@@ -688,6 +688,7 @@ function ProseStep({ job: _job }: { job: any }) {
           <Button variant="primary" icon={<Wand2 />} onClick={() => write()} disabled={!!working || !unwritten.length}>
             {unwritten.length ? `Write all ${plural(unwritten.length, 'remaining scene')}` : 'Everything is written'}
           </Button>
+          {!!unwritten.length && !p!.life && <Button variant="ghost" onClick={() => go('settings', 'writing')}>Choose voice, memory and pacing</Button>}
           {!unwritten.length && (
             <Button icon={<Telescope />} onClick={() => go('build', 'complete')}>
               Continue to review
@@ -775,6 +776,7 @@ function ReviewStep() {
           <Button variant="primary" icon={<Telescope />} onClick={read} disabled={working || checkingNow}>
             {working ? 'Reading…' : 'Run the test reader'}
           </Button>
+          {!p!.life && <Button onClick={() => go('reader')} disabled={working || checkingNow}>Review second draft options</Button>}
           <Button icon={<ScanSearch />} onClick={check} disabled={working || checkingNow}>
             {checkingNow ? 'Checking…' : 'Check continuity'}
           </Button>

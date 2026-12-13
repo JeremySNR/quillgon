@@ -65,6 +65,7 @@ export class GraphStore {
   /** Files written since they were last committed, with the write sequence of the latest write. */
   private dirty = new Map<string, number>();
   private writeSeq = 0;
+  private staged?: Map<string, string>;
   private listeners = new Set<(e: StoreEvent) => void>();
 
   private constructor(readonly dir: string, private opts: OpenOptions) {
@@ -148,6 +149,10 @@ export class GraphStore {
   // --------------------------------------------------------------- low-level write
 
   private write(rel: string, text: string) {
+    if (this.staged) {
+      this.staged.set(rel, text);
+      return;
+    }
     const abs = path.join(this.dir, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, text);
@@ -155,6 +160,7 @@ export class GraphStore {
   }
 
   private remove(rel: string) {
+    if (this.staged) throw new Error('A preview cannot remove files');
     const abs = path.join(this.dir, rel);
     if (fs.existsSync(abs)) fs.rmSync(abs, { recursive: true, force: true });
     this.dirty.set(rel, ++this.writeSeq);
@@ -517,6 +523,7 @@ export class GraphStore {
   }
 
   appendReport(name: string, line: string) {
+    if (this.staged) return;
     const abs = path.join(this.dir, paths.reports, name);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.appendFileSync(abs, line.endsWith('\n') ? line : line + '\n');
@@ -524,6 +531,51 @@ export class GraphStore {
   }
 
   // --------------------------------------------------------------- git
+
+  /** An isolated copy for a linked edit. Model inputs and all graph updates see the
+   * preceding changes, but no manuscript file or search index is touched. */
+  preview(): GraphStore {
+    const scratch = new GraphStore(this.dir, { noIndex: true });
+    scratch.project = structuredClone(this.project);
+    scratch.fileIssues = [...this.fileIssues];
+    scratch.issues = [...this.issues];
+    scratch.staged = new Map();
+    return scratch;
+  }
+
+  /** Publish only graph files produced by the validated store methods. A linked edit
+   * is one history entry. Keep a preceding uncommitted version independently undoable. */
+  async acceptPreview(scratch: GraphStore, message: string, check: () => void) {
+    if (!scratch.staged || scratch.dir !== this.dir || this.staged) throw new Error('Invalid preview');
+    const files = [...scratch.staged.keys()];
+    if (!files.length) throw new Error('Empty preview');
+    check();
+    await this.commit('Checkpoint before second draft', { files });
+    check();
+    const previous = new Map<string, string | null>();
+    const seq = this.writeSeq;
+    let hash: string | null;
+    try {
+      for (const [rel, text] of scratch.staged) {
+        const file = path.join(this.dir, rel);
+        previous.set(rel, fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
+        this.write(rel, text);
+      }
+      hash = await this.commit(message, { files });
+    } catch (err) {
+      for (const [rel, value] of previous) {
+        // A concurrent author save must survive a failed commit.
+        if ((this.dirty.get(rel) ?? 0) > seq + files.length) continue;
+        const file = path.join(this.dir, rel);
+        if (value === null) fs.rmSync(file, { force: true });
+        else fs.writeFileSync(file, value);
+      }
+      this.reload();
+      throw err;
+    }
+    this.reload();
+    return hash;
+  }
 
   /**
    * Commit what the store has written (or just `files`), and nothing else. Edits made in

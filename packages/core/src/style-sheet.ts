@@ -97,11 +97,21 @@ export function spellingFixes(text: string, target: 'uk' | 'us'): { start: numbe
   return out.sort((x, y) => x.start - y.start);
 }
 
-/**
- * The prose in a samples file. style/samples.md often mixes notes about the voice with the
- * samples themselves; when the samples are quoted (markdown "> "), measure only those.
- */
+export const DEFAULT_SAMPLES = `# Voice samples
+
+Paste a few paragraphs written the way you want the book to sound. The writer matches
+their rhythm, diction and how they handle feeling. Your own writing works best.
+`;
+
+// Some projects still have the original template, sometimes followed by real pages.
+export function authorSamples(raw: string): string {
+  const text = raw.replace(/\r\n/g, '\n').replace(DEFAULT_SAMPLES.slice(DEFAULT_SAMPLES.indexOf('Paste')).trim(), '').trim();
+  return text.replace(/^\s*#.*$/gm, '').trim() ? text : '';
+}
+
+/** A sample file can mix voice notes with quoted passages. Measure only the latter when available. */
 export function sampleProse(text: string): string {
+  text = authorSamples(text);
   const lines = text.split('\n');
   const quoted = lines.filter((l) => /^\s*>/.test(l));
   if (quoted.length >= 2) return quoted.map((l) => l.replace(/^\s*>\s?/, '')).join('\n');

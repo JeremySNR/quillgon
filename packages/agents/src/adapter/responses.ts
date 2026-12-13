@@ -23,9 +23,9 @@ export class OpenAIBackend implements Backend {
     const apiKey = process.env[variable];
     if (!apiKey) throw new Error(`No OpenAI API key yet. Paste one in Settings → Models and cost → API key, or choose Codex subscription there.`);
     const baseURL = req.config.base_url || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
-    const key = `${baseURL}|${variable}|${apiKey.length}:${apiKey.slice(-6)}`;
+    const key = `${baseURL}|${variable}|${apiKey.length}:${apiKey.slice(-6)}|${!!req.metered}`;
     let client = this.clients.get(key);
-    if (!client) this.clients.set(key, (client = new OpenAI({ apiKey, baseURL })));
+    if (!client) this.clients.set(key, (client = new OpenAI({ apiKey, baseURL, ...(req.metered && { maxRetries: 0 }) })));
     const schema = req.jsonSchema ? nativeSchema(req.jsonSchema) : undefined;
     // A rejected key is not worth retrying: say where to fix it.
     const rejectedKey = (e: unknown) =>

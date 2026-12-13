@@ -26,6 +26,41 @@ import { cleanDictation, joinToCursor, EMPTY_LADDER, enoughForScene, LADDER, nex
 const STOP = new Set('nobody somebody someone everyone anyone nothing everything never always about above after again against around because before being below between could every first other their there these thing those through under until where which while whose would should'.split(' '));
 
 export class OfflineSuite implements AgentSuite {
+  editorial: NonNullable<AgentSuite['editorial']> = {
+    async letter({ scenes, options }) {
+      const targets = scenes.filter((s) => s.editable).slice(0, Math.min(2, options.maxScenes));
+      return {
+        strengths: 'Offline example. Keep the opening lines.',
+        decisions: [],
+        repetitions: options.repetitions && targets.length > 1 ? [{ scenes: targets.map((s) => s.id), move: 'Example of a repeated ending', advice: 'Vary the second ending.' }] : [],
+        proposals: [{
+          title: 'Try a linked revision', problem: 'Offline demonstration', solution: 'Give the choice a consequence.', tradeoff: 'A moment of delay.',
+          changes: targets.map((s) => ({
+            scene: s.id, evidence: s.prose.slice(0, 60), keep: s.prose.slice(0, 30), change: 'Add a pause.', cut: 'Keep the original opening.',
+          })),
+        }],
+      };
+    },
+    async redraft({ card, prose }) {
+      return {
+        prose: prose + '\n\nNobody answered.', purpose: card.purpose || card.title || 'A choice', outcome: card.outcome || 'No answer.',
+        beats: card.beats.length ? card.beats.slice(0, 8) : ['A pause'], summary: 'Added a pause in the offline preview.',
+      };
+    },
+    async assess() {
+      return { effect: 'Offline example. Inspect each change before accepting.', conflicts: [], remaining: [] };
+    },
+    async portraits({ cast }) {
+      return { portraits: cast.map((c) => ({ character: c.id, notices: c.role || c.name, memory: 'An unfinished game.', contradiction: c.lie || 'Restless when safe.' })) };
+    },
+    async directions({ opening }) {
+      return { choices: [
+        { title: 'At a distance', direction: 'Notice the room first.', sample: opening.title + '\n\nThe hall had only one window.' },
+        { title: 'Up close', direction: 'Stay with the viewpoint.', sample: opening.title + '\n\nIf only the window would open.' },
+      ] };
+    },
+  };
+
   // ---------------------------------------------------------------- ghostwriter (life stories)
   // Deterministic stand-ins: an interviewer that files what it can find by pattern and climbs
   // the ladder with stock open questions. Enough to use and test every screen without a model.
@@ -695,6 +730,7 @@ export class ScriptedSuite extends OfflineSuite {
   readonly calls: { method: string; input: unknown }[] = [];
   constructor(overrides: Partial<AgentSuite> = {}) {
     super();
+    if (overrides.editorial) this.editorial = overrides.editorial;
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;
     for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'proof', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
       const base = (overrides[m] as ((i: unknown, o?: unknown) => Promise<unknown>) | undefined) ?? (self[m].bind(this) as (i: unknown, o?: unknown) => Promise<unknown>);

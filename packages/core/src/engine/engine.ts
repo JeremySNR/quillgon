@@ -1,3 +1,4 @@
+import { NovelEditor } from './editor.js';
 import type { AgentSuite } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
 import type { Change } from '../impact.js';
@@ -23,6 +24,7 @@ import { repairBook, type Repair } from '../invariants.js';
 /** One object the CLI and server hold: the store, the agents, and every pipeline. */
 export class Engine {
   readonly pipeline: Pipeline;
+  readonly editor: NovelEditor;
   readonly ideation: Ideation;
   readonly interviews: Interviews;
   readonly life: LifeBook;
@@ -31,6 +33,7 @@ export class Engine {
     readonly agents: AgentSuite,
   ) {
     this.pipeline = new Pipeline(store, agents);
+    this.editor = new NovelEditor(store, agents);
     this.ideation = new Ideation(store, agents);
     this.interviews = new Interviews(store, agents);
     this.life = new LifeBook(store, agents);

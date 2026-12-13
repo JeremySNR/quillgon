@@ -19,6 +19,7 @@ import {
   obligationIssues,
   readEdits,
   readerMarkdown,
+  readerPageStatus,
   recordEdit,
   Ripple,
   runStyleCheck,
@@ -107,7 +108,7 @@ class JobStopped extends Error {
 type JobProgress = (stage: string, detail?: string, at?: { scene?: string; done?: number; total?: number; safe?: boolean }) => void;
 
 /** Jobs with safe stopping points: between scenes, between chapters. */
-const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof']);
+const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof', 'redraft']);
 
 /** A non-JSON response body (a recording). */
 class Binary {
@@ -1022,6 +1023,22 @@ export class NovelServer {
       return { ok: true };
     });
 
+    // Novel edits are staged. The client submits a choice of groups, never a replacement manuscript.
+    r('GET', '/api/editor', ({ engine }) => engine.editor.current());
+    r('POST', '/api/editor/plan', ({ engine, body, server }) => server.job('editor', (progress) => engine.editor.plan(body, progress)));
+    r('POST', '/api/editor/preview', ({ engine, body, server }) => server.job('redraft', (progress) => engine.editor.preview(body.id, body.selected, body.notes, progress)));
+    r('POST', '/api/editor/panel', ({ engine, body }) => engine.editor.exportPanel(body.id, body.previewId));
+    r('POST', '/api/editor/accept', ({ engine, body, server }) => {
+      server.assertIdle('apply a second draft');
+      return engine.editor.accept(body.id, body.previewId, body.acknowledge === true);
+    });
+    r('POST', '/api/editor/discard', ({ engine, body }) => {
+      engine.editor.discard(body.id);
+      return { ok: true };
+    });
+    r('POST', '/api/editor/portraits', ({ engine, server }) => server.job('portraits', () => engine.editor.portraits()));
+    r('POST', '/api/editor/directions', ({ engine, server }) => server.job('directions', () => engine.editor.directions()));
+
     // --- quality
     r('POST', '/api/quality/reader', ({ engine, body, server }) => server.job('reader', (progress) => engine.reader({ act: body.act, mode: body.mode === 'outline' ? 'outline' : 'prose', progress })));
     r('POST', '/api/quality/continuity', ({ engine, body, server }) => server.job('continuity', (progress) => engine.continuity({ model: body.model !== false, progress })));
@@ -1068,7 +1085,8 @@ export class NovelServer {
     r('GET', '/api/reports/reader/:id', ({ engine, params }) => {
       const t = engine.store.readReport(`reader-${params.id}.json`);
       if (!t) throw new HttpError(404, 'no such report');
-      return JSON.parse(t);
+      const report = JSON.parse(t) as ReaderReport;
+      return { ...report, pageStatus: readerPageStatus(engine.store.project, report) };
     });
     r('GET', '/api/reports/reader/:id/markdown', ({ engine, params }) => ({ markdown: readerMarkdown(JSON.parse(engine.store.readReport(`reader-${params.id}.json`)!)) }));
     r('GET', '/api/reports/proof', ({ engine }) => {

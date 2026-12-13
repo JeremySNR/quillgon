@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EditorialContracts, type EditorialAgents } from './editor.js';
 import {
   Act,
   CastSketch,
@@ -189,6 +190,9 @@ export const WriterInput = z.object({
   facts: z.array(z.object({ id: Id, statement: z.string() })),
   /** A few of the author's samples, chosen to differ from this scene in subject and rotated between scenes. */
   style_samples: z.string(),
+  completed: z.array(z.string()).optional(),
+  perspective: z.string().optional(),
+  direction: z.string().optional(),
   /** Scenes that resemble this one, as one-line summaries: what has already been done. */
   similar_scenes: z.array(z.object({ id: Id, summary: z.string() })),
   target_words: z.number(),
@@ -927,6 +931,9 @@ export interface CallInfo {
  * model adapter; tests implement it with recorded or scripted responses.
  */
 export interface AgentSuite {
+  editorial?: EditorialAgents;
+  /** Local spending guard shared by all calls in a review, including parallel judges. */
+  withBudget?<T>(limit: number, work: () => Promise<T>, reserve?: (delta: number) => void): Promise<T>;
   interview(input: InterviewInput): Promise<InterviewOutput>;
   plotPoints(input: PlotPointsInput): Promise<PlotPointsOutput>;
   structures(input: StructureInput): Promise<StructureOutput>;
@@ -972,6 +979,7 @@ export interface AgentSuite {
 }
 
 export const Contracts = {
+  editor: EditorialContracts,
   interviewer: { input: InterviewInput, output: InterviewOutput },
   planner: {
     plotPoints: { input: PlotPointsInput, output: PlotPointsOutput },

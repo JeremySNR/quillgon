@@ -918,3 +918,12 @@ del, .del { background: var(--danger-bg); color: inherit; opacity: .8; text-deco
   .step { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 4px; }
   .step .step-name { font-size: 12px; white-space: normal; line-height: 1.25; }
 }
+/* Author review of linked scene changes. */
+.second-draft { margin-bottom: var(--s-5); line-height: 1.5; }
+.second-draft .advanced > summary { white-space: normal; text-align: left; }
+.editor-strength { padding-left: var(--s-3); border-left: 3px solid var(--accent); }
+.editor-proposal { padding-top: var(--s-4); border-top: 1px solid var(--border); }
+.editor-proposal > label { cursor: pointer; }
+.editor-proposal .serif { font-size: 1.15em; }
+.editor-proposal .advanced > summary { font-size: var(--fs-ui); }
+.voice-audition { white-space: pre-wrap; max-height: 24rem; overflow: auto; line-height: 1.65; font-size: 1.15em; }

@@ -1,4 +1,6 @@
+import { editingReference } from '../craft.js';
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type {
   AgentSuite,
@@ -39,14 +41,20 @@ export class Proposals {
   set(name: string, value: unknown) {
     const f = this.file(name);
     fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, JSON.stringify(value, null, 2));
+    const temp = `${f}.${randomUUID()}.tmp`;
+    try {
+      fs.writeFileSync(temp, JSON.stringify(value, null, 2), { mode: 0o600 });
+      fs.renameSync(temp, f);
+    } finally {
+      fs.rmSync(temp, { force: true });
+    }
   }
   delete(name: string) {
     fs.rmSync(this.file(name), { force: true });
   }
   list(): string[] {
     const d = path.join(this.dir, paths.engine, 'proposals');
-    return fs.existsSync(d) ? fs.readdirSync(d).map((f) => f.replace(/\.json$/, '')) : [];
+    return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')) : [];
   }
 }
 
@@ -357,6 +365,7 @@ export class Pipeline {
         threads_touched: card.threads_touched.filter((t) => this.p.threads.has(t)),
         plot_points: card.plot_points.filter((t) => this.p.plotPoints.has(t)),
         mentions: card.mentions.filter((m) => this.p.characters.has(m.character)),
+        stories: card.stories?.filter((id) => this.p.stories.has(id)),
         sets_up: (card.sets_up ?? []).filter((o) => this.p.obligations.has(o)),
         pays_off: (card.pays_off ?? []).filter((o) => this.p.obligations.has(o)),
         deltas: card.deltas.filter((d) => this.p.characters.has(d.character)),
@@ -414,13 +423,27 @@ export class Pipeline {
       try {
         const out = await this.agents.reviseCard(reviseCardInputFor(this.p, sid, change, why));
         const after = out.action === 'revise' && out.card ? SceneCard.parse({ ...out.card, id: sid, status: card.status, lock: card.lock }) : null;
-        const changed = !!after && cardHash(after) !== cardHash(card) && card.lock === 'none';
+        // A revision can coin glossary entries. It cannot create a cast member,
+        // promise, plot point or story by merely putting a new ID on a card.
+        if (after) {
+          if (!this.p.characters.has(after.pov)) after.pov = card.pov;
+          if (after.location && !this.p.locations.locations.some((l) => l.id === after.location)) after.location = card.location;
+          after.characters = uniq([...after.characters.filter((id) => this.p.characters.has(id)), after.pov]);
+          after.deltas = after.deltas.filter((d) => this.p.characters.has(d.character));
+          after.mentions = after.mentions.filter((m) => this.p.characters.has(m.character));
+          after.threads_touched = after.threads_touched.filter((id) => this.p.threads.has(id));
+          after.plot_points = after.plot_points.filter((id) => this.p.plotPoints.has(id));
+          after.stories = after.stories?.filter((id) => this.p.stories.has(id));
+          after.sets_up = after.sets_up.filter((id) => this.p.obligations.has(id));
+          after.pays_off = after.pays_off.filter((id) => this.p.obligations.has(id));
+        }
+        const changed = !!after && cardHash(after) !== cardHash(card) && card.lock === 'none' && card.status !== 'locked';
         if (changed) {
           // Fact ids the reviser coined need an entry in the glossary; the extractor refines them later.
           const known = new Set(this.p.factGlossary.facts.map((f) => f.id));
           const coined = uniq([...after!.reveals, ...after!.mentions.map((m) => m.fact), ...after!.deltas.flatMap((d) => d.learns)]).filter((f) => !known.has(f));
           if (coined.length) this.store.addFacts(coined.map((id) => ({ id, statement: id.replace(/-/g, ' ') })));
-          this.store.saveCard({ ...after!, characters: after!.characters.filter((c) => this.p.characters.has(c)), deltas: after!.deltas.filter((d) => this.p.characters.has(d.character)) });
+          this.store.saveCard(after);
         }
         return { scene: sid, reasons: why, changed, justification: out.justification };
       } catch (e) {
@@ -569,7 +592,7 @@ export class Pipeline {
         {
           task: `Drafts of the same scene, "${title}", written from the same scene card. Which would a good editor keep?`,
           criteria: ['Follows the beats and lands the outcome', 'Closer to the reference voice', 'Plainer and more exact; nothing explained that the scene already shows', 'Dialogue that sounds like people talking, each in their own voice', 'Leaves the meaning to the reader'],
-          reference: this.p.style.samples.slice(0, 3000),
+          reference: editingReference(this.p, 3000),
         },
         drafts.map((d) => d.prose),
       );

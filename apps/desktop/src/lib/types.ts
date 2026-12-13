@@ -190,7 +190,7 @@ export interface Snapshot {
     counts: { failed: number; lowered: number; slow: number; repairs: number; fixes: number };
   };
   voice: { ran_at: string; warnings: number } | null;
-  reader: { id: string; ran_at: string; mode: 'prose' | 'outline'; mean: number; predictions: number; confusions: number; boredom: { from: string; to: string; scenes: string[] }[] } | null;
+  reader: { id: string; pageStatus?: ReaderReport['pageStatus']; ran_at: string; mode: 'prose' | 'outline'; mean: number; predictions: number; confusions: number; boredom: { from: string; to: string; scenes: string[] }[] } | null;
   ripple: { id: string; description: string; state: string; round: number; cap: number; counts: Record<string, number> } | null;
   proposals: string[];
   branches: { current: string; all: string[] };

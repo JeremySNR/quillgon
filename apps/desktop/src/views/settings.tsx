@@ -5,6 +5,7 @@ import { useApp } from '../lib/app';
 import type { Book } from '../lib/types';
 import { loadPref, money, savePref } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
+import { WritingSettings } from './writing-settings';
 import { StyleSettings } from './style-settings';
 import { ApiKeyCard } from '../components/api-key';
 import { VoiceSettings } from './voice-settings';
@@ -13,6 +14,7 @@ import { BASE_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, H
 const TABS = [
   { id: 'book', label: 'Book', icon: BookOpen },
   { id: 'models', label: 'AI and cost', icon: Cpu },
+  { id: 'writing', label: 'Writing', icon: ScrollText },
   { id: 'style', label: 'Style', icon: Type },
   { id: 'voice', label: 'Dictation', icon: Mic },
   { id: 'prompts', label: 'AI instructions (advanced)', icon: ScrollText },
@@ -21,7 +23,8 @@ const TABS = [
 
 export function SettingsView({ tab }: { tab?: string }) {
   const { project: p, go } = useApp();
-  const current = TABS.some((t) => t.id === tab) ? tab! : 'book';
+  const tabs = TABS.filter((t) => t.id !== 'writing' || p?.book.kind === 'novel');
+  const current = tabs.some((t) => t.id === tab) ? tab! : 'book';
   if (!p) return null;
   return (
     <div className="page">
@@ -34,7 +37,7 @@ export function SettingsView({ tab }: { tab?: string }) {
         </div>
         <div className="settings-layout">
           <nav className="settings-nav list" aria-label="Settings">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button key={t.id} className="nav-item" aria-current={current === t.id ? 'page' : undefined} onClick={() => go('settings', t.id)}>
                 <t.icon /> <span className="label">{t.label}</span>
               </button>
@@ -43,6 +46,7 @@ export function SettingsView({ tab }: { tab?: string }) {
           <div>
             {current === 'book' && <BookSettings />}
             {current === 'models' && <ModelSettings />}
+            {current === 'writing' && <WritingSettings key={p.dir} />}
             {current === 'style' && <StyleSettings />}
             {current === 'voice' && <VoiceSettings />}
             {current === 'prompts' && <PromptSettings />}
@@ -158,7 +162,7 @@ function BookSettings() {
 }
 
 const TIERS = ['frontier', 'mid', 'small', 'reader'] as const;
-const AGENTS = ['interviewer', 'planner', 'writer', 'reviser', 'extractor', 'humaniser', 'judge', 'critic', 'reader', 'continuity'] as const;
+const AGENTS = ['interviewer', 'planner', 'writer', 'editor', 'reviser', 'extractor', 'humaniser', 'judge', 'critic', 'reader', 'continuity'] as const;
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 
 function ModelSettings() {
@@ -306,7 +310,7 @@ function ModelSettings() {
           <>
             <div className="section-title">Which model each job uses</div>
             <div className="grid-3">
-              {AGENTS.map((a) => (
+              {AGENTS.filter((a) => a !== 'editor' || !p!.life).map((a) => (
                 <Field key={a} label={a}>
                   <div className="row">
                     <select className="select" aria-label={`${a} tier`} value={b.agents[a] ?? DEFAULT_AGENT_TIERS[a]} onChange={(e) => setB({ ...b, agents: { ...b.agents, [a]: e.target.value as never } })}>

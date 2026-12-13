@@ -75,6 +75,21 @@ describe('the plan acts on its critique', () => {
     expect(store.readReport('plan-revisions.json')).toContain(target);
   });
 
+  it('prevents a critique pass from leaving dangling story, character and promise references', async () => {
+    const { store, pl } = await plannedBook(new ScriptedSuite({
+      reviseCard: async ({ card }) => ({
+        action: 'revise', justification: 'A cost.', needs_decision: [],
+        card: { ...card, outcome: 'A choice.', pov: 'missing', stories: ['missing'], sets_up: ['missing'], pays_off: ['missing'], plot_points: ['missing'], threads_touched: ['missing'] },
+      }),
+    }));
+    const target = store.order()[1];
+    const pov = store.scene(target).card.pov;
+    await pl.reviseFromCritique({ findings: [{ kind: 'sagging-middle', where: target, evidence: 'A stall.', suggestion: 'Show a cost.', severity: 'high' }] });
+    expect(store.scene(target).card).toMatchObject({ pov, outcome: 'A choice.', sets_up: [], pays_off: [], stories: [] });
+    expect(store.issues.filter((v) => v.message.includes('missing'))).toEqual([]);
+    store.close();
+  });
+
   it('shows the card planner what each main character has already done', async () => {
     const { store, pl } = await plannedBook();
     const order = store.order();

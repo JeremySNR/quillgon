@@ -43,6 +43,32 @@ describe('phase 3: extractor', () => {
     expect(r.states.mara.knows).toContain('ink-mismatch');
   });
 
+  it('requires a named originator and a listener who learns the fact, without overriding later reveals', async () => {
+    const { store, engine } = await fixtureEngine();
+    const fact = 'expedition-cancelled';
+    store.addFacts([{ id: fact, statement: 'Mara cancels the expedition in front of Jory.' }]);
+    const learner = (character: string, learns: string[]) => ({ character, learns, forgets: [], location: null, wants: null, feels: {}, alive: true });
+    let learns = [fact];
+    engine.agents.extract = async () => ({
+      facts: [{ subject: 'mara', predicate: 'mentions', object: fact, confidence: 1 }],
+      states: [learner('mara', []), learner('jory', learns)],
+      timeline: [], new_facts: [], contradictions: [], obligations: [],
+    });
+    const extract = () => runExtraction(store, engine.agents, 's05');
+    const r = await extract();
+    expect(r.states.mara.knows).toContain(fact);
+    expect(r.origins).toEqual([{ character: 'mara', fact }]);
+    learns = [];
+    expect((await extract()).states.mara.knows).not.toContain(fact);
+    learns = [fact];
+    store.scene('s07').card.reveals.push(fact);
+    expect((await extract()).states.mara.knows).not.toContain(fact);
+    store.scene('s07').card.reveals.pop();
+    store.project.factGlossary.facts.find((f) => f.id === fact)!.statement = 'Jory cancels the expedition.';
+    expect((await extract()).states.mara.knows).not.toContain(fact);
+    store.close();
+  });
+
   it('keeps what the card plans a character to know when the prose has them say it', async () => {
     const { store, engine } = await fixtureEngine();
     const card = store.scene('s05').card;

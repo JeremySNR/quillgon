@@ -43,6 +43,7 @@ import {
   referenceText,
   slopLexicon,
   writtenScenes,
+  scoreReadingPanel,
   type Change,
   type Impact,
   type RippleItem,
@@ -111,7 +112,7 @@ function projectDir(): string {
 function openEngine(): Engine {
   const store = GraphStore.open(projectDir());
   const agents = createSuite(store, { record: flags.record as string | undefined, replay: flags.replay as string | undefined });
-  if (suiteMode(store) === 'offline' && !flags.quiet) say(dim('Offline models: placeholder output, no API calls.'));
+  if (suiteMode(store) === 'offline' && !flags.quiet && !flags.json) say(dim('Offline models: placeholder output, no API calls.'));
   return new Engine(store, agents);
 }
 
@@ -603,6 +604,71 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       if (args[0] === 'revert') return void (await r.revert(), say(green('✓ Reverted.')));
       if (args[0] === 'abandon') return void (r.abandon(), say('Abandoned.'));
       await rippleLoop(e, r);
+    },
+  },
+
+  edit: {
+    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…", preview with --choose 1,2 --notes "…".',
+    async run() {
+      const action = args[0] ?? 'status';
+      if (action === 'score') {
+        if (!args[1]) throw new Error('Provide the reading panel folder.');
+        return say(JSON.stringify(scoreReadingPanel(args[1]), null, 2));
+      }
+      const editor = openEngine().editor;
+      const report = flags.json ? undefined : progress;
+      let s = editor.current();
+      if (action === 'plan') {
+        if (s) throw new Error('Review or discard the existing letter first.');
+        s = await editor.plan({
+          budgetUSD: Number(flags.budget ?? 1),
+          maxScenes: Number(flags.scenes ?? 5),
+          repetitions: !flags['no-repetitions'],
+          focus: String(flags.focus ?? ''),
+        }, report);
+      } else if (!s) {
+        if (action === 'status') return say(flags.json ? 'null' : 'No letter yet. Run quillgon edit plan.');
+        throw new Error('Run quillgon edit plan first.');
+      } else if (action === 'preview') {
+        const selected = flags.choose === undefined ? s.letter.proposals.map((_, i) => i) : String(flags.choose).split(',').map((n) => Number(n) - 1);
+        s = await editor.preview(s.id, selected, String(flags.notes ?? ''), report);
+      } else if (action === 'panel') {
+        if (!s.preview) throw new Error('Prepare a preview first.');
+        const result = editor.exportPanel(s.id, s.preview.id, typeof flags.out === 'string' ? path.resolve(flags.out) : undefined);
+        return say(flags.json ? JSON.stringify(result) : `Reading panel saved in ${result.dir}. Share only individual HTML files from readers.`);
+      } else if (action === 'discard') {
+        if (!yes && !(await confirm('Discard the letter and its preview?', false))) return;
+        editor.discard(s.id);
+        return say(flags.json ? '{"discarded":true}' : 'Manuscript unchanged.');
+      } else if (action === 'accept') {
+        if (!s.preview) throw new Error('Prepare a preview first.');
+        if (!yes && !(await confirm(`Save ${s.preview.edits.map((e) => e.scene).join(', ')} together?`, false))) return;
+        const result = await editor.accept(s.id, s.preview.id, !!flags.acknowledge);
+        return say(flags.json ? JSON.stringify(result) : green(`Saved ${result.scenes.join(', ')} in ${result.commit ?? 'the manuscript'}.`));
+      } else if (action !== 'status') {
+        throw new Error('Choose plan, preview, status, panel, score, accept or discard.');
+      }
+      if (flags.json) return say(JSON.stringify(s));
+      say(bold('Editorial letter'), dim(`$${s.spent.toFixed(4)} of $${s.options.budgetUSD.toFixed(2)}`));
+      say(s.letter.strengths);
+      for (const r of s.letter.repetitions) say(dim(r.scenes.join(', ')), r.move, r.advice);
+      for (const d of s.letter.decisions) say(yellow(d));
+      s.letter.proposals.forEach((p, i) => {
+        say(bold(`\n${i + 1}. ${p.title}`), p.problem, p.solution, dim(p.tradeoff));
+        for (const t of p.changes) say(`  ${t.scene}  “${t.evidence}”\n  ${t.change}\n  Make space · ${t.cut}\n  Protect · “${t.keep}”`);
+      });
+      if (s.preview) {
+        for (const e of s.preview.edits) {
+          say(bold(e.scene), e.after.summary);
+          printDiff(e.before, e.after.prose);
+        }
+        say(s.preview.review.effect);
+        for (const r of s.preview.review.remaining) say(dim(r));
+        for (const w of s.preview.warnings) say(yellow(w));
+        for (const c of s.preview.review.conflicts) say(yellow(`${c.scene} · ${c.problem}`));
+        if (s.preview.warnings.length || s.preview.review.conflicts.length) say('After checking warnings, use --acknowledge to accept.');
+        for (const b of s.preview.blockers) say(red(b));
+      }
     },
   },
 

@@ -49,6 +49,7 @@ export const AgentName = z.enum([
   'interviewer',
   'planner',
   'writer',
+  'editor',
   'reviser',
   'extractor',
   'voice',
@@ -98,6 +99,7 @@ export const CODEX_MODELS: Record<ModelTier, ModelConfig> = Object.fromEntries(
 export const DEFAULT_AGENT_EFFORT: Partial<Record<AgentName, NonNullable<ModelConfig['effort']>>> = {
   judge: 'low',
   writer: 'medium',
+  editor: 'medium',
 };
 
 export const DEFAULT_AGENT_TIERS: Record<AgentName, ModelTier> = {
@@ -107,6 +109,7 @@ export const DEFAULT_AGENT_TIERS: Record<AgentName, ModelTier> = {
   interviewer: 'frontier',
   planner: 'frontier',
   writer: 'frontier',
+  editor: 'frontier',
   reviser: 'frontier',
   extractor: 'mid',
   voice: 'mid',
@@ -170,6 +173,19 @@ export const LifeSettings = z.object({
 export type LifeSettings = z.infer<typeof LifeSettings>;
 export const DEFAULT_LIFE: LifeSettings = { subject: 'self', narrator: null, born: '', audience: 'family', pen: 'ghostwriter', shape: null, voice_sample: null, session_minutes: 30, push: 'thorough' };
 
+/** Author-approved material for a novel. Kept separate from canonical, revealed facts. */
+export const Portrait = z.object({
+  character: Id,
+  notices: z.string().trim().min(1).max(500),
+  memory: z.string().trim().min(1).max(600),
+  contradiction: z.string().trim().min(1).max(500),
+});
+export const VoiceDirection = z.object({
+  title: z.string().trim().min(1).max(120),
+  direction: z.string().trim().min(1).max(800),
+  sample: z.string().trim().min(1).max(10000),
+});
+
 export const Book = z.object({
   title: z.string().min(1),
   kind: BookKind.default('novel'),
@@ -207,6 +223,17 @@ export const Book = z.object({
        * better. `closely`: it also gets the plan's beats and follows them in order.
        */
       plan_use: z.enum(['freely', 'closely']).default('freely'),
+      /** Opt-in. Opening an old project must not change its generation settings. */
+      remember_prose: z.boolean().optional(),
+      variable_lengths: z.boolean().optional(),
+      scene_weights: z.record(Id, z.number().min(0.1).max(4)).optional(),
+      use_portraits: z.boolean().optional(),
+      portraits: z.array(Portrait).optional(),
+      /** Author-approved fictional details. Kept separate from model suggestions. */
+      observations: z.record(Id, z.string().trim().max(600)).optional(),
+      use_voice: z.boolean().optional(),
+      voice_direction: VoiceDirection.optional(),
+      voice_avoid: z.string().trim().max(400).optional(),
     })
     .default({ key_scene_drafts: 1, plan_use: 'freely' }),
   /** Reasoning effort per agent, overriding DEFAULT_AGENT_EFFORT and the tier's. */
@@ -519,6 +546,8 @@ export type Contradiction = z.infer<typeof Contradiction>;
 
 export const SceneFacts = z.object({
   extracted_from: z.string().nullable().default(null),
+  /** What the last extraction actually saw. Replaced on every re-extraction. */
+  events: z.array(z.string()).optional(),
   facts: z.array(Fact).default([]),
   /** Where the prose disagreed with the card at extraction. The scene is flagged until resolved. */
   contradictions: z.array(Contradiction).default([]),

@@ -3,7 +3,8 @@ import { sceneOrder, stateBefore } from './project.js';
 import type { ProjectIndex } from './index-db.js';
 import type { WriterInput } from './agents/contracts.js';
 import { obligationsForScene } from './obligations.js';
-import { styleRules } from './style-sheet.js';
+import { pastOutcome, pointOfView, proseMemory, sceneBudgets, voiceDirection } from './craft.js';
+import { authorSamples, styleRules } from './style-sheet.js';
 import { pickSamples, storySoFar, tail, wordsPerScene } from './scope.js';
 
 /**
@@ -17,7 +18,11 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
   if (!scene) throw new Error(`unknown scene "${sceneId}"`);
   const card = scene.card;
   const prev = idx > 0 ? p.scenes.get(order[idx - 1]) : null;
-  const recent = order.slice(Math.max(0, idx - 3), idx).map((id) => p.scenes.get(id)!.card);
+  const memory = p.book.kind === 'novel' && p.book.writing.remember_prose;
+  const recent = order.slice(Math.max(0, idx - 3), idx).map((id) => {
+    const c = p.scenes.get(id)!.card;
+    return memory ? { ...c, outcome: pastOutcome(p, id) } : c;
+  });
   const states = card.characters.map((c) => ({
     character: c,
     name: p.characters.get(c)?.bio.name ?? c,
@@ -34,7 +39,7 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
     ? index
         .similar(`${card.title}\n${card.purpose}\n${card.beats.join('\n')}`, { exclude: [sceneId, order[idx - 1] ?? ''], limit: 3 })
         .map((r) => p.scenes.get(r.scene))
-        .filter((s) => s?.prose)
+        .filter((s) => s?.prose && (!memory || order.indexOf(s.id) < idx))
         // As a summary, never as prose: earlier generated scenes shown as text get imitated.
         .map((s) => ({ id: s!.id, summary: `${s!.card.title ? `${s!.card.title}. ` : ''}${s!.card.purpose} ${s!.card.outcome}`.trim() }))
     : [];
@@ -44,15 +49,18 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
     book: { title: p.book.title, pov_mode: p.book.pov_mode, tense: p.book.tense },
     card,
     previous_tail: prev?.prose?.body ? tail(prev.prose.body) : null,
-    story_so_far: storySoFar(p, sceneId),
+    story_so_far: storySoFar(p, sceneId, undefined, memory ? (id) => pastOutcome(p, id) : undefined),
     recent_cards: recent,
     states,
     voices,
     threads,
     facts,
-    style_samples: pickSamples(p.style.samples, query, idx + (opts.variant ?? 0) * 2),
+    style_samples: pickSamples(authorSamples(p.style.samples), query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
-    target_words: wordsPerScene(p),
+    target_words: sceneBudgets(p).get(sceneId) ?? wordsPerScene(p),
+    completed: proseMemory(p, sceneId),
+    perspective: pointOfView(p, card.pov),
+    direction: voiceDirection(p),
     plan_use: p.book.writing?.plan_use ?? 'freely',
     place: p.locations.locations.find((l) => l.id === card.location)?.name ?? card.location,
     people: [...speaking].filter((c) => p.characters.has(c)).map((c) => {
