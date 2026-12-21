@@ -18,6 +18,10 @@ on:
         description: Existing v-prefixed tag to rebuild into a draft release (blank for artifacts only)
         type: string
         required: false
+      macos_15:
+        description: Use the macOS 15 Apple silicon image when the latest image is at capacity
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
@@ -32,7 +36,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os:
+          - ${{ inputs.macos_15 && 'macos-15' || 'macos-latest' }}
+          - windows-latest
+          - ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
