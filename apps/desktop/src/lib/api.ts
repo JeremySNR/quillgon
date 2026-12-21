@@ -41,6 +41,18 @@ export const post = <T = any>(p: string, b: unknown = {}) => api<T>('POST', p, b
 export const put = <T = any>(p: string, b: unknown, init?: { keepalive?: boolean }) => api<T>('PUT', p, b, init);
 export const del = <T = any>(p: string) => api<T>('DELETE', p);
 
+/** The browser cannot reveal a local export folder. Download with the same authenticated request instead. */
+export async function downloadScript(format: 'pdf' | 'fountain' | 'fdx', title: string) {
+  const res = await fetch(BASE + '/api/film/download/' + format, { headers: { 'x-quillgon-token': TOKEN } });
+  if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).error ?? res.statusText);
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = (title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-').slice(0, 80) || 'screenplay') + '.' + format;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 type Listener = (type: string, data: any) => void;
 const listeners = new Set<Listener>();
 let source: EventSource | null = null;

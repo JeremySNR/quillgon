@@ -3,6 +3,7 @@ import type { Project } from '../project.js';
 import { sceneOrder } from '../project.js';
 import type { GraphStore } from '../store.js';
 import { writerContext } from '../context.js';
+import { filmScale, filmSettings } from './film-plan.js';
 import { BUDGET } from '../scope.js';
 
 const TOKENS_PER_WORD = 1.35;
@@ -38,6 +39,45 @@ export function estimate(p: Project): Estimate {
     return { stage, agent, model: c.model || (c.provider === 'codex' ? 'Codex account default' : 'Unspecified model'), calls, input_tokens: calls * inTok, output_tokens: calls * outTok, cost_usd: Math.round(cost * 100) / 100 };
   };
   const order = sceneOrder(p);
+  if (p.book.kind === 'screenplay') {
+    const { pages, dialogue_pass, two_takes, story_check } = filmSettings(p.book);
+    const scale = filmScale(pages);
+    const remaining = order.length ? order.filter((s) => !p.scenes.get(s)?.prose?.body.trim()).length : scale.scenes;
+    const lines: EstimateLine[] = [];
+    if (!order.length) {
+      lines.push(line('film treatment', 'planner', 1, 1900, scale.sequences > 1 ? 11500 : 4700));
+      lines.push(line('scene plans', 'planner', scale.sequences, 4500, 5000));
+      if (story_check) lines.push(line('audience questions', 'reader', 1, 4700 + scale.scenes * 140, Math.min(2600, 280 + pages * 30)));
+      if (scale.sequences > 1 || story_check) lines.push(line('story and continuity pass', 'planner', 1, (story_check ? 6500 : 4700) + scale.scenes * 140, scale.sequences > 1 ? 7900 : 1900));
+    }
+    if (remaining) {
+      lines.push(line('Fountain drafts', 'writer', remaining, 2800, 1300));
+      lines.push(line('length corrections (estimated)', 'writer', Math.ceil(remaining / 2), 3300, 1300));
+      if (two_takes) {
+        lines.push(line('second takes and length corrections', 'writer', Math.ceil(remaining * 1.5), 3000, 1300));
+        lines.push(line('blind scene comparisons', 'judge', 2 * remaining, 2300, 450));
+      }
+      if (dialogue_pass) {
+        lines.push(line('table reads', 'reader', remaining, 3600, 1000));
+        const linked = new Set<string>();
+        if (story_check) for (const id of order) {
+          const film = p.scenes.get(id)?.card.film;
+          if (film?.callbacks?.length) linked.add(id);
+          for (const q of film?.story ?? []) { linked.add(id); linked.add(q.setup); }
+        }
+        const observed = order.length
+          ? order.filter((id) => linked.has(id) && !p.scenes.get(id)?.prose?.body.trim()).length
+          : story_check ? Math.min(remaining, 2 * (Math.min(12, Math.ceil(pages / 6)) + (scale.sequences > 1 ? 6 : 0))) : 0;
+        if (observed) lines.push(line('story evidence and rechecks (estimated)', 'reader', observed + Math.ceil(observed / 5), 1550, 300));
+        const retries = Math.ceil(remaining / (story_check ? 8 : 15));
+        lines.push(line('scene corrections (estimated)', 'writer', retries, 3700, 1300));
+        lines.push(line('fresh scene reads (estimated)', 'reader', retries, 3600, 1000));
+        lines.push(line('correction comparisons (estimated)', 'judge', retries * 2, 2300, 450));
+        lines.push(line('blind edit comparisons', 'judge', 2 * remaining, 2100, 350));
+      }
+    }
+    return { lines, total_usd: Math.round(lines.reduce((n, l) => n + l.cost_usd, 0) * 100) / 100, scenes_to_write: remaining, words_to_write: 0 };
+  }
   const chapters = p.structure.acts.flatMap((a) => a.chapters);
   const planned = chapters.reduce((n, c) => n + (c.scenes.length || c.planned_scenes || 0), 0) || Math.max(1, Math.round(p.book.target_words / 1500));
   const wordsPerScene = p.book.target_words / planned;

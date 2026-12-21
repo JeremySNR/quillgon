@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { GraphStore } from './store.js';
-import { BASE_MODELS, CODEX_MODELS, HYBRID_E, DEFAULT_LIFE, type BookKind, type LifeSettings } from './schemas/index.js';
+import { BASE_MODELS, CODEX_MODELS, HYBRID_E, DEFAULT_LIFE, isLifeBook, ScreenplaySettings, type BookKind, type LifeSettings } from './schemas/index.js';
 import { openingQuestions } from './life.js';
 import { slugify } from './util.js';
 
@@ -31,7 +31,9 @@ export interface InitOptions {
   target_words?: number;
   offline?: boolean;
   codex?: boolean;
-  /** A novel (the default), or a life story or memoir gathered from the author's memories. */
+  screenplay?: Partial<ScreenplaySettings>;
+  /** Optional opening brief for a film. */
+  premise?: string;
   kind?: BookKind;
   /** Life stories: whose life, by name ("Margaret Ellis"); empty for the author's own. */
   subject_name?: string;
@@ -42,9 +44,10 @@ export interface InitOptions {
 export async function initProject(dir: string, opts: InitOptions) {
   const root = path.resolve(dir);
   if (fs.existsSync(path.join(root, 'book.yaml'))) throw new Error(`${root} already has a book.yaml`);
-  fs.mkdirSync(root, { recursive: true });
   const kind = opts.kind ?? 'novel';
-  const life = kind !== 'novel';
+  const life = isLifeBook({ kind });
+  const screenplay = kind === 'screenplay' ? ScreenplaySettings.parse(opts.screenplay ?? {}) : undefined;
+  fs.mkdirSync(root, { recursive: true });
   const dirs = ['plot-points', 'threads', 'obligations', 'characters', 'scenes', 'style', 'reports', ...(life ? ['stories', 'sessions', 'ghostwriter'] : [])];
   for (const d of dirs) fs.mkdirSync(path.join(root, d), { recursive: true });
   fs.writeFileSync(path.join(root, 'book.yaml'), `title: ${JSON.stringify(opts.title)}\n`);
@@ -52,7 +55,7 @@ export async function initProject(dir: string, opts: InitOptions) {
   const offline = { provider: 'offline' as const, model: 'offline', price_in: 0, price_out: 0 };
   const setup = opts.offline
     ? { models: { frontier: offline, mid: offline, small: offline, reader: offline } }
-    : opts.codex ? { models: CODEX_MODELS } : life ? { models: BASE_MODELS } : HYBRID_E;
+    : opts.codex ? { models: CODEX_MODELS } : kind === 'novel' ? HYBRID_E : { models: BASE_MODELS };
   const subject = opts.life?.subject ?? (opts.subject_name?.trim() ? 'other' : 'self');
   const narratorName = opts.subject_name?.trim() || 'Me';
   const narrator = life ? (subject === 'self' && !opts.subject_name?.trim() ? 'me' : slugify(narratorName)) : null;
@@ -63,12 +66,13 @@ export async function initProject(dir: string, opts: InitOptions) {
     target_words: opts.target_words ?? (life ? 40000 : 12000),
     // A novel starts at the idea stage (an author with a premise can skip to intent). A life
     // story has no premise to find: it starts with the interview.
-    stage: life ? 'intent' : 'idea',
+    stage: life || screenplay ? 'intent' : 'idea',
+    ...(screenplay ? { screenplay, tense: 'present' as const, pov_mode: 'multiple' as const } : {}),
     ...(life ? { pov_mode: 'first' as const, tense: 'past' as const } : {}),
     ...setup,
     ...(life ? { life: { ...DEFAULT_LIFE, ...opts.life, subject, narrator } } : {}),
   });
-  store.saveIntent({});
+  store.saveIntent({ premise: opts.premise?.trim() ?? '' });
   if (life && narrator) {
     store.saveCharacter({ bio: { id: narrator, name: narratorName, role: 'narrator', relationship: subject === 'self' ? 'the author' : 'the subject of the book', living: true, naming: 'real', consent: subject === 'self' ? 'not-needed' : 'not-asked', born: opts.life?.born ?? '' } });
     store.saveQuestions({ questions: openingQuestions() });
@@ -77,7 +81,7 @@ export async function initProject(dir: string, opts: InitOptions) {
   // A life story's chapters live in one act: the shape comes later, from what the interviews find.
   store.saveStructure({ acts: life ? [{ id: 'life', title: '', chapters: [] }] : [] });
   store.saveTimeline({ events: [] });
-  store.saveStyle({ samples: '# Voice samples\n', banned: DEFAULT_BANNED });
+  store.saveStyle(screenplay ? { samples: '', banned: '' } : { samples: '# Voice samples\n', banned: DEFAULT_BANNED });
   store.saveStyleSheet({});
   for (const d of dirs.filter((x) => x !== 'style')) {
     const keep = path.join(root, d, '.gitkeep');
@@ -85,6 +89,6 @@ export async function initProject(dir: string, opts: InitOptions) {
   }
   await store.repo.init();
   store.repo.ensureIgnored(store.ignoredExtra());
-  await store.checkpoint(`New book: ${opts.title}`);
+  await store.checkpoint(`New ${screenplay ? 'screenplay' : 'book'}: ${opts.title}`);
   return store;
 }

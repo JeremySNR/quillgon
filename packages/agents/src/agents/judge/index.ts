@@ -11,7 +11,7 @@ export const judge = defineAgent({
     [
       `# ${i.task}`,
       `## Criteria\n${i.criteria.map((c) => `- ${c}`).join('\n')}`,
-      i.reference ? `## Reference passages (the author's own writing)\n${i.reference}` : '',
+      i.reference ? `## Reference\n${i.reference}` : '',
       `## A\n${i.a}`,
       `## B\n${i.b}`,
     ]

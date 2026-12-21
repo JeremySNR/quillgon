@@ -4,6 +4,7 @@ import {
   compositionSource,
   currentDiscovery,
   currentPreparation,
+  isLifeBook,
   latestReaderReport,
   readerPageStatus,
   bookHealth,
@@ -78,6 +79,7 @@ export async function projectSnapshot(engine: Engine) {
   return {
     dir: store.dir,
     mode: suiteMode(store),
+    film: p.book.kind === 'screenplay' ? engine.screenplay.summary() : null,
     dictation: voiceStatus(p),
     book: p.book,
     compositionSource: p.book.kind === 'novel' ? compositionSource(p) : undefined,
@@ -93,7 +95,7 @@ export async function projectSnapshot(engine: Engine) {
     obligationIssues: obligationIssues(p),
     idea: p.idea,
     life:
-      p.book.kind === 'novel'
+      !isLifeBook(p.book)
         ? null
         : {
             stories: [...p.stories.values()],

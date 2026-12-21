@@ -15,7 +15,7 @@ import { NovelServer } from '@quillgon/server';
 process.env.QUILLGON_OFFLINE = '1';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quillgon-ui-'));
-const out = path.join(root, 'docs/screenshots/ui-refresh');
+const out = process.env.QUILLGON_SHOTS_DIR ?? path.join(root, 'docs/screenshots/ui-refresh');
 fs.mkdirSync(out, { recursive: true });
 fs.cpSync(path.join(root, 'fixtures/novella'), dir, { recursive: true });
 const seed = GraphStore.open(dir, { noIndex: true });
@@ -56,7 +56,7 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(out, 'welcome.png') });
   // Open through the UI, then continue to an actual scene.
-  await page.getByPlaceholder('The folder your book is in').fill(dir);
+  await page.getByPlaceholder('Your project folder').fill(dir);
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await page.getByRole('button', { name: 'Continue writing', exact: true }).click();
   await page.waitForSelector('.cm-content');

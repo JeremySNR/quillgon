@@ -13,6 +13,7 @@ import {
   Engine,
   GraphStore,
   initProject,
+  isLifeBook,
   loadProject,
   mechanicalContinuity,
   bookHealth,
@@ -112,6 +113,10 @@ function projectDir(): string {
 
 function openEngine(): Engine {
   const store = GraphStore.open(projectDir());
+  if (store.book.kind === 'screenplay' && !['screenplay', 'plan', 'write', 'estimate', 'impact'].includes(cmd)) {
+    store.close();
+    throw new Error('For scripts use quillgon screenplay plan, write, check, verify, read, rehearse, polish or import.');
+  }
   const agents = createSuite(store, { record: flags.record as string | undefined, replay: flags.replay as string | undefined });
   if (suiteMode(store) === 'offline' && !flags.quiet && !flags.json) say(dim('Offline models: placeholder output, no API calls.'));
   return new Engine(store, agents);
@@ -186,14 +191,27 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   init: {
-    help: 'init <dir> [--title T] [--words 12000] [--offline | --codex] [--life | --memoir] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
+    help: 'init <dir> [--title T] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
     async run() {
       const dir = args[0] ?? (await ask('Folder for the new book:', 'my-book'));
       const title = (flags.title as string) ?? (await ask('Title:', path.basename(dir)));
-      const kind = flags.memoir ? 'memoir' : flags.life ? 'life-story' : 'novel';
+      if ([flags.screenplay, flags.life, flags.memoir].filter(Boolean).length > 1) throw new Error('Choose one kind of project.');
+      const kind = flags.screenplay ? 'screenplay' : flags.memoir ? 'memoir' : flags.life ? 'life-story' : 'novel';
       const store = await initProject(dir, {
         title,
         target_words: Number(flags.words) || undefined,
+        genre: typeof flags.genre === 'string' ? flags.genre : undefined,
+        ...(kind === 'screenplay' ? {
+          screenplay: {
+            pages: flags.pages === undefined ? 100 : Number(String(flags.pages)),
+            author: typeof flags.author === 'string' ? flags.author : '',
+            story_check: !flags['no-story-check'],
+            character_led: !!flags['character-led'] || undefined,
+            dialogue_pass: !flags['no-dialogue-pass'],
+            two_takes: !!flags['two-takes'],
+          },
+          premise: typeof flags.brief === 'string' ? fs.readFileSync(flags.brief, 'utf8') : typeof flags.premise === 'string' ? flags.premise : '',
+        } : {}),
         offline: !!flags.offline,
         codex: !!flags.codex,
         kind,
@@ -202,8 +220,69 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       });
       say(green(`Created ${store.dir}`));
       if (kind === 'novel') say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
+      else if (kind === 'screenplay') say('Next: quillgon screenplay write --dir ' + dir + ' [--brief file]');
       else say(`Next: ${cyan(`quillgon session --dir ${dir}`)} to start the first interview with your ghostwriter.`);
       store.close();
+    },
+  },
+
+  screenplay: {
+    help: 'screenplay plan|write [--polish --yes]|check|verify <scene>|read|rehearse <scene> [--direction text] [--yes]|polish --yes|import [file] [--brief file]   Build or resume a film, inspect the pages, run a table read, or import Fountain',
+    async run() {
+      const e = openEngine();
+      try {
+        if (e.store.book.kind !== 'screenplay') throw new Error('Start with quillgon init <dir> --screenplay.');
+        const [action = 'check', file] = args;
+        if (action === 'write' && flags.polish && !yes) throw new Error('Add --yes to allow revisions to unlocked scenes after drafting.');
+        if ((action === 'plan' || action === 'write') && typeof flags.brief === 'string') {
+          if (e.store.order().length) throw new Error('Use the existing plan without --brief to resume, or start a new project.');
+          e.store.saveIntent({ ...e.store.project.intent, premise: fs.readFileSync(flags.brief, 'utf8').trim() });
+          await e.store.commit('Set film brief');
+        }
+        const showProgress = flags.quiet || flags.json ? () => undefined : progress;
+        if (action === 'plan') await e.screenplay.plan(showProgress);
+        else if (action === 'write' && flags.polish) await e.screenplay.draftAndReview(showProgress);
+        else if (action === 'write') await e.screenplay.writeAll(showProgress);
+        else if (action === 'verify') {
+          if (!file) throw new Error('Choose a scene, e.g. screenplay verify s001.');
+          await e.screenplay.verifyStory(file);
+        } else if (action === 'read') await e.screenplay.read();
+        else if (action === 'rehearse') {
+          if (!file) throw new Error('Choose a scene, e.g. screenplay rehearse s001.');
+          const preview = await e.screenplay.revision(file, typeof flags.direction === 'string' ? flags.direction : '', true);
+          const rehearsal = preview.rehearsal!;
+          const applied = yes && rehearsal.winner === 'b';
+          if (applied) await e.screenplay.applyRevision(file, preview.version, preview.body);
+          if (flags.json) say(JSON.stringify({ ...preview, applied }, null, 2));
+          else {
+            if (rehearsal.changes) printDiff(preview.original, preview.body);
+            for (const reason of rehearsal.reasons) say(reason);
+            if (applied) say(green('Revised dialogue saved. The previous draft is in History.'));
+            else if (rehearsal.winner === 'b') say('Both readings preferred this revision. Preview only. Run with --yes to keep a winning rehearsal.');
+            else say('Original dialogue kept.');
+          }
+          return;
+        } else if (action === 'polish') {
+          if (!flags.yes) throw new Error('Add --yes to apply winning revisions to unlocked scenes after a table read.');
+          await e.screenplay.polish(showProgress);
+        } else if (action === 'import') {
+          if (!file) throw new Error('Choose a .fountain file.');
+          await e.screenplay.import(fs.readFileSync(file, 'utf8'));
+        } else if (action !== 'check') throw new Error('Choose plan, write, check, verify, read, rehearse, polish or import.');
+        const summary = e.screenplay.summary();
+        if (flags.json) say(JSON.stringify(summary, null, 2));
+        else {
+          say(summary.pages + ' / ' + summary.target + ' script pages (title excluded), ' + summary.written + ' written, ' + summary.missing + ' to draft.');
+          if (summary.complete && summary.delta) say(yellow(Math.abs(summary.delta) + ' pages ' + (summary.delta > 0 ? 'over' : 'under') + ' target.'));
+          if (summary.story.length) {
+            const beats = summary.story.flatMap((l) => [l.setup, l.decision, ...(l.bridge ? [l.bridge] : [])]);
+            say('Story checks · ' + beats.filter((b) => b.status === 'seen').length + ' of ' + beats.length + ' actions located in the script.');
+          }
+          if (action === 'check' || action === 'verify') for (const n of summary.checks.notes) say(n.scene + ':' + n.line + ' ' + n.message + ' ' + n.quote);
+          if (action === 'read') say(JSON.stringify(summary.coverage?.coverage, null, 2));
+          if (action === 'polish') for (const n of summary.polish?.decisions ?? []) say(n.scene + ' ' + n.decision);
+        }
+      } finally { e.store.close(); }
     },
   },
 
@@ -238,7 +317,10 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const sync = store.sync();
       const words = [...p.scenes.values()].reduce((n, s) => n + (s.prose?.meta.word_count ?? 0), 0);
       say(`${bold(p.book.title)}  ${dim(p.book.genre)}`);
-      say(`Stage: ${cyan(p.book.stage)}   Words: ${words.toLocaleString('en')} / ${p.book.target_words.toLocaleString('en')}`);
+      if (p.book.kind === 'screenplay') {
+        const film = new Engine(store, createSuite(store)).screenplay.summary();
+        say('Script pages: ' + film.pages + ' / ' + film.target + ' excluding title page');
+      } else say(`Stage: ${cyan(p.book.stage)}   Words: ${words.toLocaleString('en')} / ${p.book.target_words.toLocaleString('en')}`);
       const badge = { in_sync: green('in sync'), card_ahead: yellow('card ahead'), prose_ahead: yellow('prose ahead'), conflict: red('conflict'), unwritten: dim('unwritten') };
       for (const a of p.structure.acts) {
         say(`\n${bold(a.title || a.id)}`);
@@ -332,7 +414,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     async run() {
       const e = openEngine();
       const I = e.interviews;
-      if (e.store.book.kind === 'novel') return void say(yellow('Interviews are for life stories. Start one with quillgon init <dir> --life.'));
+      if (!isLifeBook(e.store.book)) return void say(yellow('Interviews are for life stories. Start one with quillgon init <dir> --life.'));
       const s0 = await I.start({ minutes: Number(flags.minutes) || undefined, speaker: typeof flags.speaker === 'string' ? flags.speaker : undefined });
       const show = (s: typeof s0) => {
         const t = s.turns[s.turns.length - 1];
@@ -489,6 +571,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const e = openEngine();
       const pl = e.pipeline;
       const p = e.store.project;
+      if (p.book.kind === 'screenplay') return void say(await e.screenplay.plan(progress));
       if (['idea', 'intent', 'plot-points'].includes(p.book.stage)) {
         say(bold('Plot points'));
         while (!yes) {
@@ -567,6 +650,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     async run() {
       const e = openEngine();
       const t = args[0] ?? 'all';
+      if (e.store.book.kind === 'screenplay') return void say(t === 'all' ? await e.screenplay.writeAll(progress) : await e.screenplay.write(t, { progress }));
       const pl = e.pipeline;
       const report = (r: Awaited<ReturnType<typeof pl.writeScene>>) => {
         say(`${green('✓')} ${r.scene} ${r.words} words${r.drafts > 1 ? `, best of ${r.drafts} drafts` : ''}${r.style?.voiceFlags.length ? `, ${r.style.voiceFlags.length} voice fixes` : ''}`);
@@ -945,7 +1029,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const e = openEngine();
       const r = e.estimate();
       for (const l of r.lines) say(`  ${l.stage.padEnd(40)} ${dim(l.model.padEnd(20))} ${String(l.calls).padStart(4)} calls  $${l.cost_usd.toFixed(2)}`);
-      say(bold(`  Total ≈ $${r.total_usd.toFixed(2)}`) + dim(` for ${r.scenes_to_write} scenes (~${r.words_to_write.toLocaleString('en')} words)`));
+      say(bold(`  Total ≈ $${r.total_usd.toFixed(2)}`) + dim(e.store.book.kind === 'screenplay' ? ` for ${r.scenes_to_write} scenes` : ` for ${r.scenes_to_write} scenes (~${r.words_to_write.toLocaleString('en')} words)`));
     },
   },
 
@@ -961,12 +1045,21 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   export: {
-    help: 'export [--format md|docx|epub]   Export the manuscript (docx/epub need Pandoc)',
+    help: 'export [--format md|docx|epub or pdf|fountain|fdx for scripts]   Export the manuscript (docx/epub need Pandoc)',
     async run() {
-      const { exportManuscript } = await import('@quillgon/server');
+      const { exportManuscript, exportScreenplay, isFilmFormat } = await import('@quillgon/server');
       const store = GraphStore.open(projectDir(), { noIndex: true });
-      const r = exportManuscript(store, ((flags.format as string) ?? 'md') as 'md');
-      say(green(`✓ ${r.file}`));
+      const format = String(flags.format ?? (store.book.kind === 'screenplay' ? 'pdf' : 'md'));
+      if (store.book.kind === 'screenplay') {
+        if (!isFilmFormat(format)) throw new Error('Choose PDF, Fountain or FDX.');
+        const r = await exportScreenplay(store, format);
+        say(green('✓ ' + r.file + ' (' + r.pages + ' script pages)'));
+      } else {
+        if (format !== 'md' && format !== 'docx' && format !== 'epub') throw new Error('Choose md, docx or epub.');
+        const r = exportManuscript(store, format);
+        say(green('✓ ' + r.file));
+      }
+      store.close();
     },
   },
 

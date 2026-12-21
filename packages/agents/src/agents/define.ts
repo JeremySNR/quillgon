@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ZodType } from 'zod';
-import type { AgentName, Book, Intent, ModelConfig, ModelTier } from '@quillgon/core';
+import { isLifeBook, type AgentName, type Book, type Intent, type ModelConfig, type ModelTier } from '@quillgon/core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -25,23 +25,26 @@ export function defineAgent<I, O>(def: AgentDef<I, O>): AgentDef<I, O> {
 }
 
 /** Built-in prompt for an agent; a project may override it with prompts/<agent>.md. */
-export function builtinPrompt(name: AgentName | 'shared' | 'shared-life'): string {
+export const FILM_AGENTS: readonly AgentName[] = ['planner', 'writer', 'reader', 'reviser', 'judge'];
+export function builtinPrompt(name: AgentName | 'shared' | 'shared-life', film = false): string {
+  if (film && FILM_AGENTS.includes(name as AgentName)) return fs.readFileSync(path.join(here, 'screenplay', name + '.md'), 'utf8');
   const file = name === 'shared' || name === 'shared-life' ? path.join(here, `${name}.md`) : path.join(here, name, 'prompt.md');
   return fs.readFileSync(file, 'utf8');
 }
 
-export function loadPrompt(name: AgentName, projectDir?: string): string {
+export function loadPrompt(name: AgentName, projectDir?: string, film = false): string {
   if (projectDir) {
     const override = path.join(projectDir, 'prompts', `${name}.md`);
     if (fs.existsSync(override)) return fs.readFileSync(override, 'utf8');
   }
-  return builtinPrompt(name);
+  return builtinPrompt(name, film);
 }
 
 /** The intent and its hard rules always go in the system prompt. */
-export function intentBlock(intent: Intent, book?: Pick<Book, 'kind' | 'life' | 'title'>, opts: { notes?: boolean } = {}): string {
-  const lines = ['# This book'];
-  const life = book && book.kind !== 'novel';
+export function intentBlock(intent: Intent, book?: Pick<Book, 'kind' | 'life' | 'title'> & Partial<Pick<Book, 'genre'>>, opts: { notes?: boolean } = {}): string {
+  const lines = [book?.kind === 'screenplay' ? `# Film: ${book.title}` : '# This book'];
+  const life = book && isLifeBook(book);
+  if (book?.kind === 'screenplay' && book.genre) lines.push('Genre: ' + book.genre);
   if (life) {
     lines.push(`A ${book.kind === 'memoir' ? 'memoir' : 'life story'}${book.title ? `, "${book.title}"` : ''}, written for ${book.life.audience === 'family' ? 'family and friends' : 'publication'}.`);
     if (intent.premise) lines.push(`What it is really about: ${intent.premise}`);

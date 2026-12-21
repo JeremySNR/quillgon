@@ -1,6 +1,6 @@
 import type { AgentSuite, AuthorSignal, GhostTurnOutput, StoryBrief } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
-import { EMPTY_LADDER, LADDER, type CharacterBio, type Ladder, type Session, type SessionTurn, type Story, type TalkChange, type TimelineEvent, type TurnRef } from '../schemas/index.js';
+import { isLifeBook, EMPTY_LADDER, LADDER, type CharacterBio, type Ladder, type Session, type SessionTurn, type Story, type TalkChange, type TimelineEvent, type TurnRef } from '../schemas/index.js';
 import { enoughForScene, ladderScore, leadingQuestion, lifeGaps, nextRung, probesFor, RUNG_QUESTION, touchesOffLimits } from '../life.js';
 import { slugify } from '../util.js';
 
@@ -70,7 +70,7 @@ export class Interviews {
   async start(opts: { minutes?: number; speaker?: string } = {}): Promise<Session> {
     const open = this.active();
     if (open) return open;
-    if (this.p.book.kind === 'novel') throw new Error('interviews are for life stories');
+    if (!isLifeBook(this.p.book)) throw new Error('interviews are for life stories');
     const life = this.p.book.life;
     const nb = this.p.notebook;
     const queued = this.p.questions.questions.filter((q) => q.status === 'queued' && !q.ask && !touchesOffLimits(q.text, nb.off_limits));

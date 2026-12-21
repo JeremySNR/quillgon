@@ -52,6 +52,14 @@
 
 ![Quillgon writing desk](docs/screenshots/ui-refresh/desk-light.png)
 
+## Screenplays
+
+Select **A screenplay** on the welcome screen. Start from a film idea or import a Fountain script. Before writing, a reader can challenge a risky decision or a forgotten promise. Open **Story checks** to see what the planner changed and where a reader found it on the finished pages. Edit the scene order, write for a page target and read the dialogue with the character names hidden. Quillgon shares one page layout between the screen, the writer’s length checks and the PDF. The title sheet is separate. You can keep editing in Fountain or Final Draft.
+
+Try [Character-led writing](docs/screenplays.md#character-led-writing) on the Film desk. It gives each person a stake in the conversation, brings back relevant exchanges from earlier pages and lets the scene reader protect a line or silent action during automatic edits. The setting is optional for each film.
+
+Read the [walkthrough and test instructions](docs/screenplays.md) or the [dialogue research and script analysis](docs/screenplay-analysis.md). The optional [local listening tool](scripts/reading/README.md) makes a timed read with synthetic voices from the exported FDX.
+
 ## ✨ Why Quillgon?
 
 Most AI writing tools hand you a wall of text and wish you luck. By chapter twelve, a character knows something they never learned, a clue never pays off, and the twist was obvious from page three.
@@ -202,7 +210,11 @@ Books are stored in local Markdown and YAML files. Connected AI providers receiv
 
 ### 🔌 Connect a model
 
-**New OpenAI novels use Hybrid E.** Set `OPENAI_API_KEY` in the environment that launches Quillgon, then restart it. Quillgon uses the Responses API through the official OpenAI SDK. API usage is billed separately from ChatGPT and Codex subscriptions. Each book stores its own model settings in `book.yaml`.
+**New OpenAI novels use Hybrid E.** Save your key in **Settings → AI and cost** or set `OPENAI_API_KEY` in the launch environment and restart Quillgon. The app uses the official OpenAI SDK and the Responses API. Model choices are saved in `book.yaml` for each project.
+
+API usage is metered against the organisation that owns the key. Eligible ChatGPT plans can [link API credits](https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions) to one organisation. Check [credit grants](https://platform.openai.com/settings/organization/billing/credit-grants) and [spend by key](https://platform.openai.com/settings/organization/analytics/spend) before a large run. Quillgon estimates costs before credits.
+
+#### OpenAI defaults for new novels
 
 | Tier | Default | Used by |
 | --- | --- | --- |
@@ -211,7 +223,7 @@ Books are stored in local Markdown and YAML files. Connected AI providers receiv
 | small | `gpt-6-luna` | fact extraction, scene continuity checks and brainstorming chat |
 | reader | `gpt-6.1-sol` | simulated reader |
 
-**Existing books keep their settings.** To switch a novel, open **Settings → AI and cost**, select **OpenAI, your own key**, choose **Use Hybrid E** if shown, then **Save**. The preset replaces custom model choices, including a separate scene writer, job assignments and effort overrides. It leaves the manuscript and scene plans alone. Practice mode, Codex, memoirs and life stories keep their previous defaults.
+**Existing books keep their settings.** To switch a novel, open **Settings → AI and cost**, select **OpenAI, your own key**, choose **Use Hybrid E** if shown, then **Save**. The preset replaces custom model choices, including a separate scene writer, job assignments and effort overrides. It leaves the manuscript and scene plans alone. Screenplays, memoirs and life stories retain Sol for the mid tier and low effort on Luna. Practice mode and Codex keep their previous defaults.
 
 The preset assigns `agents.extractor` to `small`. Both extraction and line editing use medium effort. The whole-book proofreader uses Sol even though individual continuity checks use Luna. Terra's editable estimates of $1 per million input tokens and $5 per million output tokens are provisional. Check the [OpenAI model catalog](https://developers.openai.com/api/docs/models) for availability and pricing.
 
@@ -261,7 +273,7 @@ Before you install one:
 
 - **Installers are unsigned unless you configure signing.** macOS builds are only ad-hoc signed, so macOS reports an unidentified developer: Control-click the app and choose **Open** the first time. Windows SmartScreen warns about an unknown publisher. To sign, set electron-builder's variables (`CSC_LINK` and `CSC_KEY_PASSWORD`, plus `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID` to notarize); the release workflow reads them from the repository secrets listed at its top.
 - **Git must be installed.** Every book is a Git repository. The `.deb` depends on `git`.
-- **API keys come from the environment.** An app started from the Dock, the Start menu or a launcher does not see variables set in your shell profile. Start it from a terminal where `OPENAI_API_KEY` is set (on macOS, `/Applications/Quillgon.app/Contents/MacOS/Quillgon`), or use Offline models.
+- **Saved keys take precedence over environment variables.** The desktop keeps saved keys outside the book in the current user’s Quillgon settings. An app started from the Dock, the Start menu or a launcher does not see variables set in your shell profile. Start it from a terminal where `OPENAI_API_KEY` is set (on macOS, `/Applications/Quillgon.app/Contents/MacOS/Quillgon`), or use Offline models.
 - **Codex subscription in an installed app needs your own Codex binary.** The Codex SDK runs the binary from its own npm package, which the installer does not include. Install the Codex CLI and set `QUILLGON_CODEX_PATH` to its path (the output of `which codex`) in the environment that launches Quillgon.
 - The installers use Electron's default icon.
 
@@ -355,6 +367,13 @@ The same engine, headless. `quillgon` lives at `packages/cli/bin/quillgon.mjs`; 
 ```
 quillgon init <dir> [--title T] [--words 12000] [--offline]
         [--life | --memoir] [--about "Name"] [--born 1948]   a true story; --about for someone else's life
+quillgon init <dir> --screenplay --pages 100 --brief idea.txt [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]
+quillgon screenplay plan|write|check|read|import [file] --dir <dir>
+quillgon screenplay verify s001 --dir <dir>
+quillgon screenplay rehearse s001 --direction "Give her a reason to stay" --dir <dir>
+quillgon screenplay polish --yes --dir <dir>
+quillgon screenplay write --polish --yes --dir <dir>
+quillgon export --format pdf|fountain|fdx --dir <dir>
 quillgon session [--minutes 30] [--speaker Name]   life stories: an interview with your ghostwriter
 quillgon validate [dir]                 schema + reference check with file/field-precise errors
 quillgon status | sync | log | costs
@@ -432,6 +451,7 @@ The UI design follows the research brief in [docs/design.md](docs/design.md); th
 pnpm test           # unit, integration, CLI and UI tests, no model calls
 pnpm e2e            # drives the real UI in Chromium (offline models)
 pnpm e2e:editor     # opening choices, linked preview, reader copies and save
+pnpm e2e:screenplay # desktop film workflow, page counts, PDF, Fountain, FDX and re-import
 pnpm e2e:life       # the life-story workflow in Chromium, with a fake microphone
 pnpm scale-check    # prompt sizes and write latency on a 96-scene book
 pnpm quillgon eval --offline --limit 2   # the eval harness, offline (see below)

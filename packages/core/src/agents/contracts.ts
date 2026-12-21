@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EditorialContracts, type EditorialAgents } from './editor.js';
 import { NovelContracts, type NovelAgents } from './novel.js';
+import type { FilmAgents } from './screenplay.js';
 import {
   Act,
   CastSketch,
@@ -937,7 +938,7 @@ export interface CallInfo {
  * Everything the core needs from agents. The agents package implements this over a
  * model adapter; tests implement it with recorded or scripted responses.
  */
-export interface AgentSuite {
+export interface AgentSuite extends FilmAgents {
   novel?: NovelAgents;
   editorial?: EditorialAgents;
   /** Local spending guard shared by all calls in a review, including parallel judges. */

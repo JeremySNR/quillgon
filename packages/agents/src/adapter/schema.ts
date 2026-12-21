@@ -6,10 +6,13 @@
  *    so an optional property becomes required-but-nullable. Without this, strict mode makes
  *    the model invent a value for every optional field. stripInventedNulls removes the
  *    nulls again before Zod validation, so Zod defaults apply.
- * Constraints Zod still enforces locally (lengths, ranges, patterns) are dropped.
+ *  - 'responses': as nullable, with the numeric and array bounds supported
+ *    by the base Responses models. Fine-tunes still use nullable.
+ * Zod enforces all constraints locally, including dropped keywords.
  */
-export type SchemaDialect = 'optional' | 'nullable';
+export type SchemaDialect = 'optional' | 'nullable' | 'responses';
 
+const BOUNDS = new Set(['minimum', 'maximum', 'minItems', 'maxItems']);
 const DROP = new Set(['minLength', 'maxLength', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'pattern', 'format', 'maxItems', 'default', '$schema', 'propertyNames']);
 
 export function strictify(schema: unknown, dialect: SchemaDialect = 'optional'): unknown {
@@ -17,6 +20,10 @@ export function strictify(schema: unknown, dialect: SchemaDialect = 'optional'):
   if (!schema || typeof schema !== 'object') return schema;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(schema as Record<string, unknown>)) {
+    if (dialect === 'responses' && BOUNDS.has(k)) {
+      out[k] = v;
+      continue;
+    }
     if (DROP.has(k)) continue;
     if (k === 'minItems' && typeof v === 'number' && v > 1) continue;
     out[k] = strictify(v, dialect);
@@ -25,7 +32,7 @@ export function strictify(schema: unknown, dialect: SchemaDialect = 'optional'):
     out.additionalProperties = false;
     const props = out.properties as Record<string, unknown>;
     const required = new Set(Array.isArray(out.required) ? (out.required as string[]) : []);
-    if (dialect === 'nullable') {
+    if (dialect !== 'optional') {
       for (const key of Object.keys(props)) if (!required.has(key) && !acceptsNull(props[key])) props[key] = { anyOf: [props[key], { type: 'null' }] };
       out.required = Object.keys(props);
     } else if (required.size) {

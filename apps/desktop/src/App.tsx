@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './lib/app';
 import { DialogsProvider } from './components/confirm';
 import { CommandPalette, Sidebar, StatusBar, Toasts, TopBar, useRail, useShortcuts } from './components/shell';
 import { Welcome } from './views/welcome';
+import { FilmWorkspace } from './views/film';
 import { Dashboard } from './views/dashboard';
 import { Build } from './views/build';
 import { Outline } from './views/outline';
@@ -45,6 +46,7 @@ function Shell() {
     );
 
   const view = (() => {
+    if (project.film && route.view !== 'settings' && route.view !== 'history') return <FilmWorkspace key={project.dir} />;
     switch (route.view) {
       case 'build':
         return project.life ? <Shaping /> : <Build step={route.id} />;

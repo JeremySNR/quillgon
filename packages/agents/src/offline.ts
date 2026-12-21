@@ -16,7 +16,7 @@ import type {
   StructureAlternative,
   StructureOutput,
 } from '@quillgon/core';
-import { cleanDictation, joinToCursor, EMPTY_LADDER, enoughForScene, LADDER, nextRung, quotedSpeech, RUNG_QUESTION, slugify, touchesOffLimits, yearOf, type GhostDraftOutput, type GhostPlanOutput, type GhostReviseOutput, type GhostShapeOutput, type GhostTurnOutput, type GhostWrapOutput, type IntervieweeOutput, type Ladder } from '@quillgon/core';
+import { layoutScreenplay, cleanDictation, joinToCursor, EMPTY_LADDER, enoughForScene, LADDER, nextRung, quotedSpeech, RUNG_QUESTION, slugify, touchesOffLimits, yearOf, type GhostDraftOutput, type GhostPlanOutput, type GhostReviseOutput, type GhostShapeOutput, type GhostTurnOutput, type GhostWrapOutput, type IntervieweeOutput, type Ladder } from '@quillgon/core';
 
 /**
  * A deterministic, model-free stand-in for every agent. It makes the whole app usable
@@ -125,6 +125,58 @@ export class OfflineSuite implements AgentSuite {
       ] };
     },
   };
+  // The same tiny rehearsal story at any length. Placeholder material only.
+  filmOutline: AgentSuite['filmOutline'] = async ({ sequences }) => ({
+    cast: [
+      { id: 'pat', name: 'Pat', role: 'Last driver', want: 'Go home', private_stake: 'Has never missed a delivery', voice: 'Short practical questions', sample: 'How far?' },
+      { id: 'kit', name: 'Kit', role: 'Dispatcher', want: 'Keep the depot open', private_stake: 'Has already given away the van', voice: 'Talks around bad news', sample: 'It was here on Tuesday.' },
+    ],
+    sequences: Array.from({ length: sequences }, (_, i) => ({
+      title: 'The night shift ' + (i + 1), pressure: 'A parcel is still waiting.', turn: i === sequences - 1 ? 'They carry it home together.' : 'One more address lights up.',
+    })),
+  });
+
+  filmSequence: AgentSuite['filmSequence'] = async ({ outline, index, count }) => ({
+    scenes: Array.from({ length: count }, (_, i) => ({
+      heading: (i % 2 ? 'EXT. LOADING BAY ' : 'INT. DEPOT ') + (index + 1) + ' - NIGHT',
+      title: 'Parcel ' + (index + 1) + '.' + (i + 1), cast: outline.cast.map((c) => c.id),
+      pressure: outline.sequences[index].pressure, unsaid: 'Pat wants to be asked to stay.',
+      turn: i === count - 1 ? outline.sequences[index].turn : 'The scanner finds a second label.',
+      size: (['standard', 'brief', 'extended'] as const)[i % 3],
+    })),
+  });
+
+  filmChallenge: AgentSuite['filmChallenge'] = async () => ({ risks: [], pace: [] });
+  filmDevelop: AgentSuite['filmDevelop'] = async () => ({ facts: [], revisions: [] });
+
+  filmWrite: AgentSuite['filmWrite'] = async (i, opts) => {
+    const [a, b] = i.cast.map((c) => c.name.toUpperCase() + (c.heard_only ? ' (V.O.)' : ''));
+    const turns = [
+      (a || 'PAT') + '\nWhich one?', (b || 'KIT') + '\nThat used to be a seven.',
+      'A thumb works at the wet label.', (a || 'PAT') + '\nYou put the kettle on?',
+      (b || 'KIT') + '\nI took it home.\n(to the box)\nCome on.',
+      'An address comes away with the tape.', (a || 'PAT') + '\nI liked that kettle.',
+      'The scanner chirps twice.',
+    ];
+    let body = i.heading + '\n\nA parcel slides to the end of the belt.';
+    const end = '\n\n' + i.turn;
+    for (let j = 0; j < i.rows; j++) {
+      const next = body + '\n\n' + turns[j % turns.length];
+      if (layoutScreenplay([{ id: i.id, body: next + end }]).rows > i.rows) break;
+      body = next;
+    }
+    opts?.onText?.(body + end);
+    return body + end;
+  };
+  filmEvidence: AgentSuite['filmEvidence'] = async ({ checks }) => checks.map(({ id }) => ({
+    id, verdict: 'absent', quote: '', reason: 'Practice mode cannot judge story evidence.',
+  }));
+  filmRead: AgentSuite['filmRead'] = async ({ scene }) => ({ continuity: scene.turn, edits: [] });
+  filmRehearse: AgentSuite['filmRehearse'] = async () => ({ changes: [] });
+  filmCoverage: AgentSuite['filmCoverage'] = async () => ({
+    strongest: 'Practice mode uses placeholder scenes.', arc: 'Connect a model to read the character arc.',
+    ending: 'Connect a model to check the ending against the first scene.', priorities: [],
+  });
 
   // ---------------------------------------------------------------- ghostwriter (life stories)
   // Deterministic stand-ins: an interviewer that files what it can find by pattern and climbs
@@ -798,7 +850,7 @@ export class ScriptedSuite extends OfflineSuite {
     if (overrides.editorial) this.editorial = overrides.editorial;
     if (overrides.novel) this.novel = overrides.novel;
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;
-    for (const m of ['interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'proof', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
+    for (const m of ['filmOutline', 'filmSequence', 'filmChallenge', 'filmDevelop', 'filmWrite', 'filmEvidence', 'filmRead', 'filmRehearse', 'filmCoverage', 'interview', 'plotPoints', 'structures', 'castVoices', 'cards', 'write', 'humanise', 'extract', 'reviseCard', 'reviseProse', 'read', 'continuity', 'proof', 'judge', 'critique', 'sampleTurns', 'diverge', 'expand', 'talk', 'scribe', 'ghostPlan', 'ghostTurn', 'ghostWrap', 'ghostShape', 'ghostDraft', 'ghostRevise', 'interviewee'] as const) {
       const base = (overrides[m] as ((i: unknown, o?: unknown) => Promise<unknown>) | undefined) ?? (self[m].bind(this) as (i: unknown, o?: unknown) => Promise<unknown>);
       (self as Record<string, (i: unknown, o?: unknown) => Promise<unknown>>)[m] = (i: unknown, o?: unknown) => {
         this.calls.push({ method: m, input: i });

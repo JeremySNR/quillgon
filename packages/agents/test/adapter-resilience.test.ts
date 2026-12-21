@@ -101,6 +101,16 @@ describe('model adapter resilience', () => {
     expect(isTransient(new Error('Set OPENAI_API_KEY'))).toBe(false);
   });
 
+  it('uses the published GPT-6.1 Sol cache price for existing books and respects overrides', async () => {
+    for (const rate of [undefined, 0.42]) {
+      const usage: UsageRecord[] = [];
+      const priced = Book.parse({ title: 'T', models: { frontier: { provider: 'openai', model: 'gpt-6.1-sol', price_in: 2, price_out: 10, price_cache_read: rate } } });
+      const b = scripted([{ ...ok(), inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 }]);
+      await adapter(b, usage, [], priced).complete(ask);
+      expect(usage[0].cost_usd).toBeCloseTo(rate ?? 0.10);
+    }
+  });
+
   it('prices cache tokens per tier when configured', async () => {
     const usage: UsageRecord[] = [];
     const priced = Book.parse({ title: 'T', models: { frontier: { provider: 'openai', model: 'm', price_in: 10, price_out: 50, price_cache_read: 0.25, price_cache_write: 12.5 } } });

@@ -42,6 +42,20 @@ describe('API keys entered in the app', () => {
     expect(fs.existsSync(path.join(home, 'keys.json'))).toBe(false);
   });
 
+  it('diagnoses clipped or restricted keys without exposing a provider message or storing a rejected key', async () => {
+    const transport = vi.fn(async () => Response.json({ error: { code: 'invalid_api_key', message: 'redacted-example-string' } }, { status: 401 }));
+    expect(cleanKey('“sk-proj-abc\u200b123”')).toBe('sk-proj-abc123');
+    await expect(saveKey('openai', 'sk-proj-abc…def', transport)).rejects.toThrow(/masked/);
+    await expect(saveKey('openai', 'sk-proj-firstsk-proj-second', transport)).rejects.toThrow(/duplicate/);
+    expect(transport).not.toHaveBeenCalled();
+    const failure = await saveKey('openai', 'sk-proj-wrong', transport).catch((e) => e.message);
+    expect(failure).toMatch(/invalid_api_key/);
+    expect(failure).not.toMatch(/redacted-example-string|sk-proj-wrong/);
+    transport.mockImplementationOnce(async () => Response.json({ error: { message: 'Missing scopes: api.model.read' } }, { status: 401 }));
+    await expect(saveKey('openai', 'sk-proj-restricted', transport)).rejects.toThrow(/permission to list models/);
+    expect(fs.existsSync(path.join(home, 'keys.json'))).toBe(false);
+  });
+
   it('falls back to the launch environment when the saved key is removed', async () => {
     process.env.OPENAI_API_KEY = 'sk-from-env-9999';
     // A fresh module, so it records this launch environment.

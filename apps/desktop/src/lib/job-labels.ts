@@ -6,6 +6,12 @@ import type { Job } from './types';
  * line on how long that usually takes where the wait is long.
  */
 const JOBS: Record<string, { title: string; hint?: string }> = {
+  'film-verify': { title: 'Checking story evidence on the current pages' },
+  'film-plan': { title: 'Planning the film' },
+  'film-write': { title: 'Writing the screenplay', hint: 'Each finished scene is saved. You can stop and resume.' },
+  'film-polish': { title: 'Trying the table read notes', hint: 'Winning revisions are saved one scene at a time.' },
+  'film-revise': { title: 'Preparing a revision for review' },
+  'film-read': { title: 'Reading the script for voice, continuity and payoff' },
   interview: { title: 'Thinking about what to ask' },
   'plot-points': { title: 'Working out the turning points', hint: 'This usually takes a few minutes.' },
   structures: { title: 'Planning three ways to tell the story', hint: 'The longest planning step: often 5 to 10 minutes. You can leave this page; it carries on.' },
@@ -41,6 +47,17 @@ const JOBS: Record<string, { title: string; hint?: string }> = {
 };
 
 const STAGES: Record<string, string> = {
+  'film-outline': 'Developing the cast and sequences',
+  'film-plan': 'Planning scenes',
+  'film-challenge': 'Testing story decisions before drafting',
+  'film-resume': 'Resuming the interrupted scene',
+  'film-story': 'Checking cause and consequence',
+  'film-write': 'Writing the script',
+  'film-dialogue': 'Listening to the dialogue',
+  'film-continuity': 'Checking the continuity of the cut',
+  'film-read': 'Reading the full screenplay',
+  'film-judge': 'Comparing versions',
+  'film-polish': 'Revising the script',
   queued: 'Waiting its turn',
   write: 'Writing',
   rewrite: 'Rewriting',
@@ -84,6 +101,9 @@ export const elapsedText = (ms: number) => {
 /** The screen where a job's work shows up. */
 export function jobHome(job: Pick<Job, 'path' | 'about' | 'scene' | 'name'>): { view: string; id?: string } | null {
   const p = job.path ?? '';
+  if (p === '/film/write' || p === '/film/plan') return { view: 'build' };
+  if (p === '/film/read' || p === '/film/polish') return { view: 'reader' };
+  if (p.startsWith('/film/') && job.about?.id) return { view: 'scene', id: String(job.about.id) };
   if (job.scene) return { view: 'scene', id: job.scene };
   if (p.startsWith('/scenes/') && job.about?.id) return { view: 'scene', id: String(job.about.id) };
   if (p.startsWith('/idea')) return { view: 'build', id: 'idea' };

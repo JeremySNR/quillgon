@@ -12,6 +12,22 @@ export function idleLimitMs(maxTokens: number): number {
   return Math.max(10 * 60_000, maxTokens * 25);
 }
 
+/** The SDK may surface an account error before the stream opens, during
+ * iteration (without an HTTP status), or on the final response. Never pass
+ * echoed credentials to the project log. Retrying these errors cannot help. */
+function accountIssue(error: unknown): BackendError | undefined {
+  const e = error as { code?: string; type?: string; status?: number; error?: { code?: string; type?: string } } | undefined;
+  const code = e?.code ?? e?.error?.code;
+  if (code === 'credit_balance_exhausted')
+    return new BackendError('OpenAI reports no credits remaining. Check Billing → Credit grants for this project’s API organisation. Eligible ChatGPT subscribers can claim API credits in Settings → Billing. Once the balance is available, resume with the same key.', false);
+  if (code === 'insufficient_quota' || e?.type === 'insufficient_quota' || e?.error?.type === 'insufficient_quota' || code === 'billing_hard_limit_reached')
+    return new BackendError('OpenAI reports insufficient API quota. Check the project’s balance and spending limit at platform.openai.com before resuming.', false);
+  if (code === 'insufficient_permissions')
+    return new BackendError('OpenAI denied permission to generate text. Check the API project, Responses write permissions and model access.', false);
+  if (code === 'invalid_api_key' || e?.status === 401)
+    return new BackendError('OpenAI did not accept this API key. Check the complete secret and project in Settings → AI and cost → API key.', false);
+}
+
 /** OpenAI's native Responses API; the compatible Chat Completions adapter is separate. */
 export class OpenAIBackend implements Backend {
   readonly provider = 'openai';
@@ -21,15 +37,16 @@ export class OpenAIBackend implements Backend {
   async call(req: RawRequest): Promise<RawResponse> {
     const variable = req.config.api_key_env || 'OPENAI_API_KEY';
     const apiKey = process.env[variable];
-    if (!apiKey) throw new Error(`No OpenAI API key yet. Paste one in Settings → Models and cost → API key, or choose Codex subscription there.`);
+    if (!apiKey) throw new Error(`No OpenAI API key yet. Paste one in Settings → AI and cost → API key, or choose Codex subscription there.`);
     const baseURL = req.config.base_url || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
     const key = `${baseURL}|${variable}|${apiKey.length}:${apiKey.slice(-6)}|${!!req.metered}`;
     let client = this.clients.get(key);
     if (!client) this.clients.set(key, (client = new OpenAI({ apiKey, baseURL, ...(req.metered && { maxRetries: 0 }) })));
-    const schema = req.jsonSchema ? nativeSchema(req.jsonSchema) : undefined;
-    // A rejected key is not worth retrying: say where to fix it.
-    const rejectedKey = (e: unknown) =>
-      (e as { status?: number })?.status === 401 ? new BackendError(`OpenAI did not accept the API key ending ${apiKey.slice(-4)}. Paste a new one in Settings → Models and cost → API key.`, false) : e;
+    // Keep exact scene counts and passage bounds on the wire where supported.
+    // The portable subset is still needed for fine-tuned and custom endpoints.
+    const filmBounds = req.schemaName.includes('.film-') && !req.config.model.startsWith('ft:') &&
+      baseURL.replace(/\/$/, '') === 'https://api.openai.com/v1';
+    const schema = req.jsonSchema ? nativeSchema(req.jsonSchema, filmBounds ? 'responses' : 'nullable') : undefined;
     let response;
     try {
       response = await client.responses.create({
@@ -44,7 +61,7 @@ export class OpenAIBackend implements Backend {
         stream: true,
       });
     } catch (e) {
-      throw rejectedKey(e);
+      throw accountIssue(e) ?? e;
     }
     let final: OpenAI.Responses.Response | undefined;
     // A stream that stops sending would otherwise wait forever: abort it, and let the
@@ -63,11 +80,11 @@ export class OpenAIBackend implements Backend {
         if (event.type === 'response.output_text.delta' && req.onText) req.onText(event.delta);
         if (event.type === 'response.completed' || event.type === 'response.incomplete' || event.type === 'response.failed') final = event.response;
         // A failure mid-stream is not retried by the SDK; the adapter retries it.
-        if (event.type === 'error') throw new BackendError(`OpenAI: ${event.message}`, true);
+        if (event.type === 'error') throw accountIssue(event) ?? new BackendError(`OpenAI: ${event.message}`, true);
       }
     } catch (e) {
       if (stalled) throw new BackendError(`OpenAI sent nothing for ${Math.round(idle / 60_000)} minutes; the connection stalled.`, true);
-      throw e;
+      throw accountIssue(e) ?? e;
     } finally {
       clearTimeout(timer);
     }
@@ -93,7 +110,7 @@ export class OpenAIBackend implements Backend {
       }
       throw new BackendError(`OpenAI response incomplete (${reason})`, false);
     }
-    if (final.status !== 'completed') throw new BackendError(`OpenAI response ${final.status}: ${final.error?.message ?? 'try again'}`, final.status === 'failed');
+    if (final.status !== 'completed') throw accountIssue(final.error) ?? new BackendError(`OpenAI response ${final.status}: ${final.error?.message ?? 'try again'}`, final.status === 'failed');
     return { text, ...usage };
   }
 }

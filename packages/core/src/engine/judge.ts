@@ -4,9 +4,9 @@ export type Verdict = 'a' | 'b' | 'tie';
 
 /**
  * Pairwise judging, run in both orders. A text wins only if it wins both ways; a split
- * verdict is a tie. This removes position bias, the largest known failure of LLM judges.
+ * verdict is a tie. This reduces sensitivity to the reading order.
  */
-export async function judgeBothWays(agents: AgentSuite, input: JudgeInput): Promise<{ winner: Verdict; reasons: string[] }> {
+export async function judgeBothWays(agents: Pick<AgentSuite, 'judge'>, input: JudgeInput): Promise<{ winner: Verdict; reasons: string[] }> {
   const [first, second] = await Promise.all([agents.judge(input), agents.judge({ ...input, a: input.b, b: input.a })]);
   const flipped: Verdict = second.winner === 'a' ? 'b' : second.winner === 'b' ? 'a' : 'tie';
   const winner: Verdict = first.winner === flipped ? first.winner : 'tie';

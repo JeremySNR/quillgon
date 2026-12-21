@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   Book,
+  isLifeBook,
   FactGlossary,
   Locations,
   Obligation,
@@ -85,7 +86,7 @@ export class GraphStore {
 
   /** What else this book keeps out of git: a life story's recordings. */
   ignoredExtra(): string[] {
-    return this.project.book.kind === 'novel' ? [] : ['audio/'];
+    return isLifeBook(this.project.book) ? ['audio/'] : [];
   }
 
   /** Re-read every file from disk and rebuild the index. */

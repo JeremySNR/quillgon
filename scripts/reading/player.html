@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Quillgon · Listening copy</title>
+<style>
+:root{--paper:#fffefa;--ink:#192f29;--green:#085541;--quiet:#506760;--ground:#f4f3ee;--rule:#dadfd6;--accent:#af421e;--soft:#deede4;color:var(--ink);font:15px/1.46 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;background:var(--paper)}
+button,input,select{font:inherit;color:inherit;accent-color:var(--green)}
+button{padding:0;background:none;border:none;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button:hover:not(:disabled){color:var(--green)}
+select,#find{border-radius:7px;background:var(--paper);border:1px solid #cbd3ca;padding:8px 10px;min-width:0}
+header,footer,.settings,.modes,.transport,.bar,.right,.marks{display:flex;align-items:center}
+header{padding:18px 28px;justify-content:space-between;border-bottom:1px solid var(--rule);gap:14px}
+.brand{min-width:0}
+.eyebrow,.mark,.label{color:var(--green);font-weight:720;font-size:11px;line-height:1.35;letter-spacing:.135em;text-transform:uppercase}
+h1{font:normal clamp(23px,2.6vw,37px)/1.18 Georgia,serif;letter-spacing:-.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:4px 0 0}
+.settings{gap:22px;font-size:13px;font-weight:550;flex-shrink:0}
+.modes{padding:4px;border-radius:9px;background:var(--ground)}
+.modes button{padding:8px 12px;border-radius:6px}
+.modes button[aria-pressed=true]{color:white;background:var(--green)}
+label{display:flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px}
+main{min-height:0;min-width:0;display:grid;grid-template-columns:clamp(235px,25vw,355px) minmax(0,1fr)}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--ground);border-right:1px solid var(--rule)}
+.search{padding:22px 20px 16px}
+#find{width:100%;margin-top:11px;font-size:14px}
+nav,article{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+nav{padding:0 10px 25px}
+nav button{display:grid;width:100%;grid-template-columns:28px 1fr;gap:3px 6px;padding:12px;align-items:baseline;border-radius:8px;text-align:left;margin:0 0 5px}
+nav .pos,.stamp,time{font:13px/1.45 ui-monospace,'Liberation Mono',monospace;letter-spacing:-.02em;color:var(--quiet);font-variant-numeric:tabular-nums}
+nav .caption{font-size:14px;line-height:1.4;font-weight:550;overflow-wrap:anywhere}
+nav .stamp{grid-column:2;font-size:12px}
+nav button:hover,#paper button:hover{background:#efefe8}
+nav button[aria-current=true]{background:var(--soft);color:var(--green)}
+#none{padding:0 10px;color:var(--quiet)}
+article{position:relative;padding:28px clamp(16px,5vw,80px);}
+#paper,.marks{margin:0 auto;max-width:700px}
+.marks{justify-content:space-between;border-top:2px solid var(--green);padding:12px 0 16px;gap:12px;flex-wrap:wrap}
+.mark{color:var(--accent)}
+.hint{color:var(--quiet);font-size:13px}
+#paper{padding-bottom:35vh;font:16px/1.42 'Courier New',Liberation Mono,monospace}
+#paper button{width:100%;display:block;text-align:left;white-space:pre-line;overflow-wrap:anywhere;padding:7px 14px 8px;border-left:3px solid transparent;border-radius:0 6px 6px 0;margin:1px 0}
+#paper button[aria-current=true]{border-color:var(--green);color:#102d22;background:#edf4ed}
+#paper .heading{font-weight:bold;margin:6px 0 8px}
+#paper .talk span{display:block;width:60%;margin:0 auto}
+#paper .talk .speaker{text-align:center}
+#paper .talk .aside{padding-left:14%}
+#paper .talk.veil .speaker{color:var(--quiet);letter-spacing:.18em}
+#paper .transition{text-align:right}
+footer{padding:14px clamp(20px,3vw,58px);gap:24px;border-top:1px solid var(--rule);background:var(--paper)}
+.transport{gap:10px}
+.transport button{width:35px;height:42px;display:grid;place-items:center;border-radius:50%}
+svg{width:19px;height:19px;fill:currentColor}
+#play{background:var(--green);color:white;width:48px;height:48px}
+#play:hover{background:#163932;color:white}
+.bar{gap:12px;flex:1;min-width:0}
+#seek{width:100%;min-width:40px;cursor:pointer}
+.right{gap:19px;font-size:13px}
+#alert{position:fixed;bottom:90px;left:10%;right:10%;background:#fff2de;color:#5b2e15;padding:15px;border-radius:6px}
+#pick{display:none}
+[hidden]{display:none!important}
+@media(max-width:880px){
+ header{padding:15px 18px} .settings{gap:10px} .modes button{padding:8px 9px}
+ footer{flex-wrap:wrap;gap:8px 20px;padding:11px 16px} .transport{gap:4px}
+ #paper{font-size:15px} #paper .talk span{width:75%}
+ article{padding:20px} .right{gap:9px} .mark,.hint{font-size:11px}
+}
+@media(max-width:760px){
+ header{align-items:stretch;flex-direction:column;gap:10px;padding:12px 16px}.eyebrow{font-size:10px}
+ .settings{justify-content:space-between;font-size:12px}.modes button{padding:6px 8px}
+ aside{display:none}main{display:flex;flex-direction:column}#pick{display:block;width:100%;border:0;background:var(--ground);padding:10px 14px;font-size:13px;border-radius:0}
+ article{padding:14px}#paper button{padding:6px 9px}
+ .marks{padding:7px 0;gap:4px}.bar{order:-1;flex-basis:100%;gap:8px}
+ footer{justify-content:space-between;padding:9px 12px}.right{gap:10px}
+ #play{width:40px;height:40px} .right select{padding:6px}
+}
+@media(max-width:360px){.settings{gap:3px}.modes button{padding:6px}.right{gap:3px}.right select{padding:3px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="eyebrow">Quillgon &nbsp; / &nbsp; Synthetic table read</div><h1 id="title"></h1></div>
+ <div class="settings">
+  <div class="modes" role="group" aria-label="Audio track">
+   <button id="full" aria-pressed="true">Full script</button>
+   <button id="only" aria-pressed="false">Dialogue only</button>
+  </div>
+  <label><input type="checkbox" id="hide">Hide cues</label>
+ </div>
+</header>
+<main>
+ <aside>
+  <div class="search"><div class="label" id="count"></div>
+  <input type="search" id="find" aria-label="Search script" placeholder="Find a line or scene…"></div>
+  <nav aria-label="Scenes"><div id="scenes"></div><p id="none" hidden>No matching scenes.</p></nav>
+ </aside>
+ <select id="pick" aria-label="Go to scene"></select>
+ <article aria-label="Script">
+  <div class="marks"><span class="mark" id="mark"></span><span class="hint">Select a line to hear it</span></div>
+  <div id="paper"></div>
+ </article>
+</main>
+<footer>
+ <div class="transport">
+  <button id="prev" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+  <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3v18l15-9z"/></svg></button>
+  <button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/></svg></button>
+ </div>
+ <div class="bar">
+  <time id="past">0:00</time>
+  <input type="range" id="seek" min="0" value="0" step=".1" max="1" aria-label="Audio position">
+  <time id="duration"></time>
+ </div>
+ <div class="right">
+  <label><input type="checkbox" id="follow" checked>Follow</label>
+  <select id="speed" aria-label="Playback speed"><option value=".8">0.8×</option><option value=".9">0.9×</option><option selected value="1">1×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+ </div>
+</footer>
+<div id="alert" hidden role="alert">Extract the player and both MP3s into the same folder and open index.html in a browser that plays MP3 audio.</div>
+<audio id="audio" preload="metadata"></audio>
+<script>
+'use strict';
+const data = /*READING*/null;
+const el = id => document.getElementById(id);
+const audio = el('audio'), pane = document.querySelector('article');
+const two = n => String(n).padStart(2, '0');
+const clock = secs => Math.floor(secs / 60) + ':' + two(Math.floor(secs % 60));
+function add(parent, tag, value, cls) {
+  const b = document.createElement(tag);
+  b.textContent = value; b.className = cls || ''; parent.append(b);
+  return b;
+}
+let key, rows, scenes, current, scene, playingLine;
+document.title = data.title + ' · Quillgon';
+el('title').textContent = data.title;
+const headings = data.parts.filter(p => p.kind === 'Scene Heading');
+const lower = s => s.toLocaleLowerCase();
+function seek(t, start = false) {
+  audio.currentTime = t;
+  sync(true);
+  if (start) listen();
+}
+function jump(p) {
+  seek(Math.max(0, p[key] - .02));
+  centre();
+}
+function centre() {
+  if (!playingLine) return;
+  const y = playingLine.offsetTop - pane.scrollTop;
+  if (y < 10 || y + playingLine.offsetHeight > pane.clientHeight * .8) {
+    pane.scrollTop = playingLine.offsetTop - pane.clientHeight * .28;
+  }
+}
+function populate() {
+  const paper = el('paper');
+  paper.replaceChildren();
+  const m = scenes.findIndex(s => s.n === scene);
+  const group = scenes[m];
+  el('mark').textContent = 'Scene ' + two(scene) + ' / ' + two(headings.length);
+  el('prev').disabled = m === 0; el('next').disabled = m === scenes.length - 1;
+  el('prev').onclick = () => jump(scenes[m - 1].first);
+  el('next').onclick = () => jump(scenes[m + 1].first);
+  el('pick').value = scene;
+  for (const s of scenes) s.button.setAttribute('aria-current', s === group);
+  if (!el('find').value) group.button.scrollIntoView({block:'nearest'});
+  if (key === 'speech') add(paper, 'div', headings[scene - 1].text, 'heading');
+  for (const p of group.lines) {
+    const b = add(paper, 'button', '');
+    b.onclick = () => seek(Math.max(0, p[key] - .02), true);
+    b.className = p.role ? 'talk' : p.kind.split(' ')[0].toLowerCase();
+    if (p.kind === 'Scene Heading') b.className = 'heading';
+    if (p.role) {
+      const hide = el('hide').checked;
+      if (hide) b.classList.add('veil');
+      add(b, 'span', hide ? '•••' : p.cue, 'speaker');
+      if (p.aside) add(b, 'span', p.aside, 'aside');
+    }
+    add(b, 'span', p.text);
+    p.node = b;
+  }
+  pane.scrollTop = 0;
+}
+function filter() {
+  const term = lower(el('find').value.trim());
+  let matches = 0;
+  for (const s of scenes) {
+    const hit = lower(s.heading).includes(term) ? s.first :
+        s.lines.find(p => lower([el('hide').checked ? '' : p.role, p.text].join(' ')).includes(term));
+    s.button.hidden = !hit;
+    if (hit) {
+      matches++;
+      s.button.onclick = () => jump(hit);
+      s.time.textContent = clock(hit[key]);
+      s.label.textContent = hit === s.first ? s.caption : '“' + hit.text.slice(0, 85) + (hit.text.length > 85 ? '…' : '') + '”';
+    }
+  }
+  el('none').hidden = !!matches;
+}
+function sync(force = false) {
+  const t = audio.currentTime;
+  let lo = 0, hi = rows.length;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (rows[mid][key] <= t + .03) lo = mid;
+    else hi = mid;
+  }
+  const p = rows[lo];
+  if (force || current !== p) {
+    if (scene !== p.scene) { scene = p.scene; populate(); }
+    if (playingLine) playingLine.removeAttribute('aria-current');
+    current = p;
+    playingLine = p.node;
+    playingLine.setAttribute('aria-current', 'true');
+    if (el('follow').checked) centre();
+  }
+  el('past').textContent = clock(t);
+  el('seek').value = t;
+}
+function switchTrack(which) {
+  if (which === key) return;
+  const restart = !audio.paused;
+  audio.pause();
+  key = which;
+  const speech = key === 'speech';
+  const prior = current;
+  rows = data.parts.filter(p => p[key] !== undefined);
+  scenes = [];
+  el('scenes').replaceChildren(); el('pick').replaceChildren();
+  for (const p of rows) {
+    let group = scenes.at(-1);
+    if (!group || group.n !== p.scene) {
+      const heading = headings[p.scene - 1].text;
+      const caption = heading.replace(/^(INT|EXT)\.\s*/, '').toLowerCase().replace(/(^|\s)\w/g, m => m.toUpperCase());
+      const button = add(el('scenes'), 'button', '');
+      add(button, 'span', two(p.scene), 'pos');
+      const label = add(button, 'span', caption, 'caption');
+      const time = add(button, 'span', '', 'stamp');
+      add(el('pick'), 'option', two(p.scene) + '  ·  ' + caption).value = p.scene;
+      group = {n:p.scene, first:p, lines:[], button, heading, caption, label, time};
+      scenes.push(group);
+    }
+    group.lines.push(p);
+  }
+  const to = prior && (prior[key] !== undefined ? prior :
+    rows.find(p => p.at >= prior.at && p.scene === prior.scene) ||
+    rows.findLast(p => p.scene === prior.scene) || rows.find(p => p.at >= prior.at) || rows.at(-1));
+  el('count').textContent = scenes.length + (scenes.length === 1 ? ' scene' : ' scenes') +
+    (speech ? ' with dialogue' : ' in this read');
+  el('full').setAttribute('aria-pressed', !speech);
+  el('only').setAttribute('aria-pressed', speech);
+  filter();
+  scene = undefined;
+  audio.src = speech ? 'Dialogue.mp3' : 'Table-read.mp3';
+  audio.playbackRate = Number(el('speed').value);
+  const last = rows.at(-1);
+  setTotal(last[key] + last.duration + 1);
+  seek(to ? to[key] : 0, restart);
+}
+function setTotal(total) {
+  if (Number.isFinite(total)) {
+    el('duration').textContent = clock(total);
+    el('seek').max = total;
+  }
+}
+function display() {
+  el('symbol').setAttribute('d', audio.paused ? 'M6 3v18l15-9z' : 'M6 4h4v16H6zM14 4h4v16h-4z');
+  el('play').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+}
+function listen() {
+  audio.play().catch(e => { if (e.name !== 'AbortError') el('alert').hidden = false; });
+}
+el('play').onclick = () => audio.paused ? listen() : audio.pause();
+el('follow').onchange = () => { if (el('follow').checked) centre(); };
+el('hide').onchange = () => {
+  const y = pane.scrollTop;
+  populate(); sync(true); filter(); pane.scrollTop = y;
+};
+el('speed').onchange = () => { audio.playbackRate = Number(el('speed').value); };
+el('seek').oninput = () => seek(Number(el('seek').value));
+el('pick').onchange = () => jump(scenes.find(s => s.n === Number(el('pick').value)).first);
+el('find').oninput = filter;
+el('only').disabled = !data.parts.some(p => p.role);
+el('only').onclick = () => switchTrack('speech');
+el('full').onclick = () => switchTrack('at');
+audio.onloadedmetadata = () => { setTotal(audio.duration); audio.playbackRate = Number(el('speed').value); };
+audio.onplay = audio.onpause = display;
+audio.ontimeupdate = () => sync();
+audio.onerror = () => { el('alert').hidden = false; };
+audio.oncanplay = () => { el('alert').hidden = true; };
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); el('play').click(); }
+});
+switchTrack('at');
+</script>
+</body>
+</html>

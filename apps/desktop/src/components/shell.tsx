@@ -68,6 +68,14 @@ const NAV: NavEntry[] = [
   { view: 'covers', label: 'Book covers', icon: BookOpen, shortcut: '8' },
 ];
 
+const FILM_NAV: NavEntry[] = [
+  { view: 'dashboard', label: 'Film desk', icon: LayoutDashboard, shortcut: '1' },
+  { view: 'build', label: 'Scene plan', icon: ListTree, shortcut: '2' },
+  { view: 'outline', label: 'Script pages', icon: FileText, shortcut: '3' },
+  { view: 'characters', label: 'Cast & voices', icon: Users, shortcut: '4' },
+  { view: 'reader', label: 'Table read', icon: Activity, shortcut: '5' },
+];
+
 /** A life story's sidebar: the same shell, with sessions, a timeline, people and a pre-publication check. */
 const LIFE_NAV: NavEntry[] = [
   { view: 'dashboard', label: 'Writing desk', icon: LayoutDashboard, shortcut: '1' },
@@ -85,7 +93,8 @@ const LIFE_NAV: NavEntry[] = [
 
 /** The sidebar for this kind of book, split into the workspace and review groups. */
 export function navFor(kind: string | undefined): { all: NavEntry[]; workspace: NavEntry[]; review: NavEntry[]; reviewLabel: string } {
-  if (kind && kind !== 'novel') return { all: LIFE_NAV, workspace: LIFE_NAV.slice(0, 4), review: LIFE_NAV.slice(4), reviewLabel: 'Life & review' };
+  if (kind === 'screenplay') return { all: FILM_NAV, workspace: FILM_NAV.slice(0, 3), review: FILM_NAV.slice(3), reviewLabel: 'Performance' };
+  if (kind === 'life-story' || kind === 'memoir') return { all: LIFE_NAV, workspace: LIFE_NAV.slice(0, 4), review: LIFE_NAV.slice(4), reviewLabel: 'Life & review' };
   return { all: NAV, workspace: NAV.slice(0, 3), review: NAV.slice(3), reviewLabel: 'Story & review' };
 }
 
@@ -93,7 +102,8 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
   const { project, route, go, setPalette } = useApp();
   if (!project) return null;
   const counts: Partial<Record<View, { n: number; alert?: boolean }>> = {
-    outline: { n: project.totals.scenes },
+    outline: { n: project.film?.pages ?? project.totals.scenes },
+    build: project.film ? { n: project.totals.scenes } : undefined,
     ripple: project.ripple ? { n: (project.ripple.counts.pending ?? 0) + (project.ripple.counts.conflicts ?? 0), alert: true } : undefined,
     threads: { n: project.threads.length },
     characters: { n: project.characters.length },
@@ -113,10 +123,10 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
         </span>
         <span className="brand-name">Quillgon<span className="brand-caption">A SPACE FOR YOUR STORY</span></span>
       </div>
-      <button className="book-switch" onClick={() => go('settings', 'book')} title={project.dir}>
-        <span className="eyebrow">CURRENT MANUSCRIPT</span><span className="book-title">{project.book.title}</span>
+      <button className="book-switch" onClick={() => project.film ? go('dashboard') : go('settings', 'book')} title={project.dir}>
+        <span className="eyebrow">{project.film ? 'CURRENT SCREENPLAY' : 'CURRENT MANUSCRIPT'}</span><span className="book-title">{project.book.title}</span>
         <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>
-          {plural(project.totals.words, 'word')} · {project.book.genre || (project.book.kind === 'novel' ? 'novel' : 'life story')}
+          {project.film ? plural(project.film.pages, 'page') : plural(project.totals.words, 'word')} · {project.book.genre || (project.film ? 'screenplay' : project.life ? 'life story' : 'novel')}
         </span>
       </button>
       <button className="sidebar-search" onClick={() => setPalette(true)} title="Search and commands"><Search size={15} /><span>Find anything</span><Kbd>{keys('K')}</Kbd></button>
@@ -126,7 +136,7 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
           <NavItem key={n.view} {...n} current={route.view === n.view || (n.view === 'outline' && route.view === 'scene')} count={counts[n.view]} onClick={() => go(n.view)} />
         ))}
         {!rail && project.structure.acts.length > 0 && <div className="manuscript-tree">
-          <div className="nav-group">Chapters</div>
+          <div className="nav-group">{project.film ? 'Sequences' : 'Chapters'}</div>
           {project.structure.acts.flatMap(a => a.chapters).map((c, index) => <details key={c.id} open={route.view === 'scene' && c.scenes.includes(route.id ?? '') || undefined}>
             <summary><ChevronRight size={12} /><span className="tree-number">{String(index + 1).padStart(2, '0')}</span><span>{c.title || `Chapter ${index + 1}`}</span></summary>
             {c.scenes.map(id => { const scene = project.scenes.find(s => s.id === id); return scene ? <button key={id} aria-current={route.view === 'scene' && route.id === id ? 'page' : undefined} onClick={() => go('scene', id)}><span className={`tree-dot ${scene.sync === 'unwritten' ? '' : 'written'}`} /><span>{scene.card.title || 'Untitled scene'}</span></button> : null; })}
@@ -138,7 +148,7 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
         ))}
       </nav>
       <div className="sidebar-foot">
-        <NavItem view="books" label="Your books" icon={Library} current={false} onClick={() => go('books')} />
+        <NavItem view="books" label={project.film ? 'Your projects' : 'Your books'} icon={Library} current={false} onClick={() => go('books')} />
         <NavItem view="history" label="History" icon={History} current={route.view === 'history'} onClick={() => go('history')} />
         <NavItem view="settings" label="Settings" icon={Settings} current={route.view === 'settings'} onClick={() => go('settings')} />
         <button className="nav-item" onClick={onToggle} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} title={`${rail ? 'Expand' : 'Collapse'} sidebar (${mod}\\)`}>
@@ -293,7 +303,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="crumbs">
-        <button className="crumb-book" onClick={() => go('dashboard')}>{project.book.title}</button><span className="sep">/</span><span className="muted">{(project.life && LIFE_TITLES[route.view]) || TITLES[route.view]}</span>
+        <button className="crumb-book" onClick={() => go('dashboard')}>{project.book.title}</button><span className="sep">/</span><span className="muted">{(project.film && FILM_NAV.find((v) => v.view === route.view)?.label) || (project.life && LIFE_TITLES[route.view]) || TITLES[route.view]}</span>
         {scene && (
           <>
             <span className="sep">/</span>
@@ -580,7 +590,7 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
 }
 
 export function StatusBar() {
-  const { project, jobs, savedAt, saveProblem } = useApp();
+  const { project, jobs, go, savedAt, saveProblem } = useApp();
   const [showIssues, setShowIssues] = useState(false);
   const [, tick] = useState(0);
   const running = jobs.length > 0;
@@ -614,6 +624,12 @@ export function StatusBar() {
         </span>
       )}
       <span className="grow" />
+      {project.film ? (
+        <>
+          <button type="button" className="item" onClick={() => go('build')}>{project.film.written} of {project.totals.scenes} scenes drafted</button>
+          <button type="button" className="item" onClick={() => go('outline')}>{project.film.pages} / {project.film.target} pages</button>
+        </>
+      ) : <>
       <button type="button" className="item" title="Scenes whose plan and text no longer match" onClick={() => setShowIssues(true)}>
         {out ? <AlertTriangle style={{ color: 'var(--warning)' }} /> : <ShieldCheck style={{ color: 'var(--success)' }} />}
         {out ? (out === 1 ? '1 scene doesn’t match its plan' : `${out} scenes don’t match their plans`) : 'Every scene matches its plan'}
@@ -629,6 +645,7 @@ export function StatusBar() {
       )}
       {showIssues && <IssuesDrawer onClose={() => setShowIssues(false)} />}
       <span className="item">{project.totals.words.toLocaleString('en')} / {project.book.target_words.toLocaleString('en')} words</span>
+      </>}
       <span className="item">${project.costs.total_usd.toFixed(2)} spent</span>
     </footer>
   );
@@ -693,7 +710,7 @@ export function CommandPalette() {
     <>
       <div className="scrim" onClick={() => setPalette(false)} />
       <Command className="cmdk" label="Command palette" loop>
-        <Command.Input autoFocus placeholder="Search scenes, characters, threads, or type a command…" />
+        <Command.Input autoFocus placeholder={project.film ? "Search scenes, cast, or type a command…" : "Search scenes, characters, threads, or type a command…"} />
         <Command.List>
           <Command.Empty>Nothing matches.</Command.Empty>
           <Command.Group heading="Go to">
@@ -716,6 +733,11 @@ export function CommandPalette() {
             </Command.Item>
           </Command.Group>
           <Command.Group heading="Actions">
+            {project.film ? (
+              <Command.Item value="screenplay table read dialogue" onSelect={run(() => go('reader'))}>
+                <Activity /> Review the screenplay
+              </Command.Item>
+            ) : <>
             <Command.Item value="run reader test read simulated first reader" onSelect={run(() => job('/quality/reader', {}, 'Test read').then(() => (toast({ kind: 'success', message: 'Test read finished' }), go('reader')), quiet))}>
               <Activity /> Run the test reader
             </Command.Item>
@@ -725,6 +747,7 @@ export function CommandPalette() {
             <Command.Item value="voice repetition report" onSelect={run(() => post('/quality/voice').then((r: any) => toast({ kind: 'info', message: r.warnings ? `${plural(r.warnings, 'thing', 'things')} to look at in how characters speak` : 'Nothing to fix in how characters speak' }), fail('Could not run that check')))}>
               <Sparkles /> Check how characters speak, and repeated wording
             </Command.Item>
+            </>}
             <Command.Item value="focus mode distraction free" onSelect={run(() => setFocus(!focus))}>
               <Focus /> {focus ? 'Leave' : 'Enter'} focus mode
               <span className="end">
@@ -732,9 +755,13 @@ export function CommandPalette() {
                 <Kbd>.</Kbd>
               </span>
             </Command.Item>
-            <Command.Item value="export manuscript markdown" onSelect={run(() => get('/export?format=md').then((r: any) => toast({ kind: 'success', message: 'Exported', detail: r.file }), fail('Export failed')))}>
+            {project.film ? (
+              <Command.Item value="export PDF Final Draft Fountain" onSelect={run(() => go('outline'))}>
+                <Download /> Preview and export the script
+              </Command.Item>
+            ) : <Command.Item value="export manuscript markdown" onSelect={run(() => get('/export?format=md').then((r: any) => toast({ kind: 'success', message: 'Exported', detail: r.file }), fail('Export failed')))}>
               <Download /> Export the manuscript as a text file
-            </Command.Item>
+            </Command.Item>}
             <Command.Item value="theme light" onSelect={run(() => theme('light'))}>
               <Sun /> Light theme
             </Command.Item>
@@ -794,7 +821,8 @@ export function useShortcuts(toggleRail: () => void) {
         a.setFocus(!a.focus);
       } else if (/^[1-8]$/.test(e.key)) {
         e.preventDefault();
-        a.go(navFor(a.project?.book.kind).all[Number(e.key) - 1].view);
+        const entry = navFor(a.project?.book.kind).all[Number(e.key) - 1];
+        if (entry) a.go(entry.view);
       } else if (e.key === ',') {
         e.preventDefault();
         a.go('settings');

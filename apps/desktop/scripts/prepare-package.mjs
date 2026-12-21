@@ -70,6 +70,17 @@ copy(path.join(root, 'fixtures', 'novella'), path.join(outServer, 'fixtures', 'n
 const agentsDir = path.join(root, 'packages', 'agents', 'src', 'agents');
 copy(agentsDir, outServer, (src) => fs.statSync(src).isDirectory() || src.endsWith('.md'));
 
+// The PDF exporter resolves font files from the server module, including
+// when bundled. Ship just the regular face and the package and font licences.
+const requireServer = createRequire(path.join(root, 'packages', 'server', 'package.json'));
+for (const family of ['courier-prime', 'noto-sans-mono']) {
+  const name = '@expo-google-fonts/' + family;
+  const dir = path.dirname(requireServer.resolve(name + '/package.json'));
+  const dest = path.join(outServer, 'node_modules', name);
+  for (const file of ['LICENSE', 'LICENSE_FONT', 'package.json']) copy(path.join(dir, file), path.join(dest, file));
+  copy(path.join(dir, '400Regular'), path.join(dest, '400Regular'), (src) => fs.statSync(src).isDirectory() || src.endsWith('.ttf'));
+}
+
 // --- 3. better-sqlite3, rebuilt for Electron
 const requireCore = createRequire(path.join(root, 'packages', 'core', 'package.json'));
 const sqlitePkgPath = requireCore.resolve('better-sqlite3/package.json');

@@ -159,6 +159,7 @@ export interface LifeSnapshot {
 export interface Snapshot {
   dir: string;
   life: LifeSnapshot | null;
+  film?: ReturnType<import('@quillgon/core').Screenplay['summary']> | null;
   mode: 'offline' | 'live';
   dictation: DictationStatus;
   book: Book;
