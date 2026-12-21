@@ -67,6 +67,31 @@ describe('quillgon CLI', () => {
     expect(Number(commits(dir))).toBe(count + 1);
   }, 120_000);
 
+  it('creates, resumes and exports an offline screenplay without running the book pipeline', () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'script-cli-'));
+    const dir = path.join(home, 'screenplay');
+    const file = path.join(home, 'idea.txt');
+    fs.writeFileSync(file, 'An office messenger with a secret must deliver the last package.');
+    expect(cli(dir, ['init', '--character-led', dir, '--screenplay', '--title', 'Overnight', '--brief', file, '--offline', '--pages', '5', '--two-takes']).code).toBe(0);
+    expect(fs.readFileSync(path.join(dir, 'book.yaml'), 'utf8')).toContain('character_led: true');
+    expect(cli(dir, ['screenplay', 'write', '--quiet'])).toMatchObject({ code: 0, out: expect.stringContaining('5 / 5 script pages') });
+    const saved = commits(dir);
+    const report = cli(dir, ['screenplay', 'write', '--json']);
+    expect(JSON.parse(report.out)).toMatchObject({ pages: 5, complete: true, delta: 0, missing: 0 });
+    expect(commits(dir)).toBe(saved);
+    expect(cli(dir, ['screenplay', 'write', '--polish'])).toMatchObject({ code: 1, out: expect.stringContaining('--yes') });
+    const auto = cli(dir, ['screenplay', 'write', '--polish', '--yes', '--json']);
+    expect(JSON.parse(auto.out)).toMatchObject({ pages: 5, complete: true, coverage: { stale: false } });
+    const rehearsal = cli(dir, ['screenplay', 'rehearse', 's001', '--json']);
+    expect(JSON.parse(rehearsal.out)).toMatchObject({ applied: false, rehearsal: { changes: 0 } });
+    expect(cli(dir, ['screenplay', 'read']).out).toContain('placeholder scenes');
+    expect(cli(dir, ['screenplay', 'polish'])).toMatchObject({ code: 1, out: expect.stringContaining('--yes') });
+    expect(cli(dir, ['screenplay', 'polish', '--yes']).code).toBe(0);
+    expect(cli(dir, ['export']).out).toContain('Overnight.pdf');
+    expect(fs.readFileSync(path.join(dir, 'export', 'Overnight.pdf')).subarray(0, 5).toString()).toBe('%PDF-');
+    expect(cli(dir, ['export', '--format', 'docx']).code).toBe(1);
+  }, 120_000);
+
   it('validates and reports status', async () => {
     const dir = await book();
     expect(cli(dir, ['validate'])).toMatchObject({ code: 0 });

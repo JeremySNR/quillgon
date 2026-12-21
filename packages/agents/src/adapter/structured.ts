@@ -9,6 +9,17 @@ import { undashAll } from './dashes.js';
 type Effort = NonNullable<ModelConfig['effort']>;
 type Timing = Pick<UsageRecord, 'ms' | 'effort' | 'lowered_from'>;
 
+/** Settle editorial budgets and log usage at the same rates. Keep explicit
+ * prices, including zero, when opening an existing book. */
+function cachePrices(config: ModelConfig) {
+  const input = config.price_in ?? 0;
+  const sol = config.provider === 'openai' && /^gpt-6\.1-sol(?:-\d{4}-\d\d-\d\d)?$/.test(config.model);
+  return {
+    read: config.price_cache_read ?? input * (sol ? 0.05 : 0.1),
+    write: config.price_cache_write ?? input * 1.25,
+  };
+}
+
 export interface CompleteOptions<T> {
   agent: string;
   tier: ModelTier;
@@ -16,6 +27,8 @@ export interface CompleteOptions<T> {
   messages: Message[];
   schema: ZodType<T>;
   schemaName: string;
+  /** Screenplays use long dashes for interrupted speech and slug lines. */
+  preservePunctuation?: boolean;
   maxTokens?: number;
   scene?: string;
   /** Reasoning effort for this call, overriding the tier's (only for models that take one). */
@@ -131,8 +144,7 @@ export class ModelAdapter {
     if (!budget || config.provider === 'codex' || config.provider === 'offline') return backend.call(req);
     const { price_in: input, price_out: output } = config;
     if (input == null || output == null || input < 0 || output < 0) throw new Error('Set the model prices before using an editorial budget');
-    const read = config.price_cache_read ?? input * .1;
-    const write = config.price_cache_write ?? input * 1.25;
+    const { read, write } = cachePrices(config);
     if (read < 0 || write < 0) throw new Error('Cache prices cannot be negative');
     const bytes = Buffer.byteLength(JSON.stringify(req)) + 1024;
     const hold = (bytes * Math.max(input, read, config.provider === 'anthropic' ? write : 0) + req.maxTokens * output) / 1e6;
@@ -275,7 +287,7 @@ export class ModelAdapter {
         const r = opts.schema.safeParse(parsed);
         if (r.success) {
           this.log(opts, config, model, inTok, outTok, attempt, true, cacheW, cacheR, undefined, timing());
-          return undashAll(r.data);
+          return opts.preservePunctuation ? r.data : undashAll(r.data);
         }
         lastError = formatZodError(r.error);
         messages.push(
@@ -294,12 +306,9 @@ export class ModelAdapter {
 
   private log(opts: { agent: string; tier: ModelTier; scene?: string }, config: ModelConfig, model: string, inTok: number, outTok: number, attempts: number, ok: boolean, cacheW = 0, cacheR = 0, error?: string, timing: Timing = {}) {
     const pin = config.price_in ?? 0;
-    // Cache prices differ by model (reads are 0.025x to 0.1x input): configurable per tier,
-    // with the common 1.25x write / 0.1x read as the fallback.
-    const pcw = config.price_cache_write ?? pin * 1.25;
-    const pcr = config.price_cache_read ?? pin * 0.1;
+    const { read, write } = cachePrices(config);
     // Subscription use has no per-token API charge; quota use is still logged.
-    const cost = config.provider === 'codex' ? 0 : (inTok * pin + cacheW * pcw + cacheR * pcr + outTok * (config.price_out ?? 0)) / 1e6;
+    const cost = config.provider === 'codex' ? 0 : (inTok * pin + cacheW * write + cacheR * read + outTok * (config.price_out ?? 0)) / 1e6;
     this.onUsage({
       ts: new Date().toISOString(),
       agent: opts.agent,

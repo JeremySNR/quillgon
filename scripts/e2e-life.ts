@@ -202,7 +202,7 @@ try {
   console.log('\nLife story e2e passed.');
 } catch (e) {
   await shot('failure');
-  console.error(e);
+  console.error(e, ...errors);
   process.exitCode = 1;
 } finally {
   await browser.close();

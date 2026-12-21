@@ -13,4 +13,4 @@ export { judge } from './judge/index.js';
 export { scribe } from './scribe/index.js';
 export { interviewee } from './interviewee/index.js';
 export { ghostDraft, ghostPlan, ghostRevise, ghostShape, ghostTurn, ghostWrap } from './ghostwriter/index.js';
-export { builtinPrompt, loadPrompt, intentBlock, type AgentDef } from './define.js';
+export { FILM_AGENTS, builtinPrompt, loadPrompt, intentBlock, type AgentDef } from './define.js';

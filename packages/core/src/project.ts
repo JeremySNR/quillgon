@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ZodType } from 'zod';
 import {
   Book,
+  isLifeBook,
   CharacterBio,
   CharacterState,
   CharacterVoice,
@@ -492,7 +493,7 @@ export function validateReferences(p: Project): Issue[] {
   );
   for (const s of p.scenes.values()) (s.card.stories ?? []).forEach((st, i) => !p.stories.has(st) && warn(paths.card(s.id), `stories.${i}`, `story "${st}" does not exist`));
   const narrator = p.book.life.narrator;
-  if (p.book.kind !== 'novel' && narrator && !hasChar(narrator)) err(paths.book, 'life.narrator', `character "${narrator}" does not exist`);
+  if (isLifeBook(p.book) && narrator && !hasChar(narrator)) err(paths.book, 'life.narrator', `character "${narrator}" does not exist`);
 
   return issues;
 }

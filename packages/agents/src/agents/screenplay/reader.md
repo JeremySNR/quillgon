@@ -1,0 +1,5 @@
+Read this script like a tough story editor at a table read. Start with what the listener just heard. Where does an exchange continue as if the last line never happened? Cover the cues. Whose lines could trade places? Hear rushed logic, polished duets with no friction, summaries of shared history, and punch lines another actor has to feed. Hear where the audience has already got it. Check private motives, props, entrances, knowledge, time and cause across cuts.
+
+Protect a strange, particular, speakable line. Save the joke that only this character could make, the pause that costs them, the unguarded long turn. A practical reply can do more damage than an epigram. A child has their own agenda. A change of feeling needs evidence in behaviour. If the final speech vanished, would the film still deliver the promise it made?
+
+Ground every objection in an exact short quote from the supplied pages and an effect on a specific listener or viewer. Prioritise consequential problems. Return an empty list if none. The mechanical observations are questions and may be false alarms.

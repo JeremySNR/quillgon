@@ -7,6 +7,7 @@
 //     fixtures/novella/            the sample novella (/api/open-sample copies it)
 //     shared.md, <agent>/prompt.md the agents' built-in prompts (read relative to server.mjs)
 //     node_modules/better-sqlite3  the one native dependency, rebuilt for Electron's ABI
+//     node_modules/@expo-google-fonts  regular and fallback fonts for screenplay PDFs
 //
 // The dev path (`pnpm desktop`: plain Node + tsx from the source tree) does not use any of this.
 // Env: QUILLGON_VERSION=1.2.3 (or v1.2.3) sets the app version; default is apps/desktop/package.json.
@@ -149,7 +150,23 @@ if (check.status !== 0) {
 }
 console.log(`  loads in Electron ${electronPkg.version}: ${check.stdout.trim()}`);
 
-// --- 4. the Electron shell
+// --- 4. A cold SQLite build recreates node_modules. Stage the PDF fonts
+// afterwards on both build paths and check resolution from the bundled server.
+step('Staging screenplay fonts and licences');
+const requireServer = createRequire(path.join(root, 'packages', 'server', 'package.json'));
+const requireBundle = createRequire(path.join(outServer, 'server.mjs'));
+for (const [family, face] of [['courier-prime', 'CourierPrime'], ['noto-sans-mono', 'NotoSansMono']]) {
+  const name = '@expo-google-fonts/' + family;
+  const dir = path.dirname(requireServer.resolve(name + '/package.json'));
+  const dest = path.join(modules, name);
+  const font = '400Regular/' + face + '_400Regular.ttf';
+  for (const file of ['LICENSE', 'LICENSE_FONT', 'package.json', font]) copy(path.join(dir, file), path.join(dest, file));
+  if (requireBundle.resolve(name + '/' + font) !== fs.realpathSync(path.join(dest, font))) {
+    throw new Error('The bundled server did not resolve its own copy of ' + font);
+  }
+}
+
+// --- 5. the Electron shell
 step('Staging the Electron shell');
 fs.mkdirSync(path.join(outApp, 'electron'), { recursive: true });
 for (const f of ['main.cjs', 'preload.cjs']) fs.copyFileSync(path.join(appDir, 'electron', f), path.join(outApp, 'electron', f));

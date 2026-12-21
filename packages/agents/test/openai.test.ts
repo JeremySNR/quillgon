@@ -40,6 +40,26 @@ describe('OpenAI Responses', () => {
     await expect(new OpenAIBackend().call(request)).rejects.toThrow('No OpenAI API key yet');
     expect(mocks.create).not.toHaveBeenCalled();
   });
+  it.each([
+    ['credit_balance_exhausted', 'no credits remaining'],
+    ['insufficient_quota', 'insufficient API quota'],
+    ['insufficient_permissions', 'Responses write permissions'],
+    ['invalid_api_key', 'did not accept'],
+  ])('separates %s from rate limits without logging a credential', async (code, detail) => {
+    vi.stubEnv('OPENAI_API_KEY', 'private-value');
+    const failure = { code, message: 'private-value' };
+    for (const phase of ['initial', 'iterator', 'event', 'final']) {
+      if (phase === 'initial') mocks.create.mockRejectedValueOnce({ status: 429, error: failure });
+      else mocks.create.mockImplementationOnce(async function* () {
+        if (phase === 'iterator') throw failure;
+        if (phase === 'event') yield { type: 'error', ...failure };
+        else yield { type: 'response.failed', response: { ...completed, status: 'failed', error: failure } };
+      });
+      const err = await new OpenAIBackend().call(request).catch((e) => e);
+      expect(err).toMatchObject({ transient: false, message: expect.stringContaining(detail) });
+      expect(err.message).not.toContain('private-value');
+    }
+  });
   it('keeps arbitrary-key records in prompt-validated JSON mode', async () => {
     vi.stubEnv('OPENAI_API_KEY', 'test-key'); respond();
     await new OpenAIBackend().call({ ...request, jsonSchema: z.toJSONSchema(z.object({ feels: z.record(z.string(), z.string()) })) });

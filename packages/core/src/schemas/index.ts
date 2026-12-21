@@ -38,7 +38,7 @@ export const ModelConfig = z.object({
   /** USD per million tokens, used for cost logging and `novel estimate`. */
   price_in: z.number().optional(),
   price_out: z.number().optional(),
-  /** USD per million prompt-cache tokens. Default to 1.25x (write) and 0.1x (read) of price_in. */
+  /** USD per million prompt-cache tokens. Default to 1.25x write, 0.1x read (0.05x on OpenAI GPT-6.1 Sol). */
   price_cache_write: z.number().optional(),
   price_cache_read: z.number().optional(),
 });
@@ -141,10 +141,23 @@ export const VoiceSettings = z.object({
 });
 export type VoiceSettings = z.infer<typeof VoiceSettings>;
 
-/** What kind of book: a novel is planned top down; a life story is gathered from the author's memories. */
-export const BookKind = z.enum(['novel', 'life-story', 'memoir']);
+/** Fiction, a film script, or a true story gathered by interview. */
+export const BookKind = z.enum(['novel', 'life-story', 'memoir', 'screenplay']);
 export type BookKind = z.infer<typeof BookKind>;
-export const isLifeBook = (b: { kind: BookKind }) => b.kind !== 'novel';
+export const isLifeBook = (b: { kind: BookKind }) => b.kind === 'life-story' || b.kind === 'memoir';
+
+/** Script pages exclude the title sheet. Keep book.yaml for existing books unchanged. */
+export const ScreenplaySettings = z.object({
+  pages: z.number().int().min(1).max(180).default(100),
+  author: z.string().trim().max(120).default(''),
+  story_check: z.boolean().default(true),
+  dialogue_pass: z.boolean().default(true),
+  two_takes: z.boolean().default(false),
+  /** Opt in per film. An absent setting retains the original writing workflow. */
+  character_led: z.boolean().optional(),
+  continuity: z.string().optional(),
+});
+export type ScreenplaySettings = z.infer<typeof ScreenplaySettings>;
 
 /** How much of the writing the AI does in a life story. */
 export const Pen = z.enum(['interviewer', 'co-writer', 'ghostwriter']);
@@ -214,6 +227,7 @@ export type TurningLink = z.infer<typeof TurningLink>;
 export const Book = z.object({
   title: z.string().min(1),
   kind: BookKind.default('novel'),
+  screenplay: ScreenplaySettings.optional(),
   genre: z.string().default(''),
   target_words: z.number().int().positive().default(12000),
   pov_mode: z.enum(['first', 'third-limited', 'third-omniscient', 'multiple']).default('third-limited'),
@@ -486,6 +500,17 @@ export type Mention = z.infer<typeof Mention>;
 export const SceneEnding = z.enum(['action', 'dialogue', 'image', 'reversal', 'question', 'interruption', 'reflection']);
 export type SceneEnding = z.infer<typeof SceneEnding>;
 
+/** A reader's question links a visible cause to the moment it must matter. */
+export const FilmQuestionKind = z.enum(['motive', 'trust', 'knowledge', 'rules', 'repetition', 'payoff', 'dialogue']);
+export const FilmStoryLink = z.object({
+  id: Id, kind: FilmQuestionKind, question: z.string().min(1),
+  setup: Id, show: z.string().min(1), consequence: z.string().min(1),
+  show_by: Id.optional(), consequence_by: Id.optional(),
+  show_action: z.boolean().optional(), consequence_action: z.boolean().optional(),
+});
+export type FilmStoryLink = z.infer<typeof FilmStoryLink>;
+export const FilmPace = z.object({ to: Id, cut: z.string().min(1).max(240), develop: z.string().min(1).max(240) });
+
 export const SceneCard = z.object({
   id: Id,
   title: z.string().default(''),
@@ -517,6 +542,14 @@ export const SceneCard = z.object({
   ending: SceneEnding.optional(),
   status: Status.default('draft'),
   lock: Lock.default('none'),
+  /** A film scene uses a printable slug line and a relative share of the script. */
+  film: z.object({
+    heading: z.string().min(1), weight: z.number().positive().max(1000),
+    heard_only: z.array(Id).optional(),
+    story: z.array(FilmStoryLink).optional(),
+    pace: FilmPace.optional(),
+    callbacks: z.array(z.object({ id: Id, kind: z.enum(['setup', 'payoff']), beat: z.string().min(1) })).optional(),
+  }).optional(),
   // Life stories: the memories behind the scene, and the two narrators.
   stories: z.array(Id).optional(),
   /** What the narrator knew and felt at the time. */

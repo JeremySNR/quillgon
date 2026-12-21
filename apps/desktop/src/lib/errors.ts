@@ -3,7 +3,8 @@
  * tooltip and for bug reports; the plain one says what happened and what to do next.
  */
 const PLAIN: [RegExp, string][] = [
-  [/insufficient_quota|exceeded your current quota|billing/i, 'Your OpenAI account is out of credit. Add credit at platform.openai.com, then try again.'],
+  [/credit_balance_exhausted|no credits remaining/i, 'OpenAI reports no credits remaining. Check Billing → Credit grants for this project’s API organisation. Eligible ChatGPT subscribers can claim API credits in Settings → Billing. Once the balance is available, resume with the same key.'],
+  [/insufficient_quota|exceeded your current quota|billing_hard_limit_reached/i, 'OpenAI reports insufficient API quota. Check the project’s balance and spending limit at platform.openai.com before resuming.'],
   [/\b429\b|rate.?limit|too many requests/i, 'The AI service is turning requests away for now (too many at once, or the account has run out of credit). Wait a minute, then try again.'],
   [/no json found|response incomplete|unexpected token|unexpected end of json|invalid json|did not match|zod|invalid_type/i, 'The AI’s answer came back garbled. Trying again usually fixes it.'],
   [/fetch failed|econn|enotfound|etimedout|network|socket hang up|stalled|timed? ?out/i, 'Quillgon couldn’t reach the AI service. Check your internet connection, then try again.'],

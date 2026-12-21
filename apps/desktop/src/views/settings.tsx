@@ -23,8 +23,10 @@ const TABS = [
 
 export function SettingsView({ tab }: { tab?: string }) {
   const { project: p, go } = useApp();
-  const tabs = TABS.filter((t) => t.id !== 'writing' || p?.book.kind === 'novel');
-  const current = tabs.some((t) => t.id === tab) ? tab! : 'book';
+  const tabs = TABS.filter((t) => p?.film
+    ? ['models', 'prompts', 'appearance'].includes(t.id)
+    : t.id !== 'writing' || p?.book.kind === 'novel');
+  const current = tabs.some((t) => t.id === tab) ? tab! : tabs[0].id;
   if (!p) return null;
   return (
     <div className="page">
@@ -32,7 +34,7 @@ export function SettingsView({ tab }: { tab?: string }) {
         <div className="page-head">
           <div>
             <h1>Settings</h1>
-            <p className="sub">Make this space your own. Manage your book, writing style, and preferences.</p>
+            <p className="sub">{p.film ? 'Manage model choices, costs and screenplay instructions.' : 'Make this space your own. Manage your book, writing style, and preferences.'}</p>
           </div>
         </div>
         <div className="settings-layout">
@@ -310,7 +312,7 @@ function ModelSettings() {
           <>
             <div className="section-title">Which model each job uses</div>
             <div className="grid-3">
-              {AGENTS.filter((a) => a !== 'editor' || !p!.life).map((a) => (
+              {AGENTS.filter((a) => p?.film ? ['planner', 'writer', 'reader', 'reviser', 'judge'].includes(a) : a !== 'editor' || !p?.life).map((a) => (
                 <Field key={a} label={a}>
                   <div className="row">
                     <select className="select" aria-label={`${a} tier`} value={b.agents[a] ?? DEFAULT_AGENT_TIERS[a]} onChange={(e) => setB({ ...b, agents: { ...b.agents, [a]: e.target.value as never } })}>

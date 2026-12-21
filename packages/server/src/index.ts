@@ -8,6 +8,9 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   AgentName,
+  Book,
+  BookKind,
+  Intent,
   RETIRED_AGENTS,
   analyseImpact,
   Engine,
@@ -30,6 +33,7 @@ import {
   RevertConflictError,
   assertRef,
   sceneOrder,
+  sceneSetting,
   mentionTerms,
   scenesMentioning,
   dismissIssue,
@@ -43,9 +47,10 @@ import {
   type ReaderReport,
   type StructureAlternative,
 } from '@quillgon/core';
-import { builtinPrompt, createSuite, loadPrompt } from '@quillgon/agents';
+import { builtinPrompt, createSuite, FILM_AGENTS, loadPrompt, suiteMode } from '@quillgon/agents';
 import { projectSnapshot, sceneDetail } from './snapshot.js';
 import { exportManuscript } from './export.js';
+import { exportScreenplay, isFilmFormat, screenplayFile } from './screenplay-export.js';
 import { coverAvailability, coverImage, CoverOptions, generateCover, listCovers } from './covers.js';
 import { DictateRequest, dictate, voiceStatus } from './dictation.js';
 import { KeyError, isKeyProvider, keyStatus, loadSavedKeys, removeKey, saveKey } from './keys.js';
@@ -108,7 +113,7 @@ class JobStopped extends Error {
 type JobProgress = (stage: string, detail?: string, at?: { scene?: string; done?: number; total?: number; safe?: boolean }) => void;
 
 /** Jobs with safe stopping points: between scenes, between chapters. */
-const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof', 'redraft', 'discovery', 'structural-preview', 'compare']);
+const STOPPABLE = new Set(['write', 'cards', 'reader', 'proof', 'redraft', 'discovery', 'structural-preview', 'compare', 'film-plan', 'film-write', 'film-polish']);
 
 /** A non-JSON response body (a recording). */
 class Binary {
@@ -426,6 +431,11 @@ export class NovelServer {
         const body = req.method === 'GET' ? {} : await readBody(req);
         if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'request body must be a JSON object');
         if (!r.open && !this.engine) throw new HttpError(409, 'no project is open');
+        // An old client, hotkey or bookmark must not send script pages through novel
+        // reconciliation or transcript workflows.
+        if (this.engine?.store.book.kind === 'screenplay' && req.method !== 'GET' &&
+          /^\/api\/(?:(?:pipeline|sessions|life|ripple|quality|critique|idea|issues|style)(?:\/|$)|scenes\/[^/]+\/(?:regenerate|accept-prose|reconcile|accept-facts|style|predictability))/.test(url.pathname))
+          throw new HttpError(409, 'Use the screenplay workflow for this project.');
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
         const out = await jobOrigin.run({ path: url.pathname.replace(/^\/api/, ''), body, params }, () => r.handler({ params, query: url.searchParams, body, engine: this.engine!, server: this }));
         if (Buffer.isBuffer(out)) {
@@ -512,11 +522,13 @@ export class NovelServer {
       '/api/init',
       async ({ body, server }) => {
         const dir = path.resolve(expandHome(body.dir));
-        const kind = ['novel', 'life-story', 'memoir'].includes(body.kind) ? body.kind : 'novel';
+        server.assertIdle('start another project');
+        const kind = BookKind.parse(body.kind ?? 'novel');
         const store = await initProject(dir, {
           title: body.title,
           genre: body.genre,
           target_words: Number(body.target_words) || undefined,
+          ...(kind === 'screenplay' ? { screenplay: body.screenplay, premise: String(body.premise ?? '') } : {}),
           offline: !!body.offline,
           codex: !!body.codex,
           kind,
@@ -595,6 +607,50 @@ export class NovelServer {
       if (!keep || !out.raw) return out;
       const file = engine.store.saveAudio(keep, `a-${Date.now()}.wav`, Buffer.from(parsed.data.audio, 'base64'));
       return { ...out, audio: path.basename(file) };
+    });
+
+    // --- screenplay. Draft jobs share the existing queue, progress stream and safe stops.
+    r('PUT', '/api/film/brief', async ({ server, engine, body }) => {
+      const { store } = engine;
+      if (store.book.kind !== 'screenplay') throw new HttpError(400, 'Open a screenplay first.');
+      server.assertIdle('change the film brief');
+      const { title, genre, screenplay } = body.book;
+      const { premise, tone, ending_type, hard_rules } = body.intent;
+      const book = Book.parse({ ...store.book, title, genre, screenplay });
+      const intent = Intent.parse({ ...store.project.intent, premise, tone, ending_type, hard_rules });
+      store.saveBook(book);
+      store.saveIntent(intent);
+      await store.commit('Edit film brief');
+      return { ok: true };
+    });
+    r('GET', '/api/film/pages', ({ engine }) => engine.screenplay.pages());
+    r('GET', '/api/film/dialogue', ({ engine }) => engine.screenplay.dialogue());
+    r('GET', '/api/film/notes/:id', ({ engine, params }) => ({ notes: engine.screenplay.notes(params.id) }));
+    r('POST', '/api/film/plan', ({ engine, server }) => server.job('film-plan', (progress) => engine.screenplay.plan(progress)));
+    r('POST', '/api/film/write', ({ engine, server, body }) => server.job('film-write', (progress) => body?.reviewAndApply === true
+      ? engine.screenplay.draftAndReview(progress, server.streamer())
+      : engine.screenplay.writeAll(progress, server.streamer())));
+    r('POST', '/api/film/:id/verify', ({ engine, server, params }) =>
+      server.job('film-verify', () => engine.screenplay.verifyStory(params.id)));
+    r('POST', '/api/film/read', ({ engine, server }) => server.job('film-read', () => engine.screenplay.read()));
+    r('POST', '/api/film/polish', ({ engine, server, body }) => {
+      if (body?.apply !== true) throw new HttpError(400, 'Confirm that winning revisions may be applied.');
+      return server.job('film-polish', (progress) => engine.screenplay.polish(progress));
+    });
+    r('POST', '/api/film/import', ({ engine, server, body }) => {
+      server.assertIdle('import a screenplay');
+      return engine.screenplay.import(String(body.text ?? ''));
+    });
+    r('POST', '/api/film/:id/revise', ({ engine, server, params, body }) => server.job('film-revise', () =>
+      engine.screenplay.revision(params.id, String(body.direction ?? ''), body.dialogueOnly === true, body.lineChange ?? 0)));
+    r('POST', '/api/film/:id/apply', ({ engine, server, params, body }) => {
+      server.assertIdle('apply this rewrite');
+      return engine.screenplay.applyRevision(params.id, String(body.version), String(body.body ?? ''));
+    });
+    r('GET', '/api/film/download/:format', async ({ engine, params }) => {
+      if (!isFilmFormat(params.format)) throw new HttpError(400, 'Unknown script format.');
+      const file = await screenplayFile(engine.store, params.format);
+      return new Binary(file.type, file.data);
     });
 
     // --- interviews (life stories)
@@ -698,19 +754,25 @@ export class NovelServer {
     r('GET', '/api/scenes/:id', ({ engine, params }) => sceneDetail(engine.store, params.id));
     r('PUT', '/api/scenes/:id/card', async ({ engine, params, body }) => {
       const before = structuredClone(engine.store.scene(params.id).card);
-      // In a life story the prose is the truth and the card describes it: a card edit never makes the prose stale.
-      const entry = engine.store.saveCard({ ...body.card, id: params.id }, { adoptIntoProse: engine.store.book.kind !== 'novel' });
+      if (engine.store.book.kind === 'screenplay' && (before.status === 'locked' || ['card', 'both'].includes(before.lock))) throw new HttpError(409, 'This scene card is locked.');
+      // In life stories and scripts, a card edit never triggers the novel's prose reconciliation.
+      const heading = body.card?.film?.heading;
+      const setting = engine.store.book.kind === 'screenplay' && typeof heading === 'string' && heading !== before.film?.heading ? sceneSetting(heading) : {};
+      const entry = engine.store.saveCard({ ...body.card, ...setting, id: params.id }, { adoptIntoProse: engine.store.book.kind !== 'novel' });
+      if (engine.store.book.kind === 'screenplay') await engine.store.commit('Edit scene plan ' + params.id);
       const change: Change = { kind: 'card', scene: params.id, before, after: entry.card };
       const impact = analyseImpact(engine.store.project, change, engine.store.index);
       return { scene: sceneDetail(engine.store, params.id), change, impact };
     });
     r('PUT', '/api/scenes/:id/prose', ({ engine, params, body }) => {
       const before = engine.store.scene(params.id).prose?.body;
+      const card = engine.store.scene(params.id).card;
+      if (engine.store.book.kind === 'screenplay' && (card.status === 'locked' || ['prose', 'both'].includes(card.lock))) throw new HttpError(409, 'This scene is locked.');
       engine.store.saveProse(params.id, String(body.body ?? ''), 'author');
-      // The author's own words are the source in a life story: nothing to read back.
+      // Scripts use the Fountain text directly. Their table read is invalidated by its hash.
       if (engine.store.book.kind !== 'novel') engine.store.markInSync(params.id);
       // Every hand edit teaches the style sheet (see style-learn.ts).
-      if (before) recordEdit(engine.store, params.id, before, String(body.body ?? ''));
+      if (before && engine.store.book.kind !== 'screenplay') recordEdit(engine.store, params.id, before, String(body.body ?? ''));
       return sceneDetail(engine.store, params.id);
     });
     r('POST', '/api/scenes/:id/status', async ({ engine, params, body }) => {
@@ -722,6 +784,9 @@ export class NovelServer {
     r('POST', '/api/scenes/:id/write', ({ engine, params, server }) =>
       server.job('write', (progress) => {
         const stream = server.streamer();
+        if (engine.store.book.kind === 'screenplay') return engine.screenplay.write(params.id, {
+          progress: (stage, detail) => progress(stage, detail, { scene: params.id }), onText: (text) => stream(params.id, text),
+        }).finally(() => stream(params.id, null));
         return engine.pipeline
           .writeScene(params.id, { progress: (stage, detail) => progress(stage, detail, { scene: params.id }), onText: (t) => stream(params.id, t) })
           .then((r) => ({ words: r.words, contradictions: r.extraction.contradictions, style: r.style, fixed: r.fixed, drafts: r.drafts, superseded: r.superseded }))
@@ -756,13 +821,21 @@ export class NovelServer {
         return { before: s.prose.body, after: out.prose, report: out.report };
       }),
     );
-    r('POST', '/api/scenes', async ({ engine, body }) => {
+    r('POST', '/api/scenes', async ({ engine, server, body }) => {
       const p = engine.store.project;
+      const film = p.book.kind === 'screenplay';
+      if (film) {
+        server.assertIdle('add a scene');
+        if (!p.structure.acts.length) throw new HttpError(400, 'Plan or import the film first.');
+      }
       const max = Math.max(0, ...[...p.scenes.keys()].map((id) => Number(id.replace(/\D+/g, '')) || 0));
-      const id = body.id ?? `s${String(max + 1).padStart(p.scenes.size >= 99 ? 3 : 2, '0')}`;
+      const id = body.id ?? `s${String(max + 1).padStart(film || p.scenes.size >= 99 ? 3 : 2, '0')}`;
+      if (film && p.scenes.has(id)) throw new HttpError(409, 'This scene already exists.');
       const pov = body.pov ?? [...p.characters.keys()][0];
       if (!pov) throw new HttpError(400, 'add a character first');
-      engine.store.saveCard({ id, title: body.title ?? 'New scene', pov, location: body.location ?? p.locations.locations[0]?.id ?? 'somewhere', characters: [pov] });
+      engine.store.saveCard({ id, title: body.title ?? 'New scene', pov, location: body.location ?? p.locations.locations[0]?.id ?? 'somewhere', characters: [pov],
+        ...(film ? { ...sceneSetting(body.heading ?? 'INT. LOCATION - DAY'), film: { heading: body.heading ?? 'INT. LOCATION - DAY', weight: 1.25 } } : {}),
+      });
       const st = structuredClone(p.structure);
       const ch = st.acts.flatMap((a) => a.chapters).find((c) => c.id === body.chapter) ?? st.acts[0]?.chapters[0];
       if (ch) {
@@ -773,7 +846,13 @@ export class NovelServer {
       await engine.store.commit(`Add scene ${id}`);
       return { id };
     });
-    r('DELETE', '/api/scenes/:id', async ({ engine, params, query }) => {
+    r('DELETE', '/api/scenes/:id', async ({ engine, server, params, query }) => {
+      if (engine.store.book.kind === 'screenplay') {
+        server.assertIdle('delete a scene');
+        const { status, lock } = engine.store.scene(params.id).card;
+        if (status === 'locked' || lock !== 'none') throw new HttpError(409, 'Unlock this scene before deleting it.');
+        await engine.store.commit('Before deleting scene ' + params.id);
+      }
       const orderBefore = sceneOrder(engine.store.project);
       const card = structuredClone(engine.store.scene(params.id).card);
       const states = engine.store.deleteScene(params.id);
@@ -784,12 +863,15 @@ export class NovelServer {
     });
 
     // --- structure (reorder)
-    r('PUT', '/api/structure', ({ engine, body }) => {
+    r('PUT', '/api/structure', async ({ engine, server, body }) => {
+      const film = engine.store.book.kind === 'screenplay';
+      if (film) server.assertIdle('reorder scenes');
       const before = sceneOrder(engine.store.project);
       engine.store.saveStructure(body.structure);
       const after = sceneOrder(engine.store.project);
       const change: Change = { kind: 'reorder', before, after };
       const changed = before.join() !== after.join();
+      if (film && changed) await engine.store.commit('Reorder film scenes');
       return { change: changed ? change : null, impact: changed ? analyseImpact(engine.store.project, change, engine.store.index) : null };
     });
 
@@ -812,9 +894,10 @@ export class NovelServer {
       return { change, impact: analyseImpact(engine.store.project, change, engine.store.index) };
     });
     r('DELETE', '/api/plot-points/:id', ({ engine, params }) => (engine.store.deletePlotPoint(params.id), { ok: true }));
-    r('PUT', '/api/characters/:id', ({ engine, params, body }) => {
+    r('PUT', '/api/characters/:id', async ({ engine, params, body }) => {
       const prev = engine.store.project.characters.get(params.id);
       engine.store.saveCharacter({ bio: { ...(prev?.bio ?? {}), ...body.bio, id: params.id }, voice: body.voice ?? prev?.voice });
+      if (engine.store.book.kind === 'screenplay') await engine.store.commit('Edit cast and voices');
       const field = body.voice && prev && JSON.stringify(body.voice) !== JSON.stringify(prev.voice) ? 'voice' : 'bio';
       // Say what changed, so a ripple can tell the revisers ("now named Jordan") and find every mention.
       const now = engine.store.project.characters.get(params.id)?.bio;
@@ -826,7 +909,18 @@ export class NovelServer {
       return { change, impact: analyseImpact(engine.store.project, change, engine.store.index) };
     });
     r('PUT', '/api/intent', async ({ engine, body }) => (engine.store.saveIntent({ ...engine.store.project.intent, ...body.intent }), await engine.store.commit('Edit intent'), { ok: true }));
-    r('PUT', '/api/book', async ({ engine, body }) => (engine.store.saveBook({ ...engine.store.book, ...body.book }), await engine.store.commit('Edit book settings'), { ok: true }));
+    r('PUT', '/api/book', async ({ engine, server, body }) => {
+      const { store } = engine;
+      if (body.book?.kind && body.book.kind !== store.book.kind) throw new HttpError(409, 'Create a new project to change its type.');
+      const film = store.book.kind === 'screenplay';
+      if (film) server.assertIdle('change screenplay settings');
+      const mode = suiteMode(store);
+      store.saveBook({ ...store.book, ...body.book });
+      // ModelSuite looks up tiers dynamically. OfflineSuite is a separate implementation.
+      if (film && mode !== suiteMode(store)) server.engine = new Engine(store, createSuite(store));
+      await store.commit('Edit book settings');
+      return { ok: true };
+    });
     r('PUT', '/api/style', async ({ engine, body }) => (engine.store.saveStyle(body), await engine.store.commit('Edit style'), { ok: true }));
     r('POST', '/api/commit', async ({ engine, body }) => ({ hash: await engine.store.commit(body.message || 'Checkpoint') }));
 
@@ -1187,9 +1281,10 @@ export class NovelServer {
 
     // --- prompts (editable in the app)
     r('GET', '/api/prompts', ({ engine }) =>
-      AgentName.options.filter((name) => !RETIRED_AGENTS.includes(name)).map((name) => {
+      (engine.store.book.kind === 'screenplay' ? FILM_AGENTS : AgentName.options.filter((name) => !RETIRED_AGENTS.includes(name))).map((name) => {
+        const film = engine.store.book.kind === 'screenplay';
         const override = path.join(engine.store.dir, 'prompts', `${name}.md`);
-        return { name, text: loadPrompt(name, engine.store.dir), builtin: builtinPrompt(name), overridden: fs.existsSync(override) };
+        return { name, text: loadPrompt(name, engine.store.dir, film), builtin: builtinPrompt(name, film), overridden: fs.existsSync(override) };
       }),
     );
     r('PUT', '/api/prompts/:name', async ({ engine, params, body }) => {
@@ -1201,7 +1296,11 @@ export class NovelServer {
 
     // --- export
     r('GET', '/api/export', ({ engine, query }) => {
-      const format = query.get('format') ?? 'md';
+      const format = query.get('format') ?? (engine.store.book.kind === 'screenplay' ? 'pdf' : 'md');
+      if (engine.store.book.kind === 'screenplay') {
+        if (!isFilmFormat(format)) throw new HttpError(400, 'Choose PDF, Fountain or Final Draft for this screenplay.');
+        return exportScreenplay(engine.store, format);
+      }
       if (!EXPORT_FORMATS.has(format)) throw new HttpError(400, `unknown export format "${format}"`);
       return exportManuscript(engine.store, format as 'md' | 'docx' | 'epub');
     });
@@ -1288,5 +1387,6 @@ export function hasPandoc(): boolean {
 }
 
 export { projectSnapshot, sceneDetail };
+export { exportScreenplay, screenplayFile, isFilmFormat } from './screenplay-export.js';
 export { exportManuscript, manuscriptMarkdown } from './export.js';
 export { loadSavedKeys, keyStatus } from './keys.js';

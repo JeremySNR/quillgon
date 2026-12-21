@@ -42,7 +42,7 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
       pick(await put<KeyStatus[]>(`/keys/${provider}`, { key: value }));
       setValue('');
       setEditing(false);
-      toast({ kind: 'success', message: `${status?.label ?? 'API'} key saved`, detail: 'Checked and ready to use.' });
+      toast({ kind: 'success', message: `${status?.label ?? 'API'} key saved`, detail: 'Quillgon will use this key immediately. The key check does not measure available credit.' });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -73,7 +73,7 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
         {compact && <strong className="grow">{label} API key</strong>}
         {has ? (
           <Badge kind="success" icon={<Check />}>
-            Ready · ends {status!.hint}
+            {status!.source === 'app' ? 'Saved' : 'Configured'} · ends {status!.hint}
           </Badge>
         ) : (
           <Badge kind="warning">Not set</Badge>
@@ -93,6 +93,14 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
             </Button>
           )}
         </div>
+      )}
+      {has && !editing && !compact && provider === 'openai' && (
+        <p className="muted" style={{ margin: 0 }}>
+          Check this API organisation’s{' '}
+          <a href="https://platform.openai.com/settings/organization/analytics/spend" target="_blank" rel="noreferrer">spending by key</a>{' '}
+          and <a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noreferrer">credit grants</a>.
+          Quillgon estimates costs before credits.
+        </p>
       )}
       {showInput && (
         <>
@@ -117,6 +125,11 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
               </Button>
             )}
           </div>
+          {provider === 'openai' && !!value && (
+            <p className="muted" aria-live="polite" style={{ margin: 0 }}>
+              {value.replace(/\s/g, '').length} characters entered. Paste the full secret once, including the prefix.
+            </p>
+          )}
           {error && (
             <p role="alert" style={{ color: 'var(--danger)', margin: 0 }}>
               {error}
@@ -127,7 +140,12 @@ export function ApiKeyCard({ provider = 'openai', compact = false }: { provider?
             <a href={WHERE[provider].url} target="_blank" rel="noreferrer">
               {WHERE[provider].host}
             </a>{' '}
-            and paste it here. It is checked with {label} first, kept only on this computer (never in your book), and works straight away. {label} bills for this use separately from any ChatGPT or Claude subscription.
+            and paste it here. Quillgon checks the key with {label} and keeps it on this computer, outside your book. {provider === 'openai' ? <>
+              OpenAI bills the API organisation that owns this key. Eligible ChatGPT subscribers can{' '}
+              <a href="https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions" target="_blank" rel="noreferrer">
+                claim API credits
+              </a>{' '}in ChatGPT Settings → Billing. Check the organisation before linking.
+            </> : 'Anthropic bills API usage separately from a Claude subscription.'}
           </p>
         </>
       )}
