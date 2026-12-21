@@ -27,7 +27,7 @@ module.exports = {
   npmRebuild: false,
   nodeGypRebuild: false,
   // electron-builder always drops a copied directory's top-level node_modules, so the server's
-  // (just better-sqlite3 and its two helpers) is copied as an entry of its own.
+  // (better-sqlite3, its two helpers and the PDF fonts) is copied as an entry of its own.
   extraResources: [
     { from: 'out/server', to: 'server' },
     { from: 'out/server/node_modules', to: 'server/node_modules' },

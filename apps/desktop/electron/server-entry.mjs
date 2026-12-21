@@ -8,6 +8,7 @@
 //   fixtures/novella/       the sample novella, copied by /api/open-sample
 //   shared.md, <agent>/prompt.md   the agents' built-in prompts (read relative to this file)
 //   node_modules/better-sqlite3    rebuilt for Electron's ABI
+//   node_modules/@expo-google-fonts    screenplay PDF fonts and licences
 //
 // Usage: server.mjs [--port 0] [--dir <book>]. Prints "Quillgon on http://127.0.0.1:<port>".
 import path from 'node:path';
