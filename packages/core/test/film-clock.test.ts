@@ -48,6 +48,14 @@ describe('checking an on-screen clock at a table read', () => {
     expect(note(a, room('The alarm on her smartwatch reads 3:11:00 PM.'))).toEqual([]);
   });
 
+  it('accepts an explicit time check before a colon and ignores generic inserts', () => {
+    const a = room('She checks her watch: 6:35 PM. A bus pulls up.\n\n' + line(300));
+    expect(note(a, room('He checks the time on his tablet: 6:35:58 PM.'))[0].message).toContain('at most 58 seconds');
+    expect(note(a, room('He checks the time: 6:35:59 PM.'))[0].message).toContain('at most 59 seconds');
+    expect(note(a, room('On his tablet: 6:35:59 PM.'))).toEqual([]);
+    expect(note(a, room('Their next appointment flashes on her watch: 6:35:59 PM.'))).toEqual([]);
+  });
+
   it.each([
     'He arrives by 2:08 PM.', '2:08', '03:15 remaining.', '12:99 PM.', '18:01 PM.',
     'The clock reads 2:08 PM on the replay.', 'A departure screen shows 2:08 PM.',

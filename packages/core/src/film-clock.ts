@@ -4,6 +4,9 @@ import type { ScriptNote } from './screenplay.js';
 // schedule or a countdown are particularly poor evidence of elapsed time.
 const time = /\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?:\s*([ap])\.?m\b\.?)?(?![:\d])/gi;
 const display = /\b(?:clock|watch|wristwatch|smartwatch|phone|tablet|screen|display|view|dial)\b[^.!?]{0,32}\b(?:reads?|shows?|says?|flashes?|ticks?|changes?|turns?|clicks?|rolls?|flips?|hits?)\s*(?:(?:over )?to)?\s*[:–—-]?\s*$/i;
+// "Checks the time on her tablet:" is explicit. "On the tablet:" alone
+// could introduce anything from an appointment to a delivery estimate.
+const timeCheck = /\b(?:clock|watch|wristwatch|smartwatch|checks? (?:the )?time(?: on (?:his|her|their|the|a) (?:phone|tablet|screen))?)\s*:\s*$/i;
 const skip = /\b(?:alarm|schedule|scheduled|deadline|timetable|departure|arrivals?|timestamp|recorded|appointment|due|countdown|timer|score|ticket|message|email)\b/i;
 const cut = /\b(?:flashback|flashforward|montage|intercut|replay|time lapse|time jump|freeze frame|dream|later|earlier|next (?:day|morning|night)|following day|yesterday|tomorrow)\b/i;
 
@@ -11,7 +14,7 @@ function reading(text: string) {
   const [m, second] = text.matchAll(time);
   if (!m || second || skip.test(text)) return;
   const prefix = text.slice(0, m.index);
-  if (!display.test(prefix) && !(m[4] && !prefix.trim() && /^[. ]*$/.test(text.slice(m[0].length)))) return;
+  if (!display.test(prefix) && !timeCheck.test(prefix) && !(m[4] && !prefix.trim() && /^[. ]*$/.test(text.slice(m[0].length)))) return;
   const h = Number(m[1]);
   if (m[4] && (h < 1 || h > 12)) return;
   const hour = m[4] ? h % 12 + (m[4].toLowerCase() === 'p' ? 12 : 0) : h;
