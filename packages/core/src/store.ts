@@ -653,6 +653,11 @@ export class GraphStore {
         previous.set(rel, fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
         this.write(rel, text);
       }
+      // Usage is appended to the real project while the pages are written
+      // in a preview. Include only the log the app actually wrote. Never
+      // stage the whole reports folder or restore the spending balance.
+      const usage = paths.reports + '/costs.jsonl';
+      if (this.book.adaptive?.enabled && this.dirty.has(usage) && !files.includes(usage)) files.push(usage);
       hash = await this.commit(message, { files });
     } catch (err) {
       for (const [rel, value] of previous) {

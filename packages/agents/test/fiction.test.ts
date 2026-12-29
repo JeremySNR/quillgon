@@ -32,7 +32,8 @@ describe('direct fiction', () => {
       return { text: first, inputTokens: 60, outputTokens: 39, model: r.config.model };
     } };
     const book = () => ({ ...store.book, models: { writer: { provider: 'openai' as const, model: 'chosen-writer', effort: 'medium' as const, price_in: 2, price_out: 10 } } });
-    const agents = new ModelSuite(new ModelAdapter({ openai: backend }, book), { book, intent: () => store.project.intent });
+    const metered = new ModelAdapter({ openai: backend }, book, (call) => store.appendReport('costs.jsonl', JSON.stringify(call)));
+    const agents = new ModelSuite(metered, { book, intent: () => store.project.intent });
     const engine = new Engine(store, agents);
     const result = await draftFromBrief(engine);
     expect(result).toMatchObject({ form: 'story', complete: true, written: 1, chapters: 1 });
@@ -41,6 +42,9 @@ describe('direct fiction', () => {
     expect(JSON.stringify(sent[0].messages)).toContain(premise);
     expect(JSON.stringify(sent[0].messages)).not.toMatch(/94321|target_words|card|plot points|word count|enforced|outline|judge/i);
     expect(adaptiveStatus(store).spent).toBeCloseTo(.00051);
+    expect(store.uncommitted()).toEqual([]);
+    const costs = store.readReport('costs.jsonl')!;
+    expect(JSON.parse(costs)).toMatchObject({ agent: 'writer.fiction', cost_usd: .00051 });
     store.reload();
     expect(store.scene('s001').prose?.body).toBe(first);
     expect(store.scene('s001').facts).toBeNull();
@@ -51,8 +55,10 @@ describe('direct fiction', () => {
     expect(sent).toHaveLength(1);
     await store.openWhatIf(status.checkpoint!);
     expect(store.order()).toEqual([]);
+    expect(adaptiveStatus(store).spent).toBeCloseTo(.00051);
     await store.openWhatIf('main');
     expect(store.scene('s001').prose?.body).toBe(first);
+    expect(store.readReport('costs.jsonl')).toBe(costs);
   });
 
   it.each(['novella', 'novel'] as const)('lets the %s continue after interruption using only the brief and the actual edited pages', async (form) => {
