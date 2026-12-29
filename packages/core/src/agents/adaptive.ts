@@ -56,7 +56,22 @@ export const Departure = z.object({
 });
 export type Departure = z.infer<typeof Departure>;
 
+/** Test one possible knowledge leak against the actual prose. The
+ * observer gets no story plan or information about future revelations. */
+export const Testimony = z.object({
+  stance: z.enum(['knows', 'guess', 'bluff', 'repeats', 'unclear', 'absent']),
+  passage: note, basis: note,
+  listeners: z.array(z.object({ id: Id, passage: quote })).max(6),
+});
+export type Testimony = z.infer<typeof Testimony>;
+export interface TestimonyInput {
+  pages: string;
+  speaker: string;
+  claim: string;
+  people: { id: string; name: string; aliases: string[] }[];
+}
 export interface AdaptiveAgents {
+  testimony?(input: TestimonyInput): Promise<Testimony>;
   trial(input: { kind: BookKind; approach: 'close' | 'counterpoint'; pins: string[] }): Promise<string>;
   compare(input: PairInput): Promise<PageVote>;
   observe(input: { kind: BookKind; pages: string; memory: string }): Promise<AudienceRead>;

@@ -1,5 +1,5 @@
 import {
-  AudienceRead, Departure, PageVote, Route, RouteCheck,
+  AudienceRead, Departure, PageVote, Route, RouteCheck, Testimony,
   type AdaptiveAgents, type AgentName, type BookKind, type ModelTier,
 } from '@quillgon/core';
 import type { ZodType } from 'zod';
@@ -58,6 +58,14 @@ export function adaptiveAgents(adapter: ModelAdapter, routing: Routing, system: 
         'In drift mention a specific point where attention slipped, if any. A return with new meaning is welcome. Do not propose fixes, outline the future, or name a required twist. Memory is an earlier subjective reaction, never evidence. Notice if attention moved to a different person or if familiar words now mean something else. Mention a shift only when you actually felt it.',
         'For passage, choose the moment on THESE pages you would most regret losing. ' + citations + ' Describe what it does in strength. Keep each answer under thirty words.',
       ].join('\n'), { memory, pages }, 2600);
+    },
+    testimony(input) {
+      return run('extractor', 'testimony', Testimony, [
+        'Check one disputed claim. The claim itself may be wrong. What can the specified speaker actually know from the prose? Do not decide whether the claim is true. A narrator or a reader can know more than a character.',
+        'Use knows if the speaker uses the information as their own knowledge, guess for explicit speculation, bluff for a deliberate fabrication the speaker cannot know, repeats if only reporting another source. Prefer unclear for uncertain attribution or mixed evidence. Use absent if they never say or rely on it.',
+        'In passage copy the best evidence of the claim in their speech or action. In basis copy a DIFFERENT passage showing the source or limits of their knowledge. Leave either empty if unavailable. ' + citations,
+        'For listeners include only other named people the text directly shows hearing or seeing that moment. Copy the separate evidence for each, or omit that person. Proximity alone is insufficient. Never infer belief from hearing.',
+      ].join('\n'), input, 2400);
     },
     develop(input) {
       return run('planner', 'linked-choice', Route, [

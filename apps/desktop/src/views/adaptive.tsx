@@ -155,7 +155,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
   );
 }
 
-const step = { reader: 'First impression', plan: 'Plan', voice: 'Voice', departure: 'Discovery', sequence: 'Linked scenes', preserve: 'Line edit' };
+const step = { reader: 'First impression', plan: 'Plan', voice: 'Voice', departure: 'Discovery', sequence: 'Linked scenes', preserve: 'Line edit', testimony: 'Character knowledge' };
 const outcome: Record<string, string> = {
   a: 'First choice', b: 'Second choice', neither: 'Both fell short', tie: 'No clear winner', original: 'Kept the first version',
   alternate: 'Chose the alternative', reconsidered: 'Chose the second attempt', blocked: 'Kept the safer version',

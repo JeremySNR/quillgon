@@ -13,7 +13,7 @@ import type { Progress } from './style-passes.js';
 
 export const ADAPTIVE_REPORT = 'adaptive.json';
 const Decision = z.object({
-  step: z.enum(['voice', 'reader', 'sequence', 'departure', 'preserve', 'plan']),
+  step: z.enum(['voice', 'reader', 'sequence', 'departure', 'preserve', 'plan', 'testimony']),
   scenes: z.array(Id), result: z.string(), reasons: z.array(z.string()),
   protected: z.string().optional(),
   firstTake: z.string().regex(/^first-take-[a-f0-9-]{10}$/).optional(),

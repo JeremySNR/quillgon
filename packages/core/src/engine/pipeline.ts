@@ -2,6 +2,7 @@ import { editingReference } from '../craft.js';
 import { closeReading, entering, explore, planningDirection } from './adaptive-reader.js';
 import { measureScene, remainingWords } from './adaptive-length.js';
 import { canReconsider, compareRepair } from './adaptive-departure.js';
+import { checkTestimony } from './adaptive-testimony.js';
 import { draftTogether } from './adaptive-draft.js';
 import { manuscriptCheck, rememberQuestions, reviseTogether, safeToDraftPair, sourceCheck } from './adaptive-plan.js';
 import { markGenerated, record, registerStructure, voiceOf } from './adaptive-state.js';
@@ -678,7 +679,13 @@ export class Pipeline {
       applyExtraction(this.store, extraction);
       // The writer fixes what its draft got wrong before the author sees it: one pass, so a
       // problem it cannot fix is reported, not looped on.
-      fixed = opts.fix === false ? [] : draftProblems(this.p, sceneId, openBefore, mechanicalContinuity(this.p), extraction);
+      if (opts.fix !== false) {
+        const issues = mechanicalContinuity(this.p);
+        fixed = draftProblems(this.p, sceneId, openBefore, issues, extraction);
+        if (fixed.length && beforeWrite && unwritten) {
+          fixed = await checkTestimony(this.store, this.agents, extraction, openBefore, issues, fixed, progress);
+        }
+      }
       if (fixed.length && !opts.linked && unwritten && this.agents.adaptive && canReconsider(this.store, sceneId, extraction, fixed)) {
         const chosen = await compareRepair(this.store, this.agents, sceneId, extraction, fixed, progress);
         finalExtraction = chosen.extraction;
