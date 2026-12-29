@@ -70,7 +70,17 @@ export interface TestimonyInput {
   claim: string;
   people: { id: string; name: string; aliases: string[] }[];
 }
+export const FictionForm = z.enum(['story', 'novella', 'novel']);
+export type FictionForm = z.infer<typeof FictionForm>;
+
+/** A brief and the writer's own pages, with no machine-generated directions. */
+export interface FictionInput {
+  form: FictionForm;
+  brief: string;
+  chapters: string[];
+}
 export interface AdaptiveAgents {
+  fiction?(input: FictionInput, onText?: (text: string) => void): Promise<string>;
   testimony?(input: TestimonyInput): Promise<Testimony>;
   trial(input: { kind: BookKind; approach: 'close' | 'counterpoint'; pins: string[] }): Promise<string>;
   compare(input: PairInput): Promise<PageVote>;

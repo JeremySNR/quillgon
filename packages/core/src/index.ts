@@ -29,6 +29,7 @@ export * from './health.js';
 export * from './engine/issues.js';
 export * from './engine/pipeline.js';
 export * from './engine/adaptive-run.js';
+export * from './engine/fiction.js';
 export { adaptiveStatus, setAdaptive, readBoth, type AdaptiveLog } from './engine/adaptive-state.js';
 export * from './engine/ripple.js';
 export * from './engine/estimate.js';

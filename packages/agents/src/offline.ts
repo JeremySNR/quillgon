@@ -27,6 +27,13 @@ const STOP = new Set('nobody somebody someone everyone anyone nothing everything
 
 export class OfflineSuite implements AgentSuite {
   adaptive: NonNullable<AgentSuite['adaptive']> = {
+    async fiction({ form, chapters }, onText) {
+      const text = form === 'story' ? 'Someone had left a light on in the station. In the morning I went back and turned it off.'
+        : chapters.length ? 'By the time I got there, the light was out.\n\n[[END OF BOOK]]'
+          : 'I could see the light from the end of the platform.\n\n[[CONTINUE]]';
+      onText?.(text);
+      return text;
+    },
     async trial({ approach }) {
       return approach === 'close'
         ? 'She saved him a place on the bus.\n\nHe stood all the way home.'

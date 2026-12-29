@@ -26,6 +26,21 @@ export function adaptiveAgents(adapter: ModelAdapter, routing: Routing, system: 
     });
   }
   return {
+    fiction({ form, brief, chapters }, onText) {
+      const short = form === 'story';
+      const request = short ? 'Write the complete story. Let it find its own length. Return only the text of the story, without a title or commentary.'
+        : [
+          'Write the ' + (chapters.length ? 'next' : 'opening') + ' chapter of the ' + form + '. Let the book find its own shape and the chapter its own length.',
+          'Return only this chapter, without a heading or commentary. On a separate final line put [[CONTINUE]] if the book goes on, or [[END OF BOOK]] if it ends here.',
+        ].join(' ');
+      return adapter.completeText({
+        agent: 'writer.fiction', ...routing('writer'), slot: 'writer', maxTokens: short ? 32000 : 20000,
+        system: 'You are the author of this work of fiction. The artistic decisions are yours. Honour the author’s brief.',
+        messages: [{ role: 'user', content: [
+          brief, chapters.length ? 'Manuscript so far\n\n' + chapters.join('\n\n') : '', request,
+        ].filter(Boolean).join('\n\n') }], onText,
+      });
+    },
     trial({ kind, approach, pins }) {
       if (kind !== 'novel' && kind !== 'screenplay') throw new Error('Life writing uses source excerpts only.');
       return adapter.completeText({
