@@ -39,6 +39,8 @@ This mode keeps the project's models, effort levels, output limits and retry lim
 
 **Line checks** can flag an unusually tight stretch between two visible clock readings in any screenplay. For instance, if a clock reads 8:19 PM and then flips to 8:20 PM, the actors have at most a minute. Read the passage aloud with the action. An earlier first insert may preserve a good exchange.
 
+Line checks also compare actions when the same heading returns after a cut to another scene. Look for a **repeat** note if at least three distinct action lines share phrases of four or more words with the earlier scene, including one phrase of six words or more. This only looks back four scenes. A character can repeat a gesture for a reason. The question is whether anything has changed between the two performances.
+
 With character-led writing on, the next scene can also use the last clock reading from the previous three scenes and the number of spoken words since it appeared. Both takes get the same information. A time jump or an unwritten scene breaks the count.
 
 The local check looks for explicit times in action, such as “Her watch reads 8:19 PM.” It allows the full displayed minute unless the text gives seconds or catches the clock changing. It flags at least 20 spoken words at more than four words per second over a short span of up to four adjacent scenes. That is a prompt to listen. Overlap, voice-over, separate clocks and cuts can explain it. It skips unwritten gaps and recognises some English time jumps. It can miss others. The check itself never trims a scene, changes a clock or predicts running time.

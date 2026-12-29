@@ -1,4 +1,5 @@
 import { clockCheck } from './film-clock.js';
+import { actionRepeats } from './film-repeats.js';
 
 /**
  * One typesetter for the writer's length feedback, desktop proof and PDF.
@@ -245,8 +246,10 @@ export function scriptChecks(scenes: readonly ScriptScene[], { skipUnwritten = f
   let actionWords = 0;
   let headings = 0;
   const clock = clockCheck(notes);
+  const checkReturn = actionRepeats(notes);
   for (const [position, { body, id }] of scenes.entries()) {
     const blocks = scriptBlocks(body);
+    checkReturn(id, blocks);
     if (!blocks.length) {
       clock.reset();
       if (skipUnwritten) continue;
