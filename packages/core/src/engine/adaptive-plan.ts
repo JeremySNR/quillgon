@@ -26,7 +26,7 @@ export function manuscriptCheck(store: GraphStore) {
 
 export function sourceCheck(store: GraphStore) {
   const manuscript = manuscriptCheck(store);
-  const reports = () => hashValue([ADAPTIVE_REPORT, 'film-scenes.json', 'film-development.json', 'style-latest.json', 'health.jsonl'].map((name) => store.readReport(name)));
+  const reports = () => hashValue([ADAPTIVE_REPORT, 'fiction-draft.json', 'adaptive-run.json', 'film-scenes.json', 'film-development.json', 'style-latest.json', 'health.jsonl'].map((name) => store.readReport(name)));
   const original = reports();
   const check = () => {
     manuscript();

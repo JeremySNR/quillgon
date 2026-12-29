@@ -31,7 +31,7 @@ export class OfflineSuite implements AgentSuite {
       const text = form === 'story' ? 'Someone had left a light on in the station. In the morning I went back and turned it off.'
         : chapters.length ? 'By the time I got there, the light was out.\n\n[[END OF BOOK]]'
           : 'I could see the light from the end of the platform.\n\n[[CONTINUE]]';
-      onText?.(text);
+      onText?.(text.split('\n\n[[')[0]);
       return text;
     },
     async trial({ approach }) {

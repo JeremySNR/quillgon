@@ -21,7 +21,7 @@ export interface EstimateLine {
 export interface Estimate {
   lines: EstimateLine[];
   total_usd: number;
-  /** Extra calls only. Kept separate from the first-draft estimate. */
+  /** Extra calls in the planned workflow. In direct fiction this covers writing too. */
   adaptive_remaining_usd?: number;
   scenes_to_write: number;
   words_to_write: number;

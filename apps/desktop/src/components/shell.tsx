@@ -601,6 +601,8 @@ export function StatusBar() {
     return () => clearInterval(t);
   }, [running]);
   if (!project) return null;
+  const writing = project.book.kind === 'novel' && project.book.adaptive?.enabled ? project.book.adaptive : undefined;
+  const flexible = writing && (writing.form || !writing.length);
   const sync = project.totals.bySync;
   const out = (sync.card_ahead ?? 0) + (sync.prose_ahead ?? 0) + (sync.conflict ?? 0);
   const issues = project.continuity.mechanical.length + project.continuity.model.length;
@@ -631,10 +633,11 @@ export function StatusBar() {
           <button type="button" className="item" onClick={() => go('outline')}>{project.film.pages} / {project.film.target} pages</button>
         </>
       ) : <>
+      {writing?.form ? <button type="button" className="item" onClick={() => go('settings', 'adaptive')}>Direct draft</button> :
       <button type="button" className="item" title="Scenes whose plan and text no longer match" onClick={() => setShowIssues(true)}>
         {out ? <AlertTriangle style={{ color: 'var(--warning)' }} /> : <ShieldCheck style={{ color: 'var(--success)' }} />}
         {out ? (out === 1 ? '1 scene doesn’t match its plan' : `${out} scenes don’t match their plans`) : 'Every scene matches its plan'}
-      </button>
+      </button>}
       <button type="button" className="item" title="Open continuity issues" onClick={() => setShowIssues(true)}>
         <CircleAlert style={{ color: issues ? 'var(--danger)' : undefined }} />
         {plural(issues, 'issue')}
@@ -645,7 +648,7 @@ export function StatusBar() {
         </button>
       )}
       {showIssues && <IssuesDrawer onClose={() => setShowIssues(false)} />}
-      <span className="item">{project.totals.words.toLocaleString('en')} / {project.book.target_words.toLocaleString('en')} words</span>
+      <span className="item">{project.totals.words.toLocaleString('en')}{!flexible && ' / ' + project.book.target_words.toLocaleString('en')} words</span>
       </>}
       <span className="item">${project.costs.total_usd.toFixed(2)} spent</span>
     </footer>

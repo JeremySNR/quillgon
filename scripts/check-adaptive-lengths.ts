@@ -69,7 +69,7 @@ async function prose(target: number, variation: 'short' | 'long' | 'mixed') {
     store.updateBook({ writing: { ...store.book.writing, variable_lengths: true } });
     // Only the forecast varies. All the requested chapter sizes and the
     // same simulated writer error are available for the comparison below.
-    await setAdaptive(store, { enabled: true, sequences: false, reader: false, explore: false, preserve: false });
+    await setAdaptive(store, { enabled: true, length: true, sequences: false, reader: false, explore: false, preserve: false });
     const agents = new OfflineSuite();
     const calls: { id: string; words: number; factor: number }[] = [];
     agents.write = async (input) => {

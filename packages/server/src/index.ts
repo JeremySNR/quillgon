@@ -7,7 +7,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief,
+  adaptiveStatus, setAdaptive, draftFromBrief, FictionForm,
   AgentName,
   Book,
   BookKind,
@@ -538,6 +538,8 @@ export class NovelServer {
         const dir = path.resolve(expandHome(body.dir));
         server.assertIdle('start another project');
         const kind = BookKind.parse(body.kind ?? 'novel');
+        const direct = body.adaptive_form === undefined ? null : FictionForm.safeParse(body.adaptive_form);
+        if (direct && (!direct.success || kind !== 'novel')) throw new HttpError(400, 'Choose a short story, novella or novel for direct fiction.');
         const store = await initProject(dir, {
           title: body.title,
           genre: body.genre,
@@ -553,7 +555,11 @@ export class NovelServer {
             ...(typeof body.born === 'string' ? { born: body.born } : {}),
           },
         });
-        store.close();
+        try {
+          if (direct?.success) await setAdaptive(store, { enabled: true, form: direct.data });
+        } finally {
+          store.close();
+        }
         server.open(dir);
         return { ok: true, dir };
       },

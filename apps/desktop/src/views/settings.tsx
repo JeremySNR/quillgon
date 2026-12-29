@@ -92,9 +92,9 @@ function BookSettings() {
           <Field label="Genre">
             <input className="input" value={b.genre} onChange={(e) => setB({ ...b, genre: e.target.value })} />
           </Field>
-          <Field label="Target length (words)">
+          {!(b.adaptive?.enabled && b.adaptive.form) && <Field label={b.kind === 'novel' && b.adaptive?.enabled && !b.adaptive.length ? 'Planning estimate (words)' : 'Target length (words)'}>
             <input className="input num" type="number" step={1000} value={b.target_words} onChange={(e) => setB({ ...b, target_words: Number(e.target.value) })} />
-          </Field>
+          </Field>}
           <Field label="Point of view">
             <select className="select" value={b.pov_mode} onChange={(e) => setB({ ...b, pov_mode: e.target.value as Book['pov_mode'] })}>
               <option value="first">First person</option>
@@ -382,6 +382,10 @@ function ModelSettings() {
           <h3>Cost</h3>
           <Badge kind="accent">{money(p!.costs.total_usd)} spent</Badge>
         </div>
+        {p!.book.adaptive?.enabled && p!.book.adaptive.form ? <p className="muted">
+          Direct writing has {money(p!.estimate.adaptive_remaining_usd ?? 0)} left at your model prices.
+          The number of chapters is open. Codex uses subscription quota.
+        </p> : <>
         <table className="table" style={{ boxShadow: 'none' }}>
           <thead>
             <tr>
@@ -411,6 +415,7 @@ function ModelSettings() {
           </tbody>
         </table>
         {p!.estimate.adaptive_remaining_usd !== undefined && <p className="muted">The remaining allowance for adaptive writing is {money(p!.estimate.adaptive_remaining_usd)} in addition to this estimate.</p>}
+        </>}
       </div>
     </div>
   );

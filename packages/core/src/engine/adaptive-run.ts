@@ -4,6 +4,7 @@ import { isLifeBook } from '../schemas/index.js';
 import { hashValue } from '../util.js';
 import type { Engine } from './engine.js';
 import type { Progress } from './style-passes.js';
+import { draftFiction } from './fiction.js';
 
 const runFile = 'adaptive-run.json';
 const Run = z.object({ source: z.string(), reviewed: z.boolean(), structure: z.string().optional() });
@@ -33,6 +34,8 @@ export async function draftFromBrief(engine: Engine, options: {
       [...store.project.plotPoints.values()].some((pp) => pp.proposed)) {
     throw new Error('Finish your pending choices in Story planning before continuing.');
   }
+  if (store.book.adaptive.form) return draftFiction(engine, store.book.adaptive.form, progress, options.onText);
+  if (store.readReport('fiction-draft.json')) throw new Error('Resume the direct draft in its original form.');
   const raw = store.readReport(runFile);
   const source = () => hashValue([creativeBrief(store.project), store.project.intent.notes,
     [...store.project.plotPoints.values()].filter((p) => p.locked).sort((a, b) => a.id.localeCompare(b.id)).map((p) => [p.id, p.description, p.position])]);

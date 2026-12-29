@@ -42,8 +42,8 @@ const enable = async () => {
   assert(status.settings.enabled && status.settings.budget_usd === 1.25 && status.spent === 0);
   assert.match(status.checkpoint, /^before-adaptive-/);
 };
-const open = async (kind: 'novel' | 'screenplay' | 'memoir') => {
-  const dir = path.join(home, kind);
+const open = async (kind: 'novel' | 'screenplay' | 'memoir', name: string = kind) => {
+  const dir = path.join(home, name);
   const book = await initProject(dir, { title: 'The New Owner', kind, offline: true, target_words: 9300,
     ...(kind === 'screenplay' ? { premise: 'Two dancers close a hall for the last time.', screenplay: { pages: 6 } } : {}) });
   book.close();
@@ -97,6 +97,50 @@ try {
   await page.getByText(/Switch to Adaptive to review/).waitFor();
   assert.equal((await api('/adaptive')).settings.enabled, false);
   assert.equal((await api('/project')).totals.words, finished.totals.words);
+  await page.goto(base + '/#/books');
+  await page.getByPlaceholder('Your title').fill('Uncharted');
+  await page.locator('.advanced summary').filter({ hasText: 'More options' }).click();
+  await page.locator('.advanced select').selectOption('offline');
+  const method = page.getByLabel('How would you like to start?', { exact: true });
+  assert.equal(await method.inputValue(), '12000');
+  await method.selectOption('novella');
+  await capture('welcome');
+  await button('Create book').click();
+  await page.locator('.adaptive').waitFor();
+  const created = await api('/adaptive');
+  assert.equal(created.settings.form, 'novella');
+  assert.equal(created.settings.enabled, true);
+  assert.equal(created.spent, 0);
+  assert.match(created.checkpoint, /^before-adaptive-/);
+  assert.equal((await api('/project')).totals.words, 0);
+  for (const form of ['story', 'novella', 'novel']) {
+    await open('novel', 'direct-' + form);
+    await button('Adaptive').click();
+    const choice = page.getByLabel('Draft method', { exact: true });
+    await choice.selectOption(form);
+    assert.equal(await page.getByText('Aim for a word count').count(), 0);
+    await page.getByLabel('Writing allowance (USD)', { exact: true }).fill('0');
+    await button('Save version and enable').click();
+    await page.getByText('Set a positive writing allowance to draft.').waitFor();
+    assert(await button('Draft from brief').isDisabled());
+    await page.getByLabel('Writing allowance (USD)', { exact: true }).fill('1');
+    await button('Save changes').click();
+    await page.getByLabel('Story idea', { exact: true }).fill('Two women compete for a job neither still wants.');
+    assert.match(await page.locator('.statusbar').innerText(), /Direct draft/);
+    assert.doesNotMatch(await page.locator('.statusbar').innerText(), /9,300|matches its plan/);
+    if (form === 'novel') await capture('direct');
+    await button('Draft from brief').click();
+    await button('Start writing').click();
+    await button('Open the draft').waitFor({ timeout: 60000 });
+    const book = await api('/project');
+    assert.equal(book.book.stage, 'complete');
+    assert.equal(book.totals.scenes, form === 'story' ? 1 : 2);
+    assert(await choice.isDisabled());
+    await page.goto(base + '/#/dashboard');
+    await page.locator('.manuscript-progress').getByText('Draft complete').waitFor();
+    assert.equal(await page.getByRole('progressbar', { name: 'Manuscript word target' }).count(), 0);
+    if (form === 'novel') await capture('direct-finished');
+  }
   await open('screenplay');
   await enable();
   await capture('screenplay');
@@ -141,7 +185,7 @@ try {
   assert(overflow <= 2);
   await capture('memoir');
   assert.deepEqual(errors, []);
-  console.log('Wrote a book and a six-page script. Reopened an earlier version, returned to the book and disabled the mode. Memoir kept its approval steps.');
+  console.log('Wrote planned fiction, three direct forms and a six-page script. Reopened an earlier version, returned to the book and disabled the mode. Memoir kept its approval steps.');
 } catch (error) {
   console.error(errors, (await page.locator('body').innerText()).slice(0, 2600));
   await capture('failure');

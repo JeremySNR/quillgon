@@ -143,6 +143,9 @@ export function Dashboard() {
   const lastScene = loadPref<string>(`lastScene:${p.dir}`, '');
   const resume = p.scenes.find((s) => s.id === lastScene) ?? p.scenes.find((s) => s.sync !== 'unwritten') ?? p.scenes[0];
   const progress = Math.min(100, Math.round(t.words / Math.max(1, p.book.target_words) * 100));
+  const mode = p.book.adaptive;
+  const flexible = p.book.kind === 'novel' && mode?.enabled && (mode.form || !mode.length);
+  const direct = mode?.enabled && mode.form;
   const chapters = p.structure.acts.flatMap((a) => a.chapters);
 
   return (
@@ -160,7 +163,10 @@ export function Dashboard() {
             ) : (
               <div className="book-metadata"><span>{plural(chapters.length, 'chapter')}</span><span>{plural(t.scenes, 'scene')}</span><span>{p.book.pov_mode.replaceAll('-', ' ')} · {p.book.tense} tense</span></div>
             )}
-            {!p.life && !chapters.length && <div className="btn-row"><Button size="sm" onClick={() => go('settings', 'adaptive')}>{p.book.adaptive?.enabled ? 'Draft from brief' : 'Try adaptive writing'}</Button></div>}
+            {!p.life && (!chapters.length || (direct && p.book.stage !== 'complete')) &&
+              <div className="btn-row"><Button size="sm" onClick={() => go('settings', 'adaptive')}>
+                {chapters.length ? 'Resume first draft' : mode?.enabled ? 'Draft from brief' : 'Try adaptive writing'}
+              </Button></div>}
             <div className="btn-row">
               <Button variant="primary" size="lg" icon={<PenLine />} onClick={() => resume ? go('scene', resume.id) : go(next.view, next.id)}>{resume ? 'Continue writing' : next.label}</Button>
               <Button variant="ghost" size="lg" icon={<ArrowRight />} onClick={() => go('outline')}>View manuscript</Button>
@@ -168,10 +174,15 @@ export function Dashboard() {
           </div>
         </section>
         <div className="manuscript-progress">
+          {flexible ? <>
+            <div><strong>{t.words.toLocaleString('en')}</strong><span> words</span></div>
+            <span>{p.book.stage === 'complete' ? 'Draft complete' : 'Flexible length'}</span>
+          </> : <>
           <div><strong>{t.words.toLocaleString('en')}</strong><span> of {p.book.target_words.toLocaleString('en')} words</span></div>
           <div className="progress-track" role="progressbar" aria-label="Manuscript word target" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div>
           <span>{progress}% of your goal</span>
-          <span className="progress-scenes">{p.life ? `${p.life.stories.filter((s) => s.status === 'enough').length} of ${p.life.stories.length} stories ready to write` : `${written} of ${t.scenes} scenes written`}</span>
+          </>}
+          <span className="progress-scenes">{direct ? plural(chapters.length, 'chapter') + ' saved' : p.life ? `${p.life.stories.filter((s) => s.status === 'enough').length} of ${p.life.stories.length} stories ready to write` : `${written} of ${t.scenes} scenes written`}</span>
         </div>
         <div className="desk-columns">
           <section className="desk-manuscript">

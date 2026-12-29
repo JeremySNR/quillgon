@@ -596,6 +596,7 @@ describe('guardrails', () => {
 
   it('learns only from matching requests, counts author edits and honours the individual switch', async () => {
     const { store, engine } = await setup();
+    await setAdaptive(store, { length: true });
     await plan(engine);
     const ids = store.order();
     for (const id of ids.slice(0, 3)) {
@@ -615,6 +616,7 @@ describe('guardrails', () => {
 
   it('retargets remaining space without loading an entire deficit onto the ending', async () => {
     const { store, engine } = await setup();
+    await setAdaptive(store, { length: true });
     await plan(engine);
     const ids = store.order();
     const id = ids.at(-1)!;

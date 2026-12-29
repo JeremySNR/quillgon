@@ -39,6 +39,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
   const [saving, setSaving] = useState(false);
   const valid = options.budget_usd.trim() && Number.isFinite(+options.budget_usd) && +options.budget_usd >= 0 && +options.budget_usd <= 100;
   const busy = saving || jobs.length > 0;
+  const direct = !!options.form && !p.life && !p.film;
   useUnsavedChanges(dirty, 'adaptive writing settings');
   const save = async () => {
     setSaving(true);
@@ -67,7 +68,8 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
         </div>
         <p className="muted">{p.life
           ? 'Try different ways into a chapter using recorded words. Interview permissions and chapter approvals still apply.'
-          : 'Let Quillgon reconsider its own plans as it writes. Your brief, existing pages, pinned events and locks stay in place.'}</p>
+          : p.film ? 'Let Quillgon reconsider its own plans as it writes. Your brief, existing pages, pinned events and locks stay in place.'
+          : 'Start with a plan or let the writer find the story on the page. You can go back to a saved version at any time.'}</p>
         {status.historyWarning && <p role="alert">{status.historyWarning}</p>}
         {status.spent === null && <p role="alert">The local spending record is unreadable. Extra calls are paused. Switch to Standard to keep writing.</p>}
         <fieldset className="stack lg" disabled={busy}>
@@ -77,6 +79,18 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
             <span className="muted">For this project only</span>
           </div>
           {options.enabled && <>
+            {!p.life && !p.film && <Field label="Draft method" hint={status.started ? 'To try another method, open a saved version from before the draft.' :
+              direct ? 'Only your brief and the manuscript go to the writer. No word quota, automatic line edits or story map.' :
+                'Quillgon proposes a structure, drafts scenes and checks how they fit together.'}>
+              <select className="input" value={options.form || 'planned'} disabled={status.started}
+                onChange={(e) => set({ ...options, form: e.target.value === 'planned' ? null : e.target.value as Options['form'] })}>
+                <option value="planned">Plan first</option>
+                <option value="story">Short story · one sitting</option>
+                <option value="novella">Novella · chapter by chapter</option>
+                <option value="novel">Novel · chapter by chapter</option>
+              </select>
+            </Field>}
+            {!direct && <>
             {choice('explore', p.life ? 'Try two ways to open a chapter' : 'Try two voices before planning',
               p.life ? 'Compare arrangements of the speaker’s own on-record words.' : 'Read a quiet moment and a demanding one in each voice. An existing voice choice takes priority.')}
             {choice('reader', 'Read without the outline', p.life
@@ -84,20 +98,23 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
             {!p.life && <>
               {choice('sequences', 'Try a different choice across two scenes',
                 'At selected turns, write through the consequence. Compare both readings in both orders and check the winner against the story.')}
-              {!p.film && choice('length', 'Adjust the remaining word targets',
-                'Learn from repeated differences between requested and written lengths. Keep each scene within 20% of its planned allocation when asking for a draft.')}
+              {!p.film && choice('length', 'Aim for a word count',
+                'Use the planned size as a rough guide for each scene. Leave off to let each scene find its own length.')}
               {choice('preserve', 'Protect distinctive writing', p.film
                 ? 'Keep a standout line or action through automatic dialogue edits.' : 'Protect individual passages and compare a promising departure with its proposed correction.')}
             </>}
-            <Field label="Allowance for extra calls (USD)" hint="Across all versions in this project folder. Ordinary drafting costs are separate. Estimates use your model prices.">
+            </>}
+            <Field label={direct ? 'Writing allowance (USD)' : 'Allowance for extra calls (USD)'} hint={direct
+              ? 'Covers direct drafting across versions in this folder. The writer pauses before a chapter that may exceed the balance. Other tools cost extra.'
+              : 'Across all versions in this project folder. Ordinary drafting costs are separate. Estimates use your model prices.'}>
               <input type="number" className="input" style={{ maxWidth: 140 }} min={0} max={100} step="0.25" value={options.budget_usd}
                 onChange={(e) => set({ ...options, budget_usd: e.target.value })} aria-invalid={!valid} />
             </Field>
             {p.mode !== 'offline' && Object.values(p.book.models).some((m) => m?.provider === 'codex') &&
-              <p className="muted">Codex uses your subscription quota. The dollar allowance only tracks metered calls. Set it to zero to skip all extra calls.</p>}
+              <p className="muted">Codex uses your subscription quota. The dollar allowance only tracks metered calls. Set it to zero to pause {direct ? 'direct writing' : 'extra calls'}.</p>}
             {!valid ? <p role="alert">Enter an amount between $0 and $100.</p> :
               status.spent !== null && <p className="muted">{p.mode === 'offline' ? 'Practice mode uses placeholders and makes no AI calls.' :
-                money(status.spent) + ' used or reserved · ' + money(Math.max(0, +options.budget_usd - status.spent)) + ' left. When a comparison won’t fit, the first draft stays.'}</p>}
+                money(status.spent) + ' used or reserved · ' + money(Math.max(0, +options.budget_usd - status.spent)) + (direct ? ' left for writing.' : ' left. When a comparison won’t fit, the first draft stays.')}</p>}
           </>}
           {dirty && <>
             {!options.enabled ? <p className="muted">Switching back keeps your pages and applies standard writing to future work.</p> :
@@ -174,17 +191,24 @@ function Draft({ status }: { status: Status }) {
   const running = useResumable('/adaptive/draft', undefined, () => void refresh());
   const entered = !p.intent.premise.trim();
   const complete = p.film ? p.film.complete : p.book.stage === 'complete';
+  const form = status.settings.form;
   const start = async () => {
     const approved = await confirm({ title: 'Write a first draft?',
-      message: 'Quillgon will take the first proposed structure and scene plans, review them and draft the unwritten scenes. ' +
-        (p.mode === 'offline' ? 'Practice mode uses placeholders.' : 'Allow about ' + money(p.estimate.total_usd) + ' for drafting, plus up to ' + money(status.remaining) + ' for extra calls. Actual costs vary.'),
+      message: (form
+        ? 'Quillgon will write the ' + form + ' directly from your brief' + (form === 'story' ? ' in one pass. ' : ' and previous chapters. You can stop between chapters. ')
+        : 'Quillgon will take the first proposed structure and scene plans, review them and draft the unwritten scenes. ') +
+        (p.mode === 'offline' ? 'Practice mode uses placeholders.' : form
+          ? money(status.remaining) + ' remains for direct writing at your model prices. Codex uses subscription quota.'
+          : 'Allow about ' + money(p.estimate.total_usd) + ' for drafting, plus up to ' + money(status.remaining) + ' for extra calls. Actual costs vary.'),
       confirmLabel: 'Start writing' });
     if (!approved) return;
     setStarting(true);
     try {
       const r = await job('/adaptive/draft', { confirm: true, ...(entered ? { premise: premise.trim() } : {}) }, 'First draft');
       await refresh();
-      toast({ kind: 'success', message: 'Draft saved', detail: plural(r.words, 'word') });
+      if (r.pause) toast({ kind: 'info', message: 'Draft paused', detail: r.pause === 'budget'
+        ? 'The next part could exceed the allowance. Check your prices and balance before resuming.' : 'Your chapters are saved. Resume when ready.' });
+      else toast({ kind: 'success', message: 'Draft saved', detail: plural(r.words, 'word') });
     } catch { /* the job reports its own errors */ }
     finally { setStarting(false); }
   };
@@ -196,13 +220,16 @@ function Draft({ status }: { status: Status }) {
   }
   return (
     <section className="card stack lg">
-      <div className="row wrap"><h3>First draft</h3><Badge>{plural(p.book.target_words, 'word')}</Badge></div>
+      <div className="row wrap"><h3>First draft</h3><Badge>{form || (status.settings.length ? plural(p.book.target_words, 'word') : 'Flexible length')}</Badge></div>
       {entered ? <Field label="Story idea"><textarea className="input" rows={4} value={premise} onChange={(e) => setPremise(e.target.value)} /></Field> :
         <p>{p.intent.premise}</p>}
-      <p className="muted">Let Quillgon choose a plan and draft the book from this brief. You can stop between steps or use Story planning to make the choices yourself.</p>
+      <p className="muted">{form === 'story' ? 'Write a complete story in one pass. You can edit the finished pages afterwards.' :
+        form ? 'Write from the brief and the pages so far. Each chapter is saved before the next begins. The writer decides where the book ends.' :
+          'Let Quillgon choose a plan and draft the book from this brief. You can stop between steps or use Story planning to make the choices yourself.'}</p>
+      {form && status.remaining <= 0 && <p role="alert">Set a positive writing allowance to draft.</p>}
       <div className="row wrap">
-        <Button variant="primary" icon={<PenLine />} onClick={start} disabled={starting || !!jobs.length || (entered && !premise.trim())}>{status.started ? 'Resume first draft' : 'Draft from brief'}</Button>
-        <Button variant="ghost" onClick={() => go('build')}>Open story planning</Button>
+        <Button variant="primary" icon={<PenLine />} onClick={start} disabled={starting || !!jobs.length || (!!form && status.remaining <= 0) || (entered && !premise.trim())}>{status.started ? 'Resume first draft' : 'Draft from brief'}</Button>
+        {!form && <Button variant="ghost" onClick={() => go('build')}>Open story planning</Button>}
       </div>
     </section>
   );

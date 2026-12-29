@@ -205,6 +205,8 @@ export const WriterInput = z.object({
   /** Scenes that resemble this one, as one-line summaries: what has already been done. */
   similar_scenes: z.array(z.object({ id: Id, summary: z.string() })),
   target_words: z.number(),
+  /** Omit the word target from the live writing prompt. */
+  natural_length: z.boolean().optional(),
   /** Whether the writer finds its own way to the outcome or follows the beats (book.writing.plan_use). */
   plan_use: z.enum(['freely', 'closely']).default('freely'),
   /** The scene's place and the people in it, by name. */

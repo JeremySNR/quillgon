@@ -45,6 +45,29 @@ function cli(dir: string, args: string[], env: Record<string, string> = {}) {
 const commits = (dir: string) => spawnSync('git', ['rev-list', '--count', 'HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
 
 describe('quillgon CLI', () => {
+  it('can draft a direct novella without a word target and resume safely', () => {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'direct-cli-')), 'Birds');
+    const init = ['init', dir, '--offline', '--title', 'Birds', '--premise', 'Two rival sisters retire.', '--adaptive', '--form', 'novella'];
+    expect(cli(dir, [...init, '--word-target']).code).not.toBe(0);
+    expect(fs.existsSync(dir)).toBe(false);
+    const created = cli(dir, init);
+    expect(created.code, created.out).toBe(0);
+    const run = (...args: string[]) => cli(dir, ['adaptive', ...args, '--json']);
+    expect(run('draft').code).not.toBe(0);
+    expect(run('on', '--word-target').code).not.toBe(0);
+    const draft = run('draft', '--yes');
+    expect(draft.code, draft.out).toBe(0);
+    expect(JSON.parse(draft.out)).toMatchObject({ form: 'novella', chapters: 2, complete: true });
+    const saved = commits(dir);
+    expect(JSON.parse(run('draft', '--yes').out)).toMatchObject({ written: 0, complete: true });
+    expect(commits(dir)).toEqual(saved);
+    const status = JSON.parse(run('status').out);
+    expect(status.settings).toMatchObject({ form: 'novella', length: false });
+    expect(status.checkpoint).toMatch(/^before-adaptive-/);
+    expect(run('on', '--form', 'planned').code).not.toBe(0);
+    expect(run('off').code).toBe(0);
+  }, 120_000);
+
   it('lists a full saved version and opens it as a new draft while retaining the adaptive branch', async () => {
     const dir = await book();
     const run = (...args: string[]) => {

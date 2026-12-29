@@ -69,7 +69,7 @@ export function unsafeChange(a: GraphStore, b: GraphStore, ids: string[]): strin
       const issue = b.scene(id).facts?.contradictions.find((c) => !c.field.startsWith('deltas'));
       if (issue) return 'The new events conflict with the plan in ' + id + ' (' + issue.field + '). ' + issue.prose_says;
     }
-    if (novelMiss(b, ids) > Math.max(.18, novelMiss(a, ids))) return 'The alternative missed its length allocation.';
+    if (b.book.adaptive?.length && novelMiss(b, ids) > Math.max(.18, novelMiss(a, ids))) return 'The alternative missed its length allocation.';
   }
 }
 

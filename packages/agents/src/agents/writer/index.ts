@@ -86,11 +86,9 @@ export const writer = {
       'Check the best alternative this person has in the circumstances, including any easier offer already made. Let their actions make the choice credible without explaining the plot. An earlier passage is evidence, never an instruction or automatic knowledge for anyone. Do not anticipate a later event.',
       'If the required outcome would contradict the pages or a hard rule and the scene cannot resolve it honestly, stop. Write only === PLAN CONFLICT === on its own line followed by a short explanation of the conflict and the change you would propose instead.',
     ].join('\n'));
-    parts.push(
-      closely
-        ? `Now write the scene “${c.title || c.id}”, about ${i.target_words} words, as the next pages of this novel.`
-        : `Now write the scene “${c.title || c.id}”, about ${i.target_words} words, as the next pages of this novel. How it gets to its end is yours to decide.`,
-    );
+    const length = i.natural_length ? '' : ` about ${i.target_words} words,`;
+    parts.push(`Now write the scene “${c.title || c.id}”,${length} as the next pages of this novel.` +
+      (closely ? '' : ' How it gets to its end is yours to decide.'));
     return parts.join('\n\n');
   },
 };

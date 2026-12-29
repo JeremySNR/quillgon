@@ -28,6 +28,7 @@ export function adaptiveAgents(adapter: ModelAdapter, routing: Routing, system: 
   return {
     fiction({ form, brief, chapters }, onText) {
       const short = form === 'story';
+      let streamed = '';
       const request = short ? 'Write the complete story. Let it find its own length. Return only the text of the story, without a title or commentary.'
         : [
           'Write the ' + (chapters.length ? 'next' : 'opening') + ' chapter of the ' + form + '. Let the book find its own shape and the chapter its own length.',
@@ -38,7 +39,15 @@ export function adaptiveAgents(adapter: ModelAdapter, routing: Routing, system: 
         system: 'You are the author of this work of fiction. The artistic decisions are yours. Honour the author’s brief.',
         messages: [{ role: 'user', content: [
           brief, chapters.length ? 'Manuscript so far\n\n' + chapters.join('\n\n') : '', request,
-        ].filter(Boolean).join('\n\n') }], onText,
+        ].filter(Boolean).join('\n\n') }],
+        onText: onText ? (delta) => {
+          streamed += delta;
+          const line = streamed.lastIndexOf('\n') + 1;
+          const tail = streamed.slice(line).trim();
+          onText(!short && tail && ('[[CONTINUE]]'.startsWith(tail) || '[[END OF BOOK]]'.startsWith(tail))
+            ? streamed.slice(0, line).trimEnd() : streamed);
+        } : undefined,
+        onRestart: () => { streamed = ''; onText?.(''); },
       });
     },
     trial({ kind, approach, pins }) {

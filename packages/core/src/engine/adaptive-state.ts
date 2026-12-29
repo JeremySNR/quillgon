@@ -173,18 +173,30 @@ export function adaptiveStatus(store: GraphStore) {
     return { ...r, questions };
   });
   return {
-    settings, spent, historyWarning, started: !!store.readReport('adaptive-run.json'), checkpoint: log.checkpoint,
+    settings, spent, historyWarning, started: !!store.readReport('adaptive-run.json') || !!store.readReport('fiction-draft.json'),
+    direct: !!store.readReport('fiction-draft.json'), checkpoint: log.checkpoint,
     remaining: historyWarning ? 0 : Math.max(0, settings.budget_usd - balance),
     voice: direction?.voice, examples: direction?.examples, decisions: log.decisions, readings,
   };
 }
 
-export async function setAdaptive(store: GraphStore, patch: Partial<AdaptiveSettings>) {
-  let adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
+function settingsFor(store: GraphStore, patch: Partial<AdaptiveSettings>) {
+  const adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
+  if (adaptive.form && store.book.kind !== 'novel') throw new Error('Only fiction can use a direct draft.');
+  if ((store.readReport('fiction-draft.json') || store.readReport('adaptive-run.json')) &&
+      (adaptive.form ?? null) !== (store.book.adaptive?.form ?? null)) {
+    throw new Error('This draft already has a form. Open the saved version from before drafting to try another.');
+  }
+  if (adaptive.form) adaptive.length = false;
   if (adaptive.enabled && !Number.isFinite(adaptiveSpend(store))) throw new Error('The adaptive allowance is unreadable. Switch to Standard or restore the local spending record.');
+  return adaptive;
+}
+
+export async function setAdaptive(store: GraphStore, patch: Partial<AdaptiveSettings>) {
+  let adaptive = settingsFor(store, patch);
   if (adaptive.enabled && !store.book.adaptive?.enabled) {
     await store.saveEdition('Save work before adaptive writing');
-    adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
+    adaptive = settingsFor(store, patch);
     const checkpoint = await store.repo.preserveVersion();
     if (!checkpoint) throw new Error('Save the project in a folder with Quillgon history before enabling adaptive writing.');
     const log = logOf(store);

@@ -14,7 +14,9 @@ export function manuscriptMarkdown(store: GraphStore): string {
   for (const act of p.structure.acts) {
     if (p.structure.acts.length > 1) out.push(`# ${act.title || act.id}`, '');
     for (const ch of act.chapters) {
-      out.push(`## ${ch.title || ch.id}`, '');
+      if (!(p.book.adaptive?.form === 'story' && store.readReport('fiction-draft.json') && p.structure.acts.length === 1 && act.chapters.length === 1 && ch.title === p.book.title)) {
+        out.push(`## ${ch.title || ch.id}`, '');
+      }
       const bodies = ch.scenes.map((s) => p.scenes.get(s)?.prose?.body).filter((b): b is string => !!b);
       out.push(bodies.join('\n\n* * *\n\n'), '');
     }

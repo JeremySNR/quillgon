@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id, SceneEnding, type BookKind, type SceneCard } from '../schemas/index.js';
+import { Id, SceneEnding, type BookKind, type FictionForm, type SceneCard } from '../schemas/index.js';
 
 /** A reading has no access to the outline, names of the versions or the
  * intended effect. A reader can decline to predict, or like both passages. */
@@ -70,9 +70,6 @@ export interface TestimonyInput {
   claim: string;
   people: { id: string; name: string; aliases: string[] }[];
 }
-export const FictionForm = z.enum(['story', 'novella', 'novel']);
-export type FictionForm = z.infer<typeof FictionForm>;
-
 /** A brief and the writer's own pages, with no machine-generated directions. */
 export interface FictionInput {
   form: FictionForm;

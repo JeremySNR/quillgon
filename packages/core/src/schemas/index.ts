@@ -159,16 +159,21 @@ export const ScreenplaySettings = z.object({
 });
 export type ScreenplaySettings = z.infer<typeof ScreenplaySettings>;
 
-/** A project opt-in. Absent in existing books. This allowance applies only
- * to the additional readings, trials and competing drafts. */
+export const FictionForm = z.enum(['story', 'novella', 'novel']);
+export type FictionForm = z.infer<typeof FictionForm>;
+
+/** Project opt-in. The allowance covers direct writing or, with a plan,
+ * the additional readings, trials and competing drafts. */
 export const AdaptiveSettings = z.object({
+  /** Omit or clear for the planned workflow used by earlier projects. */
+  form: FictionForm.nullish(),
   enabled: z.boolean().default(false),
   budget_usd: z.number().min(0).max(100).default(1),
   explore: z.boolean().default(true),
   reader: z.boolean().default(true),
   sequences: z.boolean().default(true),
   preserve: z.boolean().default(true),
-  length: z.boolean().default(true),
+  length: z.boolean().default(false),
 });
 export type AdaptiveSettings = z.infer<typeof AdaptiveSettings>;
 

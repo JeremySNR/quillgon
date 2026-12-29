@@ -64,6 +64,7 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
     style_samples: pickSamples(authorSamples(p.style.samples), query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
     target_words: sceneBudgets(p).get(sceneId) ?? wordsPerScene(p),
+    ...(p.book.kind === 'novel' && p.book.adaptive?.enabled && !p.book.adaptive.length && { natural_length: true }),
     completed: proseMemory(p, sceneId),
     perspective: pointOfView(p, card.pov),
     direction: voiceDirection(p),
