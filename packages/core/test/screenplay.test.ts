@@ -67,6 +67,19 @@ describe('film scripts', () => {
     expect(() => wrapCells('a', 0)).toThrow('cells');
     expect(wrapCells('a'.repeat(147), 35).join('')).toBe('a'.repeat(147));
   });
+  it('breaks oversized compounds at existing hyphens and keeps normal words intact', () => {
+    const words = 'not finish-at-five-and-find-yourself-there-at-nine hours.';
+    const dialogue = layout('JO\n' + words).pages[0].filter((r) => r.kind === 'dialogue');
+    expect(dialogue.map((r) => r.text)).toEqual(['not finish-at-five-and-find-', 'yourself-there-at-nine hours.']);
+    expect(wrapCells('In a walk-up', 9)).toEqual(['In a', 'walk-up']);
+    expect(wrapCells('A a--bcccc', 6)).toEqual(['A', 'a--bcc', 'cc']);
+    for (const width of [1, 2, 4, 10, 20, 35, 60]) {
+      const unspaced = '中-🚪-'.repeat(50) + 'x'.repeat(200);
+      const lines = wrapCells(unspaced, width);
+      expect(lines.join('')).toBe(unspaced);
+      expect(lines.every((s) => Array.from(s).length <= width && s.length > 0)).toBe(true);
+    }
+  });
   it('recognises mistyped speaker labels but allows signs and inserts', () => {
     const test = 'INT. ARCHIVE - DAY\n\nROBIN:\nHello.\n\nSTAFF (V.O.): Hello.\n\nON SCREEN: SOLD.\n\nINSERT: A note.';
     const checks = scriptChecks([{ id: 's', body: test }]);

@@ -44,13 +44,22 @@ async function run(pages: number) {
     });
     const attempts = new Map<string, number>();
     const agents = new ScriptedSuite({
+      filmOutline: async (input) => {
+        const film = await offline.filmOutline(input);
+        const spans = ['compact', 'expansive', 'regular'] as const;
+        if (values['character-led'] && input.sequences > 1)
+          film.sequences.forEach((s, i) => { s.span = spans[i % spans.length]; });
+        return film;
+      },
       filmChallenge: async ({ scenes }) => ({
         risks: [{ kind: 'motive', question: 'What makes them stay for another delivery?', quote: scenes.at(-1)!.turn,
           setup: scenes[0].id, decision: scenes.at(-1)!.id }],
         pace: pages < 8 ? [] : [{ from: scenes[1].id, to: scenes.at(-2)!.id, cut: 'Shorten the route checks.', develop: 'Let the choice take time.' }],
       }),
-      filmDevelop: async () => ({ facts: [], revisions: [], resolutions: [
-        { id: 'q1', show: 'One last parcel arrives.', consequence: 'They carry it home together.' },
+      filmDevelop: async ({ scenes }) => ({ facts: [], revisions: [
+        { id: scenes[0].id, pressure: 'A parcel slides to the end of the belt.', turn: scenes[0].turn, unsaid: '', reason: 'Place the arrival.' },
+      ], resolutions: [
+        { id: 'q1', show: 'A parcel slides to the end of the belt.', consequence: 'They carry it home together.' },
       ] }),
       filmWrite: async (input) => {
         const attempt = attempts.get(input.id) ?? 0;

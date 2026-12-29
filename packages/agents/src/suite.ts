@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cueName, FilmCoverage, filmOutlineContract, filmReadContract, filmEvidenceContract, filmEvidenceScript, FilmRehearsal, challengeContract, storyLimits, sequenceContract, developmentContract, isLifeBook, SCRIPT_ROWS, DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, type AgentName, type AgentSuite, type Book, type Intent, type StructureKind } from '@quillgon/core';
+import { matchesFilmSpeaker, FilmCoverage, exploreFilmTurn, filmOutlineContract, filmReadContract, filmEvidenceContract, filmEvidenceScript, FilmRehearsal, challengeContract, storyLimits, sequenceContract, developmentContract, isLifeBook, SCRIPT_ROWS, DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, type AgentName, type AgentSuite, type Book, type Intent, type StructureKind } from '@quillgon/core';
 import type { ZodType } from 'zod';
 import type { ModelAdapter } from './adapter/structured.js';
 import { undashAll } from './adapter/dashes.js';
@@ -112,13 +112,21 @@ export class ModelSuite implements AgentSuite {
   }
 
   filmOutline: AgentSuite['filmOutline'] = (i) => this.filmTask('planner', 'film-outline',
-    filmOutlineContract(i.sequences, i.pages),
+    filmOutlineContract(i.sequences, i.pages, this.characterLed),
     [
       'Build a treatment for a ' + i.pages + '-page ' + i.genre + ' film. ' + (i.sequences === 1 ? 'Use one sequence only. Return one element in sequences, including the ending.' : 'Build exactly ' + i.sequences + ' connected sequences.'),
+      ...(this.characterLed && exploreFilmTurn(i.sequences, i.pages) ? [
+        'Try two genuinely different ways to play the central turn. Each alternative is three small pieces of film, a choice someone makes, the consequence for somebody else, and a later action or image that returns to it under changed conditions. Keep all three specific to this brief. If the events are fixed, vary their staging. For a non-narrative film try two progressions of images or sounds. Respect ensemble, tragic, elliptical and unresolved forms.',
+        'Remove the choice. If the same thing still happens for another reason, the choice has no force. Honour any responsibility the author assigns. Select the path with the stronger effect on a viewer and build only that version into the film. Leave a real alternative available at the decisive moment. Where does the audience get the pleasure they came for?',
+        i.sequences > 1 ?
+          'Use span to distribute time across sequences. Compact for an economical passage, expansive where a relationship or spectacle needs room, regular for the rest. Cut away once a procedure is understood unless it changes someone.' :
+          'Keep each possibility small enough to play in one sequence. A sound, an image or a refusal can return almost immediately. What can these particular people do at the end that no substitute could do for them? If help comes, what remains for them to decide?',
+      ] : []),
       'Before fixing a turn, try it from the point of view of the person who must react. What reaches their eyes, ears or hands? Name the signal and its effect in the turn. Use the real limits of the object, distance and period in the brief, including any exceptions this world establishes. Make the limitation cost the character something.',
       'For a short, scale the cast and the story to fit. The last sequence must resolve the film. Each pressure and turn is one or two concrete sentences.',
       i.pages <= 3 ? 'Prefer one sustained scene for this short unless the brief needs cuts. Keep the cast small.' : 'Choose scene_count (1 to 18) for each sequence to suit its rhythm. Each has about ' + (i.pages / i.sequences).toFixed(1) + ' pages. Let sustained scenes breathe and cut swiftly where needed. Give the exact handoff at each cut between sequences, including time, possession and knowledge.',
-      i.sequences === 1 ? 'Leave callbacks empty. Plant and pay off any essential detail within the sequence.' :
+      i.sequences === 1 ? 'Leave callbacks empty. Plant and pay off any essential detail within the sequence.' : this.characterLed ?
+        'Use a few callbacks with short slug IDs. A setup is ONE observable moment in plant_in. Its payoff is ONE later act or image in return_in that changes the meaning or use of the first. Each must be possible to point to in a single scene. Leave explanations, other requirements and future events out of both. Sequence numbers start at 1.' :
         'Plan a few specific callbacks across sequences. Choose decisions, relationships or objects with a second use. Give each a short slug ID and sequence numbers plant_in and return_in, starting at 1. The return must come later. Do not write dialogue for them.',
       'Give title fields short working titles, without numbering, estimates or page ranges. Give the leading character a decisive, revealing entrance early in the film. Guard space for the human stakes of the premise when planning the mechanics.',
       this.characterLed
@@ -137,8 +145,11 @@ export class ModelSuite implements AgentSuite {
       'One location and time per scene, conventional uppercase INT. or EXT. heading with time of day. Keep clock times out of the heading unless the author specifically asks for them. Give only cast IDs in the scene, the character under the most pressure first.',
       'In turn, name who actually does what and what changes for another person. If the brief requires an act from someone, show that person doing it. A thought or intention belongs in unsaid.',
       this.characterLed
-        ? 'Title without page numbers. Keep required events in pressure and turn. Leave tactics open. In unsaid give a listener a competing private want where useful. Let a past choice change the next encounter.'
+        ? 'Keep page counts out of all fields. Put required events in pressure and turn. Leave tactics open. In unsaid give a listener a competing private want where useful. Start from what the last refusal or discovery changed. If an offer returns, change the price, who can say yes, or what an answer would mean.'
         : 'Give every scene a working title without page numbers. Put the human cost into the central action. Look for adjacent scenes that repeat the same argument or task and give the later one a different purpose.',
+      ...(i.outline.throughline ? [
+        'The throughline gives the selected turns of the whole film. Play only the part belonging here. Keep the cause with the person who makes the difference. Let someone else react on their own terms. Reserve time for a discovery the audience can enjoy before the next demand. Avoid repeating explanations or giving every scene the same tempo.',
+      ] : []),
       'Use glimpse for a flash of action, brief for a short encounter, standard for a developed scene, extended for a major confrontation. Vary duration. Each field is one short sentence or less.',
       ids.length ? 'Place each of these callback IDs in exactly one scene here, as setup or payoff according to the sequence number. Use no other IDs in callbacks: ' + ids.join(', ') : 'Leave callbacks empty in this sequence.',
       'Respect the previous sequence’s handoff. Finish at this sequence’s handoff. All sequences for context:', filmPlanJSON(i.outline),
@@ -159,6 +170,13 @@ export class ModelSuite implements AgentSuite {
     return this.filmTask('reader', 'film-challenge', challengeContract(i, true), [
       'You are the first audience for a film plan. No pages exist yet. Your first question protects the main dramatic promise, even if the plan already works. This is a test for the script, not necessarily a fault. Do not solve it.',
       premise && premise.length >= 8 ? 'First, in brief_quote copy 8–240 consecutive characters verbatim from Premise identifying what the author needs someone to accomplish or experience. Test this exact request in the first question, even if the scene plan substituted a different goal.' : 'Omit brief_quote.',
+      ...(this.characterLed && i.scenes.length === 1 && i.outline.throughline ? [
+        'Watch the last few moments of this one scene. Does the promised turn change how the participants respond to each other, or could an arrival or coincidence resolve it just as well? Respect an ending that deliberately denies someone a choice.',
+      ] : []),
+      ...(this.characterLed && i.scenes.length > 1 ? [
+        'Start with responsibility. When the author assigns a consequence to a particular choice, quote that requirement first. Remove the choice from the cards. Would someone else’s actions or the circumstances produce substantially the same outcome? Challenge that substitution even if the final image is beautiful. If the ending poses a separate test, check what makes it difficult while both options are still possible.',
+        'Read across the whole film for an argument or procedure that restarts after the matter is settled. Distinguish a deliberate refrain that has changed meaning. Consider moving time from repetition to the most promising encounter or experience that has been hurried.',
+      ] : []),
       'Ask which specific act by which person makes the central decision, change or final image possible. Use the author’s premise to decide whose action matters. Test that exact action against the ending. If someone only watches, thinks or hesitates, what does that person actually do that changes the outcome? Protect the main effect of a non-narrative film. No questions about symbolism or how to interpret a theme.',
       'Try the easier alternative to the plan. Could the same signal reach this person if the claim were false? Why would a person take this risk now? What has a sceptic actually seen since the breach of trust? Trace how evidence can physically reach each person. Check sightlines, what a device can transmit and who can actually hear. Test rules against the easiest way around them. Follow a promise, deadline or threat to its consequence.',
       'Watch for someone learning the same lesson twice, or volunteering the exact information another character needs to land a line. What does that speaker want in the room? Respect purposeful omissions, non-linear reveals, lies, genre conventions and ambiguity. Do not demand explanation, agreement or dialogue.',
@@ -170,16 +188,22 @@ export class ModelSuite implements AgentSuite {
     ].join('\n'));
   };
 
-  filmDevelop: AgentSuite['filmDevelop'] = (i) => this.filmTask('planner', 'film-development', developmentContract(i, true), [
+  filmDevelop: AgentSuite['filmDevelop'] = (i) => this.filmTask('planner', 'film-development', developmentContract(i, true, this.characterLed), [
     'Read the assembled film as a whole. The sequences were planned separately. Repair conflicts at the cuts before we draft any pages.',
     'Track time, geography, physical business, who knows what, who wanted what and when that changed. Resolve incompatible versions. Remove duplicate introductions, repeated reveals and information for the audience that no character needs.',
     'Respect the original premise and any brief_quote above a conflicting card or question. Work backwards from the choice. If a person needs to be convinced of a claim, what can they test that would come out differently were the claim false? Let their changed behaviour be the consequence.',
     'Check that each object or channel can do the job in the period and world of this film. Find the gap between the promise of the brief and what actually happens. If the plan gets lost in logistics, restore a decisive, surprising human choice. Give the central character the entrance and final action the audience came to see. Make room for delight in the genre.',
-    'For each risk supply exactly one resolution using the question id, e.g. q1. In show name the person, one observable action and its object or result at setup. In consequence give the different behaviour it enables in decision. Write each as one simple present-tense event a stranger could point to on screen. Describe the visible test of a change, leaving the emotion to the actor. Same scene? Show cause first. Respect what each person can see. If the plan already answers it, specify the existing evidence. Avoid instructions to explain a rule or emotion. Keep each under 22 words. With no risks return empty resolutions.',
+    this.characterLed && i.scenes.length > 1 && i.risks?.length ?
+      'Fix the cards first. Then answer each risk ID exactly once. The reader’s setup and decision IDs are suggestions. We locate each event by its exact words in the FINAL cards, including your revisions. In show copy a distinctive clause from ONE pressure or turn verbatim. In consequence copy a different clause from the same or a later card verbatim. Each must identify a single card and a single observable event in it, ideally a person acting on something. Keep the actor in the clause where possible. Use 8–180 characters. No paraphrase, commentary, scene numbers or quotations from unsaid. If the event is only implied, add it to the appropriate revision, then copy it. Cause before consequence on screen.' :
+      'For each risk supply exactly one resolution using the question id, e.g. q1. In show name the person, one observable action and its object or result at setup. In consequence give the different behaviour it enables in decision. Write each as one simple present-tense event a stranger could point to on screen. Describe the visible test of a change, leaving the emotion to the actor. Same scene? Show cause first. Respect what each person can see. If the plan already answers it, specify the existing evidence. Avoid instructions to explain a rule or emotion. Keep each under 22 words. With no risks return empty resolutions.',
     'Keep the event within the camera’s reach. Give the person under pressure an opportunity to change the other person’s behaviour before the turn. When the action belongs to one particular person, put their cast ID in show_by or consequence_by. A reply must come from the person who answers. For an event or a joint action leave the performer unset. Describe the final behaviour the audience witnesses, never a possible future act or a statement about what it means.',
     'Use show_action or consequence_action only when we must witness a physical event. In those cases a character talking about it cannot satisfy the check. A heard_only performer can be heard, never seen. Leave these flags unset for voice-only roles, requests or consent that could be expressed in words.',
     'If the central action is already convincing, protect it in the resolution and leave the card alone. If the person whose behaviour the brief tests only watches, give them a concrete action with consequences.',
     'If that changes a card, include its revision so the turn, the surrounding cuts and the resolution agree. Respect any pacing changes. Preserve intentional surprise and silence. A previous lesson changes the next tactic. Let a speaker withhold information if it serves them.',
+    ...(this.characterLed && i.scenes.length > 1 ? [
+      'Preserve who causes the central consequence. Remove their act as a test. If the setback, discovery or pleasure would happen anyway, repair its cause in the cards. Carry the effect forward into a later choice. Where someone presses a settled request again, let the other person’s last answer alter the action. Preserve deliberate echoes.',
+      'Check the physical whereabouts of returning objects and the words on anything read twice. Keep deadlines fixed. Allow actual time for the business and spoken exchanges between visible clock readings. Avoid inventing precision, especially adjacent timestamps seconds apart. Remove dispensable clock inserts.',
+    ] : []),
     i.scenes.length === 1 ? 'Leave facts empty. There are no cuts between scenes.' :
       'In facts keep only established continuity rules needed across cuts. Often none. At most eight. Include how anything unusual works, what it costs and when crucial knowledge becomes available. Never invent a past, a schedule or a rule to fill this list.',
     'Only revise scenes that need it. Each revision replaces pressure, unsaid and turn for the supplied id. Keep them short, in filmable terms. Respect the cast, time, location and callback assignments. Do not write lines. Leave good work alone.',
@@ -203,18 +227,20 @@ export class ModelSuite implements AgentSuite {
       alternate ? [
         brief.position, 'Heading: ' + brief.heading,
         ...brief.cast.map((c) => c.name + (c.heard_only ? ' (voice only)' : c.entrance ? ' (first appearance, introduce in action)' : ' (returning)') + ': ' + c.role + (c.entrance ? '' : ' ' + c.voice)),
-        brief.continuity, ...brief.story, ...(brief.privateContext ?? []), ...(brief.details ?? []), brief.previous, 'This scene: ' + brief.pressure, brief.turn, brief.unsaid && 'Private context: ' + brief.unsaid, ...(brief.callbacks ?? []), brief.pace, brief.voices?.length && JSON.stringify(brief.voices), brief.checks?.length && JSON.stringify(brief.checks), brief.next,
+        brief.continuity, brief.clock, ...brief.story, ...(brief.privateContext ?? []), ...(brief.details ?? []), brief.previous, 'This scene: ' + brief.pressure, brief.turn, brief.unsaid && 'Private context: ' + brief.unsaid, ...(brief.callbacks ?? []), brief.pace, brief.voices?.length && JSON.stringify(brief.voices), brief.checks?.length && JSON.stringify(brief.checks), brief.next,
       ].filter(Boolean).join('\n') : JSON.stringify(brief),
       brief.plannedFacts && 'The author’s premise and hard rules take priority over generated continuity. Resolve a conflict in favour of the author while preserving established events on earlier pages.',
       characterLed && !custom
-        ? 'Wants, stakes, unsaid and planning notes are private. Never recite them. Who needs an answer and who can afford to wait? Find different tactics. Silence can work.'
+        ? 'Wants, stakes, unsaid and planning notes are private. Never recite them. Who needs an answer and who can afford to wait? A refusal changes what they can do next. Let someone hold the floor long enough to change tactics mid-thought when that suits them. Trust a short answer or silence too.'
         : (brief.unsaid || brief.plannedFacts) && 'Unsaid and generated continuity are private notes. Do not copy them into action or dialogue. The camera cannot show how often someone usually does a thing, how long since they last did it, or their motive. Find a present action, or trust the actor.',
       brief.voices?.length && (characterLed && !custom
-        ? 'The voices are earlier performances. Follows gives the preceding speech. What, if anything, does this pair owe each other now? Let it alter a tactic, a rhythm or a silence. Never recycle lines or assume others heard them.'
+        ? 'The voices are earlier performances. Keep the established cues. Follows gives the preceding speech. What, if anything, does this pair owe each other now? Let it alter a tactic, a rhythm or a silence. Never recycle lines or assume others heard them.'
         : 'The voices are earlier performances. A follows field gives the preceding speech. Listen for what this particular partner makes a person do with a question, a pause or a refusal. Play what has changed between them. Do not recycle the words or assume that anybody else heard them.'),
       brief.checks?.length && 'Play the checks through choices and reactions, with no labels or explanation. A question is the doubt an audience might have. Earn the response through something its maker can actually perceive. Leave the question itself off the page. Show action_only events in physical action. A performer named in a check must carry the beat, in action or speech. An after ID means wait until the earlier action has happened. A source quote is from the actual earlier pages. It does not tell you who saw it. Do not repeat the setup or spend a later reveal.',
       brief.privateContext?.length && 'Track who heard what. A private motive is not shared information. Check before letting anyone reveal, repeat or act on a secret. The actual pages take precedence over an older plan.',
       brief.details?.length && 'Check returning addresses, labels, amounts and measurements against the earlier pages. Do not invent a new value for an established fact or repeat an old one needlessly.',
+      characterLed && !custom && /\b(?:\d{1,2}:\d{2}|clock|deadline|midnight|countdown|seconds)\b/i.test([brief.pressure, brief.turn, brief.continuity, brief.previous].join(' ')) &&
+        'Keep the deadline. Allow time for the actors to speak and move between any visible clock readings. Avoid inventing precise times or countdowns that cannot play.',
       'The cast list is for this scene. Keep other regulars out. For a voice marked heard_only, put (V.O.) or (O.S.) on the same line as the cue. Keep their body outside the shot. Check what each person can perceive from their own position.',
       'Only introduce someone on their first appearance. For returning people use their ordinary name in action, without repeating their age or biography.',
       'Use one source line for each paragraph or speech. The renderer handles wrapping.',
@@ -243,11 +269,12 @@ export class ModelSuite implements AgentSuite {
     // chronology of the answers after the viewer has assessed each event.
     const { excerpts, script } = filmEvidenceScript(body);
     const actions = [...excerpts].filter(([, v]) => !v.speaker).map(([line]) => line);
-    const claims = checks.map(({ id, task, performer, action_only, source }) => {
-      const lines = action_only ? undefined : performer && [...excerpts].filter(([, v]) => v.speaker && cueName(v.speaker) === cueName(performer))
+    const claims = checks.map((check) => {
+      const { id, task, performer, shortCue, action_only, source } = check;
+      const lines = action_only ? undefined : performer && [...excerpts].filter(([, v]) => v.speaker && matchesFilmSpeaker(check, v.speaker))
         .map(([line]) => line);
       const speech = lines && lines.length <= 24 ? lines : undefined;
-      return { id, claim: task, performer, speech, action_only, source };
+      return { id, claim: task, performer, speech, shortCue, action_only, source };
     });
     const answer = await this.adapter.complete({
       agent: 'reader.film-evidence', schemaName: 'reader.film-evidence', scene: id, schema: filmEvidenceContract(checks, excerpts.size, actions),
@@ -268,7 +295,9 @@ export class ModelSuite implements AgentSuite {
   };
 
   filmRead: AgentSuite['filmRead'] = (i) => this.filmTask('reader', 'film-dialogue', filmReadContract(i.scene.checks, this.characterLed), [
-    'Write an exit note of at most 55 words for the next writer. Lead with what changed, who knows what and who leaves with what. Include a live promise, prop or exact phrase that needs paying off. Skip plot recap and guesses.',
+    this.characterLed ?
+      'Write an exit note of at most 55 words for the next writer. What has been settled or refused? Track who knows, who leaves with what, what stays behind and any live promise or exact wording that must return. Report what we see and hear. Skip recap and guesses.' :
+      'Write an exit note of at most 55 words for the next writer. Lead with what changed, who knows what and who leaves with what. Include a live promise, prop or exact phrase that needs paying off. Skip plot recap and guesses.',
     'First check the blocking against the author’s premise and hard rules, even if the plan or required events make the same mistake. Where is each participant? Can that person see, hear or do what the scene relies on? If the audience knows something, who else has a way to know? Distinguish a deliberate lie or a voice over a visible image from a physical contradiction.',
     'In conflicts flag only a concrete contradiction. Check exits, entrances, possession, location, amounts and the next appearance. For each give quote copied verbatim from the draft, evidence copied verbatim from the author’s Premise, Ending, one hard rule or one field of the private brief (at least eight characters), and a minimal correction. Use [] when uncertain. Differences of taste go elsewhere.',
     'Compare recurring voices with their actual earlier delivery when supplied. Listen for the whole cast adopting the same clever rhythm. An echo should change something. A character may sound different with a different listener.',
@@ -284,8 +313,8 @@ export class ModelSuite implements AgentSuite {
     ...(i.scene.checks?.length ? [
       'Independently assess each event in the actual scene. In assessment use shown when a viewer could point to it, gap only for a definite omission or contradiction, unclear for doubt. Judge each event on its own. Quillgon checks their order. Respect implications and offscreen voices. For action_only require a physical event. These checks are separate from conflicts. Do not duplicate them there.',
       'For a consequence with a question, also test it from the position of the person making the choice. Could the same thing have happened without the cause? What did that person actually see or hear? If the event occurs but does not answer the question, mark unclear. A source is earlier evidence, never proof that a person witnessed it. Preserve intentional ambiguity.',
-      JSON.stringify(i.scene.checks.map(({ id, task, performer, action_only, question, after, source }) =>
-        ({ id, task, performer, action_only, question, after, source }))),
+      JSON.stringify(i.scene.checks.map(({ id, task, performer, shortCue, action_only, question, after, source }) =>
+        ({ id, task, performer, shortCue, action_only, question, after, source }))),
     ] : []),
     'Actual scene:', i.body,
   ].join('\n'), i.scene.id);

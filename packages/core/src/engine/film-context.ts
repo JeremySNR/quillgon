@@ -1,7 +1,9 @@
 import type { FilmRead, FilmSceneInput } from '../agents/screenplay.js';
-import { cueName, scriptBlocks, type ScriptScene } from '../screenplay.js';
+import { cueName, recentClock, scriptBlocks, type ScriptScene } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
 import { filmStory, type FilmProof } from './film-story.js';
+import { returningActions } from './film-memory.js';
+import { filmCues } from './film-cues.js';
 import { proseHash } from '../sync.js';
 import { hashValue } from '../util.js';
 
@@ -27,10 +29,12 @@ export const filmScenes = (store: GraphStore) => store.order().map((id) => ({ id
 /** A summary, however good, can lose a house number or an amount on a bill.
  * Keep a small, fresh set of verbatim lines, even after a hand edit invalidates
  * an exit note. These are observations. A new price or even a lie is possible. */
-function earlierDetails(previous: ScriptScene[]) {
+function earlierDetails(previous: ScriptScene[], actions?: Map<string, string>) {
   const entries = new Map<string, { scene: string; quote: string; sequence: number; score: number }>();
   let sequence = 0;
   for (const scene of previous) {
+    const action = actions?.get(scene.id);
+    if (action) entries.set(action, { scene: scene.id, quote: action, sequence: sequence++, score: 3 });
     for (const raw of scene.body.split('\n')) {
       const text = raw.trim();
       if (!/\p{N}/u.test(text)) continue;
@@ -93,6 +97,7 @@ export function earlierVoices(previous: ScriptScene[], speakers: string[]): Film
 export function filmReference(brief: FilmSceneInput) {
   return [
     brief.continuity,
+    brief.clock,
     ...(brief.privateContext ?? []),
     brief.unsaid && 'Private to this scene: ' + brief.unsaid,
     brief.pace,
@@ -124,6 +129,7 @@ export function filmBrief(store: GraphStore, id: string, scenes: ScriptScene[], 
   const { card } = store.scene(id);
   const { plannedFacts, samples } = generatedNotes(store);
   const previous = scenes.slice(0, index);
+  const performed = filmCues(store).performed(previous);
   const board = filmStory(store, scenes, reads);
   const seen = new Set(previous.flatMap((s) => {
     const prior = store.scene(s.id).card;
@@ -131,6 +137,11 @@ export function filmBrief(store: GraphStore, id: string, scenes: ScriptScene[], 
   }));
   const sequence = store.project.structure.acts.flatMap((a) => a.chapters).find((c) => c.scenes.includes(id));
   const payoffs = new Set(card.film?.callbacks?.filter((b) => b.kind === 'payoff').map((b) => b.id));
+  const links = board.story.filter((q) => !q.warning && q.decision.scene === id);
+  const actions = store.book.screenplay?.character_led && previous.length ? returningActions(previous,
+    [card.purpose, card.outcome, ...links.map((q) => q.setup.task)].join(' '),
+    [...store.project.characters.values()].map((c) => c.bio.name),
+    new Set(links.map((q) => q.setup.scene))) : undefined;
   const story = previous.map((scene) => {
     const before = store.scene(scene.id).card;
     const memory = reads[scene.id];
@@ -186,14 +197,18 @@ export function filmBrief(store: GraphStore, id: string, scenes: ScriptScene[], 
     later.push('Next appearance of ' + people.join(', ') + ' in ' + scene.id + ': ' + where + ' · ' + event.slice(0, 350) +
       (same ? ' Same location and time of day. Unless the plan specifies a journey, keep ' + people.join(', ') + ' here. Avoid inventing an exit and offscreen return.' : ''));
   }
+  const heading = card.film?.heading || 'INT. ' + card.location.toUpperCase() + ' - ' + (card.time || 'DAY').toUpperCase();
+  const clock = store.book.screenplay?.character_led && recentClock(previous, heading);
   return {
-    id, heading: card.film?.heading || 'INT. ' + card.location.toUpperCase() + ' - ' + (card.time || 'DAY').toUpperCase(),
+    id, heading,
+    ...(clock ? { clock: clock.scene + ' showed ' + clock.display + '. ' + clock.wordsSince +
+      ' words of dialogue since then. If continuous, allow time for that speech and the action before showing another time.' } : {}),
     continuity: store.book.screenplay?.continuity?.trim() || undefined,
     plannedFacts,
     checks: board.tasks.get(id), pace: board.pace.get(id),
-    details: earlierDetails(previous),
+    details: earlierDetails(previous, actions),
     voices: earlierVoices(previous, card.characters.flatMap((id) => {
-      const name = store.project.characters.get(id)?.bio.name;
+      const name = performed.get(id) ?? store.project.characters.get(id)?.bio.name;
       return name && name !== 'ACTION' ? [name] : [];
     })),
     privateContext: privateContext.length ? privateContext : undefined,

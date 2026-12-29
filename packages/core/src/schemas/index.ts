@@ -466,6 +466,8 @@ export const Chapter = z.object({
   summary: z.string().default(''),
   /** Scenes the planner intends for this chapter, before cards exist. */
   planned_scenes: z.number().int().nonnegative().default(0),
+  /** Relative share of the screenplay chosen before breaking it into scenes. */
+  film_pages: z.number().int().positive().max(180).optional(),
   scenes: z.array(Id).default([]),
   /** Life stories: where this chapter is in the ghostwriter's cycle. */
   stage: z.enum(['gathering', 'ready', 'draft', 'notes', 'revising', 'approved']).optional(),

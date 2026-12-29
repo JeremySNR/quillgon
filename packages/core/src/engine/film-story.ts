@@ -1,4 +1,5 @@
-import type { FilmCheck, FilmEvidence, FilmRead } from '../agents/screenplay.js';
+import { matchesFilmSpeaker, type FilmCheck, type FilmEvidence, type FilmRead } from '../agents/screenplay.js';
+import { filmCues } from './film-cues.js';
 import { cueName, scriptBlocks, type ScriptScene } from '../screenplay.js';
 import type { FilmStoryLink } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
@@ -121,8 +122,11 @@ function passageContext(body: string, proof: FilmProof) {
   if (text.length <= 500) return text;
 }
 
+// The short cue is a derived lookup. Preserve signatures on existing
+// checks and validate the actual speaker against the current cast below.
+const instruction = (check?: FilmCheck) => check?.shortCue ? { ...check, shortCue: undefined } : check;
 const signature = (check: FilmCheck, scenes: ScriptScene[], checks: FilmCheck[]) =>
-  hashValue([check, check.after && checks.find((c) => c.id === check.after),
+  hashValue([instruction(check), check.after && instruction(checks.find((c) => c.id === check.after)),
     check.source && proseHash(scenes.find((s) => s.id === check.source!.scene)?.body ?? '')]);
 
 /** What the reader thinks the quote means is a judgement. Its presence,
@@ -156,7 +160,7 @@ export function filmProofs(checks: FilmCheck[], body: string, evidence: FilmEvid
       return { ...unread('This check requires action. A line spoken by ' + place.speaker + ' cannot establish it.'),
         line: place.line, start: place.start, speaker: place.speaker, observed: quote };
     }
-    if (place.speaker && check.performer && cueName(place.speaker) !== cueName(check.performer)) {
+    if (place.speaker && check.performer && !matchesFilmSpeaker(check, place.speaker)) {
       return { ...unread('The selected line belongs to ' + place.speaker + '. Look for ' + check.performer + '’s own words or behaviour.'),
         line: place.line, start: place.start, speaker: place.speaker, observed: quote };
     }
@@ -202,6 +206,7 @@ export type FilmStory = {
 type Placement = { scene: string; index: number; beat: string };
 export function filmStory(store: GraphStore, scenes: ScriptScene[], reads: FilmReads) {
   const enabled = store.book.screenplay?.story_check !== false;
+  const { short } = filmCues(store);
   const order = new Map(scenes.map(({ id }, i) => [id, i]));
   const placements = new Map<string, Partial<Record<'setup' | 'payoff', Placement>>>();
   const links: (Omit<FilmStoryLink, 'kind'> & { decision: string; kind: FilmStory['kind'] })[] = [];
@@ -236,7 +241,9 @@ export function filmStory(store: GraphStore, scenes: ScriptScene[], reads: FilmR
 
   // Derive both the writer's instructions and the desktop status here. A
   // fresh exit note is not evidence that a particular event happened.
-  function assign(scene: string, check: FilmCheck): FilmBeat {
+  function assign(scene: string, check: FilmCheck, staleCause = false): FilmBeat {
+    const shortCue = check.performer && !check.action_only && short.get(cueName(check.performer));
+    if (shortCue) check = { ...check, shortCue };
     const entry = { scene, task: check.task, performer: check.performer, action_only: check.action_only };
     if (!order.has(scene)) return { ...entry, status: 'unchecked' };
     const assigned = tasks.get(scene) ?? [];
@@ -247,12 +254,12 @@ export function filmStory(store: GraphStore, scenes: ScriptScene[], reads: FilmR
     const note = reads[scene];
     const proof = note?.proofs?.find((p) => p.id === check.id);
     if (!proof) return { ...entry, status: 'unchecked' };
-    if (note.hash !== proseHash(body) || proof.signature !== signature(check, scenes, assigned))
+    if (staleCause || note.hash !== proseHash(body) || proof.signature !== signature(check, scenes, assigned))
       return { ...entry, status: 'stale' };
     if (!proof.quote) return { ...entry, status: proof.ambiguous ? 'ambiguous' : proof.unverified ? 'unchecked' : 'missing', reason: proof.reason,
       observed: proof.observed, speaker: proof.speaker, line: proof.line, context: proof.observed ? passageContext(body, proof) : undefined };
     const actual = passage(body, proof.quote, proof);
-    if (!actual) return { ...entry, status: 'stale' };
+    if (!actual || (actual.speaker && !matchesFilmSpeaker(check, actual.speaker))) return { ...entry, status: 'stale' };
     return { ...entry, status: 'seen', quote: proof.quote, context: passageContext(body, proof), line: actual.line, speaker: actual.speaker, reason: proof.reason };
   }
   const performer = (scene: string, person?: string) =>
@@ -287,7 +294,9 @@ export function filmStory(store: GraphStore, scenes: ScriptScene[], reads: FilmR
     // Keep the plan stable before either end has pages. The fallback is a
     // drafting instruction for an out-of-order write, not a third planned beat.
     if (bridge?.status === 'planned' && first.status === 'planned') bridge = undefined;
-    return { ...common, setup: first, bridge, decision: assign(decision, effect) };
+    // A cast edit can invalidate the owner of an earlier line in this
+    // very scene without changing a byte of the screenplay.
+    return { ...common, setup: first, bridge, decision: assign(decision, effect, setup === decision && first.status === 'stale') };
   });
   return { story, callbacks, tasks, pace };
 }

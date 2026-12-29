@@ -7,6 +7,7 @@ import {
   layoutScreenplay, proseHash, scriptBlocks, storyLines, type AgentSuite, type FilmReads, type FilmSceneInput,
 } from '@quillgon/core';
 import { filmWriterBrief } from '../../core/src/engine/film-memory.js';
+import { filmCastErrors } from '../../core/src/engine/film-draft.js';
 import { OfflineSuite, ScriptedSuite } from '../src/index.js';
 
 const current: GraphStore[] = [];
@@ -32,6 +33,77 @@ const setup = [
   'KIT\nYou will. I have a spare. Take mine.',
   'Pat releases the ring. Kit picks a straw out of the grease on the back of the old workbench.',
 ].join('\n\n');
+
+describe('short performance cues on full cast cards', () => {
+  async function names(enabled = true) {
+    const { store, film } = await create(4, {}, enabled);
+    await film.plan();
+    for (const [id, name] of [['pat', 'Pat Walker'], ['kit', 'Kit Ford']])
+      store.saveCharacter({ bio: { ...store.project.characters.get(id)!.bio, name } });
+    const card = store.scene('s001').card;
+    store.saveCard({ ...card, film: { ...card.film!, heard_only: ['pat'], story: [{
+      id: 'spare', kind: 'trust', question: 'Why offer a spare?', setup: 's001',
+      show: 'Pat asks for the key back.', consequence: 'Kit offers the spare.', show_by: 'pat', consequence_by: 'kit',
+    }] } });
+    const scenes = filmScenes(store);
+    scenes[0].body = setup.replace('PAT\n', 'PAT (V.O.)\n');
+    scenes[1].body = 'EXT. DEPOT - NIGHT\n\nRain.';
+    const brief = () => filmBrief(store, 's003', scenes, {}, 30);
+    const board = (reads: FilmReads = {}) => filmStory(store, scenes, reads);
+    return { store, scenes, brief, board };
+  }
+
+  it('carries earlier performances with their actual cues and applies the same entrance and voice-only checks', async () => {
+    const { store, scenes, brief } = await names();
+    expect(brief().voices).toEqual([
+      { speaker: 'PAT', scene: 's001', line: 'Under one condition. I get the key back tonight.' },
+      { speaker: 'KIT', scene: 's001', line: 'You will. I have a spare. Take mine.',
+        follows: { speaker: 'PAT', line: 'Under one condition. I get the key back tonight.' } },
+    ]);
+    expect(filmCastErrors(store, 's001', scenes[0].body)).toEqual([]);
+    expect(filmCastErrors(store, 's001', setup)).toEqual([expect.stringContaining('PAT is only heard')]);
+    const c = store.scene('s002').card;
+    store.saveCard({ ...c, characters: ['pat'] });
+    expect(filmCastErrors(store, 's002', setup)).toEqual([expect.stringContaining('KIT is not in this scene')]);
+    expect(filmCastErrors(store, 's002', 'FORD\nHere.')).toEqual([]);
+    scenes[1].body += '\n\nKIT FORD\nHe forgot the van again.';
+    expect(brief().voices?.map((q) => q.speaker)).not.toContain('KIT');
+    scenes[2].body = setup;
+    expect(brief().voices?.every((q) => q.scene !== 's003')).toBe(true);
+  });
+
+  it.each([true, false])('verifies short and full speakers and rechecks ownership after a cast edit (short %s)', async (useShort) => {
+    const { store, scenes, board, brief } = await names();
+    if (!useShort) scenes[0].body = scenes[0].body.replace('PAT (V.O.)', 'PAT WALKER (V.O.)');
+    const body = scenes[0].body;
+    const checks = board().tasks.get('s001')!;
+    expect(checks).toMatchObject([{ performer: 'Pat Walker', shortCue: 'PAT' }, { performer: 'Kit Ford', shortCue: 'KIT' }]);
+    const answers = ['I get the key back tonight.', 'Take mine.'].map((quote, i) =>
+      ({ id: checks[i].id, verdict: 'shown' as const, quote, reason: 'A bargain.' }));
+    const wrong = [{ ...answers[0], quote: answers[1].quote }];
+    expect(filmProofs(checks, body, wrong, scenes)[0]).toMatchObject({ quote: '', speaker: 'KIT', unverified: true });
+    const proofs = filmProofs(checks, body, answers, scenes);
+    expect(proofs.map((p) => p.quote)).toEqual(answers.map((a) => a.quote));
+    const reads: FilmReads = { s001: { proofs, hash: proseHash(body), continuity: '', edits: [],
+      targetRows: 25, decision: 'unchanged', reasons: [], attempts: 1 } };
+    expect(board(reads).story[0]).toMatchObject({ setup: { status: 'seen' }, decision: { status: 'seen' } });
+    store.saveCharacter({ bio: { id: 'other', name: 'Pat Rios' } });
+    const status = useShort ? 'stale' : 'seen';
+    expect(board(reads).story[0]).toMatchObject({ setup: { status }, decision: { status } });
+    expect(brief().voices?.map((v) => v.speaker)).not.toContain('PAT');
+    expect(board().tasks.get('s001')![0].shortCue).toBeUndefined();
+  });
+
+  it('requires the matching ID and leaves standard-mode cue resolution unchanged', async () => {
+    const { store, brief, board } = await names(false);
+    expect(brief().voices).toBeUndefined();
+    expect(board().tasks.get('s001')!.every((q) => !q.shortCue)).toBe(true);
+    store.saveCharacter({ bio: { ...store.project.characters.get('pat')!.bio, name: 'Patricia Walker' } });
+    store.updateBook({ screenplay: { ...store.book.screenplay!, character_led: true } });
+    expect(brief().voices?.map((v) => v.speaker)).toEqual(['KIT']);
+    expect(board().tasks.get('s001')![0].shortCue).toBeUndefined();
+  });
+});
 
 describe('the actual source of a decision', () => {
   async function memory(body = setup) {

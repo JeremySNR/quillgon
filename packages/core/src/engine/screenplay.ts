@@ -62,7 +62,9 @@ export class Screenplay {
     });
     const report = this.readReport<CoverageReport | null>('film-coverage.json', null);
     const missing = scenes.length - drafted.length;
-    const checks = scriptChecks(drafted);
+    // Keep unwritten gaps between clock readings, even though an empty
+    // scene has no lines to check or typeset.
+    const checks = scriptChecks(scenes, { skipUnwritten: true });
     const reads = this.reads();
     const { story, callbacks } = filmStory(this.store, scenes, reads);
     for (const link of story) {

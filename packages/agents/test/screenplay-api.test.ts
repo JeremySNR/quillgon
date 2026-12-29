@@ -100,6 +100,72 @@ function stream(text: string, model: string) {
 }
 
 describe('screenplay requests at the OpenAI transport boundary', () => {
+  it('separates a chosen progression from the first audience read and retries an ungrounded action', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'local-test-placeholder');
+    vi.stubEnv('QUILLGON_OFFLINE', '0');
+    vi.stubEnv('OPENAI_BASE_URL', 'https://api.openai.com/v1');
+    const premiere = 'An estranged pair perform a silent duet.';
+    const unused = 'An umbrella rolls down the aisle.';
+    const chosen = 'The orchestra leaves one by one.';
+    const show = 'Jo unplugs the amplifier.';
+    const consequence = 'Sam slides the stool across.';
+    const first = 'Jo opens the case.';
+    const requests: RequestBody[] = [];
+    let developments = 0;
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const r = JSON.parse(String(init.body)) as RequestBody;
+      requests.push(r);
+      const name = r.text!.format.name;
+      const send = (o: unknown) => stream(JSON.stringify(o), r.model);
+      if (name === 'planner_film-outline') return send({
+        alternatives: [unused, chosen].map((choice) => ({ choice, consequence: 'The hall empties.', return: 'Two empty chairs.' })),
+        select: 'second', callbacks: [],
+        cast: ['jo', 'sam'].map((id) => ({
+          id, name: id.toUpperCase(), role: 'Musician', want: 'A solo', private_stake: 'Reputation', voice: 'Silent', sample: 'Taps.'
+        })),
+        sequences: ['compact', 'expansive'].map((span) => ({ span, scene_count: 2, title: 'Concert', pressure: first, turn: consequence })),
+      });
+      if (name === 'planner_film-sequence') {
+        const start = r.input[0].content.includes('sequence 1 (');
+        return send({ scenes: (start ? [first, 'Jo plugs in.'] : [consequence, 'The lights fade.']).map((turn) => ({
+          title: 'The stage', heading: 'INT. HALL - NIGHT', cast: ['jo', 'sam'], heard_only: [], pressure: 'Both reach for the pedal.',
+          unsaid: 'A private debt.', turn, size: 'standard', callbacks: [],
+        })) });
+      }
+      if (name === 'reader_film-challenge') return send({
+        brief_quote: premiere, risks: [{ kind: 'motive', setup: 's001', decision: 's002', quote: first, question: 'Why does Sam move?' }], pace: [],
+      });
+      if (name === 'planner_film-development') return send({
+        facts: [], revisions: [{ id: 's002', pressure: 'They face away.', turn: show, unsaid: '', reason: 'Make room.' }],
+        resolutions: [{ id: 'q1', show: ++developments === 1 ? 'Jo plugs in.' : show, consequence, show_by: 'jo', consequence_by: 'sam' }],
+      });
+      throw new Error('Unexpected job ' + name);
+    });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-plan-'));
+    const store = await initProject(dir, {
+      title: 'No Encore', genre: 'Silent drama', kind: 'screenplay', premise: premiere,
+      screenplay: { pages: 18, character_led: true },
+    });
+    try {
+      const calls: UsageRecord[] = [];
+      const film = new Engine(store, createSuite(store, { onUsage: (r) => calls.push(r) })).screenplay;
+      await film.plan();
+      expect(calls.map((c) => c.agent)).toEqual(['planner.film-outline', 'planner.film-sequence',
+        'planner.film-sequence', 'reader.film-challenge', 'planner.film-development']);
+      expect(calls.at(-1)?.attempts).toBe(2);
+      expect(JSON.stringify(requests)).not.toContain(unused);
+      expect(JSON.stringify(requests[1].input)).toContain(chosen);
+      expect(JSON.stringify(requests[3].input)).not.toContain(chosen);
+      expect(JSON.stringify(requests[3].input)).not.toContain('A private debt.');
+      expect(JSON.stringify(requests[4].input)).toContain(chosen);
+      expect(requests.at(-1)?.input.at(-1)?.content).toContain('q1 matches 0 final cards');
+      expect(film.summary().story[0]).toMatchObject({ setup: { scene: 's002', task: show }, decision: { scene: 's003', task: consequence } });
+    } finally {
+      store.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   const variants = examples.flatMap((e) => [false, true].map((characterLed) => ({ ...e, characterLed })));
   it.each(variants)('carries $genre through the model workflow (character-led $characterLed)', async (example) => {
     vi.stubEnv('OPENAI_API_KEY', 'local-test-placeholder');
@@ -108,13 +174,16 @@ describe('screenplay requests at the OpenAI transport boundary', () => {
     // There is no network transport and the API key is a literal dummy.
     vi.stubEnv('OPENAI_BASE_URL', 'https://api.openai.com/v1');
     const requests: RequestBody[] = [];
-    const cast = ['a', 'b'].map((id, i) => ({
-      id, name: example.genre === 'Farce' ? ['VIC', 'BLUE'][i] : example.genre === 'Legal drama' ? ['TESS', 'RYE'][i] : ['DIVER', 'DRIVER'][i],
+    const fullName = example.genre === 'Farce' && example.characterLed;
+    const ids = fullName ? ['vic', 'blue'] : ['a', 'b'];
+    const blue = fullName ? 'Blue Walsh' : 'BLUE';
+    const cast = ids.map((id, i) => ({
+      id, name: example.genre === 'Farce' ? ['VIC', blue][i] : example.genre === 'Legal drama' ? ['TESS', 'RYE'][i] : ['DIVER', 'DRIVER'][i],
       role: 'Principal', want: example.pressure, private_stake: 'Work', voice: 'Understates', sample: 'Just about.',
     }));
     const outline: FilmOutline = { cast, sequences: [{ title: 'One chance', pressure: example.pressure, turn: example.turn, scene_count: 1 }] };
     const sequence: FilmSequence = { scenes: [{ heading: example.heading, title: 'Hold on', pressure: example.pressure,
-      turn: example.turn, cast: ['a', 'b'], heard_only: [], size: 'standard', unsaid: 'People can be wrong.' }] };
+      turn: example.turn, cast: ids, heard_only: [], size: 'standard', unsaid: 'People can be wrong.' }] };
     const [cause, effect] = example.genre === 'Silent suspense'
       ? ['She pushes the hose through a missing bolt hole.', 'One bubble swells on the end of the hose.']
       : example.genre === 'Farce' ? ['He put his initials on the tag.', 'Takes a rubbing.']
@@ -133,7 +202,7 @@ describe('screenplay requests at the OpenAI transport boundary', () => {
       else if (name === 'reader_film-challenge') result = { brief_quote: example.premise, risks: [{ kind: 'motive', setup: 's001', decision: 's001',
         quote: example.turn, question: 'What makes the last action possible?' }], pace: [] };
       else if (name === 'planner_film-development') result = { facts: [], revisions: [],
-        resolutions: [{ id: 'q1', show_by: example.genre === 'Farce' ? 'b' : undefined, show: 'Make the attempt visible.', consequence: 'Let the listener act.' }] };
+        resolutions: [{ id: 'q1', show_by: example.genre === 'Farce' ? ids[1] : undefined, show: 'Make the attempt visible.', consequence: 'Let the listener act.' }] };
       else if (name === 'reader_film-evidence') {
         const select = (text: string) => [...filmEvidenceScript(original).excerpts].find(([, v]) => v.quote.includes(text))?.[0];
         result = {
@@ -195,7 +264,7 @@ describe('screenplay requests at the OpenAI transport boundary', () => {
       } } });
       expect(shape('reader_film-challenge')).toMatchObject({ properties: { brief_quote: { type: 'string' }, risks: { minItems: 1, maxItems: 1 }, pace: { maxItems: 0 } } });
       expect(shape('planner_film-development')).toMatchObject({ properties: { facts: { maxItems: 0 }, resolutions: {
-        minItems: 1, maxItems: 1, items: { properties: { id: { enum: ['q1'] }, show_by: { anyOf: [{ enum: ['a', 'b'] }, { type: 'null' }] } } },
+        minItems: 1, maxItems: 1, items: { properties: { id: { enum: ['q1'] }, show_by: { anyOf: [{ enum: ids }, { type: 'null' }] } } },
       } } });
       expect(shape('reader_film-evidence')).toMatchObject({ properties: {
         'q1-setup': { properties: { line: { minimum: 0, maximum: filmEvidenceScript(original).excerpts.size } } },
@@ -221,7 +290,9 @@ describe('screenplay requests at the OpenAI transport boundary', () => {
       expect(editor).not.toContain('"result":"shown"');
       if (example.genre === 'Farce') {
         const lines = [...filmEvidenceScript(original).excerpts].filter(([, v]) => v.speaker === 'BLUE').map(([n]) => n);
-        expect(evidence[0].input[0].content).toContain('"performer":"BLUE","speech":' + JSON.stringify(lines));
+        expect(evidence[0].input[0].content).toContain('"performer":"' + blue + '","speech":' + JSON.stringify(lines));
+        for (const text of [editor, evidence[0].input[0].content, ...takes.map((t) => t.input[0].content)])
+          expect(text.includes('"shortCue":"BLUE"')).toBe(fullName);
       }
       expect(evidence[0].instructions).not.toContain(example.premise);
       expect(evidence[0].input[0].content).toContain(filmEvidenceScript(original).script);

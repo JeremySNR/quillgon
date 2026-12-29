@@ -28,6 +28,37 @@ const pair = (v: Sample) => v.follows && pairName(v.speaker, v.follows.speaker);
 const common = new Set(('about above after again always another around because before being below between cannot could during every ' +
   'going having never other really should since still their there these thing those through under until where which while whose would yours').split(' '));
 
+/** Bring a label or a piece of physical business back across a cut. A
+ * callback can point to a useful page even when the reader could not
+ * verify the entire setup. Never use the planned text as the observation. */
+export function returningActions(previous: ScriptScene[], focus: string, names: string[], setups: Set<string>) {
+  const topic = new Set(words(focus).filter((w) => !common.has(w)));
+  for (const name of names) for (const word of words(name)) topic.delete(word);
+  const prior = previous.at(-1)?.body.slice(-1700) ?? '';
+  const candidates: { quote: string; scene: string; score: number }[] = [];
+  for (const { id, body } of previous) {
+    const setup = setups.has(id);
+    for (const { elements } of scriptBlocks(body)) {
+      for (const { kind, text } of elements) {
+        if (kind !== 'action' || text.length > 165 || /\p{N}/u.test(text) || prior.includes(text)) continue;
+        const label = /\p{Lu}{2,}(?:[ -]+\p{Lu}{2,})+|["“«][^"”»]{3,}["”»]/u.test(text);
+        const shared = new Set(words(text).filter((w) => topic.has(w))).size;
+        if (!shared && !(label && setup)) continue;
+        if (!label && !setup && shared < 2) continue;
+        const score = Number(setup) * 4 + Number(label) * 2 + Math.min(3, shared);
+        candidates.push({ quote: text, scene: id, score });
+      }
+    }
+  }
+  // Prefer a later observation on a tie. One line from a page is enough.
+  const found = new Map<string, string>();
+  for (const { scene, quote } of candidates.reverse().sort((a, b) => b.score - a.score)) {
+    if (!found.has(scene) && ![...found.values()].includes(quote)) found.set(scene, quote);
+    if (found.size === 4) break;
+  }
+  return found;
+}
+
 /** Only the second samples can trade places. There are at most four in
  * an eight-sample brief. Keep every voice, every partnership and both
  * size bounds. A large exchange must earn its place without a new slot. */

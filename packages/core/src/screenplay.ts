@@ -1,3 +1,5 @@
+import { clockCheck } from './film-clock.js';
+
 /**
  * One typesetter for the writer's length feedback, desktop proof and PDF.
  * Units are Courier cells (10 per inch) and lines (6 per inch) inside the
@@ -72,16 +74,33 @@ export function wrapCells(text: string, width: number): string[] {
   let line = '';
   if (!Number.isInteger(width) || width < 1) throw new RangeError('A line needs a positive whole number of cells.');
   for (let word of text.normalize('NFC').trim().split(/\s+/)) {
-    if (line && line.length + 1 + word.length > width) {
-      lines.push(line);
-      line = '';
-    }
-    // Do not lose characters or hang on a very long sign, URL or unspaced word.
+    // Only break a word that cannot fit even on a fresh line. Prefer an
+    // existing hyphen inside a compound. Keep double dashes together
+    // when choosing a break and never add punctuation to a URL or sign.
     if (word.length > width) {
       const chars = Array.from(word);
       let at = 0;
-      for (; at + width < chars.length; at += width) lines.push(chars.slice(at, at + width).join(''));
+      while (at + width < chars.length) {
+        const space = line ? width - line.length - 1 : width;
+        let cut = at + space;
+        while (cut > at + 1 && (chars[cut - 1] !== '-' || chars[cut - 2] === '-' || chars[cut] === '-')) cut--;
+        if (cut <= at + 1) {
+          if (line) {
+            lines.push(line);
+            line = '';
+            continue;
+          }
+          cut = at + width;
+        }
+        lines.push((line ? line + ' ' : '') + chars.slice(at, cut).join(''));
+        line = '';
+        at = cut;
+      }
       word = chars.slice(at).join('');
+    }
+    if (line && line.length + 1 + word.length > width) {
+      lines.push(line);
+      line = '';
     }
     if (word) line = line ? line + ' ' + word : word;
   }
@@ -189,7 +208,7 @@ export interface ScriptNote {
 
 /** Formatting errors are separate from craft observations. A callback, a monologue
  * or a long volley might be the best part of a scene. Never cut one by rule. */
-export function scriptChecks(scenes: readonly ScriptScene[]) {
+export function scriptChecks(scenes: readonly ScriptScene[], { skipUnwritten = false } = {}) {
   const notes: ScriptNote[] = [];
   const voices = new Map<string, { turns: number; words: number; longest: number }>();
   const heard = new Map<string, { cue: string; scene: string }>();
@@ -197,8 +216,13 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
   let dialogueWords = 0;
   let actionWords = 0;
   let headings = 0;
-  for (const { body, id } of scenes) {
+  const clock = clockCheck(notes);
+  for (const [position, { body, id }] of scenes.entries()) {
     const blocks = scriptBlocks(body);
+    if (!blocks.length) {
+      clock.reset();
+      if (skipUnwritten) continue;
+    }
     const source = body.split(/\r\n?|\n/);
     let lastSpeaker = '';
     let quick: string[] = [];
@@ -218,6 +242,7 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
       if (kind !== 'character') {
         lastSpeaker = '';
         quick = [];
+        elements.forEach((e, i) => clock.observe(id, position, line + i, e.text, dialogueWords));
         if (kind === 'action') {
           const action = elements.map((e) => e.text).join(' ');
           actionWords += words(action);
@@ -261,6 +286,7 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
       heard.set(key, { cue, scene: id });
     }
   }
+  clock.reset();
   turns.sort((a, b) => a - b);
   const mid = Math.floor(turns.length / 2);
   const rhythm = {
@@ -275,4 +301,22 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
 
 function words(text: string) {
   return (text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? []).length;
+}
+
+/** Give the next scene a measurement while there is still a choice of
+ * where to put a clock insert. No assumption about real time or overlap. */
+export function recentClock(previous: ScriptScene[], heading: string) {
+  const nearby = previous.slice(-3);
+  if (!nearby.some((s) => /\d:\d\d/.test(s.body))) return;
+  const clock = clockCheck([]);
+  let spoken = 0;
+  for (const [position, { body, id }] of nearby.entries()) {
+    if (!body.trim()) clock.reset();
+    for (const { line, elements } of scriptBlocks(body)) {
+      if (elements[0].kind === 'character') {
+        for (const e of elements) if (e.kind === 'dialogue') spoken += words(e.text);
+      } else elements.forEach((e, i) => clock.observe(id, position, line + i, e.text, spoken));
+    }
+  }
+  return clock.recent(spoken, heading);
 }
