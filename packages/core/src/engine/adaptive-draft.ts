@@ -81,7 +81,26 @@ export async function draftTogether<T>(store: GraphStore, agents: AgentSuite, id
   const guard = sourceCheck(store);
   const write = async (copy: GraphStore, alternate: boolean) => {
     const results: T[] = [];
-    for (const [index, id] of ids.entries()) results.push(await draft(copy, id, index === 0 ? audience : undefined, alternate));
+    let finished: GraphStore | undefined;
+    for (const [index, id] of ids.entries()) {
+      try {
+        results.push(await draft(copy, id, index === 0 ? audience : undefined, alternate));
+      } catch (error) {
+        // If the second scene fails, retain only the clean first scene and
+        // its matching facts. A later resume skips it, just like a solo draft.
+        if (finished) {
+          guard();
+          const complete = ids.slice(0, index);
+          record(finished, { step: 'sequence', scenes: complete, result: 'interrupted',
+            reasons: ['Saved the completed first draft up to ' + complete.at(-1) + '. Resume to write ' + id + '.'] });
+          await store.acceptPreview(finished, 'Save completed scenes ' + complete.join(', '), guard, 'Before writing linked scenes');
+        }
+        throw error;
+      }
+      if (!alternate && index + 1 < ids.length && sceneSync(copy.scene(id)).state === 'in_sync') {
+        finished = copy.completedDraft();
+      }
+    }
     return { copy, results, body: pages(copy, ids) };
   };
   progress('adaptive-draft', 'Following one choice through its consequence');

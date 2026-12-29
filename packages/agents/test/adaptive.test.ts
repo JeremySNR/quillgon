@@ -407,6 +407,37 @@ describe('guardrails', () => {
     expect(adaptiveStatus(store).remaining).toBeCloseTo(.3);
   });
 
+  it.each(['novel', 'screenplay'] as const)('keeps completed %s pages when the next linked scene fails, then resumes once', async (kind) => {
+    const { store, agents, engine } = await setup(kind);
+    if (kind === 'novel') await plan(engine);
+    else await engine.screenplay.plan();
+    const ids = windows(store)[0];
+    const story = agents.write.bind(agents);
+    const film = agents.filmWrite.bind(agents);
+    let stop = true, started = 0;
+    const entering = (id: string) => {
+      if (id === ids[0]) started++;
+      if (stop && id === ids[1]) throw new Error('Provider interrupted');
+    };
+    agents.write = async (input, opts) => { entering(input.card.id); return story(input, opts); };
+    agents.filmWrite = async (input, opts) => { entering(input.id); return film(input, opts); };
+    const draft = () => kind === 'novel' ? engine.pipeline.writeAll() : engine.screenplay.writeAll();
+    await expect(draft()).rejects.toThrow('Provider interrupted');
+    store.reload();
+    expect(store.sceneSync(ids[0]).state).toBe('in_sync');
+    const first = store.scene(ids[0]).prose?.body;
+    expect(first).toBeTruthy();
+    expect(store.scene(ids[1]).prose).toBeFalsy();
+    expect(logOf(store).decisions.find((d) => d.step === 'sequence')).toMatchObject({ result: 'interrupted', scenes: [ids[0]] });
+    const prior = started;
+    expect(prior).toBeGreaterThan(0);
+    stop = false;
+    await draft();
+    expect(started).toBe(prior);
+    expect(store.scene(ids[0]).prose?.body).toBe(first);
+    expect(store.order().every((id) => store.sceneSync(id).state === 'in_sync')).toBe(true);
+  }, 60000);
+
   it('keeps primary pages if the second branch hits a cost limit', async () => {
     const { store, agents, engine } = await setup('screenplay');
     agents.adaptive.develop = async () => { throw new Error('The next request could exceed the editorial budget.'); };

@@ -556,6 +556,15 @@ export class GraphStore {
     return scratch;
   }
 
+  /** Snapshot only the completed part of a first draft. A later failed
+   * extraction or a partial second scene must not escape the preview. */
+  completedDraft() {
+    if (!this.staged || this.archives.size) throw new Error('Expected a writing preview');
+    const copy = this.preview();
+    copy.staged = new Map(this.staged);
+    return copy;
+  }
+
   /** A cut leaves the manuscript but remains available, even without git.
    * Only intact scene folders can be moved, never an arbitrary model path.
    * The caller must remap all story references before accepting the preview. */
