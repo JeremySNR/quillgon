@@ -44,20 +44,73 @@ function sceneEvents(p: Project, s: SceneEntry): string[] {
     .map((e) => e.description);
 }
 
+/** Keep an explicit author choice. Adaptive planning can use events that
+ * survived onto the page even when a project has never set this option. */
+export function remembersProse(p: Project) {
+  const mode = p.book.adaptive;
+  return p.book.kind === 'novel' && (p.book.writing.remember_prose ?? !!(mode?.enabled && !mode.form));
+}
+
+/** A late payoff can refer back across viewpoints. Rank the actual events
+ * against individual intentions, including reveals, so a small earlier
+ * action isn't crowded out by a long list of names in the scene outcome.
+ * These are accounts of what happened, never instructions to a character. */
+function relevantEvents(p: Project, card: SceneEntry['card'], earlier: string[]) {
+  const terms = (s: string) => new Set(s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}]{4,}|\p{N}+/gu) ?? []);
+  const statements = new Map(p.factGlossary.facts.map((f) => [f.id, f.statement]));
+  const queries = [card.purpose, card.outcome, ...card.beats, ...card.reveals.map((id) => statements.get(id) ?? id)]
+    .filter(Boolean).map(terms);
+  const events = earlier.flatMap((id) => sceneEvents(p, p.scenes.get(id)!)
+    .map((event) => ({ id, event, words: terms(event) })));
+  const counts = new Map<string, number>();
+  for (const { words } of events) for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
+  const weight = (term: string) => Math.log((events.length + 1) / (counts.get(term) ?? 1));
+  const ranked = events.map((entry, index) => {
+    const { words } = entry;
+    let score = 0;
+    for (const query of queries) {
+      const shared = [...query].filter((w) => words.has(w));
+      if (shared.length < 2) continue;
+      const value = shared.reduce((sum, w) => sum + weight(w), 0);
+      score = Math.max(score, value / Math.sqrt(query.size));
+    }
+    return { ...entry, index, score };
+  });
+  const last = ranked.at(-1);
+  const picks = ranked.filter((e) => e.score > 0)
+    .sort((a, b) => b.score - a.score || b.index - a.index);
+  // Keep whole events. Cutting a long sentence can turn a refusal into
+  // an acceptance, or omit the result of an offer.
+  const seen = new Set<string>();
+  const selected: typeof ranked = [];
+  let room = 1600;
+  if (last && last.id === earlier.at(-1)) picks.unshift(last);
+  for (const pick of picks) {
+    const { event } = pick;
+    if (!event.trim() || seen.has(event) || event.length > room) continue;
+    selected.push(pick);
+    seen.add(event);
+    room -= event.length;
+    if (selected.length === 6) break;
+  }
+  return selected.sort((a, b) => a.index - b.index).map(({ id, event }) => id + ': ' + event);
+}
+
 /** Prefer what survived onto the page to a superseded outline when looking back. */
 export function pastOutcome(p: Project, scene: string): string {
   const s = p.scenes.get(scene);
   if (!s) return '';
-  const actual = p.book.kind === 'novel' && p.book.writing.remember_prose && sceneEvents(p, s);
+  const actual = remembersProse(p) && sceneEvents(p, s);
   return actual && actual.length ? clip(actual.join(' '), 360) : s.card.outcome;
 }
 
 export function proseMemory(p: Project, scene: string): string[] {
-  if (p.book.kind !== 'novel' || !p.book.writing.remember_prose) return [];
+  if (!remembersProse(p)) return [];
   const order = sceneOrder(p);
   const idx = order.indexOf(scene);
   if (idx <= 0) return [];
   const card = p.scenes.get(scene)!.card;
+  if (p.book.adaptive?.enabled && !p.book.adaptive.form) return relevantEvents(p, card, order.slice(0, idx));
   const tokens = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []);
   const query = tokens(`${card.purpose} ${card.outcome} ${card.reveals.join(' ')}`);
   const outcome = tokens(card.outcome);

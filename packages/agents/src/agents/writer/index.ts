@@ -53,7 +53,7 @@ export const writer = {
         i.completed?.length
           ? `- Earlier plan (may be out of date). Carry out only the parts still undone: ${c.outcome}`
           : `- Where it must end up: ${c.outcome}`,
-        ...(c.reveals.length ? [`- What comes out in it: ${c.reveals.map(fact).join('; ')}`] : []),
+        ...(c.reveals.length ? [`- ${i.continuing ? 'Original intentions, some may already be settled' : 'What comes out in it'}: ${c.reveals.map(fact).join('; ')}`] : []),
         ...must.map((m) => `- ${m}`),
         ...(c.ending ? [`- Last thing on the page: ${ENDS_ON[c.ending] ?? c.ending}`] : []),
       ].join('\n'),
@@ -76,7 +76,9 @@ export const writer = {
     if (i.completed?.length) parts.push([
       '## Already happened on the page',
       ...i.completed,
-      'These events take precedence over every part of the plan above. Where a requested action has already happened, write its consequence or discovery. Only witnesses know about it until someone tells the others.',
+      i.continuing
+        ? 'Trust these events over the plan. Carry forward the result of a completed act. If the plan asks for it again, what is still at stake? Keep what each person knows distinct.'
+        : 'These events take precedence over every part of the plan above. Where a requested action has already happened, write its consequence or discovery. Only witnesses know about it until someone tells the others.',
     ].join('\n'));
     if (i.audience) parts.push(i.audience);
     if (i.style_rules.length) parts.push(`## House style\n${i.style_rules.map((r) => `- ${r}`).join('\n')}`);

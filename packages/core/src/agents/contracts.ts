@@ -200,6 +200,8 @@ export const WriterInput = z.object({
   /** A few of the author's samples, chosen to differ from this scene in subject and rotated between scenes. */
   style_samples: z.string(),
   completed: z.array(z.string()).optional(),
+  /** Unchanged machine direction for unwritten pages. The earlier action may already be complete. */
+  continuing: z.boolean().optional(),
   perspective: z.string().optional(),
   direction: z.string().optional(),
   /** Scenes that resemble this one, as one-line summaries: what has already been done. */

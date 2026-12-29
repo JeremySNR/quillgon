@@ -5,7 +5,7 @@ import { canReconsider, compareRepair } from './adaptive-departure.js';
 import { checkTestimony } from './adaptive-testimony.js';
 import { draftTogether } from './adaptive-draft.js';
 import { manuscriptCheck, rememberQuestions, reviseTogether, safeToDraftPair, sourceCheck } from './adaptive-plan.js';
-import { markGenerated, record, registerStructure, voiceOf } from './adaptive-state.js';
+import { markGenerated, mayAdapt, record, registerStructure, voiceOf } from './adaptive-state.js';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -628,6 +628,9 @@ export class Pipeline {
       const input = writerContext(this.p, sceneId, this.store.index, { variant });
       if (voice && !input.artistic_voice && !input.direction) input.artistic_voice = voice;
       if (audience) input.audience = audience;
+      if (input.completed?.length && this.p.book.adaptive?.enabled && input.plan_use === 'freely' &&
+          !scene.card.plot_points.some((pp) => this.p.plotPoints.get(pp)?.locked) &&
+          !input.preparation?.length && mayAdapt(this.store, sceneId)) input.continuing = true;
       requested ||= remainingWords(this.store, sceneId, input.target_words);
       input.target_words = requested;
       return input;

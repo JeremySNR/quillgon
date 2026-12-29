@@ -76,7 +76,7 @@ export function WritingSettings() {
       {!p.directForm && <div className="card stack">
         <h3>Memory and pace</h3>
         <p className="muted">Changes apply the next time you write. They leave existing pages alone.</p>
-        <label className="row"><input type="checkbox" checked={!!writing.remember_prose} onChange={(e) => patch({ remember_prose: e.target.checked })} /> Remind the writer what happened on earlier pages</label>
+        <label className="row"><input type="checkbox" checked={writing.remember_prose ?? !!(p.book.adaptive?.enabled && p.book.kind === 'novel')} onChange={(e) => patch({ remember_prose: e.target.checked })} /> Remind the writer what happened on earlier pages</label>
         {flexible ? <p className="muted">Each scene finds its own length. To set targets, choose “Aim for a word count” in Adaptive writing.</p> : <>
         <label className="row"><input type="checkbox" checked={!!writing.variable_lengths} onChange={(e) => patch({ variable_lengths: e.target.checked })} /> Give turning points and payoffs more room</label>
         {writing.variable_lengths && p.scenes.length > 0 && (
