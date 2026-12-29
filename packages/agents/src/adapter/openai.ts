@@ -38,11 +38,18 @@ export class OpenAICompatibleBackend implements Backend {
     }
     const body = (await res.json()) as {
       model?: string;
-      choices: { message: { content: string } }[];
+      choices: { finish_reason?: string | null; message: { content: string } }[];
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
+    const choice = body.choices[0];
+    // Some local providers omit the field. An explicit interruption always
+    // takes precedence over the apparent ending of the text.
+    const reason = choice?.finish_reason;
     return {
-      text: body.choices[0]?.message?.content ?? '',
+      text: choice?.message?.content ?? '',
+      ...(reason !== undefined && reason !== 'stop' && {
+        incomplete: reason === 'length' ? 'The writer reached the output limit.' : 'The provider stopped before completing the answer.',
+      }),
       inputTokens: body.usage?.prompt_tokens ?? 0,
       outputTokens: body.usage?.completion_tokens ?? 0,
       model: body.model ?? req.config.model,

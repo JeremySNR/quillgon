@@ -168,6 +168,11 @@ export class ModelAdapter {
       throw error;
     }
     const settle = (res: Pick<RawResponse, 'inputTokens' | 'outputTokens' | 'cacheReadTokens' | 'cacheWriteTokens'>) => {
+      // Keep the reservation when a provider omitted its usage or sent
+      // impossible counts. A response with missing usage is not a free call.
+      if (![res.inputTokens, res.outputTokens, res.cacheReadTokens ?? 0, res.cacheWriteTokens ?? 0]
+        .every((n) => Number.isSafeInteger(n) && n >= 0) || !res.outputTokens ||
+        !(res.inputTokens || res.cacheReadTokens || res.cacheWriteTokens)) return;
       const actual = (res.inputTokens * input + res.outputTokens * output + (res.cacheReadTokens ?? 0) * read + (res.cacheWriteTokens ?? 0) * write) / 1e6;
       for (const b of budget) {
         b.reserve?.(actual - hold);
@@ -235,16 +240,19 @@ export class ModelAdapter {
     const backend = this.backends[config.provider];
     if (!backend) throw new Error(`no backend for provider "${config.provider}"`);
     const started = Date.now();
-    const log = (res: RawResponse | null, error?: string) =>
+    let result: Omit<RawResponse, 'text'> | null = null;
+    const log = (res: typeof result, error?: string) =>
       this.log({ agent: opts.agent, tier: opts.tier, scene: opts.scene }, config, res?.model ?? config.model, res?.inputTokens ?? 0, res?.outputTokens ?? 0, 1, !error, res?.cacheWriteTokens ?? 0, res?.cacheReadTokens ?? 0, error, { ms: Date.now() - started, ...(config.effort ? { effort: config.effort } : {}) });
     try {
       // A retry after a dropped stream starts the text again, so the listener is told to start over.
       const res = await this.call(backend, { config, system: opts.system, messages: opts.messages, schemaName: opts.agent, maxTokens: opts.maxTokens ?? 32000, onText: opts.onText }, opts.onRestart);
+      result = res;
+      if (res.incomplete) throw new BackendError(res.incomplete, false);
       if (!res.text.trim()) throw new BackendError(`${opts.agent}: the model returned no text`, false);
       log(res);
       return res.text;
     } catch (e) {
-      log(null, (e as Error).message);
+      log(e instanceof OutputLimitError ? e.usage : result, (e as Error).message);
       throw e;
     }
   }
@@ -293,6 +301,7 @@ export class ModelAdapter {
         cacheW += res.cacheWriteTokens ?? 0;
         cacheR += res.cacheReadTokens ?? 0;
         model = res.model;
+        if (res.incomplete) throw new BackendError(res.incomplete, false);
         lastText = res.text;
         let parsed: unknown;
         try {
