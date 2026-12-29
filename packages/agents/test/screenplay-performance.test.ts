@@ -279,6 +279,54 @@ describe('character-led writing from plan to first delivery', () => {
     expect(view()).toEqual([]);
   });
 
+  it('recalls one answered question only when both people and the surrounding business return', async () => {
+    const { film, store } = await create(4);
+    await film.plan();
+    const scenes = filmScenes(store);
+    const a = store.scene('s001').card, c = store.scene('s003').card;
+    store.saveCard({ ...a, purpose: 'Pat returns the compass.' });
+    const earlier = ['INT. STATION - NIGHT', 'Pat opens the compass.', 'PAT\nWho left it?', 'KIT\nMother.',
+      'Pat pockets the compass.'].join('\n\n');
+    const other = 'EXT. BEACH - MORNING\n\nKit wades in.';
+    scenes[0].body = earlier;
+    scenes[1].body = other;
+    scenes[2].body = earlier.replace('Mother.', 'An unwritten answer.');
+    const view = (pressure = 'The compass is wrong.') => {
+      const brief = { ...filmBrief(store, 's003', scenes, {}, 34), pressure, turn: 'Pat gives in.' };
+      const copy = structuredClone(brief);
+      const writing = filmWriterBrief(store, brief, scenes, {});
+      expect(brief).toEqual(copy);
+      return writing.story.slice(brief.story.length);
+    };
+    const note = view();
+    expect(note).toEqual([expect.stringContaining('Earlier in s001, near “Pat opens the compass.”:\n[PAT] Who left it?\n[KIT] Mother.')]);
+    expect(note[0]).toContain('Never assume others heard');
+    expect(note[0]).not.toContain('unwritten');
+    expect(view('Pat swims.')).toEqual([]);
+    scenes[0].body = earlier.replace('Mother.', 'Your brother.');
+    expect(view()).toEqual([expect.stringContaining('[KIT] Your brother.')]);
+    for (const variant of [earlier.replace('Mother.', 'Who?'), earlier.replace('it?', 'it.'),
+      earlier.replace('KIT\n', 'PAT\n'), earlier.replace('KIT\n', 'KIT (RECORDING)\n'),
+      earlier.replace('opens the compass', 'smiles'), earlier.replace('pockets the compass', 'frowns'),
+      earlier + '\n\n' + earlier, earlier.replace('Mother.', 'M'.repeat(121))]) {
+      scenes[0].body = variant;
+      expect(view()).toEqual([]);
+    }
+    scenes[0].body = earlier;
+    scenes[1].body = other + '\n\nKit drops the compass.';
+    expect(view()).toEqual([]);
+    scenes[1].body = other;
+    store.saveCard({ ...a, purpose: 'Pat moves on.', outcome: 'Kit waits.' });
+    expect(view()).toEqual([]);
+    store.saveCard({ ...a, purpose: 'They examine the compass.' });
+    expect(view()).toEqual(note);
+    store.saveCard({ ...c, purpose: 'Pat pretends to forget.' });
+    expect(view()).toEqual([]);
+    store.saveCard(c);
+    store.saveCharacter({ bio: { id: 'compass', name: 'Mr Compass' } });
+    expect(view()).toEqual([]);
+  });
+
   it('retains the author’s edits on reopen, including private motives and physical constraints', async () => {
     const { film, store } = await create(4);
     await film.plan();

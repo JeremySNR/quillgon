@@ -61,6 +61,54 @@ const pair = (v: Sample) => v.follows && pairName(v.speaker, v.follows.speaker);
 const common = new Set(('about above after again always another around because before being below between cannot could during every ' +
   'going having never other really should since still their there these thing those through under until where which while whose would yours').split(' '));
 
+/** A recap can remember a disputed object while losing the answer to
+ * a question about it. Look for a single exchange between returning
+ * speakers, bracketed by the same detail on the page and on both cards.
+ * Quote it to the writer only. This is never proof of who heard what. */
+function earlierAnswer(store: GraphStore, brief: FilmSceneInput, previous: ScriptScene[]) {
+  const speakers = new Set(brief.voices?.map((v) => v.speaker));
+  if (speakers.size < 2 || previous.length < 2) return;
+  const topics = new Set(words(brief.pressure + ' ' + brief.turn).filter((w) => !common.has(w)));
+  for (const c of store.project.characters.values()) for (const w of words(c.bio.name)) topics.delete(w);
+  if (!topics.size) return;
+  const counts = new Map<string, number>();
+  for (const { body } of previous) {
+    for (const w of new Set(words(body))) if (topics.has(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
+  for (const w of topics) if ((counts.get(w) ?? Infinity) > Math.max(1, previous.length / 3)) topics.delete(w);
+  if (!topics.size) return;
+  let found: string | undefined;
+  // The immediately preceding page has its own excerpt.
+  for (const { id, body } of previous.slice(0, -1)) {
+    if (!body.trim()) continue;
+    const card = store.scene(id).card;
+    const shared = words(card.purpose + ' ' + card.outcome).filter((w) => topics.has(w));
+    if (!shared.length) continue;
+    const blocks = scriptBlocks(body).map((b) => b.elements);
+    const action = (i: number) => {
+      const b = blocks[i];
+      return b?.length === 1 && b[0].kind === 'action' && b[0].text.length <= 180 ? b[0].text : '';
+    };
+    const speech = (i: number) => {
+      const b = blocks[i];
+      if (b.length === 2 && b[0].kind === 'character' && speakers.has(b[0].text) &&
+          b[1].kind === 'dialogue' && b[1].text.length <= 120) return { who: b[0].text, line: b[1].text };
+    };
+    for (let i = 1; i < blocks.length - 2; i++) {
+      const a = speech(i), b = speech(i + 1);
+      if (!a || !b || a.who === b.who || !/[?？]$/.test(a.line) || /[?？]$/.test(b.line)) continue;
+      const after = words(action(i + 2) + ' ' + action(i + 3));
+      const context = [action(i - 1), action(i - 2)].find((line) =>
+        words(line).some((w) => shared.includes(w) && after.includes(w)));
+      if (!context) continue;
+      if (found) return;
+      found = 'Earlier in ' + id + ', near “' + context + '”:\n[' + a.who + '] ' + a.line + '\n[' + b.who + '] ' + b.line +
+        '\nIf these two have already asked and answered this, play what is new between them. A reason or consequence may still be private. Leave irrelevant history alone. Never assume others heard.';
+    }
+  }
+  return found;
+}
+
 /** Bring a label or a piece of physical business back across a cut. A
  * callback can point to a useful page even when the reader could not
  * verify the entire setup. Never use the planned text as the observation. */
@@ -229,11 +277,11 @@ export function filmWriterBrief(store: GraphStore, brief: FilmSceneInput, scenes
   const previous = scenes.slice(0, index);
   const linked = brief.checks?.some((c) => c.source);
   const open = canImprovise(store, brief.id);
-  const cutaway = open && beforeCutaway(store, brief.id, previous);
+  const reminder = open && (beforeCutaway(store, brief.id, previous) ?? earlierAnswer(store, brief, previous));
   return {
     ...brief,
     ...(open ? { openStaging: true } : {}),
-    ...(cutaway ? { story: [...brief.story, cutaway] } : {}),
+    ...(reminder ? { story: [...brief.story, reminder] } : {}),
     ...(linked ? { checks: brief.checks!.map((c) => linkedExchange(c, previous, reads)) }
       : { voices: returningExchange(previous, brief, reads) }),
   };
