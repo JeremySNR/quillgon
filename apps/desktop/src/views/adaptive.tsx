@@ -68,6 +68,8 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
         <p className="muted">{p.life
           ? 'Try different ways into a chapter using recorded words. Interview permissions and chapter approvals still apply.'
           : 'Let Quillgon reconsider its own plans as it writes. Your brief, existing pages, pinned events and locks stay in place.'}</p>
+        {status.historyWarning && <p role="alert">{status.historyWarning}</p>}
+        {status.spent === null && <p role="alert">The local spending record is unreadable. Extra calls are paused. Switch to Standard to keep writing.</p>}
         <fieldset className="stack lg" disabled={busy}>
           <div className="row wrap">
             <Segmented value={options.enabled ? 'on' : 'off'} options={[{ value: 'off', label: 'Standard' }, { value: 'on', label: 'Adaptive' }]}
@@ -90,14 +92,14 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
                 onChange={(e) => set({ ...options, budget_usd: e.target.value })} aria-invalid={!valid} />
             </Field>
             {!valid ? <p role="alert">Enter an amount between $0 and $100.</p> :
-              <p className="muted">{p.mode === 'offline' ? 'Practice mode uses placeholders and makes no AI calls.' :
+              status.spent !== null && <p className="muted">{p.mode === 'offline' ? 'Practice mode uses placeholders and makes no AI calls.' :
                 money(status.spent) + ' used or reserved · ' + money(Math.max(0, +options.budget_usd - status.spent)) + ' left. When a comparison won’t fit, the first draft stays.'}</p>}
           </>}
           {dirty && <>
             {!options.enabled ? <p className="muted">Switching back keeps your pages and applies standard writing to future work.</p> :
               !status.settings.enabled && <p className="muted">Quillgon will save this version in What-ifs before turning on adaptive writing. No drafting starts yet.</p>}
             <div className="row wrap">
-              <Button variant="primary" icon={<Check />} disabled={!valid || busy} onClick={save}>{saving ? 'Saving…' : options.enabled
+              <Button variant="primary" icon={<Check />} disabled={!valid || busy || (options.enabled && (!!status.historyWarning || status.spent === null))} onClick={save}>{saving ? 'Saving…' : options.enabled
                 ? status.settings.enabled ? 'Save changes' : 'Save version and enable' : 'Use standard writing'}</Button>
               <Button variant="ghost" onClick={reset}>Cancel</Button>
             </div>
@@ -105,7 +107,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
         </fieldset>
         {!options.enabled && !dirty && <p className="muted">Switch to Adaptive to review the options and set an allowance. The model choices stay the same.</p>}
       </section>
-      {status.settings.enabled && !dirty && !p.life && <Draft status={status} />}
+      {status.settings.enabled && !dirty && !p.life && !status.historyWarning && status.spent !== null && <Draft status={status} />}
       {(status.checkpoint || !!status.decisions.length) && <section className="card stack">
         <div className="row wrap">
           <h3>Writing history</h3>

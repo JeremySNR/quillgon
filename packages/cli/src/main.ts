@@ -268,7 +268,9 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         else {
           const status = adaptiveStatus(store);
           say('Adaptive writing ' + (status.settings.enabled ? 'on' : 'off'));
-          say(`Extra calls · $${status.spent.toFixed(4)} used · $${status.remaining.toFixed(4)} left. Standard drafting is separate.`);
+          if (status.historyWarning) say(status.historyWarning);
+          if (status.spent === null) say('The local spending record is unreadable. Extra calls are paused.');
+          else say(`Extra calls · $${status.spent.toFixed(4)} used · $${status.remaining.toFixed(4)} left. Standard drafting is separate.`);
           if (status.checkpoint) say('Saved version · ' + status.checkpoint);
           if (status.voice) say(status.voice);
           for (const d of status.decisions) say([d.step, d.scenes.join(', '), d.result, ...d.reasons].filter(Boolean).join(' · '));

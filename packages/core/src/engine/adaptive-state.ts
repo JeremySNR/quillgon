@@ -32,9 +32,13 @@ const Log = z.object({
 });
 export type AdaptiveLog = z.infer<typeof Log>;
 
+function emptyLog() {
+  return Log.parse({ version: 1, generated: {}, decisions: [], readings: [], questions: [] });
+}
+
 export function logOf(store: GraphStore): AdaptiveLog {
   const body = store.readReport(ADAPTIVE_REPORT);
-  return body ? Log.parse(JSON.parse(body)) : Log.parse({ version: 1, generated: {}, decisions: [], readings: [], questions: [] });
+  return body ? Log.parse(JSON.parse(body)) : emptyLog();
 }
 
 export function record(store: GraphStore, step: z.infer<typeof Decision>, change?: (log: AdaptiveLog) => void) {
@@ -98,36 +102,58 @@ export function voiceOf(store: GraphStore) {
 const ledger = (store: GraphStore) => path.join(store.dir, '.engine', 'adaptive-spent.json');
 export function adaptiveSpend(store: GraphStore): number {
   const file = ledger(store);
-  if (!fs.existsSync(file)) return 0;
-  return z.number().nonnegative().parse(JSON.parse(fs.readFileSync(file, 'utf8')));
+  // A malformed or redirected ledger must never silently restore the
+  // allowance. Keep ordinary work and the way back to Standard available.
+  try {
+    const folder = fs.lstatSync(path.dirname(file), { throwIfNoEntry: false });
+    if (folder && !folder.isDirectory()) return Infinity;
+    const entry = fs.lstatSync(file, { throwIfNoEntry: false });
+    if (!entry) return 0;
+    if (!entry.isFile() || entry.nlink !== 1 || entry.size > 128) return Infinity;
+    return z.number().finite().nonnegative().parse(JSON.parse(fs.readFileSync(file, 'utf8')));
+  } catch { return Infinity; }
 }
 function reserve(store: GraphStore, delta: number, limit: number) {
-  const amount = Math.max(0, adaptiveSpend(store) + delta);
-  if (delta > 0 && amount > limit + 1e-9) throw new Error('Adaptive budget exhausted');
   const file = ledger(store);
   const temp = file + '.' + randomUUID();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (!fs.lstatSync(path.dirname(file)).isDirectory()) throw new Error('Check the project’s .engine folder.');
+  // The desktop and CLI can both open the same folder. Serialise each
+  // short read-modify-write, never the provider request.
+  const lock = file + '.lock';
+  try { fs.writeFileSync(lock, '', { flag: 'wx', mode: 0o600 }); }
+  catch { throw new OptionalBudget('The adaptive allowance is busy or unavailable.'); }
   try {
+    const amount = Math.max(0, adaptiveSpend(store) + delta);
+    if (!Number.isFinite(amount) || (delta > 0 && amount > limit + 1e-9)) throw new OptionalBudget('Adaptive budget exhausted');
     fs.writeFileSync(temp, JSON.stringify(amount), { mode: 0o600, flag: 'wx' });
     fs.renameSync(temp, file);
   } finally {
+    fs.rmSync(lock, { force: true });
     fs.rmSync(temp, { force: true });
   }
 }
 
 export function adaptiveStatus(store: GraphStore) {
   const settings = store.book.adaptive ?? AdaptiveSettings.parse({});
-  const spent = adaptiveSpend(store);
-  const log = logOf(store);
+  const balance = adaptiveSpend(store);
+  const spent = Number.isFinite(balance) ? balance : null;
+  let log: AdaptiveLog;
+  let historyWarning: string | undefined;
+  try { log = logOf(store); } catch {
+    log = emptyLog();
+    historyWarning = 'The adaptive writing record is unreadable. Switch to Standard or open an earlier version in History.';
+  }
   return {
-    settings, spent, started: !!store.readReport('adaptive-run.json'), checkpoint: log.checkpoint, remaining: Math.max(0, settings.budget_usd - spent),
-    voice: voiceOf(store), decisions: log.decisions, readings: log.readings,
+    settings, spent, historyWarning, started: !!store.readReport('adaptive-run.json'), checkpoint: log.checkpoint,
+    remaining: historyWarning ? 0 : Math.max(0, settings.budget_usd - balance),
+    voice: historyWarning ? undefined : voiceOf(store), decisions: log.decisions, readings: log.readings,
   };
 }
 
 export async function setAdaptive(store: GraphStore, patch: Partial<AdaptiveSettings>) {
   let adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
+  if (adaptive.enabled && !Number.isFinite(adaptiveSpend(store))) throw new Error('The adaptive allowance is unreadable. Switch to Standard or restore the local spending record.');
   if (adaptive.enabled && !store.book.adaptive?.enabled) {
     await store.saveEdition('Save work before adaptive writing');
     adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });

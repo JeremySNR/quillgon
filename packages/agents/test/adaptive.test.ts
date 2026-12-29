@@ -438,6 +438,43 @@ describe('guardrails', () => {
     expect(store.order().every((id) => store.sceneSync(id).state === 'in_sync')).toBe(true);
   }, 60000);
 
+  it('never resets unreadable spending or history and still allows switching back', async () => {
+    const { store, dir, agents, engine } = await setup();
+    const file = path.join(dir, '.engine', 'adaptive-spent.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '{corrupted');
+    expect(adaptiveStatus(store)).toMatchObject({ spent: null, remaining: 0 });
+    expect(engine.estimate().adaptive_remaining_usd).toBe(0);
+    let calls = 0;
+    await expect(extra(store, agents, async () => calls++)).rejects.toThrow(/budget/i);
+    store.writeReport('adaptive.json', '{broken');
+    const disabled = await setAdaptive(store, { enabled: false });
+    expect(disabled.settings.enabled).toBe(false);
+    expect(disabled.historyWarning).toContain('unreadable');
+    expect(fs.readFileSync(file, 'utf8')).toBe('{corrupted');
+    await expect(setAdaptive(store, { enabled: true })).rejects.toThrow(/unreadable/i);
+    expect(calls).toBe(0);
+  });
+
+  it('does not spend twice if the other app is already reserving the same budget', async () => {
+    const { store, dir, agents } = await setup();
+    const file = path.join(dir, '.engine', 'adaptive-spent.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '0.5');
+    fs.writeFileSync(file + '.lock', '');
+    const metered = Object.assign(agents, {
+      withBudget: async <T>(limit: number, work: () => Promise<T>, reserve?: (d: number) => void) => {
+        reserve!(.2);
+        return work();
+      },
+    });
+    let calls = 0;
+    await expect(extra(store, metered, async () => calls++)).rejects.toThrow(/busy/);
+    expect(calls).toBe(0);
+    expect(adaptiveStatus(store).remaining).toBe(.5);
+    expect(fs.existsSync(file + '.lock')).toBe(true);
+  });
+
   it('keeps primary pages if the second branch hits a cost limit', async () => {
     const { store, agents, engine } = await setup('screenplay');
     agents.adaptive.develop = async () => { throw new Error('The next request could exceed the editorial budget.'); };
