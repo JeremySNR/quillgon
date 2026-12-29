@@ -81,6 +81,8 @@ The engine apportions remaining space among unwritten scenes by dramatic size. I
 | Fountain | UTF-8 source with simple title metadata, one blank line between blocks and a speaker on the line above dialogue. |
 | Final Draft | Editable `.fdx` XML with typed paragraphs, title and optional byline. The receiving application reflows the pages with its font and template. |
 
+For a poster or a sign with several lines of text, put `!` before the first line of lettering. Quillgon can recognise an all-capitals block with a multiword first line after an introduction such as “A poster reads:” and adds the marker on Fountain export. That keeps the sign out of the cast and dialogue count. If a person shouts immediately after such an introduction, use `@` before the speaker’s name.
+
 Use **Import Fountain** on an empty film. The project title stays on the cover. Import recognises a simple title block, conventional INT./EXT. headings, action, uppercase cues, parentheticals and transitions. A leading `.` forces a heading, `@` forces a cue, `!` forces action and `>` marks a transition. Advanced Fountain markup, dual dialogue, notes, scene numbers, revision colours and production page locks are outside this subset. Check imported pages before relying on the final count.
 
 ```fountain

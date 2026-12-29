@@ -40,6 +40,20 @@ export function cueName(cue: string) {
   return cue.replace(/\s*(?:\([^()]*\)\s*)+$/, '').trim().toUpperCase();
 }
 
+// A poster set in capitals can look exactly like a cue followed by
+// dialogue. Require an explicit introduction in action and an all-caps
+// block. An author's @ cue or a performance direction wins.
+function printedText(prior: ScriptBlock | undefined, lines: string[], start: number) {
+  const intro = prior?.elements.at(-1);
+  if (intro?.kind !== 'action' || !/\b(?:poster|sign|notice|placard|billboard|banner|label|screen|display|inscription|title card)(?:\s+(?:reads|says|shows))?\s*:$/i.test(intro.text)) return false;
+  const first = lines[start];
+  if (first.startsWith('@') || first.includes('(') || !/\s/.test(first)) return false;
+  for (let i = start; lines[i]; i++) {
+    if (lines[i] !== lines[i].toUpperCase() || parenthetical(lines[i]) || isSlugLine(lines[i])) return false;
+  }
+  return true;
+}
+
 /** The Fountain subset Quillgon writes. A dialogue run is a single unbreakable group
  * for short turns. Blank lines are semantic, indentation is not. */
 export function scriptBlocks(body: string): ScriptBlock[] {
@@ -54,7 +68,7 @@ export function scriptBlocks(body: string): ScriptBlock[] {
       elements.push({ kind: 'heading', text: first.replace(/^\./, '').toUpperCase() });
     } else if (first.startsWith('>') || (first === first.toUpperCase() && /(?:\bTO:|^FADE OUT[.:]|^FADE TO BLACK[.:])$/.test(first))) {
       elements.push({ kind: 'transition', text: first.replace(/^>\s*/, '') });
-    } else if (lines[i] && !first.startsWith('!') && character(first)) {
+    } else if (lines[i] && !first.startsWith('!') && character(first) && !printedText(blocks.at(-1), lines, i - 1)) {
       elements.push({ kind: 'character', text: first.replace(/^@/, '').trim() });
       while (lines[i]) {
         const text = lines[i++];
@@ -67,6 +81,20 @@ export function scriptBlocks(body: string): ScriptBlock[] {
     blocks.push({ line, elements });
   }
   return blocks;
+}
+
+/** Keep the same interpretation in other Fountain editors. Only supply
+ * a missing forced-action marker. The saved source remains untouched. */
+export function fountainScene(body: string) {
+  if (!body.includes(':')) return body;
+  const lines = body.split(/(\r\n?|\n)/);
+  for (const { elements, line } of scriptBlocks(body)) {
+    if (elements.length < 2 || elements[0].kind !== 'action') continue;
+    const index = 2 * (line - 1); // The separators are retained, including mixed CRLF and LF.
+    const first = lines[index].trim();
+    if (!first.startsWith('!') && character(first)) lines[index] = lines[index].replace(/^(\s*)/, '$1!');
+  }
+  return lines.join('');
 }
 
 export function wrapCells(text: string, width: number): string[] {
