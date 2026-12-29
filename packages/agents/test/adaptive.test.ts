@@ -288,6 +288,49 @@ describe('testing a creative departure against its correction', () => {
 });
 
 describe('reversible sequence selection', () => {
+  it('lets completed events change an untouched machine plan while keeping author directions firm', async () => {
+    const { store, agents, engine } = await setup();
+    await plan(engine);
+    const [first, next] = store.order();
+    const event = 'Rei returned the borrowed coat to the porter.';
+    store.saveProse(first, event, 'generated');
+    store.markExtracted(first, { events: [event] });
+    const original = store.scene(next).card;
+    const prompts: Parameters<typeof agents.write>[0][] = [];
+    agents.write = async (input) => {
+      prompts.push(input);
+      throw new Error('Stop after reading the prompt');
+    };
+    const inspect = async () => {
+      await expect(engine.pipeline.writeScene(next, { style: false, drafts: 1 })).rejects.toThrow('Stop after reading the prompt');
+      return prompts.at(-1)!;
+    };
+    store.reload();
+    expect(await inspect()).toMatchObject({ continuing: true, completed: [first + ': ' + event] });
+    store.saveCard({ ...original, purpose: 'My own directions' });
+    expect((await inspect()).continuing).toBeUndefined();
+    store.saveCard(original);
+    store.updateBook({ writing: { ...store.book.writing, plan_use: 'closely' } });
+    expect((await inspect()).continuing).toBeUndefined();
+    store.updateBook({ writing: { ...store.book.writing, plan_use: 'freely' } });
+    const pin = engine.pipeline.pinPlotPoint({ description: 'The porter must return the coat.' });
+    store.saveCard({ ...original, plot_points: [pin.id] });
+    markGenerated(store, [next]);
+    expect((await inspect()).continuing).toBeUndefined();
+    store.saveCard(original);
+    markGenerated(store, [next]);
+    expect((await inspect()).continuing).toBe(true);
+    const log = logOf(store);
+    delete log.placement[next];
+    store.writeReport('adaptive.json', JSON.stringify(log));
+    expect((await inspect()).continuing).toBeUndefined();
+    markGenerated(store, [next]);
+    store.saveProse(first, 'Rei kept the coat.', 'author');
+    expect(await inspect()).toMatchObject({ completed: [] });
+    expect(prompts.at(-1)!.continuing).toBeUndefined();
+    expect(store.scene(next).prose).toBeFalsy();
+  });
+
   it('keeps handoff actions and entry knowledge with the planner and out of the blind reading', async () => {
     const { engine, store } = await setup();
     await plan(engine);
