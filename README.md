@@ -54,9 +54,11 @@
 
 ## Adaptive writing
 
-An optional experiment for the first draft. Let Quillgon try two voices, read the work without seeing the outline and take a different path through two connected scenes. A change has to survive a reading in both orders and a story check. For memoir and life writing, the trials use the speaker’s recorded words.
+To write directly from an idea, start **Fiction**, choose a short story, novella or novel with flexible length, and give it a working title. Set a writing allowance before you start. The writer gets the brief and the pages so far, chooses where to end and saves each chapter. There’s no word quota or automatic rewrite.
 
-Open **Settings → Adaptive writing** and choose **Save version and enable**. You can return to the saved version in **What-ifs**. The allowance covers extra model calls. Ordinary writing costs are separate. See [the walkthrough, limits and comparison tools](docs/adaptive-writing.md).
+For a planned draft, try **Settings → Adaptive writing**. Quillgon can audition voices, read the work without the outline and compare different choices across two scenes. For memoir and life writing, the trials use the speaker’s recorded words. This route charges ordinary writing costs separately from optional calls.
+
+Both experiments save an earlier version in **What-ifs**. Standard writing remains available. See [the walkthrough, costs, limits and comparison tools](docs/adaptive-writing.md).
 
 ## Screenplays
 
