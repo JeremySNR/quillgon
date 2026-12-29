@@ -1118,10 +1118,14 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   log: {
-    help: 'log   History (every accepted change is a commit)',
+    help: 'log [--json]   History. JSON includes full hashes for adaptive continue.',
     async run() {
       const store = GraphStore.open(projectDir(), { noIndex: true });
-      for (const c of await store.repo.log(Number(flags.n) || 30)) say(`${dim(c.hash.slice(0, 7))} ${c.date.slice(0, 16).replace('T', ' ')}  ${c.message}`);
+      try {
+        const history = await store.repo.log(Number(flags.n) || 30);
+        if (flags.json) return say(JSON.stringify(history, null, 2));
+        for (const c of history) say(`${dim(c.hash.slice(0, 7))} ${c.date.slice(0, 16).replace('T', ' ')}  ${c.message}`);
+      } finally { store.close(); }
     },
   },
 

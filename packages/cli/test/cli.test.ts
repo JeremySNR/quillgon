@@ -45,6 +45,26 @@ function cli(dir: string, args: string[], env: Record<string, string> = {}) {
 const commits = (dir: string) => spawnSync('git', ['rev-list', '--count', 'HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
 
 describe('quillgon CLI', () => {
+  it('lists a full saved version and opens it as a new draft while retaining the adaptive branch', async () => {
+    const dir = await book();
+    const run = (...args: string[]) => {
+      const result = cli(dir, [...args, '--json']);
+      expect(result.code, result.out).toBe(0);
+      return JSON.parse(result.out);
+    };
+    const { checkpoint } = run('adaptive', 'on', '--budget', '0');
+    const history = run('log');
+    expect(checkpoint).toBe('before-adaptive-' + history[1].hash.slice(0, 10));
+    const copy = run('adaptive', 'continue', history[1].hash, '--yes');
+    const store = GraphStore.open(dir, { noIndex: true });
+    try {
+      expect(await store.repo.currentBranch()).toBe(copy.name);
+      expect(store.book.adaptive).toBeUndefined();
+      await store.openWhatIf(copy.from);
+      expect(store.book.adaptive?.enabled).toBe(true);
+      expect(await store.repo.head()).toBe(history[0].hash);
+    } finally { store.close(); }
+  }, 90_000);
   it('prepares a choice, revises an alternative, then saves it only after review', async () => {
     const dir = await book();
     const read = (...args: string[]) => {
