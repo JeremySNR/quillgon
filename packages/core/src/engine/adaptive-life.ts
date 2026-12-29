@@ -5,18 +5,29 @@ import type { GraphStore } from '../store.js';
 import { hashValue } from '../util.js';
 import { editorialSource } from './editorial-source.js';
 
+/** A relative may be an important source without ever being a sample
+ * of the narrator’s own voice. Match the interviewer's speaker rule. */
+export function narratorSession(p: Project, speaker: string) {
+  return !speaker || speaker === p.book.life.narrator;
+}
+
 /** A writer can work from a memory the author typed themselves. An
- * additional audition needs traceable words in a completed interview.
+ * additional audition needs traceable words in a story marked ready.
  * In either case, a withdrawn source is never a writing sample. */
 export function allowedStory(p: Project, s: Story | undefined, audition = false) {
   if (!s || s.sensitive || s.status === 'parked' || s.status === 'cut' || (audition && s.status !== 'enough')) return false;
+  if (audition && (s.versions.length || s.details.some((d) => d.certainty !== 'sure'))) return false;
   if (s.people.some((id) => p.characters.get(id)?.bio.sensitive)) return false;
   const notes = [...s.details, ...s.quotes, ...s.versions];
   if (touchesOffLimits([s.title, s.summary, s.then, s.now, s.place, s.when, ...notes.map((q) => q.text)].join(' '), p.notebook.off_limits)) return false;
   return notes.every(({ from }) => {
     if (!from) return !audition;
-    const turn = p.sessions.get(from.session)?.turns[from.turn];
-    if (!turn || turn.role !== 'author' || turn.off_record || turn.undone) return false;
+    const session = p.sessions.get(from.session);
+    const turn = session?.turns[from.turn];
+    if (!session || !turn || turn.role !== 'author' || turn.off_record || turn.undone ||
+        p.characters.get(session.speaker)?.bio.sensitive) return false;
+    if (audition && (!narratorSession(p, session.speaker) || (turn.story && turn.story !== s.id) ||
+        touchesOffLimits(turn.text, p.notebook.off_limits))) return false;
     const origin = turn.story ? p.stories.get(turn.story) : undefined;
     return !turn.story || (!!origin && !origin.sensitive && origin.status !== 'cut' && origin.status !== 'parked');
   });

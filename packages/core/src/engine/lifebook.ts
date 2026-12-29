@@ -1,4 +1,4 @@
-import { allowedPages, allowedStory, checkLifeSources } from './adaptive-life.js';
+import { allowedPages, allowedStory, checkLifeSources, narratorSession } from './adaptive-life.js';
 import { lifeDirection } from './adaptive-reader.js';
 import type { AgentSuite, GhostReviseOutput, GhostShapeOutput } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
@@ -310,7 +310,9 @@ export class LifeBook {
 
   /** The author's own words from the interviews, newest first, for the voice. */
   spokenWords(max: number, scope?: Set<string>): string {
-    const turns = [...this.p.sessions.values()].sort((a, b) => b.started.localeCompare(a.started)).flatMap((s) => s.turns.filter((t) => t.role === 'author' && !t.off_record && t.text.split(/\s+/).length > 8));
+    const turns = [...this.p.sessions.values()].filter((s) => !scope || narratorSession(this.p, s.speaker))
+      .sort((a, b) => b.started.localeCompare(a.started))
+      .flatMap((s) => s.turns.filter((t) => t.role === 'author' && !t.off_record && t.text.split(/\s+/).length > 8));
     let out = '';
     for (const t of turns) {
       if (scope && (t.undone || !t.story || !scope.has(t.story) || touchesOffLimits(t.text, this.p.notebook.off_limits))) continue;

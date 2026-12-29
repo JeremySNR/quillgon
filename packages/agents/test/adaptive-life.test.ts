@@ -66,6 +66,29 @@ describe('adaptive life chapters', () => {
     expect(store.project.stories.size).toBe(7);
   });
 
+  it('keeps a relative’s testimony as a source without borrowing it as the narrator’s voice', async () => {
+    const { store, agents, engine } = await interview('memoir');
+    const session = store.project.sessions.get('winter')!;
+    store.saveSession({ ...session, speaker: 'sister' });
+    agents.adaptive.compare = async () => { throw new Error('Must not audition another speaker'); };
+    await engine.life.draftChapter('ch-1');
+    const call = agents.calls.find((c) => c.method === 'ghostDraft')!;
+    expect(JSON.stringify(call)).toContain(first);
+    expect(engine.life.spokenWords(6000, new Set(['laundry']))).toBe('');
+  });
+
+  it('leaves uncertainty in the chapter sources but out of an audition', async () => {
+    const { store, agents, engine } = await interview('life-story');
+    const story = store.project.stories.get('laundry')!;
+    store.saveStory({ ...story, details: [{ text: 'It may have been Thursday.', certainty: 'unsure',
+      from: { session: 'winter', turn: 0 } }] });
+    agents.adaptive.compare = async () => { throw new Error('Must not audition a disputed memory'); };
+    await engine.life.draftChapter('ch-1');
+    const call = agents.calls.find((c) => c.method === 'ghostDraft')!;
+    expect(JSON.stringify(call)).toContain('It may have been Thursday.');
+    expect(JSON.stringify(call)).toContain('unsure');
+  });
+
   it('stops before the second reading when a recorded statement is withdrawn', async () => {
     const { store, agents, engine, withdraw } = await interview('memoir');
     let count = 0;
