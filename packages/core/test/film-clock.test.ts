@@ -39,6 +39,15 @@ describe('checking an on-screen clock at a table read', () => {
     expect(note(room('2:33:01 p.m.\n\n' + line(21) + '\n\n2:33:06 p.m.'))).toHaveLength(1);
   });
 
+  it('follows the current time across devices without mistaking a message or alarm for a clock', () => {
+    const a = room("Ben's tablet reads 3:10:55 PM. Snow blows past.\n\n" + line(34));
+    expect(recentClock([{ id: 'first', body: a }], 'EXT. STREET - DAY')).toMatchObject({ display: '3:10:55 PM', wordsSince: 34 });
+    expect(note(a, room('A wristwatch ticks over to 3:11 PM.'))[0].message).toContain('at most 5 seconds');
+    expect(note(a, room('The smartwatch reads 3:11:00 PM.'))).toHaveLength(1);
+    expect(note(a, room('A message on his tablet reads 3:11:00 PM.'))).toEqual([]);
+    expect(note(a, room('The alarm on her smartwatch reads 3:11:00 PM.'))).toEqual([]);
+  });
+
   it.each([
     'He arrives by 2:08 PM.', '2:08', '03:15 remaining.', '12:99 PM.', '18:01 PM.',
     'The clock reads 2:08 PM on the replay.', 'A departure screen shows 2:08 PM.',

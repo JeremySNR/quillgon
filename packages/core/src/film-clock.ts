@@ -3,7 +3,7 @@ import type { ScriptNote } from './screenplay.js';
 // Only an on-screen reading can start a window. Times in dialogue, a
 // schedule or a countdown are particularly poor evidence of elapsed time.
 const time = /\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?:\s*([ap])\.?m\b\.?)?(?![:\d])/gi;
-const display = /\b(?:clock|watch|phone|screen|display|view|dial)\b[^.!?]{0,32}\b(?:reads?|shows?|says?|flashes?|ticks?|changes?|turns?|clicks?|rolls?|flips?|hits?)\s*(?:(?:over )?to)?\s*[:–—-]?\s*$/i;
+const display = /\b(?:clock|watch|wristwatch|smartwatch|phone|tablet|screen|display|view|dial)\b[^.!?]{0,32}\b(?:reads?|shows?|says?|flashes?|ticks?|changes?|turns?|clicks?|rolls?|flips?|hits?)\s*(?:(?:over )?to)?\s*[:–—-]?\s*$/i;
 const skip = /\b(?:alarm|schedule|scheduled|deadline|timetable|departure|arrivals?|timestamp|recorded|appointment|due|countdown|timer|score|ticket|message|email)\b/i;
 const cut = /\b(?:flashback|flashforward|montage|intercut|replay|time lapse|time jump|freeze frame|dream|later|earlier|next (?:day|morning|night)|following day|yesterday|tomorrow)\b/i;
 
