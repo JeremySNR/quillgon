@@ -37,7 +37,7 @@ const enable = async () => {
   assert(await button('Save version and enable').isDisabled());
   await budget.fill('1.25');
   await button('Save version and enable').click();
-  await page.getByText(/Find the version before this experiment/).waitFor();
+  await page.locator('.adaptive strong').filter({ hasText: /^before-adaptive-/ }).waitFor();
   const status = await api('/adaptive');
   assert(status.settings.enabled && status.settings.budget_usd === 1.25 && status.spent === 0);
   assert.match(status.checkpoint, /^before-adaptive-/);
@@ -74,6 +74,19 @@ try {
   const earlier = await api('/project');
   assert.equal(earlier.totals.words, 0);
   assert(earlier.branches.all.includes('main'));
+  await versions.click();
+  await page.getByRole('menuitem', { name: 'Main version', exact: true }).click();
+  await page.locator('.topbar button[aria-haspopup="menu"]').filter({ hasText: 'Main version' }).waitFor();
+  assert.equal((await api('/project')).totals.words, finished.totals.words);
+  const saved = (await api('/adaptive')).checkpoint;
+  await page.locator('.topbar button[aria-haspopup="menu"]').filter({ hasText: 'Main version' }).click();
+  await page.getByRole('menuitem', { name: saved, exact: true }).click();
+  await versions.waitFor();
+  const restored = await api('/project');
+  assert.equal(restored.totals.words, 0);
+  assert.notEqual(restored.branches.current, saved);
+  assert(restored.branches.all.includes(saved));
+  assert.equal((await api('/adaptive')).settings.enabled, false);
   await versions.click();
   await page.getByRole('menuitem', { name: 'Main version', exact: true }).click();
   await page.locator('.topbar button[aria-haspopup="menu"]').filter({ hasText: 'Main version' }).waitFor();

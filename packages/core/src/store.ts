@@ -42,7 +42,7 @@ import {
   type ProseFile,
 } from './project.js';
 import { ProjectIndex } from './index-db.js';
-import { DirtyTreeError, Repo } from './git.js';
+import { assertBranch, DirtyTreeError, Repo } from './git.js';
 import { cardHash, proseHash, projectSync, sceneSync } from './sync.js';
 import { parseBannedPatterns } from './style.js';
 import { timestamp, toYaml, wordCount } from './util.js';
@@ -712,10 +712,34 @@ export class GraphStore {
     if (!this.repo.isRepo() || !await this.repo.head()) throw new Error('This project needs a saved version in History.');
     const owned = /^(?:(?:book|structure|timeline|locations|facts|idea)\.yaml|intent\.md|(?:plot-points|threads|obligations|stories|sessions)\/[a-z0-9-]+\.yaml|characters\/[a-z0-9-]+\/(?:bio\.md|voice\.md|state\.yaml)|scenes\/[a-z0-9-]+\/(?:card\.yaml|facts\.yaml|notes\.yaml|prose\.md)|ghostwriter\/(?:questions|notebook)\.yaml|style\/(?:style\.yaml|samples\.md|banned-patterns\.md))$/;
     const external = (await this.repo.git.status(['--untracked-files=all'])).files
-      .flatMap(({ path: file, from }) => from ? [from, file] : [file])
-      .filter((file) => owned.test(file) && !this.dirty.has(file));
+      .flatMap(({ path: file, from, index }) => (from ? [from, file] : [file])
+        .filter((rel) => owned.test(rel) || (index !== '?' && rel.startsWith('reports/'))))
+      .filter((file) => !this.dirty.has(file));
     await this.commit(message, { files: [...new Set([...this.dirty.keys(), ...external])] });
     if (external.length) this.reload();
+  }
+
+  /** An automatic bookmark is a return point, not a working draft.
+   * Open an editable copy, so opening it again always recovers the same
+   * pages. An ordinary user-created what-if is still opened in place. */
+  async openWhatIf(name: string) {
+    assertBranch(name);
+    const { all, current } = await this.repo.branches();
+    if (!all.includes(name)) throw new Error('This what-if no longer exists.');
+    const saved = /^(?:before-adaptive-[0-9a-f]{10}|first-take-[0-9a-f]{8}-[0-9a-f])$/.test(name);
+    if (saved || this.book.adaptive || current.startsWith('version-')) {
+      await this.saveEdition('Save work before opening a what-if');
+      if ((await this.repo.git.status()).files.some((f) => f.index !== '?')) throw new DirtyTreeError('Save the outstanding edits before switching versions.');
+      if (saved) {
+        const hash = (await this.repo.git.revparse(['refs/heads/' + name])).trim();
+        const copy = 'version-' + hash.slice(0, 8) + '-' + randomUUID().slice(0, 6);
+        await this.repo.git.checkoutBranch(copy, hash);
+      } else await this.repo.git.checkout(name);
+    } else {
+      await this.repo.switchBranch(name);
+    }
+    this.reload();
+    return { current: await this.repo.currentBranch(), copied: saved };
   }
 
   /** Continue at a whole saved edition without asking git to invert

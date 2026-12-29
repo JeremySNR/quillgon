@@ -78,5 +78,13 @@ describe('desktop version controls', () => {
     expect(previous.branches.current).toBe(name);
     await api('POST', '/branches/switch', { name: from });
     expect((await api('GET', '/project')).totals).toEqual(complete.totals);
+    const { checkpoint } = await api('GET', '/adaptive');
+    const copy = await api('POST', '/branches/switch', { name: checkpoint });
+    expect(copy.copied).toBe(true);
+    expect(copy.current).toMatch(/^version-/);
+    expect((await api('GET', '/adaptive')).settings.enabled).toBe(false);
+    expect((await api('GET', '/project')).branches.current).toBe(copy.current);
+    await api('POST', '/branches/switch', { name: from });
+    expect((await api('GET', '/project')).totals).toEqual(complete.totals);
   }, 60000);
 });

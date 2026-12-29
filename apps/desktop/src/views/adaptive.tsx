@@ -116,7 +116,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
           <Button size="sm" icon={<History />} onClick={() => go('history')}>Browse versions</Button>
         </div>
         {status.checkpoint && p.branches.all.includes(status.checkpoint) &&
-          <p className="muted">Find the version before this experiment in What-ifs under <strong>{status.checkpoint}</strong>.</p>}
+          <p className="muted">Choose <strong>{status.checkpoint}</strong> in What-ifs to open a fresh copy of the version before this experiment.</p>}
         {status.voice && <p>{status.voice}</p>}
         {!!status.examples?.length && <details className="more">
           <summary>What stood out in the voice trial</summary>
@@ -139,7 +139,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
           <div className="stack">{[...status.decisions].reverse().map((d, i) => (
             <article className="stack" key={i}>
               <strong>{step[d.step]} · {outcome[d.result] ?? d.result} {d.scenes.join(', ')}</strong>
-              {d.firstTake && p.branches.all.includes(d.firstTake) && <p className="muted">The first take is saved in What-ifs under <strong>{d.firstTake}</strong>.</p>}
+              {d.firstTake && p.branches.all.includes(d.firstTake) && <p className="muted">Choose <strong>{d.firstTake}</strong> in What-ifs to open a copy of the first take.</p>}
               {d.protected && <blockquote>{d.protected}</blockquote>}
               {d.reasons.map((r, j) => <p key={j} className="muted">{r}</p>)}
             </article>

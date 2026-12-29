@@ -1283,11 +1283,10 @@ export class NovelServer {
     r('GET', '/api/branches', async ({ engine }) => engine.store.repo.branches());
     r('POST', '/api/branches', async ({ engine, body, server }) => (server.assertIdle('start a what-if'), await engine.store.repo.createBranch(body.name), engine.store.reload(), { ok: true }));
     r('POST', '/api/branches/switch', ({ engine, body, server }) => server.exclusive('switch what-ifs', async () => {
-      await engine.store.repo.switchBranch(body.name);
-      engine.store.reload();
+      const opened = await engine.store.openWhatIf(body.name);
       server.engine = new Engine(engine.store, createSuite(engine.store));
-      server.broadcast('reloaded', { branch: body.name });
-      return { ok: true };
+      server.broadcast('reloaded', { branch: opened.current });
+      return { ok: true, ...opened };
     }));
     r('POST', '/api/branches/merge', async ({ engine, body, server }) => {
       server.assertIdle('merge a what-if');

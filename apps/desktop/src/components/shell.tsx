@@ -281,8 +281,9 @@ export function TopBar() {
   const switchTo = async (b: string) => {
     closeMenu();
     try {
-      await post('/branches/switch', { name: b });
-      toast({ kind: 'info', message: `Switched to ${b === 'main' ? 'the main version' : `“${b}”`}` });
+      const opened = await post<{ current: string; copied: boolean }>('/branches/switch', { name: b });
+      if (opened.copied) toast({ kind: 'success', message: 'Opened a copy as “' + opened.current + '”', detail: 'The saved version remains under “' + b + '”.' });
+      else toast({ kind: 'info', message: `Switched to ${b === 'main' ? 'the main version' : `“${b}”`}` });
     } catch (e) {
       fail(`Could not switch to ${b === 'main' ? 'the main version' : `“${b}”`}`)(e);
     }

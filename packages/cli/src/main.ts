@@ -1133,8 +1133,10 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       if (!a) {
         const r = await store.repo.branches();
         for (const x of r.all) say(`${x === r.current ? green('* ') : '  '}${x}`);
-      } else if (a === 'switch') await store.repo.switchBranch(b);
-      else if (a === 'merge') say(await store.repo.merge(b));
+      } else if (a === 'switch') {
+        const opened = await store.openWhatIf(b);
+        if (opened.copied) say('Opened a working copy on ' + opened.current + '. The saved version remains under ' + b + '.');
+      } else if (a === 'merge') say(await store.repo.merge(b));
       else if (a === 'delete') await store.repo.deleteBranch(b);
       else (await store.repo.createBranch(a), say(green(`✓ On new what-if "${a}"`)));
     },
