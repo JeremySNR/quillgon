@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GitBranch, GitCommitHorizontal, RotateCcw, Spline } from 'lucide-react';
-import { get } from '../lib/api';
+import { get, post } from '../lib/api';
 import { useApp } from '../lib/app';
 import { useResumable } from '../lib/jobs';
 import type { Commit } from '../lib/types';
@@ -19,8 +19,10 @@ interface Compare {
 const body = (md: string | null) => (md ?? '').replace(/^---[\s\S]*?---\s*/, '');
 
 export function HistoryView({ id }: { id?: string }) {
-  const { project: p, job, toast, go, fail } = useApp();
+  const { project: p, job, jobs, toast, go, fail, refresh } = useApp();
   const confirm = useConfirm();
+  const branch = p?.branches.current;
+  const [opening, setOpening] = useState(false);
   const [log, setLog] = useState<Commit[]>([]);
   const [sel, setSel] = useState<string | null>(null);
   const [patch, setPatch] = useState<{ files: string[]; patch: string } | null>(null);
@@ -31,20 +33,38 @@ export function HistoryView({ id }: { id?: string }) {
   const reverting = useResumable('/history/revert', undefined, () => setReverted((n) => n + 1));
 
   useEffect(() => {
+    let current = true;
     get<Commit[]>('/history?limit=200').then((l) => {
+      if (!current) return;
       setLog(l);
       if (!compareBranch) setSel(id && l.some((c) => c.hash === id) ? id : (l[0]?.hash ?? null));
     }, fail('Could not load the history'));
-  }, [p?.totals.words, p?.ripple?.round, id, reverted]);
+    return () => { current = false; };
+  }, [p?.totals.words, branch, p?.ripple?.round, id, reverted, fail, compareBranch]);
   useEffect(() => {
-    if (sel) get(`/history/${sel}`).then(setPatch, fail('Could not load that change'));
-  }, [sel]);
+    let current = true;
+    setPatch(null);
+    if (sel) get(`/history/${sel}`).then((data) => { if (current) setPatch(data); }, fail('Could not load that change'));
+    return () => { current = false; };
+  }, [sel, fail]);
   useEffect(() => {
     if (compareBranch) get<Compare>(`/branches/compare?a=main&b=${encodeURIComponent(compareBranch)}`).then(setCmp, fail('Could not compare the what-if'));
     else setCmp(null);
-  }, [compareBranch]);
+  }, [compareBranch, fail]);
 
   if (!p) return null;
+  const openVersion = async (hash: string) => {
+    const ok = await confirm({ title: 'Continue from this version?', message: 'Quillgon will open a new what-if at this point. You can return to “' + p.branches.current + '” with all its later changes.', confirmLabel: 'Open new what-if' });
+    if (!ok) return;
+    setOpening(true);
+    try {
+      const opened = await post<{ name: string; from: string }>('/history/continue', { hash });
+      await refresh();
+      toast({ kind: 'success', message: 'Opened “' + opened.name + '”', detail: 'The later version stays in “' + opened.from + '”.' });
+      go('dashboard');
+    } catch (e) { fail('Could not open this version')(e); }
+    finally { setOpening(false); }
+  };
   const revert = async (hash: string) => {
     const ok = await confirm({ title: 'Undo this change?', message: 'The undo is saved as a new change, so nothing is lost and you can undo it again.', confirmLabel: 'Undo this change', danger: true });
     if (!ok) return;
@@ -62,7 +82,7 @@ export function HistoryView({ id }: { id?: string }) {
         <div className="page-head">
           <div>
             <h1>{compareBranch ? `What-if: ${compareBranch}` : 'History'}</h1>
-            <p className="sub">{compareBranch ? 'Scene by scene, how this what-if differs from the main version.' : 'Every change you accept is saved here. Undo any of them; nothing is ever lost.'}</p>
+            <p className="sub">{compareBranch ? 'Scene by scene, how this what-if differs from the main version.' : 'Open a saved version as a new what-if or undo an individual change.'}</p>
           </div>
           <div className="actions">
             {p.branches.all
@@ -102,7 +122,7 @@ export function HistoryView({ id }: { id?: string }) {
           <div className="history-split">
             <div className="card tight" style={{ maxHeight: 'calc(100vh - 220px)', overflowY: 'auto' }}>
               {log.map((c) => (
-                <div key={c.hash} className={cx('timeline-commit', c.message.startsWith('Ripple') && 'ripple')} style={sel === c.hash ? { background: 'var(--accent-subtle)' } : undefined} onClick={() => setSel(c.hash)} role="button" tabIndex={0}>
+                <div key={c.hash} className={cx('timeline-commit', c.message.startsWith('Ripple') && 'ripple')} style={sel === c.hash ? { background: 'var(--accent-subtle)' } : undefined} onClick={() => setSel(c.hash)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(c.hash); } }}>
                   <span className="node" />
                   <span>
                     <div className="msg">{c.message}</div>
@@ -117,7 +137,10 @@ export function HistoryView({ id }: { id?: string }) {
                   <div className="card-head">
                     <GitCommitHorizontal size={16} />
                     <h3>{log.find((c) => c.hash === sel)?.message}</h3>
-                    <Button size="sm" className="more" icon={<RotateCcw />} onClick={() => revert(sel)} disabled={!!reverting}>
+                    <Button size="sm" variant="primary" className="more" icon={<GitBranch />} onClick={() => openVersion(sel)} disabled={opening || !!jobs.length}>
+                      {opening ? 'Opening…' : 'Continue from here'}
+                    </Button>
+                    <Button size="sm" icon={<RotateCcw />} onClick={() => revert(sel)} disabled={opening || !!reverting}>
                       {reverting ? 'Undoing…' : 'Undo this change'}
                     </Button>
                   </div>

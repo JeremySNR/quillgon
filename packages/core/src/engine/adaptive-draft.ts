@@ -146,7 +146,8 @@ export async function draftTogether<T>(store: GraphStore, agents: AgentSuite, id
     if (!exhausted) stop = error;
   }
   guard();
-  record(selected.copy, { step: 'sequence', scenes: ids, result, reasons });
+  const firstTake = selected !== original ? await store.keepFirstTake(original.copy, guard) : undefined;
+  record(selected.copy, { step: 'sequence', scenes: ids, result, reasons, firstTake });
   await store.acceptPreview(selected.copy, 'Write linked scenes ' + ids.join(', '), guard, 'Before writing linked scenes');
   if (stop) throw stop;
   return selected.results;

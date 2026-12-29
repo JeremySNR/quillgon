@@ -16,6 +16,7 @@ const Decision = z.object({
   step: z.enum(['voice', 'reader', 'sequence', 'departure', 'preserve', 'plan']),
   scenes: z.array(Id), result: z.string(), reasons: z.array(z.string()),
   protected: z.string().optional(),
+  firstTake: z.string().regex(/^first-take-[a-f0-9-]{10}$/).optional(),
 });
 const Reading = AudienceRead.extend({ through: Id, source: z.string() });
 const Log = z.object({
@@ -97,7 +98,7 @@ export function adaptiveStatus(store: GraphStore) {
   const spent = adaptiveSpend(store);
   const log = logOf(store);
   return {
-    settings, spent, checkpoint: log.checkpoint, remaining: Math.max(0, settings.budget_usd - spent),
+    settings, spent, started: !!store.readReport('adaptive-run.json'), checkpoint: log.checkpoint, remaining: Math.max(0, settings.budget_usd - spent),
     voice: voiceOf(store), decisions: log.decisions, readings: log.readings,
   };
 }
@@ -107,10 +108,9 @@ export async function setAdaptive(store: GraphStore, patch: Partial<AdaptiveSett
   if (adaptive.enabled && !store.book.adaptive?.enabled) {
     await store.commit('Save work before adaptive writing');
     const checkpoint = await store.repo.preserveVersion();
-    if (checkpoint) {
-      const log = logOf(store);
-      store.writeReport(ADAPTIVE_REPORT, JSON.stringify({ ...log, checkpoint }, null, 2) + '\n');
-    }
+    if (!checkpoint) throw new Error('Save the project in a folder with Quillgon history before enabling adaptive writing.');
+    const log = logOf(store);
+    store.writeReport(ADAPTIVE_REPORT, JSON.stringify({ ...log, checkpoint }, null, 2) + '\n');
   }
   store.updateBook({ adaptive });
   await store.commit(adaptive.enabled ? 'Set adaptive writing options' : 'Return to standard writing', { files: ['book.yaml', ...(store.uncommitted().includes('reports/' + ADAPTIVE_REPORT) ? ['reports/' + ADAPTIVE_REPORT] : [])] });

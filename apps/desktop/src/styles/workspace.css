@@ -300,3 +300,14 @@
 .cover-gallery img { display: block; width: 70px; aspect-ratio: 5 / 8; object-fit: cover; }
 .cover-brief { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 360px; overflow: auto; }
 @media (max-width: 850px) { .cover-workspace { grid-template-columns: 1fr; } .cover-placeholder { min-height: 280px; } }
+
+/* Keep long manuscript excerpts legible at narrow window widths. */
+.adaptive { max-width: 780px; overflow-wrap: anywhere; }
+.adaptive h2 { font: 500 25px/1.2 var(--font-prose); letter-spacing: -.025em; }
+.adaptive fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.adaptive fieldset[disabled] { opacity: .72; }
+.adaptive .film-check { font-weight: 550; }
+.adaptive .film-check small { font-size: 12px; line-height: 1.55; max-width: 68ch; }
+.adaptive article { padding-top: 16px; border-top: 1px solid var(--border); gap: 6px; }
+.adaptive blockquote { margin: 5px 0; padding: 4px 15px; border-left: 2px solid var(--accent); font: 16px/1.55 var(--font-prose); white-space: pre-wrap; }
+.adaptive .btn { align-self: flex-start; max-width: 100%; white-space: normal; height: auto; min-height: var(--h); }

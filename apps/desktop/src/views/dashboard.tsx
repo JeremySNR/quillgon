@@ -160,6 +160,7 @@ export function Dashboard() {
             ) : (
               <div className="book-metadata"><span>{plural(chapters.length, 'chapter')}</span><span>{plural(t.scenes, 'scene')}</span><span>{p.book.pov_mode.replaceAll('-', ' ')} · {p.book.tense} tense</span></div>
             )}
+            {!p.life && !chapters.length && <div className="btn-row"><Button size="sm" onClick={() => go('settings', 'adaptive')}>{p.book.adaptive?.enabled ? 'Draft from brief' : 'Try adaptive writing'}</Button></div>}
             <div className="btn-row">
               <Button variant="primary" size="lg" icon={<PenLine />} onClick={() => resume ? go('scene', resume.id) : go(next.view, next.id)}>{resume ? 'Continue writing' : next.label}</Button>
               <Button variant="ghost" size="lg" icon={<ArrowRight />} onClick={() => go('outline')}>View manuscript</Button>

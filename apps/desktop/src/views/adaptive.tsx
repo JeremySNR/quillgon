@@ -1,0 +1,181 @@
+import { useEffect, useState } from 'react';
+import { BookOpen, Check, History, PenLine } from 'lucide-react';
+import type { AdaptiveSettings, adaptiveStatus } from '@quillgon/core';
+import { Badge, Button, Field, Segmented, Working } from '../components/ui';
+import { useConfirm } from '../components/confirm';
+import { useDraft } from '../hooks/use-draft';
+import { get, put } from '../lib/api';
+import { useApp } from '../lib/app';
+import { useResumable } from '../lib/jobs';
+import { useUnsavedChanges } from '../lib/unsaved';
+import { money, plural } from '../lib/util';
+
+type Status = ReturnType<typeof adaptiveStatus>;
+type Options = Omit<AdaptiveSettings, 'budget_usd'> & { budget_usd: string };
+
+export function AdaptiveSettingsView() {
+  const { project, fail, jobs } = useApp();
+  const branch = project?.branches.current;
+  const [status, update] = useState<Status>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let current = true;
+    get<Status>('/adaptive').then((data) => {
+      if (current) { update(data); setError(''); }
+    }, (e: Error) => {
+      if (current) { setError(e.message); fail('Could not load adaptive writing')(e); }
+    });
+    return () => { current = false; };
+  }, [project?.dir, branch, project?.totals.words, jobs.length, fail]);
+  if (!status || error) return <p className="muted">{error || 'Reading the project’s writing settings…'}</p>;
+  return <Settings status={status} update={update} />;
+}
+
+function Settings({ status, update }: { status: Status; update: (s: Status) => void }) {
+  const { project, jobs, refresh, go, toast, markSaved, fail } = useApp();
+  const p = project!;
+  const initial = { ...status.settings, budget_usd: String(status.settings.budget_usd) };
+  const { value: options, dirty, reset, set } = useDraft<Options>(initial);
+  const [saving, setSaving] = useState(false);
+  const valid = options.budget_usd.trim() && Number.isFinite(+options.budget_usd) && +options.budget_usd >= 0 && +options.budget_usd <= 100;
+  const busy = saving || jobs.length > 0;
+  useUnsavedChanges(dirty, 'adaptive writing settings');
+  const save = async () => {
+    setSaving(true);
+    try {
+      const saved = await put<Status>('/adaptive', { ...options, budget_usd: +options.budget_usd });
+      update(saved);
+      set({ ...saved.settings, budget_usd: String(saved.settings.budget_usd) });
+      markSaved();
+      await refresh();
+      toast({ kind: 'success', message: saved.settings.enabled ? 'Adaptive writing saved' : 'Standard writing restored' });
+    } catch (e) { fail('Could not save adaptive writing')(e); }
+    finally { setSaving(false); }
+  };
+  const choice = (key: 'explore' | 'reader' | 'sequences' | 'preserve', title: string, note: string) => (
+    <label className="film-check">
+      <input type="checkbox" checked={options[key]} onChange={(e) => set({ ...options, [key]: e.target.checked })} />
+      <span>{title}<small className="muted">{note}</small></span>
+    </label>
+  );
+  return (
+    <div className="stack lg adaptive">
+      <section className="card stack lg">
+        <div className="row wrap">
+          <h2>Adaptive writing</h2>
+          <Badge kind="accent">Experimental</Badge>
+        </div>
+        <p className="muted">{p.life
+          ? 'Try different ways into a chapter using recorded words. Interview permissions and chapter approvals still apply.'
+          : 'Let Quillgon reconsider its own plans as it writes. Your brief, existing pages, pinned events and locks stay in place.'}</p>
+        <fieldset className="stack lg" disabled={busy}>
+          <div className="row wrap">
+            <Segmented value={options.enabled ? 'on' : 'off'} options={[{ value: 'off', label: 'Standard' }, { value: 'on', label: 'Adaptive' }]}
+              onChange={(v) => set({ ...options, enabled: v === 'on' })} />
+            <span className="muted">For this project only</span>
+          </div>
+          {options.enabled && <>
+            {choice('explore', p.life ? 'Try two ways to open a chapter' : 'Try two voices before planning',
+              p.life ? 'Compare arrangements of the speaker’s own on-record words.' : 'Read a quiet moment and a demanding one in each voice. An existing voice choice takes priority.')}
+            {choice('reader', 'Read without the outline', p.life
+              ? 'Check the rhythm of earlier eligible chapters.' : 'Give the next writer one reaction to the pages so far. A reader’s guess remains a guess.')}
+            {!p.life && <>
+              {choice('sequences', 'Try a different choice across two scenes',
+                'At selected turns, write through the consequence. Compare both readings in both orders and check the winner against the story.')}
+              {choice('preserve', 'Protect distinctive writing', p.film
+                ? 'Keep a standout line or action through automatic dialogue edits.' : 'Protect individual passages and compare a promising departure with its proposed correction.')}
+            </>}
+            <Field label="Allowance for extra calls (USD)" hint="Across all versions in this project folder. Ordinary drafting costs are separate. Estimates use your model prices.">
+              <input type="number" className="input" style={{ maxWidth: 140 }} min={0} max={100} step="0.25" value={options.budget_usd}
+                onChange={(e) => set({ ...options, budget_usd: e.target.value })} aria-invalid={!valid} />
+            </Field>
+            {!valid ? <p role="alert">Enter an amount between $0 and $100.</p> :
+              <p className="muted">{p.mode === 'offline' ? 'Practice mode uses placeholders and makes no AI calls.' :
+                money(status.spent) + ' used or reserved · ' + money(Math.max(0, +options.budget_usd - status.spent)) + ' left. When a comparison won’t fit, the first draft stays.'}</p>}
+          </>}
+          {dirty && <>
+            {!options.enabled ? <p className="muted">Switching back keeps your pages and applies standard writing to future work.</p> :
+              !status.settings.enabled && <p className="muted">Quillgon will save this version in What-ifs before turning on adaptive writing. No drafting starts yet.</p>}
+            <div className="row wrap">
+              <Button variant="primary" icon={<Check />} disabled={!valid || busy} onClick={save}>{saving ? 'Saving…' : options.enabled
+                ? status.settings.enabled ? 'Save changes' : 'Save version and enable' : 'Use standard writing'}</Button>
+              <Button variant="ghost" onClick={reset}>Cancel</Button>
+            </div>
+          </>}
+        </fieldset>
+        {!options.enabled && !dirty && <p className="muted">Switch to Adaptive to review the options and set an allowance. The model choices stay the same.</p>}
+      </section>
+      {status.settings.enabled && !dirty && !p.life && <Draft status={status} />}
+      {(status.checkpoint || !!status.decisions.length) && <section className="card stack">
+        <div className="row wrap">
+          <h3>Writing history</h3>
+          <Button size="sm" icon={<History />} onClick={() => go('history')}>Browse versions</Button>
+        </div>
+        {status.checkpoint && p.branches.all.includes(status.checkpoint) &&
+          <p className="muted">Find the version before this experiment in What-ifs under <strong>{status.checkpoint}</strong>.</p>}
+        {status.voice && <p>{status.voice}</p>}
+        {!!status.decisions.length && <details className="more"><summary>{plural(status.decisions.length, 'decision')} during writing</summary>
+          <div className="stack">{[...status.decisions].reverse().map((d, i) => (
+            <article className="stack" key={i}>
+              <strong>{step[d.step]} · {outcome[d.result] ?? d.result} {d.scenes.join(', ')}</strong>
+              {d.firstTake && p.branches.all.includes(d.firstTake) && <p className="muted">The first take is saved in What-ifs under <strong>{d.firstTake}</strong>.</p>}
+              {d.protected && <blockquote>{d.protected}</blockquote>}
+              {d.reasons.map((r, j) => <p key={j} className="muted">{r}</p>)}
+            </article>
+          ))}</div>
+        </details>}
+      </section>}
+    </div>
+  );
+}
+
+const step = { reader: 'First impression', plan: 'Plan', voice: 'Voice', departure: 'Discovery', sequence: 'Linked scenes', preserve: 'Line edit' };
+const outcome: Record<string, string> = {
+  a: 'First choice', b: 'Second choice', neither: 'Both fell short', tie: 'No clear winner', original: 'Kept the first version',
+  alternate: 'Chose the alternative', reconsidered: 'Chose the second attempt', blocked: 'Kept the safer version',
+  skipped: 'Allowance reached', interrupted: 'Interrupted', read: 'Read through', ignored: 'Unverified passage',
+  questions: 'Open questions', adapted: 'Changed the plan', repair: 'Kept the correction', changed: 'Changed the plan',
+};
+
+function Draft({ status }: { status: Status }) {
+  const { project, job, refresh, jobs, toast, go } = useApp();
+  const p = project!;
+  const confirm = useConfirm();
+  const [premise, setPremise] = useState('');
+  const [starting, setStarting] = useState(false);
+  const running = useResumable('/adaptive/draft', undefined, () => void refresh());
+  const entered = !p.intent.premise.trim();
+  const complete = p.film ? p.film.complete : p.book.stage === 'complete';
+  const start = async () => {
+    const approved = await confirm({ title: 'Write a first draft?',
+      message: 'Quillgon will take the first proposed structure and scene plans, review them and draft the unwritten scenes. ' +
+        (p.mode === 'offline' ? 'Practice mode uses placeholders.' : 'Allow about ' + money(p.estimate.total_usd) + ' for drafting, plus up to ' + money(status.remaining) + ' for extra calls. Actual costs vary.'),
+      confirmLabel: 'Start writing' });
+    if (!approved) return;
+    setStarting(true);
+    try {
+      const r = await job('/adaptive/draft', { confirm: true, ...(entered ? { premise: premise.trim() } : {}) }, 'First draft');
+      await refresh();
+      toast({ kind: 'success', message: 'Draft saved', detail: plural(r.words, 'word') });
+    } catch { /* the job reports its own errors */ }
+    finally { setStarting(false); }
+  };
+  if (complete) return <Button icon={<BookOpen />} onClick={() => go(p.film ? 'reader' : 'outline')}>Open the draft</Button>;
+  if (p.film) return <Button onClick={() => go('dashboard')}>Continue with the film brief</Button>;
+  if (running) return <Working job={running} />;
+  if (!status.started && (p.structure.acts.length || p.characters.length || p.threads.length || p.plotPoints.some((v) => !v.locked))) {
+    return <Button onClick={() => go('build')}>Continue your plan in Story planning</Button>;
+  }
+  return (
+    <section className="card stack lg">
+      <div className="row wrap"><h3>First draft</h3><Badge>{plural(p.book.target_words, 'word')}</Badge></div>
+      {entered ? <Field label="Story idea"><textarea className="input" rows={4} value={premise} onChange={(e) => setPremise(e.target.value)} /></Field> :
+        <p>{p.intent.premise}</p>}
+      <p className="muted">Let Quillgon choose a plan and draft the book from this brief. You can stop between steps or use Story planning to make the choices yourself.</p>
+      <div className="row wrap">
+        <Button variant="primary" icon={<PenLine />} onClick={start} disabled={starting || !!jobs.length || (entered && !premise.trim())}>{status.started ? 'Resume first draft' : 'Draft from brief'}</Button>
+        <Button variant="ghost" onClick={() => go('build')}>Open story planning</Button>
+      </div>
+    </section>
+  );
+}

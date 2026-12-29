@@ -597,6 +597,18 @@ export class GraphStore {
     }
   }
 
+  /** Keep the completed first take on its own branch, including the
+   * preceding scenes and their facts if the chapter is still in progress. */
+  async keepFirstTake(scratch: GraphStore, check: () => void) {
+    if (this.staged || !scratch.staged || scratch.dir !== this.dir || scratch.archives.size) throw new Error('Invalid first take');
+    check();
+    scratch.checkPreviewFiles();
+    await this.commit('Save the manuscript before a linked choice');
+    check();
+    const name = 'first-take-' + randomUUID().slice(0, 10);
+    return this.repo.saveFirstTake(scratch.staged, name);
+  }
+
   /** Publish only graph files produced by the validated store methods. A linked edit
    * is one history entry. Keep a preceding uncommitted version independently undoable. */
   async acceptPreview(scratch: GraphStore, message: string, check: () => void, checkpoint = 'Checkpoint before second draft') {
@@ -681,6 +693,7 @@ export class GraphStore {
   /** Continue at a whole saved edition without asking git to invert
    * overlapping edits to the same file. The current edition stays named. */
   async continueFrom(hash: string) {
+    if (!this.repo.isRepo()) throw new Error('This project has no saved versions.');
     const from = await this.repo.currentBranch();
     if (!from || from === 'HEAD') throw new Error('Choose a project branch before starting another version.');
     await this.commit('Save work before continuing from history');

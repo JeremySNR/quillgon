@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
 import path from 'node:path';
 import { simpleGit, type SimpleGit } from 'simple-git';
 
@@ -177,12 +179,50 @@ export class Repo {
     return name;
   }
 
+  /** Keep the original take without checking it out, changing the live
+   * index or temporarily exposing unapproved pages to the UI. This is a
+   * local sibling of the winning edit. The caller supplies validated
+   * relative paths from GraphStore, never filenames from the model. */
+  async saveFirstTake(files: ReadonlyMap<string, string>, name: string) {
+    assertBranch(name);
+    if (!this.isRepo() || !files.size) throw new Error('A first take needs project history and pages.');
+    const parent = await this.head();
+    if (!parent) throw new Error('Save a version before trying another take.');
+    await this.ensureIdentity();
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'quillgon-index-'));
+    try {
+      const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, 'index') };
+      const git = (args: string[], input?: string) => execFileSync('git', args, {
+        cwd: this.dir, env, input, windowsHide: true, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
+      }).trim();
+      git(['read-tree', parent]);
+      const changes = [];
+      for (const [rel, contents] of files) {
+        if (!/^[a-z0-9][a-z0-9./_-]*$/i.test(rel) || rel.split('/').some((part) => !part || part.startsWith('.'))) {
+          throw new Error('Unsafe project filename for a first take.');
+        }
+        const blob = git(['hash-object', '-w', '--stdin'], contents);
+        changes.push('100644 ' + blob + '\t' + rel);
+      }
+      git(['update-index', '--index-info'], changes.join('\n') + '\n');
+      const tree = git(['write-tree']);
+      const hash = git(['commit-tree', tree, '-p', parent, '-m', 'Keep first take of linked scenes']);
+      git(['branch', name, hash]);
+      return name;
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  }
+
   /** Branch at an exact ancestor without rewinding or deleting anything.
    * An arbitrary ref or object supplied by an API client is not history. */
   async continueFrom(hash: string, name: string) {
     if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(hash)) throw new InvalidRefError('Choose a saved version.');
     assertBranch(name);
-    await this.git.raw(['merge-base', '--is-ancestor', hash, 'HEAD']);
+    let ancestor: string;
+    try { ancestor = (await this.git.raw(['merge-base', hash, 'HEAD'])).trim(); }
+    catch { throw new InvalidRefError('Choose a version from this branch’s history.'); }
+    if (ancestor !== hash) throw new InvalidRefError('Choose a version from this branch’s history.');
     if ((await this.git.status()).files.some((f) => f.index !== '?')) throw new DirtyTreeError('Save the outstanding edits before switching versions.');
     await this.git.checkoutBranch(name, hash);
   }

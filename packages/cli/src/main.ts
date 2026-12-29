@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
+  adaptiveStatus, setAdaptive, draftFromBrief,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -113,7 +114,7 @@ function projectDir(): string {
 
 function openEngine(): Engine {
   const store = GraphStore.open(projectDir());
-  if (store.book.kind === 'screenplay' && !['screenplay', 'plan', 'write', 'estimate', 'impact'].includes(cmd)) {
+  if (store.book.kind === 'screenplay' && !['screenplay', 'plan', 'write', 'estimate', 'impact', 'adaptive'].includes(cmd)) {
     store.close();
     throw new Error('For scripts use quillgon screenplay plan, write, check, verify, read, rehearse, polish or import.');
   }
@@ -191,7 +192,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   init: {
-    help: 'init <dir> [--title T] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
+    help: 'init <dir> [--title T] [--premise text | --brief file] [--adaptive] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
     async run() {
       const dir = args[0] ?? (await ask('Folder for the new book:', 'my-book'));
       const title = (flags.title as string) ?? (await ask('Title:', path.basename(dir)));
@@ -210,6 +211,8 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
             dialogue_pass: !flags['no-dialogue-pass'],
             two_takes: !!flags['two-takes'],
           },
+        } : {}),
+        ...(kind === 'screenplay' || kind === 'novel' ? {
           premise: typeof flags.brief === 'string' ? fs.readFileSync(flags.brief, 'utf8') : typeof flags.premise === 'string' ? flags.premise : '',
         } : {}),
         offline: !!flags.offline,
@@ -218,11 +221,47 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         subject_name: typeof flags.about === 'string' ? flags.about : undefined,
         life: typeof flags.born === 'string' ? { born: flags.born } : {},
       });
+      if (flags.adaptive) await setAdaptive(store, { enabled: true });
       say(green(`Created ${store.dir}`));
-      if (kind === 'novel') say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
+      if (flags.adaptive && !isLifeBook(store.book)) say('To draft from your idea, run quillgon adaptive draft --dir ' + dir + ' --yes');
+      else if (kind === 'novel') say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
       else if (kind === 'screenplay') say('Next: quillgon screenplay write --dir ' + dir + ' [--brief file]');
       else say(`Next: ${cyan(`quillgon session --dir ${dir}`)} to start the first interview with your ghostwriter.`);
       store.close();
+    },
+  },
+
+  adaptive: {
+    help: 'adaptive status|on [--budget USD]|off|draft --yes [--premise text]|continue <full-hash> --yes   Save a return point and try adaptive writing. The allowance covers extra calls only.',
+    async run() {
+      const e = openEngine();
+      const { store } = e;
+      try {
+        const [action = 'status', hash] = args;
+        let result: unknown;
+        if (action === 'on' || action === 'off') {
+          const budget = flags.budget;
+          if (budget !== undefined && (typeof budget !== 'string' || !budget.trim() || action !== 'on')) throw new Error('Use adaptive on --budget <amount in USD>.');
+          result = await setAdaptive(store, { enabled: action === 'on', ...(budget === undefined ? {} : { budget_usd: Number(budget) }) });
+        } else if (action === 'status') result = adaptiveStatus(store);
+        else if (action === 'draft') {
+          if (!yes) throw new Error('Add --yes to let Quillgon choose a plan and write a first draft. Normal model charges apply in addition to the adaptive allowance.');
+          result = await draftFromBrief(e, { premise: typeof flags.premise === 'string' ? flags.premise : undefined,
+            progress: flags.quiet || flags.json ? undefined : progress });
+        } else if (action === 'continue') {
+          if (!yes || !hash) throw new Error('Use adaptive continue <full-hash> --yes to work from a saved version on a new branch.');
+          result = await store.continueFrom(hash);
+        } else throw new Error(commands.adaptive.help);
+        if (flags.json || action === 'draft' || action === 'continue') say(JSON.stringify(result, null, 2));
+        else {
+          const status = adaptiveStatus(store);
+          say('Adaptive writing ' + (status.settings.enabled ? 'on' : 'off'));
+          say(`Extra calls · $${status.spent.toFixed(4)} used · $${status.remaining.toFixed(4)} left. Standard drafting is separate.`);
+          if (status.checkpoint) say('Saved version · ' + status.checkpoint);
+          if (status.voice) say(status.voice);
+          for (const d of status.decisions) say([d.step, d.scenes.join(', '), d.result, ...d.reasons].filter(Boolean).join(' · '));
+        }
+      } finally { store.close(); }
     },
   },
 
@@ -1029,7 +1068,8 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       const e = openEngine();
       const r = e.estimate();
       for (const l of r.lines) say(`  ${l.stage.padEnd(40)} ${dim(l.model.padEnd(20))} ${String(l.calls).padStart(4)} calls  $${l.cost_usd.toFixed(2)}`);
-      say(bold(`  Total ≈ $${r.total_usd.toFixed(2)}`) + dim(e.store.book.kind === 'screenplay' ? ` for ${r.scenes_to_write} scenes` : ` for ${r.scenes_to_write} scenes (~${r.words_to_write.toLocaleString('en')} words)`));
+      if (r.adaptive_remaining_usd !== undefined) say(`  Additional adaptive allowance remaining (separate) · $${r.adaptive_remaining_usd.toFixed(2)}`);
+      say(bold(`  Draft ≈ $${r.total_usd.toFixed(2)}`) + dim(e.store.book.kind === 'screenplay' ? ` for ${r.scenes_to_write} scenes` : ` for ${r.scenes_to_write} scenes (~${r.words_to_write.toLocaleString('en')} words)`));
     },
   },
 

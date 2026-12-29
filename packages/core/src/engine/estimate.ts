@@ -21,6 +21,8 @@ export interface EstimateLine {
 export interface Estimate {
   lines: EstimateLine[];
   total_usd: number;
+  /** Extra calls only. Kept separate from the first-draft estimate. */
+  adaptive_remaining_usd?: number;
   scenes_to_write: number;
   words_to_write: number;
 }
@@ -82,7 +84,7 @@ export function estimate(p: Project): Estimate {
   const planned = chapters.reduce((n, c) => n + (c.scenes.length || c.planned_scenes || 0), 0) || Math.max(1, Math.round(p.book.target_words / 1500));
   const wordsPerScene = p.book.target_words / planned;
   const sceneOut = Math.round(wordsPerScene * TOKENS_PER_WORD);
-  const unwritten = order.filter((s) => !p.scenes.get(s)!.prose).length + chapters.filter((c) => !c.scenes.length).reduce((n, c) => n + (c.planned_scenes || 2), 0);
+  const unwritten = !chapters.length ? planned : order.filter((s) => !p.scenes.get(s)!.prose).length + chapters.filter((c) => !c.scenes.length).reduce((n, c) => n + (c.planned_scenes || 2), 0);
   const lines: EstimateLine[] = [];
   const chaptersWithoutCards = chapters.filter((c) => !c.scenes.length).length;
   if (!chapters.length) {

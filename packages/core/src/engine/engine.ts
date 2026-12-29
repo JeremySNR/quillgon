@@ -12,6 +12,7 @@ import { runProof } from '../quality/proof.js';
 import { runVoiceReport } from '../quality/voice.js';
 import { runReader } from '../quality/reader.js';
 import { estimate } from './estimate.js';
+import { adaptiveSpend } from './adaptive-state.js';
 import { Ideation } from './ideation.js';
 import { Interviews } from './interview.js';
 import { Screenplay } from './screenplay.js';
@@ -149,6 +150,9 @@ export class Engine {
   }
 
   estimate() {
-    return estimate(this.store.project);
+    const result = estimate(this.store.project);
+    const options = this.store.book.adaptive;
+    if (options?.enabled) result.adaptive_remaining_usd = Math.max(0, options.budget_usd - adaptiveSpend(this.store));
+    return result;
   }
 }

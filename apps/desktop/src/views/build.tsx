@@ -225,6 +225,7 @@ function PlotPointsStep({ reload, job: _job }: { reload: () => void; job: any })
       <div className="card">
         <div className="card-head">
           <h3>Pin what must happen</h3>
+          {!proposed.length && pinned.every((pp) => pp.locked) && <Button size="sm" onClick={() => go('settings', 'adaptive')}>{p!.book.adaptive?.enabled ? 'Draft from brief' : 'Try adaptive writing'}</Button>}
           <span className="muted">Fixed events. Quillgon plans around them and never moves them.</span>
         </div>
         <div className="row" style={{ alignItems: 'flex-end' }}>
@@ -636,7 +637,9 @@ function ProseStep({ job: _job }: { job: any }) {
     const m = Math.max(1, Math.round(n * 2.5));
     return m < 60 ? `about ${m} minutes` : `about ${Math.round(m / 6) / 10} hours`;
   };
-  const cost = p!.estimate.total_usd ? `about $${p!.estimate.total_usd.toFixed(2)}` : '';
+  const additional = p!.estimate.adaptive_remaining_usd;
+  const cost = p!.estimate.total_usd ? `about $${p!.estimate.total_usd.toFixed(2)}` +
+    (additional === undefined ? '' : ` plus up to $${additional.toFixed(2)} for adaptive writing`) : '';
   const write = async (chapter?: string) => {
     // The whole book is a long, paid job: say what it will take before it starts.
     if (!chapter && unwritten.length > 1) {
