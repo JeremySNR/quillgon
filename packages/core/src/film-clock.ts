@@ -7,6 +7,9 @@ const display = /\b(?:clock|watch|wristwatch|smartwatch|phone|tablet|screen|disp
 // "Checks the time on her tablet:" is explicit. "On the tablet:" alone
 // could introduce anything from an appointment to a delivery estimate.
 const timeCheck = /\b(?:clock|watch|wristwatch|smartwatch|checks? (?:the )?time(?: on (?:his|her|their|the|a) (?:phone|tablet|screen))?)\s*:\s*$/i;
+// A close-up can put the time in the status bar without naming the
+// clock. Only take an isolated time, with no accompanying notification.
+const statusTime = /\b(?:phone|tablet|screen)(?:['’]s (?:exposed |visible )?(?:status bar|top (?:edge|corner)|upper (?:left|right) corner)| lights up(?: (?:on|beside|by|under) [^.!?:]{1,32})?)\s*:\s*$/i;
 const skip = /\b(?:alarm|schedule|scheduled|deadline|timetable|departure|arrivals?|timestamp|recorded|appointment|due|countdown|timer|score|ticket|message|email)\b/i;
 const cut = /\b(?:flashback|flashforward|montage|intercut|replay|time lapse|time jump|freeze frame|dream|later|earlier|next (?:day|morning|night)|following day|yesterday|tomorrow)\b/i;
 export const breaksContinuity = (text: string) => cut.test(text);
@@ -15,7 +18,8 @@ function reading(text: string) {
   const [m, second] = text.matchAll(time);
   if (!m || second || skip.test(text)) return;
   const prefix = text.slice(0, m.index);
-  if (!display.test(prefix) && !timeCheck.test(prefix) && !(m[4] && !prefix.trim() && /^[. ]*$/.test(text.slice(m[0].length)))) return;
+  const isolated = m[4] && /^[. ]*$/.test(text.slice(m.index + m[0].length));
+  if (!display.test(prefix) && !timeCheck.test(prefix) && !(isolated && (!prefix.trim() || statusTime.test(prefix)))) return;
   const h = Number(m[1]);
   if (m[4] && (h < 1 || h > 12)) return;
   const hour = m[4] ? h % 12 + (m[4].toLowerCase() === 'p' ? 12 : 0) : h;
@@ -59,7 +63,8 @@ export function clockCheck(notes: ScriptNote[]) {
       warning = {
         scene, line, kind: 'continuity', quote: text.slice(0, 180),
         message: 'From ' + start.label + ' in ' + start.scene + ' to ' + at.label + ', ' + spoken +
-          ' spoken words have at most ' + window + ' seconds if continuous. Check the clock inserts, cuts and overlapping speech aloud.',
+          ' spoken words have at most ' + window + (window === 1 ? ' second' : ' seconds') +
+          ' if continuous. Check the clock inserts, cuts and overlapping speech aloud.',
       };
     }
     if (!marks.length && warning) reset();

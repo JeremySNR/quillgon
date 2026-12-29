@@ -56,6 +56,15 @@ describe('checking an on-screen clock at a table read', () => {
     expect(note(a, room('Their next appointment flashes on her watch: 6:35:59 PM.'))).toEqual([]);
   });
 
+  it('recognises a status-bar time and keeps its seconds without treating a notification as the clock', () => {
+    const sample = (text: string) => recentClock([{ id: 'first', body: room(text + '\n\n' + line(34)) }], 'EXT. LOT - NIGHT');
+    expect(sample("On the phone's exposed top edge: 10:41:53 PM.")).toEqual({ scene: 'first', display: '10:41:53 PM', wordsSince: 34 });
+    expect(sample('Her tablet lights up beside the keys: 1:04 PM.')).toMatchObject({ display: '1:04 PM' });
+    expect(note(room('In the screen’s upper right corner: 2:03:59 p.m.\n\n' + line(34)), room('The clock flips to 2:04 PM.'))[0].message).toContain('at most 1 second if continuous');
+    for (const s of ['Her phone lights up: 2:04 PM at the station.', 'Her phone lights up: 2:04.',
+      'The message on his phone’s top edge: 1:04 PM.', 'On the phone: 2:04 PM.']) expect(sample(s)).toBeUndefined();
+  });
+
   it.each([
     'He arrives by 2:08 PM.', '2:08', '03:15 remaining.', '12:99 PM.', '18:01 PM.',
     'The clock reads 2:08 PM on the replay.', 'A departure screen shows 2:08 PM.',
