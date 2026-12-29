@@ -610,7 +610,7 @@ export class GraphStore {
     if (this.staged || !scratch.staged || scratch.dir !== this.dir || scratch.archives.size) throw new Error('Invalid first take');
     check();
     scratch.checkPreviewFiles();
-    await this.commit('Save the manuscript before a linked choice');
+    await this.saveEdition('Save the manuscript before a linked choice');
     check();
     const name = 'first-take-' + randomUUID().slice(0, 10);
     return this.repo.saveFirstTake(scratch.staged, name);
@@ -697,13 +697,25 @@ export class GraphStore {
     return hash;
   }
 
+  /** Preserve manuscript files edited outside the desktop as well as
+   * autosaves. Never sweep unrelated untracked files into the book. */
+  async saveEdition(message: string) {
+    if (!this.repo.isRepo() || !await this.repo.head()) throw new Error('This project needs a saved version in History.');
+    const owned = /^(?:(?:book|structure|timeline|locations|facts|idea)\.yaml|intent\.md|(?:plot-points|threads|obligations|stories|sessions)\/[a-z0-9-]+\.yaml|characters\/[a-z0-9-]+\/(?:bio\.md|voice\.md|state\.yaml)|scenes\/[a-z0-9-]+\/(?:card\.yaml|facts\.yaml|notes\.yaml|prose\.md)|ghostwriter\/(?:questions|notebook)\.yaml|style\/(?:style\.yaml|samples\.md|banned-patterns\.md))$/;
+    const external = (await this.repo.git.status(['--untracked-files=all'])).files
+      .flatMap(({ path: file, from }) => from ? [from, file] : [file])
+      .filter((file) => owned.test(file) && !this.dirty.has(file));
+    await this.commit(message, { files: [...new Set([...this.dirty.keys(), ...external])] });
+    if (external.length) this.reload();
+  }
+
   /** Continue at a whole saved edition without asking git to invert
    * overlapping edits to the same file. The current edition stays named. */
   async continueFrom(hash: string) {
     if (!this.repo.isRepo()) throw new Error('This project has no saved versions.');
     const from = await this.repo.currentBranch();
     if (!from || from === 'HEAD') throw new Error('Choose a project branch before starting another version.');
-    await this.commit('Save work before continuing from history');
+    await this.saveEdition('Save work before continuing from history');
     const name = 'version-' + hash.slice(0, 8) + '-' + randomUUID().slice(0, 6);
     await this.repo.continueFrom(hash, name);
     this.reload();

@@ -69,7 +69,8 @@ const PROSE_FIXABLE = new Set<ContinuityIssue['kind']>(['unknown-fact', 'dead-ac
  * This never grants knowledge, dismisses a warning or alters a future reveal.
  */
 function supportsRewrite(p: Project, issue: ContinuityIssue, ex: ExtractionResult): boolean {
-  if (!p.book.adaptive?.enabled || !p.book.adaptive.preserve || p.book.kind !== 'novel' || issue.kind !== 'unknown-fact') return true;
+  if (issue.kind !== 'unknown-fact') return true;
+  if (!p.book.adaptive?.enabled || !p.book.adaptive.preserve || p.book.kind !== 'novel') return true;
   const { character, fact } = issue;
   if (!character || !fact || !ex.facts.some((f) => f.subject === character && f.predicate === 'mentions' && f.object === fact)) return false;
   if (issue.planned) return true;

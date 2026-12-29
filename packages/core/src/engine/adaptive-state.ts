@@ -127,9 +127,10 @@ export function adaptiveStatus(store: GraphStore) {
 }
 
 export async function setAdaptive(store: GraphStore, patch: Partial<AdaptiveSettings>) {
-  const adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
+  let adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
   if (adaptive.enabled && !store.book.adaptive?.enabled) {
-    await store.commit('Save work before adaptive writing');
+    await store.saveEdition('Save work before adaptive writing');
+    adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
     const checkpoint = await store.repo.preserveVersion();
     if (!checkpoint) throw new Error('Save the project in a folder with Quillgon history before enabling adaptive writing.');
     const log = logOf(store);

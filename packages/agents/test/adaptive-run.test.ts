@@ -44,6 +44,19 @@ describe('explicit first draft', () => {
     expect(await store.repo.currentBranch()).toBe('main');
   });
 
+  it('saves a hand-edited brief before the switch without adding unrelated private files', async () => {
+    const { store } = await start();
+    const second = GraphStore.open(store.dir, { noIndex: true });
+    second.saveIntent({ premise: 'The change made in another editor.' });
+    second.close();
+    fs.writeFileSync(path.join(store.dir, 'private-diary.txt'), 'This file is outside the book.');
+    const status = await setAdaptive(store, { enabled: true });
+    expect(store.project.intent.premise).toBe('The change made in another editor.');
+    expect(await store.repo.git.raw(['show', status.checkpoint + ':intent.md'])).toContain('another editor');
+    expect(await store.repo.git.raw(['ls-tree', '-r', '--name-only', status.checkpoint!])).not.toContain('private-diary');
+    expect(await store.repo.git.raw(['ls-files', 'private-diary.txt'])).toBe('');
+  });
+
   it('resumes after a safe stop without another outline or overwriting the first scene', async () => {
     const { store, engine, agents } = await start();
     await setAdaptive(store, { enabled: true });
