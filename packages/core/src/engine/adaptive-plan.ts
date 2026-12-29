@@ -7,17 +7,30 @@ import { SceneCard } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
 import { cardHash, sceneSync } from '../sync.js';
 import { hashValue, uniq } from '../util.js';
-import { ADAPTIVE_REPORT, adaptiveSpend, extra, logOf, markGenerated, mayAdapt, readBoth, record, skipped, type AdaptiveLog } from './adaptive-state.js';
+import { ADAPTIVE_REPORT, adaptiveSpend, extra, logOf, markGenerated, mayAdapt, readBoth, record, skipped, summaryHash, type AdaptiveLog } from './adaptive-state.js';
 import { editorialSource } from './editorial-source.js';
+import { plannedDirection } from './film-memory.js';
 import { cardProblems } from './plan-lint.js';
 import type { Progress } from './style-passes.js';
 
-export function sourceCheck(store: GraphStore) {
+/** Guard only the manuscript while the reader records a new reaction.
+ * In-memory and external edits take precedence over a late model result. */
+export function manuscriptCheck(store: GraphStore) {
   const stamp = editorialSource(store.project);
-  const reports = () => hashValue([ADAPTIVE_REPORT, 'film-scenes.json', 'film-development.json', 'style-latest.json'].map((name) => store.readReport(name)));
+  return () => {
+    if (stamp !== editorialSource(store.project) || stamp !== editorialSource(loadProject(store.dir).project)) {
+      throw new Error('The manuscript changed while writing. Kept the newer work. Reload before resuming.');
+    }
+  };
+}
+
+export function sourceCheck(store: GraphStore) {
+  const manuscript = manuscriptCheck(store);
+  const reports = () => hashValue([ADAPTIVE_REPORT, 'film-scenes.json', 'film-development.json', 'style-latest.json', 'health.jsonl'].map((name) => store.readReport(name)));
   const original = reports();
   const check = () => {
-    if (stamp !== editorialSource(store.project) || stamp !== editorialSource(loadProject(store.dir).project) || original !== reports()) {
+    manuscript();
+    if (original !== reports()) {
       throw new Error('The manuscript changed while comparing alternatives. Kept the newer work. Reload before resuming.');
     }
   };
@@ -96,6 +109,37 @@ export function routeInput(store: GraphStore, ids: string[], original: string, r
   return { ...data, original, retry };
 }
 
+/** An adopted change must not ask the next writer to follow two
+ * different summaries. Update only generated material, within the preview.
+ * Keep the wider film treatment as a record of what was originally tried. */
+export function followPlan(copy: GraphStore, prior: SceneCard[]) {
+  const log = logOf(copy);
+  const ids = prior.map((card) => card.id);
+  const structure = structuredClone(copy.project.structure);
+  for (const chapter of structure.acts.flatMap((a) => a.chapters)) {
+    if (!chapter.scenes.some((id) => ids.includes(id))) continue;
+    if (log.chapters[chapter.id] !== summaryHash(chapter)) throw new Error('The author changed the chapter direction.');
+    const cards = chapter.scenes.map((id) => copy.scene(id).card);
+    const changes = cards.filter((c) => ids.includes(c.id));
+    const points = [cards[0].purpose, ...changes.flatMap((c) => [c.purpose, c.outcome]), cards.at(-1)!.outcome];
+    chapter.summary = uniq(points.filter(Boolean)).join(' ');
+    log.chapters[chapter.id] = summaryHash(chapter);
+  }
+  copy.saveStructure(structure);
+  copy.writeReport(ADAPTIVE_REPORT, JSON.stringify(log, null, 2) + '\n');
+  if (copy.book.kind === 'screenplay' && copy.book.screenplay?.character_led) {
+    const development = JSON.parse(copy.readReport('film-development.json') ?? 'null');
+    const written = development?.plannedDirections;
+    if (written) {
+      for (const card of prior) if (written[card.id] === plannedDirection(card)) {
+        written[card.id] = plannedDirection(copy.scene(card.id).card);
+      }
+      copy.writeReport('film-development.json', JSON.stringify(development, null, 2) + '\n');
+    }
+  }
+  markGenerated(copy, ids);
+}
+
 /** Project a deliberately small, typed change onto a fresh copy of the
  * graph. A model response can never authorise itself or create new IDs. */
 export function alternative(store: GraphStore, input: RouteInput, proposal: Route) {
@@ -118,7 +162,7 @@ export function alternative(store: GraphStore, input: RouteInput, proposal: Rout
       cardProblems(proposed).length > cardProblems(cards).length) return;
   const scratch = store.preview();
   for (const c of proposed) scratch.saveCard(c);
-  markGenerated(scratch, ids);
+  followPlan(scratch, cards);
   return scratch;
 }
 
@@ -140,7 +184,16 @@ function planText(cards: SceneCard[]) {
 export function rememberQuestions(store: GraphStore, questions: AdaptiveLog['questions']) {
   if (!store.book.adaptive?.enabled || !store.book.adaptive.sequences) return;
   record(store, { step: 'plan', scenes: uniq(questions.flatMap((q) => q.scenes)), result: 'questions', reasons: questions.map((q) => q.issue) },
-    (log) => { log.questions = questions; });
+    (log) => {
+      // A plan rewrite alone supplies no evidence that the reader's
+      // problem went away. Retain the earlier question until the pages exist.
+      const all = new Map<string, AdaptiveLog['questions'][number]>();
+      for (const question of [...questions, ...log.questions]) {
+        const key = hashValue([question.scenes, question.issue]);
+        if (!all.has(key) || question.urgent) all.set(key, question);
+      }
+      log.questions = [...all.values()];
+    });
 }
 
 /** Replace simultaneous per-card fixes at the same pressure point with

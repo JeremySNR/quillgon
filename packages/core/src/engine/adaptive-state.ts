@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { AudienceRead, PageVote, type PairInput } from '../agents/adaptive.js';
 import type { AgentSuite } from '../agents/contracts.js';
 import { creativeBrief } from '../discovery.js';
-import { AdaptiveSettings, Id } from '../schemas/index.js';
+import { AdaptiveSettings, Id, type Chapter } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
 import { hashValue } from '../util.js';
 import { cardHash } from '../sync.js';
@@ -23,6 +23,8 @@ const Log = z.object({
   version: z.literal(1),
   checkpoint: z.string().regex(/^before-adaptive-[0-9a-f]{10}$/).optional(),
   generated: z.record(Id, z.string()),
+  chapters: z.record(Id, z.string()).default({}),
+  placement: z.record(Id, z.string()).default({}),
   decisions: z.array(Decision),
   direction: z.object({ source: z.string(), voice: z.string().max(500) }).optional(),
   readings: z.array(Reading),
@@ -32,7 +34,7 @@ export type AdaptiveLog = z.infer<typeof Log>;
 
 export function logOf(store: GraphStore): AdaptiveLog {
   const body = store.readReport(ADAPTIVE_REPORT);
-  return body ? Log.parse(JSON.parse(body)) : { version: 1, generated: {}, decisions: [], readings: [], questions: [] };
+  return body ? Log.parse(JSON.parse(body)) : Log.parse({ version: 1, generated: {}, decisions: [], readings: [], questions: [] });
 }
 
 export function record(store: GraphStore, step: z.infer<typeof Decision>, change?: (log: AdaptiveLog) => void) {
@@ -42,12 +44,33 @@ export function record(store: GraphStore, step: z.infer<typeof Decision>, change
   store.writeReport(ADAPTIVE_REPORT, JSON.stringify(Log.parse(log), null, 2) + '\n');
 }
 
+export const summaryHash = (chapter: Chapter) => hashValue([chapter.id, chapter.title, chapter.summary]);
+
+/** The structure and its initial summaries can originate in a different
+ * step from the scene plans. Edits to either remove permission to adapt. */
+export function registerStructure(store: GraphStore) {
+  if (!store.book.adaptive?.enabled) return;
+  const log = logOf(store);
+  log.chapters = Object.fromEntries(store.project.structure.acts.flatMap((a) => a.chapters).map((c) => [c.id, summaryHash(c)]));
+  store.writeReport(ADAPTIVE_REPORT, JSON.stringify(Log.parse(log), null, 2) + '\n');
+}
+
+export function generatedDirection(store: GraphStore, id: string, log = logOf(store)) {
+  const ch = store.project.structure.acts.flatMap((act) => act.chapters).find((c) => c.scenes.includes(id));
+  return !!ch && log.chapters[ch.id] === summaryHash(ch) && log.placement[id] === hashValue([ch.id, ch.scenes]) &&
+    log.generated[id] === cardHash(store.scene(id).card);
+}
+
 /** Only call from the generator immediately after creating the cards. A
  * pre-existing card has no provenance. An author edit revokes permission. */
 export function markGenerated(store: GraphStore, ids: string[], questions: AdaptiveLog['questions'] = []) {
   if (!store.book.adaptive?.enabled) return;
   const log = logOf(store);
-  for (const id of ids) log.generated[id] = cardHash(store.scene(id).card);
+  for (const id of ids) {
+    log.generated[id] = cardHash(store.scene(id).card);
+    const ch = store.project.structure.acts.flatMap((act) => act.chapters).find((c) => c.scenes.includes(id));
+    if (ch) log.placement[id] = hashValue([ch.id, ch.scenes]);
+  }
   log.questions.push(...questions);
   store.writeReport(ADAPTIVE_REPORT, JSON.stringify(Log.parse(log), null, 2) + '\n');
 }
@@ -55,7 +78,7 @@ export function markGenerated(store: GraphStore, ids: string[], questions: Adapt
 export function mayAdapt(store: GraphStore, id: string, log = logOf(store)) {
   const s = store.scene(id);
   return !!store.book.adaptive?.enabled && s.card.lock === 'none' && s.card.status === 'draft' &&
-    !s.prose && !s.facts && log.generated[id] === cardHash(s.card);
+    !s.prose && !s.facts && generatedDirection(store, id, log);
 }
 
 export function directionSource(store: GraphStore) {

@@ -529,7 +529,14 @@ export class GraphStore {
   }
 
   appendReport(name: string, line: string) {
-    if (this.staged) return;
+    if (this.staged) {
+      // Only the chosen version's repairs belong in the health log.
+      // API usage is always recorded on the real project, for both takes.
+      if (name === 'health.jsonl' && this.book.adaptive?.enabled) {
+        this.writeReport(name, (this.readReport(name) ?? '') + (line.endsWith('\n') ? line : line + '\n'));
+      }
+      return;
+    }
     const abs = path.join(this.dir, paths.reports, name);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.appendFileSync(abs, line.endsWith('\n') ? line : line + '\n');

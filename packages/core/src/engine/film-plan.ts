@@ -3,7 +3,7 @@ import { SceneCard, ScreenplaySettings, type Book, type Chapter } from '../schem
 import { cueName, isSlugLine, scriptBlocks } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
 import { hashValue, slugify } from '../util.js';
-import { markGenerated, voiceOf } from './adaptive-state.js';
+import { markGenerated, registerStructure, voiceOf } from './adaptive-state.js';
 import { Proposals } from './pipeline.js';
 import { filmModelVersion } from './film-resume.js';
 import { plannedDirection } from './film-memory.js';
@@ -163,6 +163,7 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
   });
   for (const card of cards) store.saveCard(card);
   saveSequences(store, chapters);
+  registerStructure(store);
   markGenerated(store, cards.map((c) => c.id), assigned.map((q, i) => ({
     scenes: [...new Set([q.setup, q.decision])], issue: q.question, urgent: i === 0,
   })));

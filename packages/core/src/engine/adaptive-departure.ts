@@ -7,8 +7,8 @@ import { SceneCard } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
 import { cardHash } from '../sync.js';
 import { hashValue } from '../util.js';
-import { requirements, sourceCheck } from './adaptive-plan.js';
-import { extra, isBudgetError, logOf, markGenerated, readBoth, record } from './adaptive-state.js';
+import { followPlan, requirements, sourceCheck } from './adaptive-plan.js';
+import { extra, generatedDirection, isBudgetError, readBoth, record } from './adaptive-state.js';
 import { applyExtraction, runExtraction, type ExtractionResult } from './extraction.js';
 import { contradictionInstruction, fixScene } from './issues.js';
 import type { Progress } from './style-passes.js';
@@ -24,7 +24,7 @@ export function canReconsider(store: GraphStore, id: string, ex: ExtractionResul
       p.book.writing.plan_use !== 'freely' || currentPreparation(p) || currentComposition(p) ||
       card.status !== 'draft' || card.lock !== 'none' || card.plot_points.length ||
       card.sets_up.length || card.pays_off.length || card.reveals.length || card.deltas.some((d) => d.dies) ||
-      logOf(store).generated[id] !== cardHash(card) || ex.unattributed?.length) return false;
+      !generatedDirection(store, id) || ex.unattributed?.length) return false;
   const others = store.order().slice(store.order().indexOf(id) + 1);
   if (!others.length || others.some((s) => store.scene(s).prose)) return false;
   const soft = ex.output.contradictions.filter((c) => /^(outcome|ending|time)$/.test(c.field)).map(contradictionInstruction);
@@ -73,7 +73,7 @@ export async function compareRepair(store: GraphStore, agents: AgentSuite, id: s
         applyExtraction(copy, extraction);
         const known = new Set(mechanicalContinuity(store.project).map(hashValue));
         if (copy.errors().length || mechanicalContinuity(copy.project).some((v) => !known.has(hashValue(v)))) return;
-        markGenerated(copy, [id]);
+        followPlan(copy, [card]);
         return { copy, extraction };
       });
     }

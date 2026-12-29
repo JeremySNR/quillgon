@@ -2,8 +2,8 @@ import { editingReference } from '../craft.js';
 import { entering, explore, planningDirection, remainingWords } from './adaptive-reader.js';
 import { canReconsider, compareRepair } from './adaptive-departure.js';
 import { draftTogether } from './adaptive-draft.js';
-import { rememberQuestions, reviseTogether, safeToDraftPair } from './adaptive-plan.js';
-import { markGenerated, record, voiceOf } from './adaptive-state.js';
+import { manuscriptCheck, rememberQuestions, reviseTogether, safeToDraftPair, sourceCheck } from './adaptive-plan.js';
+import { markGenerated, record, registerStructure, voiceOf } from './adaptive-state.js';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -248,6 +248,7 @@ export class Pipeline {
         chapters: a.chapters.map((c) => ({ id: c.id, title: c.title, summary: c.summary, planned_scenes: c.scene_count, scenes: [] })),
       })),
     });
+    registerStructure(this.store);
     // Plot points may name cast members that only now exist; drop dangling ids.
     for (const pp of this.p.plotPoints.values()) {
       const involves = pp.involves.filter((c) => this.p.characters.has(c));
@@ -610,6 +611,10 @@ export class Pipeline {
     const scene = this.store.scene(sceneId);
     const ok = canGenerate(scene);
     if (!ok.ok) throw new Error(`cannot write ${sceneId}: ${ok.reason}`);
+    if (this.p.book.adaptive?.enabled && (scene.card.status === 'locked' || scene.prose?.meta.status === 'locked')) {
+      throw new Error('This scene is locked. Unlock it before drafting.');
+    }
+    const beforeWrite = !opts.linked && this.p.book.adaptive?.enabled ? manuscriptCheck(this.store) : undefined;
     const unwritten = !scene.prose;
     const openBefore = new Set(mechanicalContinuity(this.p).filter((i) => i.scene === sceneId).map(issueKey));
     const title = scene.card.title || sceneId;
@@ -647,7 +652,9 @@ export class Pipeline {
       if (best !== 0) opts.onText?.(out.prose);
     }
     const draft = out.prose.trim();
+    beforeWrite?.();
     this.store.saveProse(sceneId, draft, 'generated', { status: 'draft' });
+    const beforePolish = beforeWrite ? manuscriptCheck(this.store) : undefined;
     progress('polish', 'Draft saved. Line edit and read-back');
     const [styled, extraction] = await Promise.all([
       opts.style !== false ? runStylePasses(this.store, this.agents, sceneId, draft, progress) : null,
@@ -659,6 +666,7 @@ export class Pipeline {
     let finalExtraction = extraction;
     let fixed: string[] = [];
     if (!superseded) {
+      beforePolish?.();
       if (styled && styled.prose !== draft) this.store.saveProse(sceneId, styled.prose, 'generated', { status: 'draft' });
       if (styled) recordStyleReport(this.store, sceneId, styled.report);
       if (styled?.report.protected) record(this.store, {
@@ -672,6 +680,13 @@ export class Pipeline {
         const chosen = await compareRepair(this.store, this.agents, sceneId, extraction, fixed, progress);
         finalExtraction = chosen.extraction;
         fixed = chosen.fixed;
+      } else if (fixed.length && beforeWrite && this.store.repo.isRepo()) {
+        // A real continuity fix remains mandatory. Preserve the pre-fix
+        // text and decline to install a correction over an intervening edit.
+        const unchanged = sourceCheck(this.store);
+        const repair = this.store.preview();
+        finalExtraction = await fixScene(repair, this.agents, sceneId, fixed, progress);
+        await this.store.acceptPreview(repair, 'Repair ' + sceneId, unchanged, 'Before correcting ' + sceneId);
       } else if (fixed.length) finalExtraction = await fixScene(this.store, this.agents, sceneId, fixed, progress);
     }
     if (opts.commit !== false) await this.store.commit(`Write ${sceneId} "${scene.card.title}"`);

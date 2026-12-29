@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { simpleGit, type SimpleGit } from 'simple-git';
@@ -192,22 +192,25 @@ export class Repo {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'quillgon-index-'));
     try {
       const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, 'index') };
-      const git = (args: string[], input?: string) => execFileSync('git', args, {
-        cwd: this.dir, env, input, windowsHide: true, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
-      }).trim();
-      git(['read-tree', parent]);
+      const git = (args: string[], input?: string) => new Promise<string>((resolve, reject) => {
+        const child = execFile('git', args, { cwd: this.dir, env, windowsHide: true, encoding: 'utf8' },
+          (error, stdout) => error ? reject(error) : resolve(stdout.trim()));
+        child.stdin?.on('error', reject);
+        child.stdin?.end(input);
+      });
+      await git(['read-tree', parent]);
       const changes = [];
       for (const [rel, contents] of files) {
         if (!/^[a-z0-9][a-z0-9./_-]*$/i.test(rel) || rel.split('/').some((part) => !part || part.startsWith('.'))) {
           throw new Error('Unsafe project filename for a first take.');
         }
-        const blob = git(['hash-object', '-w', '--stdin'], contents);
+        const blob = await git(['hash-object', '-w', '--stdin'], contents);
         changes.push('100644 ' + blob + '\t' + rel);
       }
-      git(['update-index', '--index-info'], changes.join('\n') + '\n');
-      const tree = git(['write-tree']);
-      const hash = git(['commit-tree', tree, '-p', parent, '-m', 'Keep first take of linked scenes']);
-      git(['branch', name, hash]);
+      await git(['update-index', '--index-info'], changes.join('\n') + '\n');
+      const tree = await git(['write-tree']);
+      const hash = await git(['commit-tree', tree, '-p', parent, '-m', 'Keep first take of linked scenes']);
+      await git(['branch', name, hash]);
       return name;
     } finally {
       fs.rmSync(temp, { recursive: true, force: true });

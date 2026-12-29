@@ -6,7 +6,7 @@ import { layoutScreenplay, scriptChecks } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
 import { sceneSync } from '../sync.js';
 import { hashValue } from '../util.js';
-import { alternative, routeInput, sourceCheck } from './adaptive-plan.js';
+import { alternative, manuscriptCheck, routeInput, sourceCheck } from './adaptive-plan.js';
 import { entering } from './adaptive-reader.js';
 import { extra, isBudgetError, readBoth, record } from './adaptive-state.js';
 import { filmScenes, type FilmReads } from './film-context.js';
@@ -75,7 +75,9 @@ type Draft<T> = (copy: GraphStore, id: string, note: string | undefined, isAlter
  * manuscript and an isolated graph. Only the winning branch is published.
  * The planner sees the concern. The readers see actual uninterrupted pages. */
 export async function draftTogether<T>(store: GraphStore, agents: AgentSuite, ids: string[], progress: Progress, draft: Draft<T>) {
+  const beforeRead = manuscriptCheck(store);
   const audience = await entering(store, agents, ids[0], progress);
+  beforeRead();
   const guard = sourceCheck(store);
   const write = async (copy: GraphStore, alternate: boolean) => {
     const results: T[] = [];

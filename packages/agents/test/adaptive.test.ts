@@ -6,6 +6,7 @@ import {
   adaptiveStatus, setAdaptive, initProject, Engine, GraphStore, readBoth, applySpanEdits,
   type AdaptiveAgents, type PairInput, type PageVote, type BookKind, type SpanEdit,
 } from '@quillgon/core';
+import { plannedDirection } from '../../core/src/engine/film-memory.js';
 import { alternative, routeInput, windows } from '../../core/src/engine/adaptive-plan.js';
 import { entering, explore, lifeDirection, remainingWords } from '../../core/src/engine/adaptive-reader.js';
 import { extra, logOf, markGenerated, mayAdapt } from '../../core/src/engine/adaptive-state.js';
@@ -124,6 +125,81 @@ describe('independent reading', () => {
   });
 });
 
+describe('testing a creative departure against its correction', () => {
+  it.each(['safe', 'no-proof', 'new-conflict', 'editor-refuses'] as const)('keeps only a supported change to an invented outcome (%s)', async (condition) => {
+    const { engine, agents, store } = await setup();
+    await plan(engine);
+    const id = store.order()[0];
+    const planned = 'She returns the key.';
+    const discovered = 'She keeps the key.';
+    const changed = { ...store.scene(id).card, plot_points: [], sets_up: [], pays_off: [], reveals: [], mentions: [], deltas: [], outcome: planned };
+    store.saveCard(changed);
+    markGenerated(store, [id]);
+    await store.commit('Generated scene directions');
+    const names = changed.characters.map((k) => store.project.characters.get(k)!.bio.name).join(' and ');
+    const prose = names + ' are alone. ' + discovered;
+    const extract = agents.extract;
+    agents.write = async () => ({ prose, needs_decision: [] });
+    agents.extract = async (input) => {
+      const out = await extract(input);
+      out.contradictions = input.prose === prose && (input.card.outcome === planned || condition === 'new-conflict')
+        ? [{ field: 'outcome', card_says: planned, prose_says: discovered }] : [];
+      return out;
+    };
+    agents.reviseProse = async () => ({ prose: names + ' are alone. ' + planned, summary: 'She returns it.', needs_decision: [] });
+    agents.adaptive.compare = async (p) => vote(p, p.a.includes(discovered) ? 'a' : 'b');
+    agents.adaptive.reconcile = async () => ({ safe: condition !== 'editor-refuses', passage: condition === 'no-proof' ? 'A different passage.' : discovered,
+      reason: 'No later outcome depends on this key.', outcome: discovered, time: '', ending: '' });
+    const result = await engine.pipeline.writeScene(id, { style: false });
+    const adopt = condition === 'safe';
+    expect(adaptiveStatus(store).decisions.at(-1)?.result).toBe(adopt ? 'adapted' : 'repair');
+    expect(store.scene(id).card.outcome).toBe(adopt ? discovered : planned);
+    expect(store.scene(id).prose!.body).toContain(adopt ? discovered : planned);
+    expect(result.fixed.length === 0).toBe(adopt);
+    expect((store.readReport('health.jsonl') ?? '').includes('Rewrote ' + id)).toBe(!adopt);
+    expect(store.sceneSync(id).state).toBe('in_sync');
+  }, 30000);
+
+  it('keeps an author edit saved as the writer returns', async () => {
+    const { engine, store, agents } = await setup();
+    await plan(engine);
+    const id = store.order()[0];
+    agents.write = async () => {
+      const editor = GraphStore.open(store.dir, { noIndex: true });
+      try { editor.saveProse(id, 'The words I wrote.', 'author'); }
+      finally { editor.close(); }
+      return { prose: 'Old generated draft.', needs_decision: [] };
+    };
+    await expect(engine.pipeline.writeScene(id)).rejects.toThrow(/manuscript changed/);
+    store.reload();
+    expect(store.scene(id).prose!.body).toBe('The words I wrote.');
+  });
+
+  it('preserves a manual edit made during a mandatory correction', async () => {
+    const { engine, store, agents } = await setup();
+    await plan(engine);
+    const id = store.order()[0];
+    const extract = agents.extract;
+    agents.extract = async (i) => ({ ...(await extract(i)), contradictions: [{ field: 'characters', card_says: 'Both present.', prose_says: 'One present.' }] });
+    agents.reviseProse = async () => {
+      store.saveProse(id, 'The replacement by the author.', 'author');
+      return { prose: 'A late correction.', summary: 'Correction', needs_decision: [] };
+    };
+    await expect(engine.pipeline.writeScene(id, { style: false })).rejects.toThrow(/manuscript changed/);
+    store.reload();
+    expect(store.scene(id).prose!.body).toBe('The replacement by the author.');
+    expect(store.readReport('health.jsonl')).toBeNull();
+  });
+  it('prevents a new automatic draft of a scene with locked status', async () => {
+    const { engine, store, agents } = await setup();
+    await plan(engine);
+    const id = store.order()[0];
+    store.setSceneStatus(id, { status: 'locked' });
+    await expect(engine.pipeline.writeScene(id)).rejects.toThrow(/locked/);
+    expect(agents.count('write')).toBe(0);
+  });
+});
+
 describe('reversible sequence selection', () => {
   it.each(['novel', 'screenplay'] as const)('drafts both paths in %s and recovers the version before a linked choice without losing later work', async (kind) => {
     const { store, engine, agents } = await setup(kind);
@@ -209,6 +285,32 @@ describe('reversible sequence selection', () => {
     expect(before).not.toBe('Manual edit');
     expect(store.scene(ids[0]).card.purpose).toBe('Manual edit');
     expect(ids.every((id) => !store.scene(id).prose)).toBe(true);
+  });
+
+  it.each(['novel', 'screenplay'] as const)('keeps a new %s direction consistent without revising an author’s summary', async (kind) => {
+    const { store, agents, engine } = await setup(kind);
+    if (kind === 'screenplay') {
+      store.updateBook({ screenplay: { ...store.book.screenplay!, character_led: true } });
+      await engine.screenplay.plan();
+    } else await plan(engine);
+    const ids = windows(store)[0];
+    const input = routeInput(store, ids, '');
+    const proposal = await agents.adaptive.develop(input);
+    const other = alternative(store, input, proposal)!;
+    const summary = other.project.structure.acts.flatMap((a) => a.chapters).find((c) => c.scenes.includes(ids[0]))!;
+    expect(summary.summary).toContain(marker);
+    expect(mayAdapt(other, ids[0])).toBe(true);
+    if (kind === 'screenplay') {
+      const directions = JSON.parse(other.readReport('film-development.json')!).plannedDirections;
+      expect(directions[ids[0]]).toBe(plannedDirection(other.scene(ids[0]).card));
+      expect(directions[ids[0]]).not.toBe(plannedDirection(store.scene(ids[0]).card));
+    }
+    const st = structuredClone(store.project.structure);
+    const ch = st.acts.flatMap((a) => a.chapters).find((c) => c.scenes.includes(ids[0]))!;
+    ch.summary = 'The ending was changed by hand.';
+    store.saveStructure(st);
+    expect(mayAdapt(store, ids[0])).toBe(false);
+    expect(alternative(store, input, proposal)).toBeUndefined();
   });
 
   it('rejects a changed exit, invented ID, author revision, pin and lock', async () => {
@@ -333,11 +435,12 @@ describe('guardrails', () => {
 
   it.each(['life-story', 'memoir'] as const)('uses only attested speech for %s, leaving off-record, sensitive and cut memories out', async (kind) => {
     const { store, agents } = await setup(kind);
-    const lines = ['They boiled the sheets.', 'Her hands were always cold.', 'Unwanted revelation.', 'Private remark.', 'Discarded quotation.', 'Retracted memory.'];
+    const lines = ['They boiled the sheets.', 'Her hands were always cold.', 'Unwanted revelation.', 'Private remark.', 'Discarded quotation.', 'Retracted memory.', 'Parked for later.', 'Still gathering.', 'No valid reference.'];
     store.saveSession({ id: 'talk', started: new Date().toISOString(), turns: lines.map((text, i) => ({ role: 'author', text, off_record: i === 2, undone: i === 5 })) });
     const stories = lines.map((text, i) => store.saveStory({
       id: 's' + i, title: text, quotes: [{ text, from: { session: 'talk', turn: i } }],
-      sensitive: i === 3, status: i === 4 ? 'cut' : 'enough',
+      sensitive: i === 3, status: i === 4 ? 'cut' : i === 6 ? 'parked' : i === 7 ? 'gathering' : 'enough',
+      details: i === 8 ? [{ text: 'Unattributed note.', from: null }] : [],
     }));
     const seen: PairInput[] = [];
     agents.adaptive.trial = async () => { throw new Error('Fiction trial should not run'); };

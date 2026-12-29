@@ -113,16 +113,17 @@ export async function lifeDirection(store: GraphStore, suite: AgentSuite, storie
   const { adaptive, kind } = store.book;
   if (!isLifeBook(store.book) || !adaptive?.enabled || !suite.adaptive) return [];
   const p = store.project;
-  const eligible = (s: Story | undefined) => !!s && s.status !== 'cut' && !s.sensitive &&
+  const eligible = (s: Story | undefined) => !!s && s.status === 'enough' && !s.sensitive &&
+    !touchesOffLimits([s.title, s.summary, s.then, s.now, s.place, ...s.details.map((d) => d.text), ...s.quotes.map((q) => q.text)].join(' '), p.notebook.off_limits) &&
     !s.people.some((id) => p.characters.get(id)?.bio.sensitive) &&
-    ![...s.details, ...s.quotes].some((q) => {
-      if (!q.from) return false;
+    ![...s.details, ...s.quotes, ...s.versions].some((q) => {
+      if (!q.from) return true;
       const turn = p.sessions.get(q.from.session)?.turns[q.from.turn];
       return !turn || turn.role !== 'author' || turn.off_record || turn.undone;
     });
   const notes: string[] = [];
   if (adaptive.explore) {
-    const words = stories.filter(eligible).flatMap((s) => s.quotes)
+    const words = stories.filter((s) => eligible(s) && eligible(p.stories.get(s.id))).flatMap((s) => s.quotes)
       .filter((q) => q.from && p.sessions.get(q.from.session)?.turns[q.from.turn]?.text.includes(q.text))
       .map((q) => q.text).filter((text) => text.length >= 8 && !touchesOffLimits(text, p.notebook.off_limits)).slice(0, 6);
     if (words.length > 1 && words[0] !== words.at(-1)) {
@@ -142,6 +143,7 @@ export async function lifeDirection(store: GraphStore, suite: AgentSuite, storie
   if (earlier.every((id) => {
     const s = store.scene(id);
     return s.card.stories?.length && s.card.stories.every((key) => eligible(p.stories.get(key))) &&
+      !s.card.characters.some((who) => p.characters.get(who)?.bio.sensitive) &&
       !touchesOffLimits(s.prose?.body ?? '', p.notebook.off_limits);
   })) {
     const read = await readBefore(store, suite, earlier, progress);

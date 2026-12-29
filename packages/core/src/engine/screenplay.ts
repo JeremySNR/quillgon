@@ -9,7 +9,7 @@ import { canGenerate, proseHash } from '../sync.js';
 import { hashValue } from '../util.js';
 import type { Progress } from './style-passes.js';
 import { draftTogether } from './adaptive-draft.js';
-import { safeToDraftPair } from './adaptive-plan.js';
+import { manuscriptCheck, safeToDraftPair } from './adaptive-plan.js';
 import { explore, entering } from './adaptive-reader.js';
 import { filmSettings, importFountain, planFilm } from './film-plan.js';
 import { rehearseFilmScene, type Rehearsal } from './film-rehearsal.js';
@@ -192,10 +192,12 @@ export class Screenplay {
     const version = this.storyVersion(id);
     const reads = this.reads();
     const progress = opts.progress ?? (() => undefined);
+    const before = this.store.book.adaptive?.enabled ? manuscriptCheck(this.store) : undefined;
     const audience = await entering(this.store, this.agents, id, progress);
     const { body, read } = await resumableDraft(this.store, id, this.agents, progress, (a) =>
       draftFilmScene(this.store, a, id, reads, { progress, onText: opts.onText, audience }));
     if (version !== this.storyVersion(id)) throw new Error('This scene changed during drafting. The newer work has been kept.');
+    before?.();
     this.store.saveProse(id, body, 'generated');
     this.store.markInSync(id);
     this.store.writeReport('film-scenes.json', JSON.stringify({ ...this.reads(), [id]: read }, null, 2) + '\n');
