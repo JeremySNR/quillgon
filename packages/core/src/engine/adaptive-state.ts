@@ -26,7 +26,11 @@ const Log = z.object({
   chapters: z.record(Id, z.string()).default({}),
   placement: z.record(Id, z.string()).default({}),
   decisions: z.array(Decision),
-  direction: z.object({ source: z.string(), voice: z.string().max(500) }).optional(),
+  // Store only verified illustrations of the selected technique. The
+  // samples never become part of the story or its writing instructions.
+  direction: z.object({
+    source: z.string(), voice: z.string().max(500), examples: z.array(z.string().min(8).max(240)).max(2).optional(),
+  }).optional(),
   readings: z.array(Reading),
   questions: z.array(z.object({ scenes: z.array(Id), issue: z.string(), urgent: z.boolean() })),
 });
@@ -91,10 +95,20 @@ export function directionSource(store: GraphStore) {
   return hashValue([creativeBrief(store.project), kind, screenplay?.pages, writing.voice_direction, pins, models, agents, efforts]);
 }
 
+function currentDirection(store: GraphStore, log: AdaptiveLog) {
+  const d = log.direction;
+  return d?.source === directionSource(store) && d.voice ? d : undefined;
+}
+
 export function voiceOf(store: GraphStore) {
-  if (!store.book.adaptive?.enabled || !store.book.adaptive.explore) return;
-  const d = logOf(store).direction;
-  return d?.source === directionSource(store) && d.voice ? d.voice : undefined;
+  if (store.book.adaptive?.enabled && store.book.adaptive.explore) return currentDirection(store, logOf(store))?.voice;
+}
+
+export function readingSource(store: GraphStore, ids: string[]) {
+  const texts = ids.map((s) => store.scene(s).prose?.body.trim() || '');
+  if (!texts.length || texts.some((text) => !text)) return;
+  const source = hashValue([store.book.kind, ids, texts]);
+  return { texts, source };
 }
 
 // The ledger stays local. Reverting pages in History can't refund API calls.
@@ -144,10 +158,16 @@ export function adaptiveStatus(store: GraphStore) {
     log = emptyLog();
     historyWarning = 'The adaptive writing record is unreadable. Switch to Standard or open an earlier version in History.';
   }
+  const direction = settings.enabled && settings.explore ? currentDirection(store, log) : undefined;
+  const order = store.order();
+  const readings = log.readings.filter((r) => {
+    const end = order.indexOf(r.through);
+    return end >= 0 && r.source === readingSource(store, order.slice(0, end + 1))?.source;
+  });
   return {
     settings, spent, historyWarning, started: !!store.readReport('adaptive-run.json'), checkpoint: log.checkpoint,
     remaining: historyWarning ? 0 : Math.max(0, settings.budget_usd - balance),
-    voice: historyWarning ? undefined : voiceOf(store), decisions: log.decisions, readings: log.readings,
+    voice: direction?.voice, examples: direction?.examples, decisions: log.decisions, readings,
   };
 }
 
@@ -212,5 +232,14 @@ export async function readBoth(suite: AgentSuite, input: PairInput) {
   if (missing) return { winner: 'tie' as const, reasons: ['A quoted passage was absent.'], votes: [] };
   const flipped = votes[1].winner === 'a' ? 'b' : votes[1].winner === 'b' ? 'a' : votes[1].winner;
   const winner = votes[0].winner === flipped ? flipped : 'tie';
-  return { winner, reasons: votes.map((v) => v.reason), votes };
+  const split = votes[0].winner !== flipped;
+  const reasons = votes.map((v, i) => {
+    if (input.purpose === 'benchmark') return v.reason;
+    const [first, second] = input.purpose === 'voice' ? ['first sample', 'second sample']
+      : input.purpose === 'repair' ? ['correction', 'discovery'] : ['first version', 'alternative'];
+    const order = i ? [second, first] : [first, second];
+    return 'A = ' + order[0] + ' · B = ' + order[1] + '. ' + v.reason + (v.risk ? ' ' + v.risk : '');
+  });
+  if (split && input.purpose !== 'benchmark') reasons.unshift('The two readings disagreed when the order changed.');
+  return { winner, reasons, votes };
 }

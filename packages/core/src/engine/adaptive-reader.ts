@@ -7,7 +7,7 @@ import type { Project } from '../project.js';
 import { isLifeBook, type Story } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
 import { hashValue } from '../util.js';
-import { directionSource, extra, logOf, readBoth, record, skipped, voiceOf, type AdaptiveLog } from './adaptive-state.js';
+import { directionSource, extra, logOf, readBoth, readingSource, record, skipped, voiceOf, type AdaptiveLog } from './adaptive-state.js';
 import type { Progress } from './style-passes.js';
 
 /** Two samples under different conditions. The judge never sees their pitches.
@@ -27,9 +27,13 @@ export async function explore(store: GraphStore, suite: AgentSuite, progress: Pr
       return readBoth(suite, { kind, a, b, before: '', purpose: 'voice' });
     });
     if (directionSource(store) !== source || store.order().length) throw new Error('The brief changed during the trials.');
-    const voice = ['a', 'b'].includes(choice.winner) ? choice.votes[0].voice : '';
-    record(store, { step: 'voice', scenes: [], result: choice.winner, reasons: choice.reasons },
-      (log) => { log.direction = { source, voice }; });
+    const side = choice.winner;
+    const voice = side === 'a' || side === 'b' ? choice.votes[0].voice : '';
+    const examples = side === 'a' || side === 'b' ? [...new Set([
+      choice.votes[0][side], choice.votes[1][side === 'a' ? 'b' : 'a'],
+    ])] : undefined;
+    record(store, { step: 'voice', scenes: [], result: side, reasons: choice.reasons },
+      (log) => { log.direction = { source, voice, examples }; });
   } catch (e) {
     skipped(store, 'voice', [], progress, e);
   }
@@ -44,18 +48,11 @@ export function planningDirection(store: GraphStore) {
 
 type Reading = AdaptiveLog['readings'][number];
 
-function prefix(store: GraphStore, ids: string[]) {
-  const texts = ids.map((s) => store.scene(s).prose?.body.trim() || '');
-  if (!texts.length || texts.some((text) => !text)) return;
-  const source = hashValue([store.book.kind, ids, texts]);
-  return { texts, source };
-}
-
 /** Reuse a read only for exactly the preceding pages. Withheld chapters,
  * an out-of-order write or an external edit invalidate affected impressions. */
 export async function readBefore(store: GraphStore, suite: AgentSuite, ids: string[], progress: Progress): Promise<Reading | undefined> {
   if (!store.book.adaptive?.enabled || !store.book.adaptive.reader || !suite.adaptive || !ids.length) return;
-  const prior = prefix(store, ids);
+  const prior = readingSource(store, ids);
   if (!prior) return;
   const through = ids.at(-1)!;
   const readings = logOf(store).readings;
@@ -63,7 +60,7 @@ export async function readBefore(store: GraphStore, suite: AgentSuite, ids: stri
   if (cached) return cached;
   const previous = readings.findLast((r) => {
     const end = ids.indexOf(r.through);
-    return end >= 0 && end < ids.length - 1 && r.source === prefix(store, ids.slice(0, end + 1))?.source;
+    return end >= 0 && end < ids.length - 1 && r.source === readingSource(store, ids.slice(0, end + 1))?.source;
   });
   const start = previous ? ids.indexOf(previous.through) + 1 : 0;
   const pages = prior.texts.slice(start).join('\n\n').slice(-32000);
@@ -73,7 +70,7 @@ export async function readBefore(store: GraphStore, suite: AgentSuite, ids: stri
   try {
     const reaction = await extra(store, suite, () => suite.adaptive!.observe({ kind: store.book.kind, pages, memory }));
     const read = AudienceRead.parse(reaction);
-    if (prefix(store, ids)?.source !== prior.source) throw new Error('Earlier pages changed during the reading.');
+    if (readingSource(store, ids)?.source !== prior.source) throw new Error('Earlier pages changed during the reading.');
     if (!prior.texts.slice(start).some((body) => body.includes(read.passage)) || !pages.includes(read.passage)) {
       record(store, { step: 'reader', scenes: [through], result: 'ignored', reasons: ['No matching quotation on the new pages.'] });
       return;

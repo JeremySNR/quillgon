@@ -46,7 +46,12 @@ describe('independent reading', () => {
     const agents = new OfflineSuite();
     for (const [first, next, result] of [['a', 'b', 'a'], ['b', 'a', 'b'], ['a', 'a', 'tie'], ['tie', 'tie', 'tie'], ['neither', 'neither', 'neither'], ['neither', 'tie', 'tie']] as const) {
       agents.adaptive.compare = async (p) => vote(p, p.a === pair.a ? first : next);
-      expect((await readBoth(agents, pair)).winner).toBe(result);
+      const verdict = await readBoth(agents, pair);
+      expect(verdict.winner).toBe(result);
+      if (first === 'a' && next === 'a') {
+        expect(verdict.reasons[0]).toContain('disagreed');
+        expect(verdict.reasons[2]).toContain('A = alternative');
+      }
     }
     agents.adaptive.compare = async (p) => ({ ...vote(p, p.a === pair.a ? 'b' : 'a'), a: 'Invented quotation.' });
     expect((await readBoth(agents, pair)).winner).toBe('tie');
@@ -92,8 +97,10 @@ describe('independent reading', () => {
     expect(JSON.stringify(notes)).toContain('ordinary task');
     expect(JSON.stringify(notes)).not.toMatch(/sesame biscuits|sea of grass/);
     expect(adaptiveStatus(store).voice).toMatch(/ordinary task/);
+    expect(adaptiveStatus(store).examples).toEqual(['The sea of grass.']);
     store.saveIntent({ ...store.project.intent, tone: 'an elegy' });
     expect(adaptiveStatus(store).voice).toBeUndefined();
+    expect(adaptiveStatus(store).examples).toBeUndefined();
   });
 
   it('invalidates the earlier read after a hand edit and omits later prose', async () => {
@@ -108,7 +115,9 @@ describe('independent reading', () => {
     await entering(store, agents, ids[2], silent);
     expect(seen).toHaveLength(1);
     expect(seen[0]).not.toContain(pair.b);
+    expect(adaptiveStatus(store).readings).toHaveLength(1);
     store.saveProse(ids[0], 'A different beginning.', 'author');
+    expect(adaptiveStatus(store).readings).toHaveLength(0);
     await entering(store, agents, ids[2], silent);
     expect(seen[1]).toContain('different beginning');
     expect(adaptiveStatus(store).readings).toHaveLength(1);

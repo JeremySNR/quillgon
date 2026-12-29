@@ -116,6 +116,23 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
         {status.checkpoint && p.branches.all.includes(status.checkpoint) &&
           <p className="muted">Find the version before this experiment in What-ifs under <strong>{status.checkpoint}</strong>.</p>}
         {status.voice && <p>{status.voice}</p>}
+        {!!status.examples?.length && <details className="more">
+          <summary>What stood out in the voice trial</summary>
+          <p className="muted">These lines illustrate the selected approach. The events stay out of the story plan.</p>
+          {status.examples.map((s) => <blockquote key={s}>{s}</blockquote>)}
+        </details>}
+        {!p.life && !!status.readings.length && <details className="more">
+          <summary>Reading without the plan</summary>
+          <p className="muted">An AI reader’s reactions to the current pages. These are impressions and may be wrong.</p>
+          {status.readings.map((r) => <article key={r.source} className="stack">
+            <strong>Through {r.through}</strong>
+            <blockquote>{r.passage}</blockquote>
+            {r.strength && <p>{r.strength}</p>}
+            {r.impression && <p>{r.impression}</p>}
+            {r.expectation && <p><strong>Anticipation</strong> · {r.expectation}</p>}
+            {r.drift && <p><strong>Where attention slipped</strong> · {r.drift}</p>}
+          </article>)}
+        </details>}
         {!!status.decisions.length && <details className="more"><summary>{plural(status.decisions.length, 'decision')} during writing</summary>
           <div className="stack">{[...status.decisions].reverse().map((d, i) => (
             <article className="stack" key={i}>
