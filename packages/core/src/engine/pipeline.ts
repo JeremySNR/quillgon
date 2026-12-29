@@ -1,5 +1,5 @@
 import { editingReference } from '../craft.js';
-import { entering, explore, planningDirection } from './adaptive-reader.js';
+import { closeReading, entering, explore, planningDirection } from './adaptive-reader.js';
 import { measureScene, remainingWords } from './adaptive-length.js';
 import { canReconsider, compareRepair } from './adaptive-departure.js';
 import { draftTogether } from './adaptive-draft.js';
@@ -755,6 +755,7 @@ export class Pipeline {
       if (ch.scenes.every((s) => this.store.scene(s).prose)) continue;
       out.push(...(await this.writeChapter(ch.id, { ...opts, count: { done: out.length, total } })));
     }
+    if (out.length) await closeReading(this.store, this.agents, opts.progress ?? (() => undefined));
     return out;
   }
 

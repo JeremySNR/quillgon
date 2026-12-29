@@ -55,7 +55,7 @@ export function adaptiveAgents(adapter: ModelAdapter, routing: Routing, system: 
     observe({ kind, pages, memory }) {
       return run('reader', 'first-impression', AudienceRead, [
         craft(kind), 'You are part way through a work. Record your immediate impression before explaining it. Where did your interest move? What would you miss? Is there something you want to learn or see happen? Anticipation can be enjoyable. Give a spontaneous expectation or leave it empty.',
-        'In drift mention a specific point where attention slipped, if any. A return with new meaning is welcome. Do not propose fixes, outline the future, or name a required twist. Memory is an earlier subjective reaction, never evidence.',
+        'In drift mention a specific point where attention slipped, if any. A return with new meaning is welcome. Do not propose fixes, outline the future, or name a required twist. Memory is an earlier subjective reaction, never evidence. Notice if attention moved to a different person or if familiar words now mean something else. Mention a shift only when you actually felt it.',
         'For passage, choose the moment on THESE pages you would most regret losing. ' + citations + ' Describe what it does in strength. Keep each answer under thirty words.',
       ].join('\n'), { memory, pages }, 2600);
     },

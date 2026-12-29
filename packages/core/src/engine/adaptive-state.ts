@@ -18,7 +18,7 @@ const Decision = z.object({
   protected: z.string().optional(),
   firstTake: z.string().regex(/^first-take-[a-f0-9-]{10}$/).optional(),
 });
-const Reading = AudienceRead.extend({ through: Id, source: z.string() });
+const Reading = AudienceRead.extend({ through: Id, source: z.string(), anchor: Id.optional() });
 const Log = z.object({
   version: z.literal(1),
   checkpoint: z.string().regex(/^before-adaptive-[0-9a-f]{10}$/).optional(),
@@ -166,6 +166,11 @@ export function adaptiveStatus(store: GraphStore) {
   const readings = log.readings.filter((r) => {
     const end = order.indexOf(r.through);
     return end >= 0 && r.source === readingSource(store, order.slice(0, end + 1))?.source;
+  }).map((r) => {
+    // Join by a unique, current quotation only after the blind reading.
+    // Proximity is useful to the author, never a claim of resolution.
+    const questions = r.anchor ? log.questions.filter((q) => q.scenes.includes(r.anchor!)).map((q) => q.issue) : [];
+    return { ...r, questions };
   });
   return {
     settings, spent, historyWarning, started: !!store.readReport('adaptive-run.json'), checkpoint: log.checkpoint,

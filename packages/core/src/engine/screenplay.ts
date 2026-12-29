@@ -10,7 +10,7 @@ import { hashValue } from '../util.js';
 import type { Progress } from './style-passes.js';
 import { draftTogether } from './adaptive-draft.js';
 import { manuscriptCheck, safeToDraftPair } from './adaptive-plan.js';
-import { explore, entering } from './adaptive-reader.js';
+import { closeReading, explore, entering } from './adaptive-reader.js';
 import { filmSettings, importFountain, planFilm } from './film-plan.js';
 import { rehearseFilmScene, type Rehearsal } from './film-rehearsal.js';
 import { polishScene, type PolishReport } from './film-polish.js';
@@ -212,8 +212,10 @@ export class Screenplay {
     filmSettings(this.store.book);
     if (!this.store.order().length) await this.plan(progress);
     const order = this.store.order();
+    let advanced = false;
     for (const [i, id] of order.entries()) {
       if (this.store.scene(id).prose?.body.trim()) continue;
+      advanced = true;
       progress('film-write', this.store.scene(id).card.title, { scene: id, done: i, total: order.length, safe: true });
       try {
         const pair = this.agents.adaptive && safeToDraftPair(this.store, id, order);
@@ -234,6 +236,7 @@ export class Screenplay {
         onText?.(id, null);
       }
     }
+    if (advanced) await closeReading(this.store, this.agents, progress);
     const { pages, target, delta, missing } = this.summary();
     return { pages, target, delta, missing };
   }

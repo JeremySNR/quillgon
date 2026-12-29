@@ -7,9 +7,9 @@ import {
   type AdaptiveAgents, type PairInput, type PageVote, type BookKind, type SpanEdit,
 } from '@quillgon/core';
 import { plannedDirection } from '../../core/src/engine/film-memory.js';
-import { alternative, routeInput, windows } from '../../core/src/engine/adaptive-plan.js';
+import { alternative, rememberQuestions, routeInput, windows } from '../../core/src/engine/adaptive-plan.js';
 import { lengthBias, remainingWords, measureScene } from '../../core/src/engine/adaptive-length.js';
-import { entering, explore, lifeDirection } from '../../core/src/engine/adaptive-reader.js';
+import { closeReading, entering, explore, lifeDirection } from '../../core/src/engine/adaptive-reader.js';
 import { extra, logOf, markGenerated, mayAdapt } from '../../core/src/engine/adaptive-state.js';
 import { ModelAdapter, ModelSuite, OfflineSuite, ScriptedSuite, type Backend, type RawRequest } from '../src/index.js';
 
@@ -122,6 +122,55 @@ describe('independent reading', () => {
     await entering(store, agents, ids[2], silent);
     expect(seen[1]).toContain('different beginning');
     expect(adaptiveStatus(store).readings).toHaveLength(1);
+  });
+
+  it('keeps the planner out of a spontaneous reaction and gives the next writer only evidence and anticipation', async () => {
+    const { engine, store, agents } = await setup('screenplay');
+    await engine.screenplay.plan();
+    const ids = store.order();
+    const issue = 'Private prediction about the ending';
+    rememberQuestions(store, [{ scenes: [ids[0]], urgent: true, issue }]);
+    const passage = 'He sets the cup down on a folded note.';
+    store.saveProse(ids[0], passage, 'generated');
+    let visits = 0;
+    agents.adaptive.observe = async (input) => {
+      visits++;
+      expect(input.pages).toBe(passage);
+      expect(JSON.stringify(input)).not.toContain(issue);
+      return { passage, strength: 'Reader analysis', expectation: 'I wonder if she saw it.',
+        drift: 'Reader criticism', impression: 'Reader explanation' };
+    };
+    const hint = await entering(store, agents, ids[1], silent);
+    expect(visits).toBe(1);
+    expect(hint).toContain(passage);
+    expect(hint).toContain('I wonder if she saw it.');
+    expect(hint).not.toMatch(/Reader |Private prediction/);
+    const [observed] = adaptiveStatus(store).readings;
+    expect(observed.anchor).toBe(ids[0]);
+    expect(observed.questions).toContain(issue);
+    expect(store.scene(ids[0]).facts).toBeFalsy();
+    expect(store.scene(ids[1]).prose).toBeFalsy();
+  });
+
+  it('reads a serious final question once without treating a repeated line as proof or reopening the ending', async () => {
+    const { engine, agents, store } = await setup();
+    await plan(engine);
+    const ids = store.order(), end = ids.at(-1)!;
+    const secret = 'Someone should learn to say goodbye';
+    rememberQuestions(store, [{ scenes: [end], issue: secret, urgent: true }]);
+    for (const id of ids) store.saveProse(id, pair.a, 'generated');
+    let visits = 0;
+    agents.adaptive.observe = async (input) => {
+      visits++;
+      expect(JSON.stringify(input)).not.toContain(secret);
+      return { passage: pair.a, impression: 'Uncertain', expectation: '', drift: '', strength: 'Repetition' };
+    };
+    await closeReading(store, agents, silent);
+    await closeReading(store, agents, silent);
+    expect(visits).toBe(1);
+    expect(adaptiveStatus(store).readings[0]).toMatchObject({ through: end, questions: [] });
+    expect(adaptiveStatus(store).readings[0].anchor).toBeUndefined();
+    expect(ids.every((id) => store.scene(id).prose?.body === pair.a)).toBe(true);
   });
 
   it('ignores a reader’s fabricated passage', async () => {

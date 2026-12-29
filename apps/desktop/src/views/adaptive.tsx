@@ -127,12 +127,17 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
           <summary>Reading without the plan</summary>
           <p className="muted">An AI reader’s reactions to the current pages. These are impressions and may be wrong.</p>
           {status.readings.map((r) => <article key={r.source} className="stack">
-            <strong>Through {r.through}</strong>
+            <strong>Through {r.through}{r.anchor && r.anchor !== r.through ? ' · passage from ' + r.anchor : ''}</strong>
             <blockquote>{r.passage}</blockquote>
             {r.strength && <p>{r.strength}</p>}
             {r.impression && <p>{r.impression}</p>}
             {r.expectation && <p><strong>Anticipation</strong> · {r.expectation}</p>}
             {r.drift && <p><strong>Where attention slipped</strong> · {r.drift}</p>}
+            {!!r.questions.length && <details className="more">
+              <summary>Planning questions about this scene</summary>
+              <p className="muted">The reader never saw these questions. A reaction alone can’t settle them.</p>
+              {r.questions.map((q, i) => <p key={i}>{q}</p>)}
+            </details>}
           </article>)}
         </details>}
         {!!status.decisions.length && <details className="more"><summary>{plural(status.decisions.length, 'decision')} during writing</summary>
