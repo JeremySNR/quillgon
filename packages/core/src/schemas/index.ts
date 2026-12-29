@@ -167,6 +167,9 @@ export type FictionForm = z.infer<typeof FictionForm>;
 export const AdaptiveSettings = z.object({
   /** Omit or clear for the planned workflow used by earlier projects. */
   form: FictionForm.nullish(),
+  /** An optional extra direction for a standalone story. The author’s
+   * existing brief is stored separately and never overwritten. */
+  story_note: z.string().trim().optional(),
   enabled: z.boolean().default(false),
   budget_usd: z.number().min(0).max(100).default(1),
   explore: z.boolean().default(true),

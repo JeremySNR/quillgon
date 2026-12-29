@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  Engine, GraphStore, adaptiveStatus, draftFromBrief, fictionBrief, initProject, setAdaptive, wholeWorkPair, writeFictionPart,
+  CHARACTER_NOTE, Engine, GraphStore, adaptiveStatus, draftFromBrief, fictionBrief, initProject, setAdaptive, wholeWorkPair, writeFictionPart,
   type FictionForm, type FictionInput,
 } from '@quillgon/core';
 import { ModelAdapter, ModelSuite, ScriptedSuite, type Backend, type RawRequest } from '../src/index.js';
@@ -59,6 +59,52 @@ describe('direct fiction', () => {
     await store.openWhatIf('main');
     expect(store.scene('s001').prose?.body).toBe(first);
     expect(store.readReport('costs.jsonl')).toBe(costs);
+  });
+
+  it('can add an editable character note to a short story without replacing the brief or choosing a length', async () => {
+    const { store, engine, agents, status } = await setup();
+    const original = fictionBrief(store.project);
+    expect(status.characterNote).toBe(CHARACTER_NOTE);
+    expect(original).not.toContain(CHARACTER_NOTE);
+    const initial = structuredClone(store.project.intent);
+    await setAdaptive(store, { story_note: CHARACTER_NOTE });
+    store.reload();
+    const note = fictionBrief(store.project);
+    const withAuthorNote = structuredClone(store.project);
+    delete withAuthorNote.book.adaptive!.story_note;
+    withAuthorNote.intent.notes = CHARACTER_NOTE;
+    expect(note).toBe(fictionBrief(withAuthorNote));
+    expect(note).not.toContain('94321');
+    expect(store.project.intent).toEqual(initial);
+    await setAdaptive(store, { story_note: '   ' });
+    expect(fictionBrief(store.project)).toBe(original);
+    await setAdaptive(store, { story_note: 'Only one person knows about the fire.' });
+    store.saveIntent({ ...initial, notes: 'Let the family speak in dialect.' });
+    const calls: FictionInput[] = [];
+    agents.adaptive.fiction = async (i) => { calls.push(i); return first; };
+    await draftFromBrief(engine);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].brief).toContain('Only one person knows about the fire.');
+    expect(calls[0].brief).toContain('Let the family speak in dialect.');
+    expect(store.project.intent.notes).toBe('Let the family speak in dialect.');
+    await expect(setAdaptive(store, { story_note: 'Something else.' })).rejects.toThrow(/before drafting/);
+    expect((await setAdaptive(store, { budget_usd: 2 })).settings.budget_usd).toBe(2);
+    await expect(draftFromBrief(engine)).resolves.toMatchObject({ written: 0 });
+  });
+
+  it('keeps the story note out of standard, planned, novella and novel requests', async () => {
+    const { store } = await setup();
+    const original = fictionBrief(store.project);
+    await setAdaptive(store, { story_note: CHARACTER_NOTE });
+    await setAdaptive(store, { enabled: false });
+    expect(fictionBrief(store.project)).toBe(original);
+    for (const form of ['novella', 'novel', null] as const) {
+      await setAdaptive(store, { enabled: true, form });
+      expect(fictionBrief(store.project)).toBe(original);
+      await expect(setAdaptive(store, { story_note: 'An accidental note.' })).rejects.toThrow(/Only short stories/);
+    }
+    await setAdaptive(store, { form: 'story' });
+    expect(fictionBrief(store.project)).toContain(CHARACTER_NOTE);
   });
 
   it.each(['novella', 'novel'] as const)('lets the %s continue after interruption using only the brief and the actual edited pages', async (form) => {

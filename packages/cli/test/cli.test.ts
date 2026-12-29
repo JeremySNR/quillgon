@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { GraphStore } from '@quillgon/core';
+import { CHARACTER_NOTE, GraphStore } from '@quillgon/core';
 import { copyFixture } from '../../core/test/helpers.js';
 import { parseArgs } from '../src/args.js';
 
@@ -45,6 +45,23 @@ function cli(dir: string, args: string[], env: Record<string, string> = {}) {
 const commits = (dir: string) => spawnSync('git', ['rev-list', '--count', 'HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
 
 describe('quillgon CLI', () => {
+  it('offers one optional, editable note for fresh short stories', () => {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'notes-cli-')), 'Ice');
+    const init = ['init', dir, '--offline', '--title', 'Ice', '--premise', 'The river freezes.', '--adaptive'];
+    expect(cli(dir, [...init, '--character-note', '--form', 'novel']).code).not.toBe(0);
+    expect(fs.existsSync(dir)).toBe(false);
+    const created = cli(dir, [...init, '--form', 'story', '--character-note']);
+    expect(created.code, created.out).toBe(0);
+    const run = (...args: string[]) => cli(dir, ['adaptive', ...args, '--json']);
+    expect(JSON.parse(run('status').out).settings.story_note).toBe(CHARACTER_NOTE);
+    expect(run('draft', '--yes', '--story-note', 'Another').code).not.toBe(0);
+    expect(run('on', '--character-note', '--story-note', 'Another').code).not.toBe(0);
+    expect(run('on', '--story-note', 'Keep the ice offstage.').code).toBe(0);
+    expect(JSON.parse(run('status').out).settings.story_note).toBe('Keep the ice offstage.');
+    expect(run('on', '--story-note=').code).toBe(0);
+    expect(JSON.parse(run('status').out).settings.story_note).toBeUndefined();
+  }, 120_000);
+
   it('can draft a direct novella without a word target and resume safely', () => {
     const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'direct-cli-')), 'Birds');
     const init = ['init', dir, '--offline', '--title', 'Birds', '--premise', 'Two rival sisters retire.', '--adaptive', '--form', 'novella'];

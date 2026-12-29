@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief, compareReadings, ReadingMethod, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm,
+  adaptiveStatus, setAdaptive, draftFromBrief, compareReadings, ReadingMethod, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm, CHARACTER_NOTE,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -114,15 +114,24 @@ function projectDir(): string {
 
 function fictionOptions(kind: string, saved?: string | null) {
   const form = flags.form;
-  if (form === undefined && flags['word-target'] === undefined) return {};
-  if (kind !== 'novel') throw new Error('Use --form or --word-target only with fiction.');
+  const note = flags['story-note'];
+  const preset = flags['character-note'];
+  if (form === undefined && flags['word-target'] === undefined && note === undefined && preset === undefined) return {};
+  if (kind !== 'novel') throw new Error('Use fiction forms, story notes or word targets only with fiction.');
   if (form !== undefined && form !== 'planned' && !FictionForm.safeParse(form).success) {
     throw new Error('Use --form planned, story, novella or novel.');
   }
   const method = form ?? saved;
+  if (note !== undefined || preset !== undefined) {
+    if (method !== 'story') throw new Error('Use a story note only with --form story.');
+    if (note !== undefined && (typeof note !== 'string' || preset !== undefined)) {
+      throw new Error('Use --story-note "text" or --character-note.');
+    }
+  }
   if (method && method !== 'planned' && flags['word-target']) throw new Error('Only planned drafts use word targets.');
   return {
     ...(form === undefined ? {} : { form: form === 'planned' ? null : FictionForm.parse(form) }),
+    ...(typeof note === 'string' ? { story_note: note } : preset === undefined ? {} : { story_note: preset ? CHARACTER_NOTE : '' }),
     ...(flags['word-target'] === undefined ? {} : { length: !!flags['word-target'] }),
   };
 }
@@ -207,7 +216,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   init: {
-    help: 'init <dir> [--title T] [--premise text | --brief file] [--adaptive [--form planned|story|novella|novel] [--word-target]] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
+    help: 'init <dir> [--title T] [--premise text | --brief file] [--adaptive [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
     async run() {
       const dir = args[0] ?? (await ask('Folder for the new book:', 'my-book'));
       const title = (flags.title as string) ?? (await ask('Title:', path.basename(dir)));
@@ -249,7 +258,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   adaptive: {
-    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target]|off|draft --yes [--premise text]|continue <full-hash> --yes|compare --against <other project> [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
+    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]|off|draft --yes [--premise text]|continue <full-hash> --yes|compare --against <other project> [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
     async run() {
       const e = openEngine();
       const { store } = e;
@@ -257,7 +266,8 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         const [action = 'status', hash] = args;
         let result: unknown;
         if (flags.reading !== undefined && action !== 'compare') throw new Error('Use --reading with adaptive compare.');
-        if (action !== 'on' && (flags.form !== undefined || flags['word-target'] !== undefined)) {
+        if (action !== 'on' && (flags.form !== undefined || flags['word-target'] !== undefined ||
+          flags['character-note'] !== undefined || flags['story-note'] !== undefined)) {
           throw new Error('Set your writing options with adaptive on before drafting.');
         }
         if (action === 'on' || action === 'off') {
@@ -304,6 +314,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
             say('Codex consumes subscription quota. The USD allowance tracks metered calls only.');
           }
           if (status.checkpoint) say('Saved version · ' + status.checkpoint);
+          if (status.settings.enabled && status.settings.form === 'story' && status.settings.story_note) say('Story note · ' + status.settings.story_note);
           if (status.voice) say(status.voice);
           for (const d of status.decisions) say([d.step, d.scenes.join(', '), d.result, ...d.reasons].filter(Boolean).join(' · '));
         }

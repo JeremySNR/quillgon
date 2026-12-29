@@ -11,7 +11,8 @@ import { useUnsavedChanges } from '../lib/unsaved';
 import { money, plural } from '../lib/util';
 
 type Status = ReturnType<typeof adaptiveStatus>;
-type Options = Omit<AdaptiveSettings, 'budget_usd'> & { budget_usd: string };
+const editable = (s: AdaptiveSettings) => ({ ...s, story_note: s.story_note ?? '', budget_usd: String(s.budget_usd) });
+type Options = ReturnType<typeof editable>;
 
 export function AdaptiveSettingsView() {
   const { project, fail, jobs } = useApp();
@@ -34,11 +35,12 @@ export function AdaptiveSettingsView() {
 function Settings({ status, update }: { status: Status; update: (s: Status) => void }) {
   const { project, jobs, refresh, go, toast, markSaved, fail } = useApp();
   const p = project!;
-  const initial = { ...status.settings, budget_usd: String(status.settings.budget_usd) };
+  const initial = editable(status.settings);
   const { value: options, dirty, reset, set } = useDraft<Options>(initial);
   const [saving, setSaving] = useState(false);
   const valid = options.budget_usd.trim() && Number.isFinite(+options.budget_usd) && +options.budget_usd >= 0 && +options.budget_usd <= 100;
   const busy = saving || jobs.length > 0;
+  const editingNote = options.story_note !== initial.story_note;
   const direct = !!options.form && !p.life && !p.film;
   const [premise, setPremise] = useState('');
   useUnsavedChanges(dirty, 'adaptive writing settings');
@@ -48,10 +50,12 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
     try {
       const saved = await put<Status>('/adaptive', { ...options, budget_usd: +options.budget_usd });
       update(saved);
-      set({ ...saved.settings, budget_usd: String(saved.settings.budget_usd) });
+      set(editable(saved.settings));
       markSaved();
       await refresh();
-      toast({ kind: 'success', message: saved.settings.enabled ? 'Adaptive writing saved' : 'Standard writing restored' });
+      if (status.settings.enabled !== saved.settings.enabled) {
+        toast({ kind: 'success', message: saved.settings.enabled ? 'Adaptive writing saved' : 'Standard writing restored' });
+      }
     } catch (e) { fail('Could not save adaptive writing')(e); }
     finally { setSaving(false); }
   };
@@ -82,9 +86,10 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
           </div>
           {options.enabled && <>
             {!p.life && !p.film && <Field label="Draft method" hint={status.started ? 'To try another method, open a saved version from before the draft.' :
+              editingNote ? 'Save or cancel the story note before changing methods.' :
               direct ? 'Only your brief and the manuscript go to the writer. No word quota, automatic line edits or story map.' :
                 'Quillgon proposes a structure, drafts scenes and checks how they fit together.'}>
-              <select className="input" value={options.form || 'planned'} disabled={status.started}
+              <select className="input" value={options.form || 'planned'} disabled={status.started || editingNote}
                 onChange={(e) => set({ ...options, form: e.target.value === 'planned' ? null : e.target.value as Options['form'] })}>
                 <option value="planned">Plan first</option>
                 <option value="story">Short story · one sitting</option>
@@ -92,6 +97,18 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
                 <option value="novel">Novel · chapter by chapter</option>
               </select>
             </Field>}
+            {direct && options.form === 'story' && (!status.started || !!options.story_note) && <div className="stack">
+              <Field label="Story note (optional)" hint={status.started
+                ? 'This note went to the writer with the original brief.'
+                : 'Give the writer a little direction or leave this blank. The note applies only to this short story.'}>
+                <textarea className="input" rows={3} value={options.story_note ?? ''} disabled={status.started}
+                  onChange={(e) => set({ ...options, story_note: e.target.value })} />
+              </Field>
+              {!status.started && <div className="row wrap">
+                {options.story_note ? <Button size="sm" variant="ghost" onClick={() => set({ ...options, story_note: '' })}>Clear note</Button> :
+                  status.characterNote && <Button size="sm" onClick={() => set({ ...options, story_note: status.characterNote! })}>Try a character note</Button>}
+              </div>}
+            </div>}
             {!direct && <>
             {choice('explore', p.life ? 'Try two ways to open a chapter' : 'Try two voices before planning',
               p.life ? 'Compare arrangements of the speaker’s own on-record words.' : 'Read a quiet moment and a demanding one in each voice. An existing voice choice takes priority.')}

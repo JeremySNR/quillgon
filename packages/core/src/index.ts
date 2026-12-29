@@ -30,7 +30,7 @@ export * from './engine/issues.js';
 export * from './engine/pipeline.js';
 export * from './engine/adaptive-run.js';
 export * from './engine/fiction.js';
-export { adaptiveStatus, setAdaptive, readBoth, compareReadings, ReadingMethod, type AdaptiveLog } from './engine/adaptive-state.js';
+export { adaptiveStatus, setAdaptive, CHARACTER_NOTE, readBoth, compareReadings, ReadingMethod, type AdaptiveLog } from './engine/adaptive-state.js';
 export * from './engine/ripple.js';
 export * from './engine/estimate.js';
 export * from './engine/engine.js';

@@ -13,6 +13,16 @@ The writer sees the title, genre, premise, point of view, tense and any author d
 
 You can change the saved pages between chapters. To change the brief or form after writing starts, open the earlier version in **History**. Direct writing takes no numerical word target. A rich brief is welcome, including any personal constraints you do want observed.
 
+### A note for a short story
+
+In **Settings → Adaptive writing** choose **Short story**. **Try a character note** offers one suggestion for the brief.
+
+> Each person in this story has a life the premise knows nothing about. Allow what they want for themselves to complicate it. Trust the reader to notice.
+
+You can edit the note, write your own, or clear it before saving. It is off by default. The writer receives it alongside your existing notes in the same call. The original brief stays intact. A saved story note only applies to the short story method. It has no effect on a novella, novel, film, life story or planned draft.
+
+In a small trial one model preferred the added direction on four different short stories under two questions in both reading orders. These were four pairs of first drafts. Repeated readings by the same model do not measure human preference. There is no evidence here for applying that direction to every story or genre.
+
 ## Write with a plan
 
 1. Create a project. Choose Practice to try the controls without an API. Practice writes placeholder text.
@@ -73,6 +83,8 @@ pnpm quillgon branch --dir example
 ```
 
 For other direct forms use `--form story` or `--form novel`. For a plan use `--form planned` and optionally `--words 9700` to set its scope on creation. Only add `--word-target` if you want the scene requests to aim for that length. Turn it off again with `adaptive on --word-target=false`. For film replace `--form novella` with `--screenplay --pages 100`. Supply `--brief file` or `--premise text`.
+
+For a short story you can add `--character-note` or `--story-note "Your direction"` to `init --adaptive --form story` or `adaptive on --form story`. Use `adaptive on --story-note=` to clear the note before drafting.
 
 Use the bookmark and full commit ID from your own book in the recovery commands below.
 

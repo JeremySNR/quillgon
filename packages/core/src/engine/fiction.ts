@@ -14,7 +14,11 @@ import type { Project } from '../project.js';
 export function fictionBrief(p: Project) {
   if (p.book.kind !== 'novel') throw new Error('Choose a fiction project for this kind of draft.');
   const { title, genre, pov_mode, tense, writing } = p.book;
-  const { premise, tone, themes, hard_rules, ending_type, notes } = p.intent;
+  const { premise, tone, themes, hard_rules, ending_type } = p.intent;
+  const option = p.book.adaptive;
+  const note = option?.enabled && option.form === 'story' ? option.story_note : undefined;
+  const notes = note && note !== p.intent.notes.trim()
+    ? [p.intent.notes, note].filter(Boolean).join('\n\n') : p.intent.notes;
   if (!premise.trim()) throw new Error('Give the writer a story idea first.');
   const pins = [...p.plotPoints.values()].filter((q) => q.locked).map(({ description, position }) => ({ description, position }));
   const voice = writing.use_voice ? writing.voice_direction : undefined;

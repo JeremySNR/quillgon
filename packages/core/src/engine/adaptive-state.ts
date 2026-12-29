@@ -12,6 +12,7 @@ import { cardHash } from '../sync.js';
 import type { Progress } from './style-passes.js';
 
 export const ADAPTIVE_REPORT = 'adaptive.json';
+export const CHARACTER_NOTE = 'Each person in this story has a life the premise knows nothing about. Allow what they want for themselves to complicate it. Trust the reader to notice.';
 const Decision = z.object({
   step: z.enum(['voice', 'reader', 'sequence', 'departure', 'preserve', 'plan', 'testimony']),
   scenes: z.array(Id), result: z.string(), reasons: z.array(z.string()),
@@ -173,6 +174,7 @@ export function adaptiveStatus(store: GraphStore) {
     return { ...r, questions };
   });
   return {
+    characterNote: store.book.kind === 'novel' ? CHARACTER_NOTE : undefined,
     settings, spent, historyWarning, started: !!store.readReport('adaptive-run.json') || !!store.readReport('fiction-draft.json'),
     direct: !!store.readReport('fiction-draft.json'), checkpoint: log.checkpoint,
     remaining: historyWarning ? 0 : Math.max(0, settings.budget_usd - balance),
@@ -186,6 +188,11 @@ function settingsFor(store: GraphStore, patch: Partial<AdaptiveSettings>) {
   if ((store.readReport('fiction-draft.json') || store.readReport('adaptive-run.json')) &&
       (adaptive.form ?? null) !== (store.book.adaptive?.form ?? null)) {
     throw new Error('This draft already has a form. Open the saved version from before drafting to try another.');
+  }
+  if (!adaptive.story_note) delete adaptive.story_note;
+  if (adaptive.story_note !== store.book.adaptive?.story_note) {
+    if (store.readReport('fiction-draft.json')) throw new Error('Open a version from before drafting to change the story note.');
+    if (adaptive.story_note && adaptive.form !== 'story') throw new Error('Only short stories use a story note.');
   }
   if (adaptive.form) adaptive.length = false;
   if (adaptive.enabled && !Number.isFinite(adaptiveSpend(store))) throw new Error('The adaptive allowance is unreadable. Switch to Standard or restore the local spending record.');

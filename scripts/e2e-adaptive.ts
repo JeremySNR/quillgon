@@ -137,11 +137,38 @@ try {
     assert.match(await page.locator('.statusbar').innerText(), /Direct draft/);
     assert.doesNotMatch(await page.locator('.statusbar').innerText(), /9,300|matches its plan/);
     if (form === 'novel') await capture('direct');
+    const tryNote = button('Try a character note');
+    if (form === 'story') {
+      const note = page.getByLabel('Story note (optional)', { exact: true });
+      assert.equal(await note.inputValue(), '');
+      await tryNote.click();
+      assert.equal(await note.inputValue(), (await api('/adaptive')).characterNote);
+      assert(await choice.isDisabled());
+      await button('Clear note').click();
+      assert(await choice.isEnabled());
+      assert.equal(await note.inputValue(), '');
+      await tryNote.click();
+      await note.fill('Everyone here has a day job.');
+      await button('Save changes').click();
+      await button('Draft from brief').waitFor();
+      assert.equal((await api('/adaptive')).settings.story_note, 'Everyone here has a day job.');
+      assert.equal(await page.getByLabel('Story idea', { exact: true }).inputValue(), 'Two women compete for a job neither still wants.');
+      await button('Clear note').click();
+      await tryNote.click();
+      await button('Save changes').click();
+      await button('Draft from brief').waitFor();
+      await capture('story-note');
+    } else assert.equal(await tryNote.count(), 0);
     await button('Draft from brief').click();
     await button('Start writing').click();
     await button('Open the draft').waitFor({ timeout: 60000 });
     const book = await api('/project');
     assert.equal(book.book.stage, 'complete');
+    if (form === 'story') {
+      assert(await page.getByLabel('Story note (optional)', { exact: true }).isDisabled());
+      assert.equal(book.book.adaptive.story_note, (await api('/adaptive')).characterNote);
+      assert.equal(book.intent.notes, '');
+    } else assert.equal(book.book.adaptive.story_note, undefined);
     assert.equal(book.totals.scenes, form === 'story' ? 1 : 2);
     assert(await choice.isDisabled());
     await page.goto(base + '/#/dashboard');
