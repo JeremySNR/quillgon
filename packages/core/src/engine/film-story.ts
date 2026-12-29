@@ -206,7 +206,7 @@ export type FilmStory = {
 type Placement = { scene: string; index: number; beat: string };
 export function filmStory(store: GraphStore, scenes: ScriptScene[], reads: FilmReads) {
   const enabled = store.book.screenplay?.story_check !== false;
-  const { short } = filmCues(store);
+  const { shortBefore } = filmCues(store, scenes);
   const order = new Map(scenes.map(({ id }, i) => [id, i]));
   const placements = new Map<string, Partial<Record<'setup' | 'payoff', Placement>>>();
   const links: (Omit<FilmStoryLink, 'kind'> & { decision: string; kind: FilmStory['kind'] })[] = [];
@@ -242,7 +242,7 @@ export function filmStory(store: GraphStore, scenes: ScriptScene[], reads: FilmR
   // Derive both the writer's instructions and the desktop status here. A
   // fresh exit note is not evidence that a particular event happened.
   function assign(scene: string, check: FilmCheck, staleCause = false): FilmBeat {
-    const shortCue = check.performer && !check.action_only && short.get(cueName(check.performer));
+    const shortCue = check.performer && !check.action_only && shortBefore(cueName(check.performer), order.get(scene) ?? 0);
     if (shortCue) check = { ...check, shortCue };
     const entry = { scene, task: check.task, performer: check.performer, action_only: check.action_only };
     if (!order.has(scene)) return { ...entry, status: 'unchecked' };

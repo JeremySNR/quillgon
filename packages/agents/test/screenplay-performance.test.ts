@@ -103,6 +103,61 @@ describe('short performance cues on full cast cards', () => {
     expect(brief().voices?.map((v) => v.speaker)).toEqual(['KIT']);
     expect(board().tasks.get('s001')![0].shortCue).toBeUndefined();
   });
+
+  it('learns a quoted cast ID only after the introduction and checks later appearances and evidence', async () => {
+    const { store, scenes, brief, board } = await names();
+    store.saveCharacter({ bio: { ...store.project.characters.get('kit')!.bio, name: 'Katherine Ford' } });
+    const first = scenes[0].body.replace('PAT (V.O.)', 'KATHERINE “KIT” FORD, 42, tests the lock.\n\nPAT (V.O.)');
+    expect(brief().voices?.map((v) => v.speaker)).toEqual(['PAT']);
+    scenes[0].body = first;
+    store.saveProse('s001', first, 'author');
+    const card = store.scene('s002').card;
+    store.saveCard({ ...card, film: { ...card.film!, heard_only: ['kit'] } });
+    expect(filmCastErrors(store, 's002', setup)).toEqual([expect.stringContaining('KIT is only heard')]);
+    expect(brief().voices?.map((v) => v.speaker)).toEqual(['PAT', 'KIT']);
+    const later = store.scene('s003').card;
+    store.saveCard({ ...later, film: { ...later.film!, story: [{
+      id: 'offer', kind: 'trust', question: 'Why take it?', setup: 's003',
+      show: 'Kit hands it over.', consequence: 'Pat agrees.', show_by: 'kit', consequence_by: 'pat',
+    }] } });
+    expect(board().tasks.get('s001')![1].shortCue).toBeUndefined();
+    const checks = board().tasks.get('s003')!;
+    expect(checks[0].shortCue).toBe('KIT');
+    const body = 'INT. DEPOT - DAY\n\nKIT\nHold the spare, please.\n\nPAT\nIf you insist.';
+    scenes[2].body = body;
+    const answers = ['Hold the spare, please.', 'If you insist.'].map((quote, i) =>
+      ({ id: checks[i].id, verdict: 'shown' as const, quote, reason: 'A bargain.' }));
+    const proofs = filmProofs(checks, body, answers, scenes);
+    const reads: FilmReads = { s003: { proofs, hash: proseHash(body), continuity: '', edits: [],
+      targetRows: 25, decision: 'unchanged', reasons: [], attempts: 1 } };
+    const status = () => board(reads).story.find((s) => s.id === 'offer')!.setup.status;
+    expect(status()).toBe('seen');
+    scenes[0].body = first.replace('“KIT” ', '');
+    expect(status()).toBe('stale');
+    scenes[0].body = first.replace('“KIT”', '"KIT"');
+    expect(status()).toBe('seen');
+    store.saveCharacter({ bio: { id: 'other', name: 'Kit Wong' } });
+    expect(status()).toBe('stale');
+    expect(brief().voices?.map((v) => v.speaker)).not.toContain('KIT');
+    expect(filmCastErrors(store, 's002', setup)).toEqual([]);
+  });
+
+  it('rejects a nickname on a later page, after the cue, in speech, from a different name or in a voice-only role', async () => {
+    const { store, scenes, brief } = await names();
+    for (const [id, name] of [['pat', 'Patricia Walker'], ['kit', 'Katherine Ford']])
+      store.saveCharacter({ bio: { ...store.project.characters.get(id)!.bio, name } });
+    const intro = 'KATHERINE “KIT” FORD, 42, waits.';
+    const base = scenes[0].body;
+    scenes[2].body = intro + '\n\n' + setup;
+    for (const text of [base, base + '\n\n' + intro, 'JO\n' + intro + '\n\n' + base,
+      intro.replace('FORD', 'BANKS') + '\n\n' + base, 'PATRICIA “PAT” WALKER, 40, looks out.\n\n' + base]) {
+      scenes[0].body = text;
+      expect(brief().voices).toBeUndefined();
+    }
+    scenes[0].body = intro + '\n\n' + base;
+    store.updateBook({ screenplay: { ...store.book.screenplay!, character_led: false } });
+    expect(brief().voices).toBeUndefined();
+  });
 });
 
 describe('the actual source of a decision', () => {

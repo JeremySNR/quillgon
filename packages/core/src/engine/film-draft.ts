@@ -109,7 +109,9 @@ export function filmFormatErrors(id: string, body: string, heading: string) {
  * incidentals, and never make up an identity for an unfamiliar cue. */
 export function filmCastErrors(store: GraphStore, id: string, body: string) {
   const card = store.scene(id).card;
-  const { known } = filmCues(store);
+  const scenes = filmScenes(store);
+  const index = scenes.findIndex((s) => s.id === id);
+  const { known } = filmCues(store, scenes.slice(0, Math.max(0, index)));
   const errors = new Set<string>();
   for (const { elements } of scriptBlocks(body)) {
     const first = elements[0];

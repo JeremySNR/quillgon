@@ -324,7 +324,7 @@ export type FilmCoverage = z.infer<typeof FilmCoverage>;
 
 export type FilmCheck = {
   id: string; task: string; performer?: string; action_only?: boolean;
-  /** A distinct short cue supported by both the cast name and the ID. */
+  /** A distinct first name or introduced nickname, also used as the cast ID. */
   shortCue?: string;
   source?: { scene: string; quote: string; speaker?: string; context?: string }; after?: string;
   /** The writer and scene editor see the reason the consequence matters.

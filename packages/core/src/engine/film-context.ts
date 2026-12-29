@@ -129,7 +129,7 @@ export function filmBrief(store: GraphStore, id: string, scenes: ScriptScene[], 
   const { card } = store.scene(id);
   const { plannedFacts, samples } = generatedNotes(store);
   const previous = scenes.slice(0, index);
-  const performed = filmCues(store).performed(previous);
+  const { performed } = filmCues(store, previous, { performances: true });
   const board = filmStory(store, scenes, reads);
   const seen = new Set(previous.flatMap((s) => {
     const prior = store.scene(s.id).card;
