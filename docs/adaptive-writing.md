@@ -95,7 +95,7 @@ pnpm quillgon edit score new-panel
 
 Give each reader a different file from `readers`. A day later give them the matching file in `recall` before they reread. Put returned JSON files in `responses`. Score them before revealing which book was which. Keep `private` with the organiser. The HTML files contain the complete works. Get permission before sharing any text. Reader feedback is separate from the story and never changes it automatically.
 
-The next command sends both complete novels or screenplays to the first project’s configured judge. It has its own spending limit for metered calls. A Codex judge uses subscription quota. Run it only with permission to send both manuscripts. If they cannot fit, it does not silently compare excerpts.
+The next command sends both complete novels or screenplays to the first project’s configured judge. It has its own spending limit for metered calls. A Codex judge uses subscription quota. Run it only with permission to send both manuscripts. If they cannot fit, it does not silently compare excerpts. A paused direct draft must reach its ending before a whole-book comparison.
 
 ```sh
 pnpm quillgon adaptive compare --dir first --against second --budget 1 --yes
@@ -103,7 +103,7 @@ pnpm quillgon adaptive compare --dir first --against second --budget 1 --yes
 
 The default `--reading craft` considers a crucial moment and what follows. Try `--reading open` to ask which work the judge wants to give another reader. `--reading both` runs both questions separately under one budget. It sends each work four times, once per order and question. All four votes must agree to name a winner. The output distinguishes a consistent tie, an order split, a change between questions and a missing quotation. These comparisons cannot edit the manuscript.
 
-The combined verdict uses `a` for the first project and `b` for the second. The second individual ballot reverses them. Each question gets two readings by the same judge. Treat disagreement as inconclusive. A win against an earlier draft only tells you about that pair. Check other briefs, full-length work, outside comparisons and readers’ reasons before drawing conclusions about quality.
+The combined verdict uses `a` for the first project and `b` for the second. The second individual ballot reverses them. If a quotation fails the exact match, the comparison lists it under `unmatched` with the order, ballot letter and original project. The votes for that question are discarded. A missing word or a changed capital letter can be enough. Each question gets two readings by the same judge. Treat disagreement as inconclusive. A win against an earlier draft only tells you about that pair. Check other briefs, full-length work, outside comparisons and readers’ reasons before drawing conclusions about quality.
 
 ## Local checks
 

@@ -239,19 +239,28 @@ export function skipped(store: GraphStore, step: z.infer<typeof Decision>['step'
 export async function readBoth(suite: AgentSuite, input: PairInput, check?: () => void) {
   const judge = suite.adaptive!;
   const votes: PageVote[] = [];
-  let missing = false;
+  const missing: { order: number; letter: 'a' | 'b'; project: 'first' | 'second'; claimed: string }[] = [];
   for (const reversed of [false, true]) {
     const pair = reversed ? { ...input, a: input.b, b: input.a } : input;
     check?.();
     const vote = PageVote.parse(await judge.compare(pair));
     check?.();
-    if (!pair.a.includes(vote.a) || !pair.b.includes(vote.b)) {
-      missing = true;
-      if (input.purpose !== 'benchmark') break;
+    for (const letter of ['a', 'b'] as const) {
+      if (!pair[letter].includes(vote[letter])) {
+        const project = (letter === 'a') !== reversed ? 'first' : 'second';
+        missing.push({ order: reversed ? 2 : 1, letter, project, claimed: vote[letter] });
+      }
     }
+    if (missing.length && input.purpose !== 'benchmark') break;
     votes.push(vote);
   }
-  if (missing) return { winner: 'tie' as const, agreement: 'unverified' as const, reasons: ['A quoted passage was absent.'], votes: [] };
+  if (missing.length) return {
+    winner: 'tie' as const, agreement: 'unverified' as const, votes: [],
+    reasons: ['A quoted passage was absent.'],
+    // The author can inspect a disputed quotation in the comparison output.
+    // Never pass it or the invalid judgement to another writing step.
+    ...(input.purpose === 'benchmark' ? { unmatched: missing } : {}),
+  };
   const flipped = votes[1].winner === 'a' ? 'b' : votes[1].winner === 'b' ? 'a' : votes[1].winner;
   const winner = votes[0].winner === flipped ? flipped : 'tie';
   const split = votes[0].winner !== flipped;

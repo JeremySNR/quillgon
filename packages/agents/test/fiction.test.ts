@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  Engine, GraphStore, adaptiveStatus, draftFromBrief, fictionBrief, initProject, setAdaptive, writeFictionPart,
+  Engine, GraphStore, adaptiveStatus, draftFromBrief, fictionBrief, initProject, setAdaptive, wholeWorkPair, writeFictionPart,
   type FictionForm, type FictionInput,
 } from '@quillgon/core';
 import { ModelAdapter, ModelSuite, ScriptedSuite, type Backend, type RawRequest } from '../src/index.js';
@@ -73,6 +73,7 @@ describe('direct fiction', () => {
     store.reload();
     expect(store.order()).toEqual(['s001']);
     expect(store.scene('s001').prose?.body).toBe(first);
+    const paused = structuredClone(store.project);
     const edited = first + '\n\nThe drawer was empty.';
     store.saveProse('s001', edited, 'author');
     const result = await draftFromBrief(engine);
@@ -81,6 +82,11 @@ describe('direct fiction', () => {
     store.reload();
     expect(store.scene('s001').prose?.body).toBe(edited);
     expect(store.scene('s002').prose?.body).toBe(second);
+    expect(() => wholeWorkPair(paused, store.project)).toThrow(/original direct draft is unfinished/);
+    expect(() => wholeWorkPair(store.project, paused)).toThrow(/second direct draft is unfinished/);
+    const other = structuredClone(store.project);
+    other.scenes.get('s001')!.prose!.body = first;
+    expect(wholeWorkPair(store.project, other).a).toContain(second);
     expect(agents.calls).toHaveLength(0);
     expect(store.errors()).toEqual([]);
     expect(store.uncommitted()).toEqual([]);

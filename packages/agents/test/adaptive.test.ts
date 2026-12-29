@@ -65,8 +65,30 @@ describe('independent reading', () => {
       calls.push(p.a);
       return { ...vote(p, 'a'), a: calls.length === 1 ? 'Missing quote' : p.a };
     };
-    expect(await readBoth(agents, { ...pair, purpose: 'benchmark' })).toMatchObject({ winner: 'tie', votes: [] });
+    expect(await readBoth(agents, { ...pair, purpose: 'benchmark' })).toMatchObject({
+      winner: 'tie', votes: [], agreement: 'unverified',
+      unmatched: [{ order: 1, letter: 'a', project: 'first', claimed: 'Missing quote' }],
+    });
     expect(calls).toEqual([pair.a, pair.b]);
+  });
+
+  it('identifies both sources on a reversed misquotation without letting the draft learn the invented material', async () => {
+    const agents = new OfflineSuite();
+    agents.adaptive.compare = async (p) => p.a === pair.a ? vote(p, 'a') : {
+      ...vote(p, 'b'), a: 'Then she turned down the lamp.', b: 'He liked the quiet.',
+    };
+    const result = await readBoth(agents, { ...pair, purpose: 'benchmark' });
+    expect(result).toMatchObject({
+      winner: 'tie', votes: [], agreement: 'unverified',
+      unmatched: [
+        { order: 2, letter: 'a', project: 'second', claimed: 'Then she turned down the lamp.' },
+        { order: 2, letter: 'b', project: 'first', claimed: 'He liked the quiet.' },
+      ],
+    });
+    const inDraft = await readBoth(agents, pair);
+    expect(inDraft).not.toHaveProperty('unmatched');
+    expect(JSON.stringify(inDraft)).not.toContain('liked the quiet');
+    expect(inDraft.votes).toEqual([]);
   });
 
   it('separates a split vote from a shared tie or a change of preference under an open question', async () => {

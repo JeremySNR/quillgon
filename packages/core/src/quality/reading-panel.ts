@@ -133,6 +133,11 @@ export function saveReadingPanel(dir: string, pages: ReadingPair[], objectives: 
 /** Anonymous copies contain only the printed work. Plan labels, cast
  * notes, source metadata and branch names stay out of both readings. */
 function completeSections(project: Project, side: string): ReadingSection[] {
+  // Direct books only add a chapter to the graph once it is written. A
+  // paused book can therefore have text in every scene without an ending.
+  if (project.book.adaptive?.form && project.book.stage !== 'complete') {
+    throw new Error('The ' + side + ' direct draft is unfinished. Resume it before comparing complete books.');
+  }
   const chapters = project.structure.acts.flatMap((a) => a.chapters);
   if (!chapters.length) throw new Error(`The ${side} book has no chapters.`);
   const seen = new Set<string>();
