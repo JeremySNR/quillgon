@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { loadProject, makeReadingPanel, saveReadingPanel, saveWholeBookPanel, scoreReadingPanel } from '../src/index.js';
+import { loadProject, makeReadingPanel, wholeWorkPair, saveReadingPanel, saveWholeBookPanel, scoreReadingPanel } from '../src/index.js';
 import { FIXTURE } from './helpers.js';
 
 const pages = [
@@ -74,6 +74,55 @@ describe('a private reader panel', () => {
     other.structure.acts[0].chapters[0].scenes = [];
     expect(save).toThrow('empty chapter');
     expect(fs.existsSync(dir)).toBe(false);
+  });
+
+  it('uses the script typesetter in the private ballot and gives the judge every page without labels', () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'script-read-'));
+    const dir = path.join(parent, 'pair');
+    try {
+      const before = loadProject(FIXTURE).project;
+      before.book.kind = 'screenplay';
+      before.book.title = 'Hidden title';
+      for (const [id, scene] of before.scenes) {
+        scene.prose!.body = 'INT. HALL - NIGHT\n\nA shoe falls ' + id + '.\n\nMARIE\nYours?';
+      }
+      const after = structuredClone(before);
+      after.scenes.get('s12')!.prose!.body += '\n\nRINA\nIt was once.\n\n</pre><script>alert(2)</script>';
+      const pair = wholeWorkPair(before, after);
+      expect(pair.a).not.toMatch(/Hidden title|Chapter |It was once/);
+      expect(pair.b).toContain('Page 2');
+      expect(pair.b).toContain(' '.repeat(25) + 'MARIE\n' + ' '.repeat(10) + 'Yours?');
+      expect(pair.b).toContain('It was once.');
+      saveWholeBookPanel(dir, before, after, []);
+      const file = fs.readFileSync(path.join(dir, 'readers/reader-1.html'), 'utf8');
+      expect(file).toContain('<pre>');
+      expect(file).not.toContain('</pre><script>alert');
+      expect(file).toContain('It was once.');
+      expect(file).toContain('Neither holds my interest');
+      const next = fs.readFileSync(path.join(dir, 'recall/reader-1.html'), 'utf8');
+      expect(next).not.toMatch(/MARIE|Yours|It was once|Hidden title|https?:/);
+      after.book.kind = 'novel';
+      expect(() => wholeWorkPair(before, after)).toThrow(/same form/);
+      before.book.kind = 'memoir';
+      expect(() => wholeWorkPair(before, after)).toThrow(/fiction/);
+    } finally { fs.rmSync(parent, { recursive: true, force: true }); }
+  });
+
+  it('counts rejection and later recommendations separately and rejects duplicate or unmatched recall', () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'recall-'));
+    const dir = path.join(parent, 'panel');
+    try {
+      saveReadingPanel(dir, pages, []);
+      const [{ reader, revision }] = JSON.parse(fs.readFileSync(path.join(dir, 'private/key.json'), 'utf8'));
+      const write = (name: string, value: unknown) => fs.writeFileSync(path.join(dir, 'responses', name + '.json'), JSON.stringify(value));
+      const later = { reader, phase: 'recall', memory: 'Two voices on the water', recommend: revision };
+      write('later', later);
+      expect(() => scoreReadingPanel(dir)).toThrow(/missing/);
+      write('now', { reader, preference: 'neither', why: 'Both lost me', protect: 'Wind', attention: 'Leaves', problems: 'None' });
+      expect(scoreReadingPanel(dir)).toMatchObject({ preferred: 0, original: 0, ties: 0, neither: 1, responses: 1, recalls: 1, recommended: { revision: 1 } });
+      write('copy', later);
+      expect(() => scoreReadingPanel(dir)).toThrow(/duplicate/);
+    } finally { fs.rmSync(parent, { recursive: true, force: true }); }
   });
 
   it('requires complete, independently coded responses and never counts a duplicate', () => {

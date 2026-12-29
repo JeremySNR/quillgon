@@ -149,14 +149,17 @@ export function skipped(store: GraphStore, step: z.infer<typeof Decision>['step'
 export async function readBoth(suite: AgentSuite, input: PairInput) {
   const judge = suite.adaptive!;
   const votes: PageVote[] = [];
+  let missing = false;
   for (const reversed of [false, true]) {
     const pair = reversed ? { ...input, a: input.b, b: input.a } : input;
     const vote = PageVote.parse(await judge.compare(pair));
     if (!pair.a.includes(vote.a) || !pair.b.includes(vote.b)) {
-      return { winner: 'tie' as const, reasons: ['A quoted passage was absent.'], votes: [] };
+      missing = true;
+      if (input.purpose !== 'benchmark') break;
     }
     votes.push(vote);
   }
+  if (missing) return { winner: 'tie' as const, reasons: ['A quoted passage was absent.'], votes: [] };
   const flipped = votes[1].winner === 'a' ? 'b' : votes[1].winner === 'b' ? 'a' : votes[1].winner;
   const winner = votes[0].winner === flipped ? flipped : 'tie';
   return { winner, reasons: votes.map((v) => v.reason), votes };

@@ -51,6 +51,17 @@ describe('independent reading', () => {
     expect((await readBoth(agents, pair)).winner).toBe('tie');
   });
 
+  it('completes both benchmark reads even if the first vote fails its evidence check', async () => {
+    const agents = new OfflineSuite();
+    const calls: string[] = [];
+    agents.adaptive.compare = async (p) => {
+      calls.push(p.a);
+      return { ...vote(p, 'a'), a: calls.length === 1 ? 'Missing quote' : p.a };
+    };
+    expect(await readBoth(agents, { ...pair, purpose: 'benchmark' })).toMatchObject({ winner: 'tie', votes: [] });
+    expect(calls).toEqual([pair.a, pair.b]);
+  });
+
   it('sends neither brief nor plan nor model instructions to the reader or blind judge', async () => {
     const { store } = await setup();
     const sent: RawRequest[] = [];

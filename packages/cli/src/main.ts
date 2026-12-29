@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief,
+  adaptiveStatus, setAdaptive, draftFromBrief, readBoth, wholeWorkPair,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -232,7 +232,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   adaptive: {
-    help: 'adaptive status|on [--budget USD]|off|draft --yes [--premise text]|continue <full-hash> --yes   Save a return point and try adaptive writing. The allowance covers extra calls only.',
+    help: 'adaptive status|on [--budget USD]|off|draft --yes [--premise text]|continue <full-hash> --yes|compare --against <other project> --budget USD --yes   Save a return point and try adaptive writing. The allowance covers extra calls only.',
     async run() {
       const e = openEngine();
       const { store } = e;
@@ -248,11 +248,23 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           if (!yes) throw new Error('Add --yes to let Quillgon choose a plan and write a first draft. Normal model charges apply in addition to the adaptive allowance.');
           result = await draftFromBrief(e, { premise: typeof flags.premise === 'string' ? flags.premise : undefined,
             progress: flags.quiet || flags.json ? undefined : progress });
+        } else if (action === 'compare') {
+          const other = flags.against;
+          if (typeof other !== 'string' || !fs.existsSync(path.join(other, paths.book))) throw new Error('Set --against to another project folder.');
+          const limit = Number(flags.budget);
+          if (!yes || typeof flags.budget !== 'string' || !Number.isFinite(limit) || limit <= 0 || limit > 100) {
+            throw new Error('Use --yes and a positive --budget in USD to send both complete works to this project’s judge in both orders.');
+          }
+          if (suiteMode(store) !== 'live' || !e.agents.adaptive || !e.agents.withBudget) throw new Error('Choose a live, metered judge for this comparison. Use edit panel for an offline human reading.');
+          const pair = wholeWorkPair(store.project, loadProject(other).project);
+          const outcome = await e.agents.withBudget(limit, () => readBoth(e.agents, pair));
+          result = { first: store.book.title, second: path.basename(path.resolve(other)), ...outcome,
+            note: 'A is this project. B is the other project. The second vote reverses A and B. Both votes come from one model.' };
         } else if (action === 'continue') {
           if (!yes || !hash) throw new Error('Use adaptive continue <full-hash> --yes to work from a saved version on a new branch.');
           result = await store.continueFrom(hash);
         } else throw new Error(commands.adaptive.help);
-        if (flags.json || action === 'draft' || action === 'continue') say(JSON.stringify(result, null, 2));
+        if (flags.json || action === 'draft' || action === 'continue' || action === 'compare') say(JSON.stringify(result, null, 2));
         else {
           const status = adaptiveStatus(store);
           say('Adaptive writing ' + (status.settings.enabled ? 'on' : 'off'));
@@ -898,7 +910,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   edit: {
-    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".\n        edit panel --against <second book> --out <new folder> [--focus "…"]   Compare two complete books offline.',
+    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".\n        edit panel --against <second book> --out <new folder> [--focus "…"]   Compare two complete books or two screenplays offline.',
     async run() {
       const action = args[0] ?? 'status';
       if (action === 'score') {
