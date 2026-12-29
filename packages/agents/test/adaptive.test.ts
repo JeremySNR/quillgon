@@ -260,6 +260,33 @@ describe('testing a creative departure against its correction', () => {
 });
 
 describe('reversible sequence selection', () => {
+  it('keeps handoff actions and entry knowledge with the planner and out of the blind reading', async () => {
+    const { engine, store } = await setup();
+    await plan(engine);
+    const [a, b, c, d] = store.order();
+    const first = store.scene(a).card;
+    const middle = store.scene(b).card;
+    const last = store.scene(d).card;
+    const actor = middle.pov;
+    store.saveCard({ ...first, beats: ['He puts the parcel on the scale.'] });
+    store.saveCard({ ...middle, mentions: [{ character: actor, fact: 'the-weight' }] });
+    store.saveCard({ ...last, beats: ['He takes the parcel off the scale.'] });
+    store.saveCharacterState(actor, { [a]: { knows: ['the-weight', 'some-other-secret'], location: first.location } });
+    const input = routeInput(store, [b, c], 'A first try');
+    expect(input.fixed.join(' ')).toContain('He puts the parcel on the scale.');
+    expect(input.fixed.join(' ')).toContain('"knows":["the-weight"]');
+    expect(input.fixed.join(' ')).not.toContain('some-other-secret');
+    expect(input.after).toContain('He takes the parcel off the scale.');
+    expect(input.before).toBe('');
+    store.saveProse(a, 'Already written. The scale gives way.', 'author');
+    store.saveProse(d, 'She tears off the label.', 'author');
+    const revised = routeInput(store, [b, c], 'A second try');
+    expect(revised.before).toBe('Already written. The scale gives way.');
+    expect(revised.fixed.join(' ')).not.toContain('He puts the parcel');
+    expect(revised.after).toContain('She tears off the label.');
+    expect(revised.after).not.toContain('He takes the parcel');
+  });
+
   it.each(['novel', 'screenplay'] as const)('drafts both paths in %s and recovers the version before a linked choice without losing later work', async (kind) => {
     const { store, engine, agents } = await setup(kind);
     if (kind === 'novel') await plan(engine);

@@ -2,7 +2,7 @@ import { Route, type RouteInput } from '../agents/adaptive.js';
 import type { AgentSuite } from '../agents/contracts.js';
 import { currentComposition } from '../craft.js';
 import { currentPreparation } from '../discovery.js';
-import { loadProject } from '../project.js';
+import { loadProject, stateBefore } from '../project.js';
 import { SceneCard } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
 import { cardHash, sceneSync } from '../sync.js';
@@ -83,21 +83,39 @@ export function requirements(store: GraphStore, ids: string[]) {
   const prior = order.slice(0, order.indexOf(ids[0]));
   const after = order.slice(order.indexOf(ids.at(-1)!) + 1);
   const before = prior.slice(-3).map((s) => store.scene(s).prose?.body || '').join('\n\n').slice(-5500);
-  const next = after.slice(0, 3).map((id) => {
+  // The planner needs the actual adjoining actions to avoid asking someone
+  // to repeat a decision, take possession twice or arrive from the wrong
+  // place. Keep this apart from 'before', which the blind judge also sees.
+  const adjacent = (card: SceneCard) => JSON.stringify({
+    id: card.id, time: card.time, location: card.location, purpose: card.purpose,
+    beats: card.beats, outcome: card.outcome, reveals: card.reveals, deltas: card.deltas,
+  });
+  const incoming = prior.at(-1);
+  const next = after.slice(0, 3).map((id, i) => {
     const s = store.scene(id);
-    return s.prose?.body.slice(0, 1200) || [s.card.time, s.card.purpose, s.card.outcome].join(' ');
+    if (s.prose) return 'Written opening ' + id + ' — ' + s.prose.body.slice(0, 1200);
+    return i === 0 ? 'Next planned actions — ' + adjacent(s.card)
+      : [s.card.time, s.card.purpose, s.card.outcome].join(' ');
   }).join('\n');
   const facts = new Set(cards.flatMap((c) => [...c.reveals, ...c.mentions.map((m) => m.fact), ...c.deltas.flatMap((d) => d.learns)]));
   const actors = new Set(cards.flatMap((c) => c.characters));
+  const entry = p.book.kind === 'novel' ? [...actors].flatMap((actor) => {
+    const state = stateBefore(p, actor, ids[0], order);
+    if (!state) return [];
+    const { alive, location, knows } = state.snapshot;
+    return [{ actor, through: state.scene, alive, location, knows: knows.filter((f) => facts.has(f)) }];
+  }) : [];
   const fixed = [
     ...p.intent.hard_rules,
+    ...(incoming && !store.scene(incoming).prose ? ['Preceding plan — ' + adjacent(store.scene(incoming).card)] : []),
+    ...(entry.length ? ['Recorded on entry. Knowledge limited to facts relevant here — ' + JSON.stringify(entry)] : []),
     ...(p.book.screenplay?.continuity ? [p.book.screenplay.continuity] : []),
     ...[...p.plotPoints.values()].filter((pp) => pp.locked || cards.some((c) => c.plot_points.includes(pp.id))).map((pp) => pp.description),
     ...[...p.obligations.values()].filter((o) => cards.some((c) => [...c.pays_off, ...c.sets_up].includes(o.id))).map((o) => o.description),
     ...p.factGlossary.facts.filter((f) => facts.has(f.id)).map((f) => f.id + ' = ' + f.statement),
     ...[...p.characters.values()].filter((c) => actors.has(c.id)).map((c) => c.id + ' = ' + c.bio.name),
-    ...cards.map(({ id, time, location, characters, reveals, deltas, film }) =>
-      JSON.stringify({ id, time, location, characters, reveals, deltas, film })),
+    ...cards.map(({ id, time, location, pov, characters, reveals, mentions, deltas, film }) =>
+      JSON.stringify({ id, time, location, pov, characters, reveals, mentions, deltas, film })),
   ];
   const questions = logOf(store).questions.filter((q) => q.scenes.some((s) => ids.includes(s))).map((q) => q.issue).slice(0, 4);
   return { kind: p.book.kind, before, cards, after: next, fixed, questions };

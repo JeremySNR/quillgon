@@ -63,8 +63,12 @@ export function unsafeChange(a: GraphStore, b: GraphStore, ids: string[]): strin
     if (after.pages.length > target || (ids.at(-1) === order.at(-1) && Math.abs(target - after.pages.length) > Math.abs(target - before.pages.length))) return 'The new cut missed the page target.';
   } else {
     const known = new Set(mechanicalContinuity(a.project).map(hashValue));
-    if (mechanicalContinuity(b.project).some((x) => x.severity !== 'low' && !known.has(hashValue(x)))) return 'The alternative introduced a continuity problem.';
-    if (ids.some((id) => b.scene(id).facts?.contradictions.some((c) => !c.field.startsWith('deltas')))) return 'The new events conflict with the plan.';
+    const problem = mechanicalContinuity(b.project).find((x) => x.severity !== 'low' && !known.has(hashValue(x)));
+    if (problem) return 'The alternative introduced a continuity problem. ' + problem.message;
+    for (const id of ids) {
+      const issue = b.scene(id).facts?.contradictions.find((c) => !c.field.startsWith('deltas'));
+      if (issue) return 'The new events conflict with the plan in ' + id + ' (' + issue.field + '). ' + issue.prose_says;
+    }
     if (novelMiss(b, ids) > Math.max(.18, novelMiss(a, ids))) return 'The alternative missed its length allocation.';
   }
 }
