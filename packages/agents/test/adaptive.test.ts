@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  adaptiveStatus, setAdaptive, initProject, Engine, GraphStore, readBoth, applySpanEdits,
+  adaptiveStatus, setAdaptive, initProject, Engine, GraphStore, readBoth, compareReadings, applySpanEdits,
   type AdaptiveAgents, type PairInput, type PageVote, type BookKind, type SpanEdit,
 } from '@quillgon/core';
 import { plannedDirection } from '../../core/src/engine/film-memory.js';
@@ -69,6 +69,30 @@ describe('independent reading', () => {
     expect(calls).toEqual([pair.a, pair.b]);
   });
 
+  it('separates a split vote from a shared tie or a change of preference under an open question', async () => {
+    const agents = new OfflineSuite();
+    const work: PairInput = { ...pair, purpose: 'benchmark' };
+    const calls: PairInput[] = [];
+    agents.adaptive.compare = async (p) => {
+      calls.push(p);
+      return vote(p, (p.question === 'open') === (p.a === pair.a) ? 'a' : 'b');
+    };
+    await expect(compareReadings(agents, work, 'both')).resolves.toMatchObject({
+      winner: 'tie', agreement: 'different preferences', open: { winner: 'a' }, craft: { winner: 'b' },
+    });
+    expect(calls.map((p) => [p.question, p.a])).toEqual([
+      ['open', pair.a], ['open', pair.b], ['craft', pair.a], ['craft', pair.b],
+    ]);
+    agents.adaptive.compare = async (p) => vote(p, 'a');
+    expect(await compareReadings(agents, work, 'both')).toMatchObject({ winner: 'tie', agreement: 'split' });
+    agents.adaptive.compare = async (p) => vote(p, 'tie');
+    expect(await compareReadings(agents, work, 'open')).toMatchObject({ winner: 'tie', agreement: 'consistent' });
+    agents.adaptive.compare = async (p) => ({ ...vote(p, 'tie'), a: 'This text never appeared.' });
+    expect(await compareReadings(agents, work, 'both')).toMatchObject({ winner: 'tie', agreement: 'unverified' });
+    await expect(compareReadings(agents, { ...work, before: 'The brief' })).rejects.toThrow(/anonymous/);
+    await expect(compareReadings(agents, pair)).rejects.toThrow(/anonymous/);
+  });
+
   it('sends neither brief nor plan nor model instructions to the reader or blind judge', async () => {
     const { store } = await setup();
     const sent: RawRequest[] = [];
@@ -81,9 +105,13 @@ describe('independent reading', () => {
     const agents = new ModelSuite(new ModelAdapter({ openai: backend }, book), { book, intent: () => store.project.intent });
     await agents.adaptive.observe({ kind: 'novel', pages: pair.a, memory: '' });
     await agents.adaptive.compare(pair);
+    await agents.adaptive.compare({ ...pair, purpose: 'benchmark', question: 'open' });
+    expect(JSON.stringify(sent[1])).toContain('first consequence');
+    expect(JSON.stringify(sent[2])).toContain('put into another reader');
+    expect(JSON.stringify(sent[2])).not.toContain('first consequence');
     expect(JSON.stringify(sent)).not.toContain(brief);
     expect(JSON.stringify(sent[0])).not.toContain(pair.b);
-    expect(sent.map((r) => r.config.effort)).toEqual(['medium', 'low']);
+    expect(sent.map((r) => r.config.effort)).toEqual(['medium', 'low', 'low']);
     expect(sent.every((r) => r.config.model === 'gpt-6.1-sol')).toBe(true);
   });
 

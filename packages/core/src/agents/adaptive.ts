@@ -20,6 +20,8 @@ export type PageVote = z.infer<typeof PageVote>;
 export interface PairInput {
   kind: BookKind;
   purpose: 'voice' | 'sequence' | 'repair' | 'benchmark';
+  /** Optional open recommendation for a whole work, separate from writing decisions. */
+  question?: 'open' | 'craft';
   before: string;
   a: string;
   b: string;

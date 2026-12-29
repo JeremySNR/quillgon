@@ -64,13 +64,18 @@ export function adaptiveAgents(adapter: ModelAdapter, routing: Routing, system: 
         ].filter(Boolean).join('\n') }],
       });
     },
-    compare({ kind, purpose, before, a, b }) {
-      return run('judge', 'read-pair', PageVote, [
+    compare({ kind, purpose, before, a, b, question }) {
+      const guidance = purpose === 'benchmark' && question === 'open' ? [
+        'Which of these two works would you most want to put into another reader’s hands? Give the reason that matters to you. Judge each work on its own terms.',
+      ] : [
         craft(kind),
         purpose === 'voice' ? 'Each reading contains two short excerpts. Which approach has a distinctive sensibility that could sustain a whole work in both registers?'
           : purpose === 'repair' ? 'Read for what an edit might cost. Would you miss something irrecoverable? Be wary of an explanation that makes a choice less interesting.'
           : 'Which whole reading would you recommend? Trace the first consequence beyond the crucial moment. Does it change someone else, or what you thought you understood? Consider the impression that survives the ending.',
         'Notice the particular pleasure on offer. A quiet interval, comedy, difficulty, an uncomfortable voice or deliberate ambiguity can be its point. Extra explanation, polish, neatness, originality for show and length alone earn no credit.',
+      ];
+      return run('judge', 'read-pair', PageVote, [
+        ...guidance,
         'Use a and b for evidence from the corresponding texts. ' + citations,
         'Choose a or b only for a material advantage. Use tie for comparable success or uncertainty. Use neither only if BOTH fail for the same serious reason. State the shared failure in reason. In risk name something precious a change could destroy, or leave empty.',
         purpose === 'voice' ? 'In voice, describe the winning technique as a brief artistic direction transferable to other pages. Omit names, objects, plot, quotations and sample events. Leave empty if no winner.' : 'Leave voice empty.',

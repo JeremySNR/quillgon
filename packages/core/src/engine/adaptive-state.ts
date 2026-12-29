@@ -251,7 +251,7 @@ export async function readBoth(suite: AgentSuite, input: PairInput, check?: () =
     }
     votes.push(vote);
   }
-  if (missing) return { winner: 'tie' as const, reasons: ['A quoted passage was absent.'], votes: [] };
+  if (missing) return { winner: 'tie' as const, agreement: 'unverified' as const, reasons: ['A quoted passage was absent.'], votes: [] };
   const flipped = votes[1].winner === 'a' ? 'b' : votes[1].winner === 'b' ? 'a' : votes[1].winner;
   const winner = votes[0].winner === flipped ? flipped : 'tie';
   const split = votes[0].winner !== flipped;
@@ -263,5 +263,21 @@ export async function readBoth(suite: AgentSuite, input: PairInput, check?: () =
     return 'A = ' + order[0] + ' · B = ' + order[1] + '. ' + v.reason + (v.risk ? ' ' + v.risk : '');
   });
   if (split && input.purpose !== 'benchmark') reasons.unshift('The two readings disagreed when the order changed.');
-  return { winner, reasons, votes };
+  return { winner, agreement: split ? 'split' as const : 'consistent' as const, reasons, votes };
+}
+
+export const ReadingMethod = z.enum(['open', 'craft', 'both']);
+
+/** External comparison only. A second question tests sensitivity to the prompt.
+ * It is still the same judge reading the same pages and can share the same bias. */
+export async function compareReadings(suite: AgentSuite, pair: PairInput, method: z.infer<typeof ReadingMethod> = 'craft') {
+  if (pair.purpose !== 'benchmark' || pair.before) throw new Error('Compare complete anonymous works without planning context.');
+  ReadingMethod.parse(method);
+  if (method !== 'both') return { method, ...await readBoth(suite, { ...pair, question: method }) };
+  const open = await readBoth(suite, { ...pair, question: 'open' });
+  const craft = await readBoth(suite, { ...pair, question: 'craft' });
+  const agreement = [open, craft].some((v) => v.agreement === 'unverified') ? 'unverified'
+    : [open, craft].some((v) => v.agreement === 'split') ? 'split'
+    : open.winner !== craft.winner ? 'different preferences' : 'consistent';
+  return { method, open, craft, agreement, winner: agreement === 'consistent' ? open.winner : 'tie' as const };
 }

@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief, readBoth, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm,
+  adaptiveStatus, setAdaptive, draftFromBrief, compareReadings, ReadingMethod, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -249,13 +249,14 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   adaptive: {
-    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target]|off|draft --yes [--premise text]|continue <full-hash> --yes|compare --against <other project> --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
+    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target]|off|draft --yes [--premise text]|continue <full-hash> --yes|compare --against <other project> [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
     async run() {
       const e = openEngine();
       const { store } = e;
       try {
         const [action = 'status', hash] = args;
         let result: unknown;
+        if (flags.reading !== undefined && action !== 'compare') throw new Error('Use --reading with adaptive compare.');
         if (action !== 'on' && (flags.form !== undefined || flags['word-target'] !== undefined)) {
           throw new Error('Set your writing options with adaptive on before drafting.');
         }
@@ -270,6 +271,8 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           result = await draftFromBrief(e, { premise: typeof flags.premise === 'string' ? flags.premise : undefined,
             progress: flags.quiet || flags.json ? undefined : progress });
         } else if (action === 'compare') {
+          const method = ReadingMethod.safeParse(flags.reading ?? 'craft');
+          if (!method.success) throw new Error('Choose --reading open, craft or both.');
           const other = flags.against;
           if (typeof other !== 'string' || !fs.existsSync(path.join(other, paths.book))) throw new Error('Set --against to another project folder.');
           const limit = Number(flags.budget);
@@ -282,9 +285,9 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           }
           if (judge.provider === 'codex') process.stderr.write('This comparison uses Codex subscription quota. The USD budget applies only to metered calls.\n');
           const pair = wholeWorkPair(store.project, loadProject(other).project);
-          const outcome = await e.agents.withBudget(limit, () => readBoth(e.agents, pair));
+          const outcome = await e.agents.withBudget(limit, () => compareReadings(e.agents, pair, method.data));
           result = { first: store.book.title, second: path.basename(path.resolve(other)), ...outcome,
-            note: 'A is this project. B is the other project. The second vote reverses A and B. Both votes come from one model.' };
+            note: 'A is this project. B is the other project. The second vote for each question reverses A and B. All votes come from one model.' };
         } else if (action === 'continue') {
           if (!yes || !hash) throw new Error('Use adaptive continue <full-hash> --yes to work from a saved version on a new branch.');
           result = await store.continueFrom(hash);
