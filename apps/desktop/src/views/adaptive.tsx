@@ -93,6 +93,8 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
               <input type="number" className="input" style={{ maxWidth: 140 }} min={0} max={100} step="0.25" value={options.budget_usd}
                 onChange={(e) => set({ ...options, budget_usd: e.target.value })} aria-invalid={!valid} />
             </Field>
+            {p.mode !== 'offline' && Object.values(p.book.models).some((m) => m?.provider === 'codex') &&
+              <p className="muted">Codex uses your subscription quota. The dollar allowance only tracks metered calls. Set it to zero to skip all extra calls.</p>}
             {!valid ? <p role="alert">Enter an amount between $0 and $100.</p> :
               status.spent !== null && <p className="muted">{p.mode === 'offline' ? 'Practice mode uses placeholders and makes no AI calls.' :
                 money(status.spent) + ' used or reserved · ' + money(Math.max(0, +options.budget_usd - status.spent)) + ' left. When a comparison won’t fit, the first draft stays.'}</p>}

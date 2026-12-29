@@ -52,6 +52,12 @@
 
 ![Quillgon writing desk](docs/screenshots/ui-refresh/desk-light.png)
 
+## Adaptive writing
+
+An optional experiment for the first draft. Let Quillgon try two voices, read the work without seeing the outline and take a different path through two connected scenes. A change has to survive a reading in both orders and a story check. For memoir and life writing, the trials use the speaker’s recorded words.
+
+Open **Settings → Adaptive writing** and choose **Save version and enable**. You can return to the saved version in **What-ifs**. The allowance covers extra model calls. Ordinary writing costs are separate. See [the walkthrough, limits and comparison tools](docs/adaptive-writing.md).
+
 ## Screenplays
 
 Select **A screenplay** on the welcome screen. Start from a film idea or import a Fountain script. Before writing, a reader can challenge a risky decision or a forgotten promise. Open **Story checks** to see what the planner changed and where a reader found it on the finished pages. Edit the scene order, write for a page target and read the dialogue with the character names hidden. Quillgon shares one page layout between the screen, the writer’s length checks and the PDF. The title sheet is separate. You can keep editing in Fountain or Final Draft.

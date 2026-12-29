@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief, readBoth, wholeWorkPair,
+  adaptiveStatus, setAdaptive, draftFromBrief, readBoth, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -255,7 +255,11 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           if (!yes || typeof flags.budget !== 'string' || !Number.isFinite(limit) || limit <= 0 || limit > 100) {
             throw new Error('Use --yes and a positive --budget in USD to send both complete works to this project’s judge in both orders.');
           }
-          if (suiteMode(store) !== 'live' || !e.agents.adaptive || !e.agents.withBudget) throw new Error('Choose a live, metered judge for this comparison. Use edit panel for an offline human reading.');
+          const judge = modelForTier(store.book.models, store.book.agents.judge ?? DEFAULT_AGENT_TIERS.judge);
+          if (suiteMode(store) !== 'live' || judge.provider === 'offline' || !e.agents.adaptive || !e.agents.withBudget) {
+            throw new Error('Choose a live judge for this comparison. Use edit panel for an offline human reading.');
+          }
+          if (judge.provider === 'codex') process.stderr.write('This comparison uses Codex subscription quota. The USD budget applies only to metered calls.\n');
           const pair = wholeWorkPair(store.project, loadProject(other).project);
           const outcome = await e.agents.withBudget(limit, () => readBoth(e.agents, pair));
           result = { first: store.book.title, second: path.basename(path.resolve(other)), ...outcome,
@@ -271,6 +275,9 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           if (status.historyWarning) say(status.historyWarning);
           if (status.spent === null) say('The local spending record is unreadable. Extra calls are paused.');
           else say(`Extra calls · $${status.spent.toFixed(4)} used · $${status.remaining.toFixed(4)} left. Standard drafting is separate.`);
+          if (suiteMode(store) === 'live' && Object.values(store.book.models).some((m) => m?.provider === 'codex')) {
+            say('Codex consumes subscription quota. The USD allowance tracks metered calls only.');
+          }
           if (status.checkpoint) say('Saved version · ' + status.checkpoint);
           if (status.voice) say(status.voice);
           for (const d of status.decisions) say([d.step, d.scenes.join(', '), d.result, ...d.reasons].filter(Boolean).join(' · '));
