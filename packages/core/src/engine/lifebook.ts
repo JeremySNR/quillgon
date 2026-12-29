@@ -1,3 +1,4 @@
+import { allowedPages, allowedStory, checkLifeSources } from './adaptive-life.js';
 import { lifeDirection } from './adaptive-reader.js';
 import type { AgentSuite, GhostReviseOutput, GhostShapeOutput } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
@@ -188,34 +189,55 @@ export class LifeBook {
     if (life.pen === 'interviewer') throw new Error('you are holding the pen: the ghostwriter only asks and checks. Change who holds the pen in Settings → Book.');
     const ch = this.chapter(id);
     if (ch.stage === 'approved') throw new Error('this chapter is signed off; reopen it first');
-    const stories = this.storiesOf(id).filter((s) => !s.sensitive);
-    if (!stories.length) throw new Error('this chapter has no stories yet (sensitive stories stay out until you say)');
+    const check = checkLifeSources(this.store);
+    check?.();
+    const assigned = this.storiesOf(id);
+    const stories = assigned.filter((s) => check ? allowedStory(this.p, s) : !s.sensitive);
+    if (!stories.length) throw new Error('This chapter has no available stories. Review its sources and privacy settings before drafting.');
+    if (check && ch.scenes.some((sid) => {
+      const s = this.store.scene(sid);
+      return s.card.lock !== 'none' || s.card.status === 'locked' || s.prose?.meta.status === 'locked';
+    })) throw new Error('Unlock the chapter’s scenes before drafting again.');
     const chapters = this.chapters();
     const number = chapters.findIndex((c) => c.id === id) + 1;
     const narratorId = life.narrator ?? 'me';
     const narrator = this.p.characters.get(narratorId)?.bio.name ?? 'the narrator';
-    const voiceChapter = life.voice_sample && life.voice_sample !== id ? this.prose(life.voice_sample).slice(0, 12000) : '';
+    const source = (key: string) => {
+      const c = chapters.find((candidate) => candidate.id === key);
+      if (check && (!c || c.stage !== 'approved' || !allowedPages(this.store, c.scenes))) return '';
+      return this.prose(key);
+    };
+    const voiceChapter = life.voice_sample && life.voice_sample !== id ? source(life.voice_sample).slice(0, 12000) : '';
     const prev = chapters[number - 2];
-    const previousEnding = prev ? this.prose(prev.id).slice(-1200) : '';
+    const previousEnding = prev ? source(prev.id).slice(-1200) : '';
     const words = Math.round(this.p.book.target_words / Math.max(chapters.length, 1));
     progress('drafting', `Writing “${ch.title}” from ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}`);
     const notes = await lifeDirection(this.store, this.agents, stories,
       chapters.slice(0, number - 1).filter((c) => c.stage === 'approved').flatMap((c) => c.scenes), progress);
+    check?.();
+    const people = [...this.p.characters.values()].filter((c) => !check || (!c.bio.sensitive &&
+      (c.id === narratorId || stories.some((s) => s.people.includes(c.id)))));
+    const scoped = check && (assigned.length !== stories.length || ch.stories?.some((key) => !stories.some((s) => s.id === key)));
     const out = await this.agents.ghostDraft({
       narrator,
       born: life.born,
       pen: life.pen,
-      chapter: { id, title: ch.title, summary: ch.summary, number },
+      chapter: { id, title: scoped ? 'Chapter ' + number : ch.title, summary: scoped ? '' : ch.summary, number },
       stories,
-      people: [...this.p.characters.values()].map((c) => ({ id: c.id, name: c.bio.name, relationship: c.bio.relationship ?? c.bio.role, naming: c.bio.naming ?? 'real' })),
+      people: people.map((c) => ({ id: c.id, name: c.bio.name, relationship: c.bio.relationship ?? c.bio.role, naming: c.bio.naming ?? 'real' })),
       voice_notes: this.p.notebook.voice,
-      voice_samples: this.spokenWords(6000),
+      voice_samples: this.spokenWords(6000, check ? new Set(stories.map((s) => s.id)) : undefined),
       voice_chapter: voiceChapter,
       previous_ending: previousEnding,
       style_rules: [...styleRules(this.p), ...notes],
       words,
       hard_rules: [...this.p.intent.hard_rules, ...this.p.notebook.off_limits.map((t) => `Never mention: ${t}`)],
     });
+    check?.();
+    if (check && out.scenes.some((sc) => sc.stories.some((key) => !stories.some((s) => s.id === key)) ||
+        sc.people.some((who) => !people.some((c) => c.id === who)) || touchesOffLimits(sc.prose, this.p.notebook.off_limits))) {
+      throw new Error('The draft drew on material outside the selected stories. The existing chapter is unchanged.');
+    }
     progress('saving', 'Checking every sentence against what you said');
     const round = (ch.round ?? 0) + 1;
     const ids = out.scenes.map((_, i) => ch.scenes[i] ?? this.newSceneId(id));
@@ -287,10 +309,11 @@ export class LifeBook {
   }
 
   /** The author's own words from the interviews, newest first, for the voice. */
-  spokenWords(max: number): string {
+  spokenWords(max: number, scope?: Set<string>): string {
     const turns = [...this.p.sessions.values()].sort((a, b) => b.started.localeCompare(a.started)).flatMap((s) => s.turns.filter((t) => t.role === 'author' && !t.off_record && t.text.split(/\s+/).length > 8));
     let out = '';
     for (const t of turns) {
+      if (scope && (t.undone || !t.story || !scope.has(t.story) || touchesOffLimits(t.text, this.p.notebook.off_limits))) continue;
       if (out.length + t.text.length > max) break;
       out += `${t.text}\n\n`;
     }

@@ -224,13 +224,15 @@ export function skipped(store: GraphStore, step: z.infer<typeof Decision>['step'
 
 /** Two orderings are a consistency check on one judge. Unsubstantiated
  * praise, an order effect and shared failure have different meanings. */
-export async function readBoth(suite: AgentSuite, input: PairInput) {
+export async function readBoth(suite: AgentSuite, input: PairInput, check?: () => void) {
   const judge = suite.adaptive!;
   const votes: PageVote[] = [];
   let missing = false;
   for (const reversed of [false, true]) {
     const pair = reversed ? { ...input, a: input.b, b: input.a } : input;
+    check?.();
     const vote = PageVote.parse(await judge.compare(pair));
+    check?.();
     if (!pair.a.includes(vote.a) || !pair.b.includes(vote.b)) {
       missing = true;
       if (input.purpose !== 'benchmark') break;

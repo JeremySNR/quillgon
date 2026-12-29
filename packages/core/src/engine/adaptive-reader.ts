@@ -1,3 +1,4 @@
+import { allowedPages, allowedStory, checkLifeSources } from './adaptive-life.js';
 import { AudienceRead } from '../agents/adaptive.js';
 import type { AgentSuite } from '../agents/contracts.js';
 import { currentDiscovery } from '../discovery.js';
@@ -47,7 +48,7 @@ type Reading = AdaptiveLog['readings'][number];
 
 /** Reuse a read only for exactly the preceding pages. Withheld chapters,
  * an out-of-order write or an external edit invalidate affected impressions. */
-export async function readBefore(store: GraphStore, suite: AgentSuite, ids: string[], progress: Progress): Promise<Reading | undefined> {
+export async function readBefore(store: GraphStore, suite: AgentSuite, ids: string[], progress: Progress, check?: () => void): Promise<Reading | undefined> {
   if (!store.book.adaptive?.enabled || !store.book.adaptive.reader || !suite.adaptive || !ids.length) return;
   const prior = readingSource(store, ids);
   if (!prior) return;
@@ -65,7 +66,9 @@ export async function readBefore(store: GraphStore, suite: AgentSuite, ids: stri
   const memory = previous ? [previous.impression, previous.expectation].filter(Boolean).join(' ') : '';
   progress('adaptive-read', 'Reading the pages without the outline');
   try {
+    check?.();
     const reaction = await extra(store, suite, () => suite.adaptive!.observe({ kind: store.book.kind, pages, memory }));
+    check?.();
     const read = AudienceRead.parse(reaction);
     if (readingSource(store, ids)?.source !== prior.source) throw new Error('Earlier pages changed during the reading.');
     if (!prior.texts.slice(start).some((body) => body.includes(read.passage)) || !pages.includes(read.passage)) {
@@ -124,14 +127,9 @@ export async function lifeDirection(store: GraphStore, suite: AgentSuite, storie
   const { adaptive, kind } = store.book;
   if (!isLifeBook(store.book) || !adaptive?.enabled || !suite.adaptive) return [];
   const p = store.project;
-  const eligible = (s: Story | undefined) => !!s && s.status === 'enough' && !s.sensitive &&
-    !touchesOffLimits([s.title, s.summary, s.then, s.now, s.place, ...s.details.map((d) => d.text), ...s.quotes.map((q) => q.text)].join(' '), p.notebook.off_limits) &&
-    !s.people.some((id) => p.characters.get(id)?.bio.sensitive) &&
-    ![...s.details, ...s.quotes, ...s.versions].some((q) => {
-      if (!q.from) return true;
-      const turn = p.sessions.get(q.from.session)?.turns[q.from.turn];
-      return !turn || turn.role !== 'author' || turn.off_record || turn.undone;
-    });
+  const eligible = (s: Story | undefined) => allowedStory(p, s, true);
+  const check = checkLifeSources(store);
+  check?.();
   const notes: string[] = [];
   if (adaptive.explore) {
     const words = stories.filter((s) => eligible(s) && eligible(p.stories.get(s.id))).flatMap((s) => s.quotes)
@@ -140,7 +138,7 @@ export async function lifeDirection(store: GraphStore, suite: AgentSuite, storie
     if (words.length > 1 && words[0] !== words.at(-1)) {
       try {
         const result = await extra(store, suite, () => readBoth(suite, { kind, before: '', purpose: 'voice',
-          a: words.join('\n\n'), b: [...words].reverse().join('\n\n') }));
+          a: words.join('\n\n'), b: [...words].reverse().join('\n\n') }, check));
         if (result.winner === 'a' || result.winner === 'b') {
           const first = result.winner === 'a' ? words[0] : words.at(-1)!;
           notes.push('Consider starting with the cadence of this recorded passage. Keep its speaker, setting and exact words intact if used. ' + first);
@@ -151,13 +149,9 @@ export async function lifeDirection(store: GraphStore, suite: AgentSuite, storie
       }
     }
   }
-  if (earlier.every((id) => {
-    const s = store.scene(id);
-    return s.card.stories?.length && s.card.stories.every((key) => eligible(p.stories.get(key))) &&
-      !s.card.characters.some((who) => p.characters.get(who)?.bio.sensitive) &&
-      !touchesOffLimits(s.prose?.body ?? '', p.notebook.off_limits);
-  })) {
-    const read = await readBefore(store, suite, earlier, progress);
+  if (allowedPages(store, earlier)) {
+    const read = await readBefore(store, suite, earlier, progress, check);
+    check?.();
     if (read?.strength) notes.push('An earlier passage worth keeping in mind for its rhythm alone. Never borrow its facts for this chapter. ' + read.passage);
   }
   return notes;
