@@ -8,7 +8,8 @@ import {
 } from '@quillgon/core';
 import { plannedDirection } from '../../core/src/engine/film-memory.js';
 import { alternative, routeInput, windows } from '../../core/src/engine/adaptive-plan.js';
-import { entering, explore, lifeDirection, remainingWords } from '../../core/src/engine/adaptive-reader.js';
+import { lengthBias, remainingWords, measureScene } from '../../core/src/engine/adaptive-length.js';
+import { entering, explore, lifeDirection } from '../../core/src/engine/adaptive-reader.js';
 import { extra, logOf, markGenerated, mayAdapt } from '../../core/src/engine/adaptive-state.js';
 import { ModelAdapter, ModelSuite, OfflineSuite, ScriptedSuite, type Backend, type RawRequest } from '../src/index.js';
 
@@ -493,21 +494,49 @@ describe('guardrails', () => {
     expect(store.order().every((id) => store.scene(id).prose?.body)).toBe(true);
   });
 
+  it('learns sustained bias while ignoring alternating and isolated departures', () => {
+    expect(lengthBias([-.4])).toBe(0);
+    expect(lengthBias([-.08, -.08])).toBe(0);
+    expect(lengthBias([-.09, -.09, -.09])).toBeCloseTo(-.0225);
+    expect(lengthBias(Array(8).fill(-.09))).toBeCloseTo(-.09);
+    expect(lengthBias(Array(8).fill(.4))).toBe(.12);
+    expect(lengthBias([-.15, .15, .15, -.15, -.15, .15])).toBe(0);
+    expect(lengthBias([.1, .1, .1, .1, .1, -.03, -.03])).toBe(0);
+  });
+
+  it('learns only from matching requests, counts author edits and honours the individual switch', async () => {
+    const { store, engine } = await setup();
+    await plan(engine);
+    const ids = store.order();
+    for (const id of ids.slice(0, 3)) {
+      store.saveProse(id, 'word '.repeat(1440), 'generated');
+      measureScene(store, id, 1600);
+    }
+    const target = () => remainingWords(store, ids[3], 1600);
+    // Three 10% undershoots. 5280 words remain for the last three.
+    expect(target()).toBe(Math.round(1760 / .975));
+    store.saveProse(ids[1], 'hand '.repeat(1440), 'author');
+    expect(target()).toBe(1760);
+    store.saveProse(ids[1], 'hand '.repeat(1740), 'author');
+    expect(target()).toBe(1660);
+    await setAdaptive(store, { length: false });
+    expect(target()).toBe(1600);
+  });
+
   it('retargets remaining space without loading an entire deficit onto the ending', async () => {
     const { store, engine } = await setup();
     await plan(engine);
     const ids = store.order();
     const id = ids.at(-1)!;
-    const p = store.project;
-    expect(remainingWords(p, id, 1600)).toBe(1600);
+    expect(remainingWords(store, id, 1600)).toBe(1600);
     store.saveProse(ids[0], 'one '.repeat(800), 'generated');
-    expect(remainingWords(p, id, 1600)).toBe(1760);
+    expect(remainingWords(store, id, 1600)).toBe(1760);
     for (const s of ids.slice(1, -1)) store.saveProse(s, 'two', 'generated');
-    expect(remainingWords(p, id, 1600)).toBe(1920);
+    expect(remainingWords(store, id, 1600)).toBe(1920);
     store.saveProse(ids[0], 'one '.repeat(11000), 'generated');
-    expect(remainingWords(p, id, 1600)).toBe(1280);
+    expect(remainingWords(store, id, 1600)).toBe(1280);
     await setAdaptive(store, { enabled: false });
-    expect(remainingWords(store.project, id, 1600)).toBe(1600);
+    expect(remainingWords(store, id, 1600)).toBe(1600);
   });
 
   it.each(['life-story', 'memoir'] as const)('uses only attested speech for %s, leaving off-record, sensitive and cut memories out', async (kind) => {

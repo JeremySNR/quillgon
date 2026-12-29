@@ -1,12 +1,9 @@
 import { AudienceRead } from '../agents/adaptive.js';
 import type { AgentSuite } from '../agents/contracts.js';
-import { sceneBudgets } from '../craft.js';
 import { currentDiscovery } from '../discovery.js';
 import { touchesOffLimits } from '../life.js';
-import type { Project } from '../project.js';
 import { isLifeBook, type Story } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
-import { hashValue } from '../util.js';
 import { directionSource, extra, logOf, readBoth, readingSource, record, skipped, voiceOf, type AdaptiveLog } from './adaptive-state.js';
 import type { Progress } from './style-passes.js';
 
@@ -147,19 +144,4 @@ export async function lifeDirection(store: GraphStore, suite: AgentSuite, storie
     if (read?.strength) notes.push('An earlier passage worth keeping in mind for its rhythm alone. Never borrow its facts for this chapter. ' + read.passage);
   }
   return notes;
-}
-
-/** Distribute an emerging shortfall or excess across remaining scenes by
- * their original weights. Never demand padding or sacrifice the ending. */
-export function remainingWords(p: Project, id: string, planned: number) {
-  if (!p.book.adaptive?.enabled || p.book.kind !== 'novel') return planned;
-  const chapters = p.structure.acts.flatMap((a) => a.chapters);
-  if (chapters.some((c) => !c.scenes.length && c.planned_scenes)) return planned;
-  const budgets = sceneBudgets(p);
-  const left = [...budgets].filter(([s]) => !p.scenes.get(s)?.prose);
-  if (!left.some(([s]) => s === id) || left.length === budgets.size) return planned;
-  const used = [...budgets.keys()].reduce((n, s) => n + (p.scenes.get(s)?.prose?.meta.word_count ?? 0), 0);
-  const pool = left.reduce((n, [, words]) => n + words, 0);
-  const ratio = (p.book.target_words - used) / Math.max(1, pool);
-  return Math.max(1, Math.round(planned * Math.min(1.2, Math.max(.8, ratio))));
 }

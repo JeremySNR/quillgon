@@ -25,6 +25,9 @@ const Log = z.object({
   generated: z.record(Id, z.string()),
   chapters: z.record(Id, z.string()).default({}),
   placement: z.record(Id, z.string()).default({}),
+  lengths: z.record(Id, z.object({
+    requested: z.number().int().positive(), body: z.string(), profile: z.string(),
+  })).default({}),
   decisions: z.array(Decision),
   // Store only verified illustrations of the selected technique. The
   // samples never become part of the story or its writing instructions.

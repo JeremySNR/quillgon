@@ -1,5 +1,6 @@
 import { editingReference } from '../craft.js';
-import { entering, explore, planningDirection, remainingWords } from './adaptive-reader.js';
+import { entering, explore, planningDirection } from './adaptive-reader.js';
+import { measureScene, remainingWords } from './adaptive-length.js';
 import { canReconsider, compareRepair } from './adaptive-departure.js';
 import { draftTogether } from './adaptive-draft.js';
 import { manuscriptCheck, rememberQuestions, reviseTogether, safeToDraftPair, sourceCheck } from './adaptive-plan.js';
@@ -621,11 +622,13 @@ export class Pipeline {
     const n = Math.max(1, opts.drafts ?? (this.isKeyScene(sceneId) ? (this.p.book.writing?.key_scene_drafts ?? 1) : 1));
     const audience = opts.linked ? opts.linked.audience : await entering(this.store, this.agents, sceneId, progress);
     const voice = voiceOf(this.store);
+    let requested = 0;
     const context = (variant: number) => {
       const input = writerContext(this.p, sceneId, this.store.index, { variant });
       if (voice && !input.artistic_voice && !input.direction) input.artistic_voice = voice;
       if (audience) input.audience = audience;
-      input.target_words = remainingWords(this.p, sceneId, input.target_words);
+      requested ||= remainingWords(this.store, sceneId, input.target_words);
+      input.target_words = requested;
       return input;
     };
     let out;
@@ -689,6 +692,7 @@ export class Pipeline {
         await this.store.acceptPreview(repair, 'Repair ' + sceneId, unchanged, 'Before correcting ' + sceneId);
       } else if (fixed.length) finalExtraction = await fixScene(this.store, this.agents, sceneId, fixed, progress);
     }
+    if (unwritten && !superseded) measureScene(this.store, sceneId, requested);
     if (opts.commit !== false) await this.store.commit(`Write ${sceneId} "${scene.card.title}"`);
     return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style: superseded ? null : (styled?.report ?? null), extraction: finalExtraction, needs_decision: out.needs_decision, fixed, drafts: n, superseded };
   }

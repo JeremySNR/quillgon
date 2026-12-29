@@ -52,7 +52,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
     } catch (e) { fail('Could not save adaptive writing')(e); }
     finally { setSaving(false); }
   };
-  const choice = (key: 'explore' | 'reader' | 'sequences' | 'preserve', title: string, note: string) => (
+  const choice = (key: 'explore' | 'reader' | 'sequences' | 'preserve' | 'length', title: string, note: string) => (
     <label className="film-check">
       <input type="checkbox" checked={options[key]} onChange={(e) => set({ ...options, [key]: e.target.checked })} />
       <span>{title}<small className="muted">{note}</small></span>
@@ -84,6 +84,8 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
             {!p.life && <>
               {choice('sequences', 'Try a different choice across two scenes',
                 'At selected turns, write through the consequence. Compare both readings in both orders and check the winner against the story.')}
+              {!p.film && choice('length', 'Adjust the remaining word targets',
+                'Learn from repeated differences between requested and written lengths. Keep each scene within 20% of its planned allocation when asking for a draft.')}
               {choice('preserve', 'Protect distinctive writing', p.film
                 ? 'Keep a standout line or action through automatic dialogue edits.' : 'Protect individual passages and compare a promising departure with its proposed correction.')}
             </>}

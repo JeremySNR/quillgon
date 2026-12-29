@@ -168,6 +168,7 @@ export const AdaptiveSettings = z.object({
   reader: z.boolean().default(true),
   sequences: z.boolean().default(true),
   preserve: z.boolean().default(true),
+  length: z.boolean().default(true),
 });
 export type AdaptiveSettings = z.infer<typeof AdaptiveSettings>;
 

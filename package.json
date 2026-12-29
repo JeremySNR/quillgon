@@ -32,6 +32,7 @@
     "site:build": "node apps/site/build.mjs",
     "site:check": "node apps/site/check.mjs",
     "site:dev": "node apps/site/serve.mjs",
+    "check:adaptive-lengths": "tsx scripts/check-adaptive-lengths.ts",
     "scale-check": "tsx scripts/scale-check.ts",
     "lint": "eslint ."
   },
