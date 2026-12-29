@@ -182,6 +182,7 @@ export type CastVoicesOutput = z.infer<typeof CastVoicesOutput>;
 // ------------------------------------------------------------------ writer
 
 export const WriterInput = z.object({
+  audience: z.string().optional(),
   preparation: z.array(z.string()).optional(),
   artistic_voice: z.string().optional(),
   intent: Intent,
@@ -321,7 +322,10 @@ export const SpanEdit = z.object({
 export type SpanEdit = z.infer<typeof SpanEdit>;
 
 export const LineEditOutput = z.object({ edits: z.array(SpanEdit).max(40).default([]) });
-export type LineEditOutput = z.infer<typeof LineEditOutput>;
+export const ProtectiveEdit = z.object({
+  keep: z.string().max(240), edits: LineEditOutput.shape.edits,
+});
+export type LineEditOutput = z.infer<typeof LineEditOutput> & { keep?: string };
 
 // ------------------------------------------------------------------ extractor
 
@@ -939,6 +943,7 @@ export interface CallInfo {
  * model adapter; tests implement it with recorded or scripted responses.
  */
 export interface AgentSuite extends FilmAgents {
+  adaptive?: import('./adaptive.js').AdaptiveAgents;
   novel?: NovelAgents;
   editorial?: EditorialAgents;
   /** Local spending guard shared by all calls in a review, including parallel judges. */

@@ -1,5 +1,9 @@
 import { editingReference } from '../craft.js';
-import { currentDiscovery } from '../discovery.js';
+import { entering, explore, planningDirection, remainingWords } from './adaptive-reader.js';
+import { canReconsider, compareRepair } from './adaptive-departure.js';
+import { draftTogether } from './adaptive-draft.js';
+import { rememberQuestions, reviseTogether, safeToDraftPair } from './adaptive-plan.js';
+import { markGenerated, record, voiceOf } from './adaptive-state.js';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -149,9 +153,10 @@ export class Pipeline {
   }
 
   async proposePlotPoints(): Promise<{ created: string[]; needs_decision: string[] }> {
+    await explore(this.store, this.agents);
     const pinned = [...this.p.plotPoints.values()].filter((x) => !x.proposed);
     const cast = [...this.p.characters.values()].map((c) => ({ id: c.id, name: c.bio.name, role: c.bio.role }));
-    const out = await this.agents.plotPoints({ intent: this.p.intent, pinned, cast, target_words: this.p.book.target_words, discovery: currentDiscovery(this.p) });
+    const out = await this.agents.plotPoints({ intent: this.p.intent, pinned, cast, target_words: this.p.book.target_words, discovery: planningDirection(this.store) });
     const created: string[] = [];
     const available = new Set([...this.p.plotPoints.keys(), ...out.plot_points.map((point) => point.id)]);
     const questions = [...out.needs_decision];
@@ -197,13 +202,14 @@ export class Pipeline {
   // ---------------------------------------------------------------- 3. structure
 
   async proposeStructures(opts: { more?: boolean } = {}): Promise<StructureOutput> {
+    await explore(this.store, this.agents);
     const previous = opts.more ? (this.proposals.get<StructureOutput>('structures')?.alternatives ?? []) : [];
     const cast = uniqBy(
       [...[...this.p.characters.values()].map((c) => ({ id: c.id, name: c.bio.name, role: c.bio.role })), ...(this.proposals.get<{ id: string; name: string; role: string }[]>('cast') ?? [])],
       (c) => c.id,
     );
     const out = await this.agents.structures({
-      discovery: currentDiscovery(this.p),
+      discovery: planningDirection(this.store),
       intent: this.p.intent,
       plot_points: [...this.p.plotPoints.values()],
       cast,
@@ -274,7 +280,7 @@ export class Pipeline {
     const previous = before.slice(-3).map((id) => this.store.scene(id).card);
     const plotPoints = [...this.p.plotPoints.values()];
     return {
-      discovery: currentDiscovery(this.p),
+      discovery: planningDirection(this.store),
       intent: this.p.intent,
       chapter: { id: ch.id, title: ch.title, summary: ch.summary, scene_count: ch.planned_scenes || 2 },
       first_scene_number: maxNum + 1,
@@ -396,6 +402,7 @@ export class Pipeline {
     this.resolveThreadEnds(chapterId, ids);
     for (const o of resolveObligationScenes(this.p)) this.store.saveObligation(o);
     this.planStates(ids);
+    markGenerated(this.store, ids);
     this.proposals.delete(`cards-${chapterId}`);
     if (this.chapters().every((c) => c.scenes.length > 0)) this.advance('prose');
     await this.store.commit(`Scene cards for ${chapterId}: ${alt.label}`);
@@ -416,6 +423,10 @@ export class Pipeline {
     const progress = opts.progress ?? (() => undefined);
     const order = sceneOrder(this.p);
     const serious = [...critique.findings, ...(critique.mechanical ?? [])].filter((f) => f.severity === 'high' || f.severity === 'medium');
+    if (this.p.book.adaptive?.enabled && this.p.book.adaptive.sequences && this.agents.adaptive) {
+      this.rememberConcerns(serious);
+      return reviseTogether(this.store, this.agents, progress, opts.maxScenes);
+    }
     const reasons = new Map<string, string[]>();
     for (const f of serious) {
       const text = `${f.kind}: ${f.evidence}${f.suggestion ? ` Suggested: ${f.suggestion}` : ''}`;
@@ -473,6 +484,15 @@ export class Pipeline {
     return results;
   }
 
+  rememberConcerns(findings: ShapeFinding[]) {
+    if (!this.store.book.adaptive?.enabled || !this.store.book.adaptive.sequences) return;
+    const order = this.store.order();
+    const chapters = this.chapters();
+    rememberQuestions(this.store, findings.filter((f) => f.severity !== 'low').map((f) => ({
+      scenes: scenesIn(f.where, order, chapters), issue: f.evidence, urgent: f.severity === 'high',
+    })).filter((q) => q.scenes.length));
+  }
+
   /**
    * Revise the plan from a critique, check it again, and go round once more while the check
    * still finds serious problems and the last round changed something. One round is often not
@@ -487,7 +507,8 @@ export class Pipeline {
     let critique = first;
     let rounds = 0;
     const revisions: { scene: string; reasons: string[]; changed: boolean; justification: string }[] = [];
-    while (rounds < (opts.rounds ?? 2) && serious(critique)) {
+    const linked = this.p.book.adaptive?.enabled && this.p.book.adaptive.sequences && this.agents.adaptive;
+    while (rounds < (opts.rounds ?? (linked ? 1 : 2)) && serious(critique)) {
       const results = await this.reviseFromCritique(critique, { progress: opts.progress });
       rounds++;
       revisions.push(...results);
@@ -495,6 +516,7 @@ export class Pipeline {
       opts.progress?.('critique', 'Checking the revised plan');
       critique = await recheck();
     }
+    if (linked) this.rememberConcerns([...critique.findings, ...(critique.mechanical ?? [])]);
     return { critique, rounds, revisions };
   }
 
@@ -583,15 +605,24 @@ export class Pipeline {
    *  - `onText` receives the prose as it is written.
    *  - `drafts` overrides the book's number of drafts for key scenes.
    */
-  async writeScene(sceneId: string, opts: { style?: boolean; progress?: Progress; commit?: boolean; onText?: (text: string) => void; drafts?: number; fix?: boolean } = {}): Promise<WriteResult> {
+  async writeScene(sceneId: string, opts: { style?: boolean; progress?: Progress; commit?: boolean; onText?: (text: string) => void; drafts?: number; fix?: boolean; linked?: { audience?: string } } = {}): Promise<WriteResult> {
     const progress = opts.progress ?? (() => undefined);
     const scene = this.store.scene(sceneId);
     const ok = canGenerate(scene);
     if (!ok.ok) throw new Error(`cannot write ${sceneId}: ${ok.reason}`);
+    const unwritten = !scene.prose;
     const openBefore = new Set(mechanicalContinuity(this.p).filter((i) => i.scene === sceneId).map(issueKey));
     const title = scene.card.title || sceneId;
     const n = Math.max(1, opts.drafts ?? (this.isKeyScene(sceneId) ? (this.p.book.writing?.key_scene_drafts ?? 1) : 1));
-    const context = (variant: number) => writerContext(this.p, sceneId, this.store.index, { variant });
+    const audience = opts.linked ? opts.linked.audience : await entering(this.store, this.agents, sceneId, progress);
+    const voice = voiceOf(this.store);
+    const context = (variant: number) => {
+      const input = writerContext(this.p, sceneId, this.store.index, { variant });
+      if (voice && !input.artistic_voice && !input.direction) input.artistic_voice = voice;
+      if (audience) input.audience = audience;
+      input.target_words = remainingWords(this.p, sceneId, input.target_words);
+      return input;
+    };
     let out;
     if (n === 1) {
       progress('write', `Writing ${title}`);
@@ -630,11 +661,18 @@ export class Pipeline {
     if (!superseded) {
       if (styled && styled.prose !== draft) this.store.saveProse(sceneId, styled.prose, 'generated', { status: 'draft' });
       if (styled) recordStyleReport(this.store, sceneId, styled.report);
+      if (styled?.report.protected) record(this.store, {
+        step: 'preserve', scenes: [sceneId], result: 'line edit', protected: styled.report.protected, reasons: [],
+      });
       applyExtraction(this.store, extraction);
       // The writer fixes what its draft got wrong before the author sees it: one pass, so a
       // problem it cannot fix is reported, not looped on.
       fixed = opts.fix === false ? [] : draftProblems(this.p, sceneId, openBefore, mechanicalContinuity(this.p), extraction);
-      if (fixed.length) finalExtraction = await fixScene(this.store, this.agents, sceneId, fixed, progress);
+      if (fixed.length && !opts.linked && unwritten && this.agents.adaptive && canReconsider(this.store, sceneId, extraction, fixed)) {
+        const chosen = await compareRepair(this.store, this.agents, sceneId, extraction, fixed, progress);
+        finalExtraction = chosen.extraction;
+        fixed = chosen.fixed;
+      } else if (fixed.length) finalExtraction = await fixScene(this.store, this.agents, sceneId, fixed, progress);
     }
     if (opts.commit !== false) await this.store.commit(`Write ${sceneId} "${scene.card.title}"`);
     return { scene: sceneId, words: this.store.scene(sceneId).prose!.meta.word_count, style: superseded ? null : (styled?.report ?? null), extraction: finalExtraction, needs_decision: out.needs_decision, fixed, drafts: n, superseded };
@@ -665,6 +703,14 @@ export class Pipeline {
         opts.progress?.('write', `${where}Writing “${title}”`, { ...at, safe: true });
         const progress: Progress = (stage, detail) => opts.progress?.(stage, `${where}${stage === 'write' ? `Writing “${title}”` : (detail ?? '')}`, at);
         try {
+          const pair = this.agents.adaptive && safeToDraftPair(this.store, sid, opts.count ? this.store.order() : todo);
+          if (pair) {
+            const chosen = await draftTogether(this.store, this.agents, pair, progress,
+              (copy, id, audience) => new Pipeline(copy, this.agents).writeScene(id, { progress, commit: false, linked: { audience } }));
+            results.push(...chosen);
+            done += chosen.length;
+            continue;
+          }
           results.push(await this.writeScene(sid, { progress, commit: false, onText: opts.onText ? (t) => opts.onText!(sid, t) : undefined }));
         } catch (e) {
           // Say how far it got: the scenes before this one are written and kept.

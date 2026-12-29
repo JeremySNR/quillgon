@@ -62,6 +62,27 @@ export function contradictionInstruction(c: Contradiction): string {
 const PROSE_FIXABLE = new Set<ContinuityIssue['kind']>(['unknown-fact', 'dead-acts']);
 
 /**
+ * The continuity panel also checks the plan. Before charging for a rewrite,
+ * require the reading of this draft to identify this speaker using this fact.
+ * On a planned disclosure, a reading may credit only the recipient. Leave
+ * that uncertainty for review unless the speaker is due to learn it later.
+ * This never grants knowledge, dismisses a warning or alters a future reveal.
+ */
+function supportsRewrite(p: Project, issue: ContinuityIssue, ex: ExtractionResult): boolean {
+  if (!p.book.adaptive?.enabled || !p.book.adaptive.preserve || p.book.kind !== 'novel' || issue.kind !== 'unknown-fact') return true;
+  const { character, fact } = issue;
+  if (!character || !fact || !ex.facts.some((f) => f.subject === character && f.predicate === 'mentions' && f.object === fact)) return false;
+  if (issue.planned) return true;
+  const card = p.scenes.get(issue.scene)!.card;
+  if (!card.reveals.includes(fact) || !card.mentions.some((m) => m.character === character && m.fact === fact)) return true;
+  const disclosed = card.deltas.some((d) =>
+    d.character !== character && card.characters.includes(d.character) && d.learns.includes(fact) &&
+    ex.facts.some((f) => f.subject === d.character && f.predicate === 'knows' && f.object === fact && f.confidence >= .9),
+  );
+  return !disclosed;
+}
+
+/**
  * Problems a fresh draft introduced: continuity issues on this scene that were not open
  * before it was written, and the extractor's own contradictions with the card. Its
  * bookkeeping of who learned what (`deltas...`) is left out: a character who already knew
@@ -70,7 +91,7 @@ const PROSE_FIXABLE = new Set<ContinuityIssue['kind']>(['unknown-fact', 'dead-ac
 export function draftProblems(p: Project, sceneId: string, before: Set<string>, issues: ContinuityIssue[], ex: ExtractionResult): string[] {
   // Only what the prose can fix. Times and places come from the cards, and the timeline file's
   // order is bookkeeping: rewriting a scene for those changes words and fixes nothing.
-  const fresh = issues.filter((i) => i.scene === sceneId && PROSE_FIXABLE.has(i.kind) && !before.has(issueKey(i)));
+  const fresh = issues.filter((i) => i.scene === sceneId && PROSE_FIXABLE.has(i.kind) && !before.has(issueKey(i)) && supportsRewrite(p, i, ex));
   const departures = ex.output.contradictions.filter((c) => !c.field.startsWith('deltas'));
   return uniq([...fresh.map((i) => fixInstruction(p, i)), ...departures.map(contradictionInstruction)]);
 }

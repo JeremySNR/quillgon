@@ -78,6 +78,7 @@ export const writer = {
       ...i.completed,
       'These events take precedence over every part of the plan above. Where a requested action has already happened, write its consequence or discovery. Only witnesses know about it until someone tells the others.',
     ].join('\n'));
+    if (i.audience) parts.push(i.audience);
     if (i.style_rules.length) parts.push(`## House style\n${i.style_rules.map((r) => `- ${r}`).join('\n')}`);
     if (i.preparation?.length) parts.push([
       '## Reader experience',

@@ -33,7 +33,7 @@ export const FilmOutline = treatment.safeExtend({
   sequences: z.array(movement.partial({ span: true })).min(1).max(24),
 });
 export type FilmOutline = z.infer<typeof FilmOutline>;
-export type FilmPlanInput = { pages: number; sequences: number; genre: string };
+export type FilmPlanInput = { direction?: string; pages: number; sequences: number; genre: string };
 
 /** Keep the tiny, one-to-three-page form light. A single continuous
  * sequence can still have two very different ways of ending. */
@@ -363,6 +363,7 @@ export function filmEvidenceContract(checks: FilmCheck[], count: number, actions
 }
 
 export type FilmSceneInput = {
+  creative?: string;
   /** The working directions are still the planner's, with no author edits. */
   openStaging?: true;
   /** Spoken words since an actual recent on-screen clock reading. */

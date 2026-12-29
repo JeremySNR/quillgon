@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import {
   Book,
@@ -512,6 +513,8 @@ export class GraphStore {
   }
 
   readReport(name: string): string | null {
+    const staged = this.staged?.get(`${paths.reports}/${name}`);
+    if (staged !== undefined) return staged;
     const abs = path.join(this.dir, paths.reports, name);
     return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
   }
@@ -596,13 +599,13 @@ export class GraphStore {
 
   /** Publish only graph files produced by the validated store methods. A linked edit
    * is one history entry. Keep a preceding uncommitted version independently undoable. */
-  async acceptPreview(scratch: GraphStore, message: string, check: () => void) {
+  async acceptPreview(scratch: GraphStore, message: string, check: () => void, checkpoint = 'Checkpoint before second draft') {
     if (!scratch.staged || scratch.dir !== this.dir || this.staged) throw new Error('Invalid preview');
     const files = [...scratch.staged.keys(), ...scratch.archives.keys(), ...scratch.archives.values()];
     if (!files.length) throw new Error('Empty preview');
     scratch.checkPreviewFiles();
     check();
-    await this.commit('Checkpoint before second draft', { files });
+    await this.commit(checkpoint, { files });
     scratch.checkPreviewFiles();
     check();
     const previous = new Map<string, string | null>();
@@ -673,6 +676,18 @@ export class GraphStore {
     this.settle([...this.dirty.keys()].filter((f) => !ex.has(f)), seq);
     if (hash) this.emit({ type: 'committed', hash, message });
     return hash;
+  }
+
+  /** Continue at a whole saved edition without asking git to invert
+   * overlapping edits to the same file. The current edition stays named. */
+  async continueFrom(hash: string) {
+    const from = await this.repo.currentBranch();
+    if (!from || from === 'HEAD') throw new Error('Choose a project branch before starting another version.');
+    await this.commit('Save work before continuing from history');
+    const name = 'version-' + hash.slice(0, 8) + '-' + randomUUID().slice(0, 6);
+    await this.repo.continueFrom(hash, name);
+    this.reload();
+    return { from, name };
   }
 
   /**

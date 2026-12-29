@@ -1,3 +1,4 @@
+import { lifeDirection } from './adaptive-reader.js';
 import type { AgentSuite, GhostReviseOutput, GhostShapeOutput } from '../agents/contracts.js';
 import type { GraphStore } from '../store.js';
 import type { Chapter, ChapterStage, LifeShape, MarginNote, Story, Structure, TimelineEvent } from '../schemas/index.js';
@@ -198,6 +199,8 @@ export class LifeBook {
     const previousEnding = prev ? this.prose(prev.id).slice(-1200) : '';
     const words = Math.round(this.p.book.target_words / Math.max(chapters.length, 1));
     progress('drafting', `Writing “${ch.title}” from ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}`);
+    const notes = await lifeDirection(this.store, this.agents, stories,
+      chapters.slice(0, number - 1).filter((c) => c.stage === 'approved').flatMap((c) => c.scenes), progress);
     const out = await this.agents.ghostDraft({
       narrator,
       born: life.born,
@@ -209,7 +212,7 @@ export class LifeBook {
       voice_samples: this.spokenWords(6000),
       voice_chapter: voiceChapter,
       previous_ending: previousEnding,
-      style_rules: styleRules(this.p),
+      style_rules: [...styleRules(this.p), ...notes],
       words,
       hard_rules: [...this.p.intent.hard_rules, ...this.p.notebook.off_limits.map((t) => `Never mention: ${t}`)],
     });

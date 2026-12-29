@@ -1,0 +1,329 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  adaptiveStatus, setAdaptive, initProject, Engine, GraphStore, readBoth, applySpanEdits,
+  type AdaptiveAgents, type PairInput, type PageVote, type BookKind, type SpanEdit,
+} from '@quillgon/core';
+import { alternative, routeInput, windows } from '../../core/src/engine/adaptive-plan.js';
+import { entering, explore, lifeDirection, remainingWords } from '../../core/src/engine/adaptive-reader.js';
+import { extra, logOf, markGenerated, mayAdapt } from '../../core/src/engine/adaptive-state.js';
+import { ModelAdapter, ModelSuite, OfflineSuite, ScriptedSuite, type Backend, type RawRequest } from '../src/index.js';
+
+const stores: GraphStore[] = [];
+const brief = 'A pilot needs to rescue a stranger in one afternoon.';
+const marker = 'two tickets on the counter';
+const silent = () => undefined;
+const pair: PairInput = { purpose: 'sequence', kind: 'novel', before: '', a: 'He asked for silence.', b: 'She turned down the lamp.' };
+const vote = (p: PairInput, winner: PageVote['winner']): PageVote => ({
+  winner, a: p.a.slice(0, 31).trim(), b: p.b.slice(0, 31).trim(), reason: 'An answer changes the listener.', voice: 'Take time over an ordinary task.', risk: '',
+});
+async function setup(kind: BookKind = 'novel', enable = true) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adaptive-'));
+  const store = await initProject(dir, { title: 'Last Call', kind, premise: brief, offline: true, target_words: 9600, screenplay: { pages: 7, story_check: false } });
+  stores.push(store);
+  const agents = new ScriptedSuite();
+  const engine = new Engine(store, agents);
+  if (enable) await setAdaptive(store, { enabled: true });
+  return { dir, engine, store, agents };
+}
+async function plan(engine: Engine) {
+  const p = engine.pipeline;
+  await p.approveIntent({});
+  for (const id of (await p.proposePlotPoints()).created) p.acceptPlotPoint(id);
+  await p.finishPlotPoints();
+  await p.proposeStructures();
+  await p.pickStructure(0);
+  await p.defaultCards();
+}
+afterEach(() => { for (const store of stores.splice(0)) store.close(); });
+const preferChange: AdaptiveAgents['compare'] = async (p) => vote(p, p.purpose === 'sequence' ? (p.a.includes(marker) ? 'a' : 'b') : 'tie');
+
+describe('independent reading', () => {
+  it('uses neither only for consistent shared failure, separates ties and rejects invented evidence', async () => {
+    const agents = new OfflineSuite();
+    for (const [first, next, result] of [['a', 'b', 'a'], ['b', 'a', 'b'], ['a', 'a', 'tie'], ['tie', 'tie', 'tie'], ['neither', 'neither', 'neither'], ['neither', 'tie', 'tie']] as const) {
+      agents.adaptive.compare = async (p) => vote(p, p.a === pair.a ? first : next);
+      expect((await readBoth(agents, pair)).winner).toBe(result);
+    }
+    agents.adaptive.compare = async (p) => ({ ...vote(p, p.a === pair.a ? 'b' : 'a'), a: 'Invented quotation.' });
+    expect((await readBoth(agents, pair)).winner).toBe('tie');
+  });
+
+  it('sends neither brief nor plan nor model instructions to the reader or blind judge', async () => {
+    const { store } = await setup();
+    const sent: RawRequest[] = [];
+    const backend: Backend = { provider: 'openai', async call(req) {
+      sent.push(req);
+      const out = sent.length === 1 ? { passage: pair.a, strength: '', impression: '', expectation: '', drift: '' } : vote(pair, 'tie');
+      return { text: JSON.stringify(out), inputTokens: 1, outputTokens: 1, model: req.config.model };
+    } };
+    const book = () => ({ ...store.book, models: {} });
+    const agents = new ModelSuite(new ModelAdapter({ openai: backend }, book), { book, intent: () => store.project.intent });
+    await agents.adaptive.observe({ kind: 'novel', pages: pair.a, memory: '' });
+    await agents.adaptive.compare(pair);
+    expect(JSON.stringify(sent)).not.toContain(brief);
+    expect(JSON.stringify(sent[0])).not.toContain(pair.b);
+    expect(sent.map((r) => r.config.effort)).toEqual(['medium', 'low']);
+    expect(sent.every((r) => r.config.model === 'gpt-6.1-sol')).toBe(true);
+  });
+
+  it('auditions once per brief and keeps the losing events out of writing and the graph', async () => {
+    const { engine, store, agents } = await setup();
+    let count = 0;
+    agents.adaptive.trial = async (i) => (++count, i.approach === 'close' ? 'Forgotten sesame biscuits.' : 'The sea of grass.');
+    agents.adaptive.compare = async (p) => vote(p, p.a.includes('grass') ? 'a' : 'b');
+    await plan(engine);
+    expect(count).toBe(2);
+    const notes = agents.calls.filter((c) => ['plotPoints', 'structures', 'cards'].includes(c.method));
+    expect(JSON.stringify(notes)).toContain('ordinary task');
+    expect(JSON.stringify(notes)).not.toMatch(/sesame biscuits|sea of grass/);
+    expect(adaptiveStatus(store).voice).toMatch(/ordinary task/);
+    store.saveIntent({ ...store.project.intent, tone: 'an elegy' });
+    expect(adaptiveStatus(store).voice).toBeUndefined();
+  });
+
+  it('invalidates the earlier read after a hand edit and omits later prose', async () => {
+    const { store, agents, engine } = await setup('screenplay');
+    await engine.screenplay.plan();
+    const ids = store.order();
+    for (const [i, id] of ids.entries()) store.saveProse(id, i < 2 ? pair.a : pair.b, 'generated');
+    const seen: string[] = [];
+    const observe = agents.adaptive.observe;
+    agents.adaptive.observe = async (input) => { seen.push(input.pages); return observe(input); };
+    await entering(store, agents, ids[2], silent);
+    await entering(store, agents, ids[2], silent);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).not.toContain(pair.b);
+    store.saveProse(ids[0], 'A different beginning.', 'author');
+    await entering(store, agents, ids[2], silent);
+    expect(seen[1]).toContain('different beginning');
+    expect(adaptiveStatus(store).readings).toHaveLength(1);
+  });
+
+  it('ignores a reader’s fabricated passage', async () => {
+    const { store, agents, engine } = await setup('screenplay');
+    await engine.screenplay.plan();
+    const ids = store.order();
+    for (const id of ids.slice(0, 2)) store.saveProse(id, pair.a, 'generated');
+    agents.adaptive.observe = async () => ({ passage: pair.b, strength: 'fiction', expectation: 'invented', drift: '', impression: '' });
+    expect(await entering(store, agents, ids[2], silent)).toBeUndefined();
+    expect(adaptiveStatus(store).readings).toHaveLength(0);
+  });
+});
+
+describe('reversible sequence selection', () => {
+  it.each(['novel', 'screenplay'] as const)('drafts both paths in %s and recovers the version before a linked choice without losing later work', async (kind) => {
+    const { store, engine, agents } = await setup(kind);
+    if (kind === 'novel') await plan(engine);
+    else await engine.screenplay.plan();
+    const ids = windows(store)[0];
+    const original = store.scene(ids[0]).card;
+    const seen: PairInput[] = [];
+    agents.adaptive.compare = async (p) => { seen.push(p); return preferChange(p); };
+    if (kind === 'novel') {
+      const results = await engine.pipeline.writeAll();
+      expect(results.map((r) => r.scene)).toEqual(store.order());
+    } else expect(await engine.screenplay.writeAll()).toMatchObject({ delta: 0, missing: 0 });
+    store.reload();
+    expect(seen).toHaveLength(2);
+    expect(seen[0].a).toBe(seen[1].b);
+    expect(seen[0].b).toContain(store.scene(ids[1]).prose!.body);
+    expect(adaptiveStatus(store).decisions.find((d) => d.step === 'sequence')).toMatchObject({ result: 'alternate', scenes: ids });
+    expect(store.scene(ids[0]).prose?.body).toContain(marker);
+    expect(store.scene(ids[0]).card.outcome).toContain(marker);
+    expect(store.errors()).toEqual([]);
+    expect([...store.sync().values()].every((s) => s.state === 'in_sync')).toBe(true);
+    const entry = (await store.repo.log()).find((c) => c.message.startsWith('Write linked scenes'))!;
+    expect((await store.repo.show(entry.hash)).files).toEqual(expect.arrayContaining(ids.map((id) => 'scenes/' + id + '/prose.md')));
+    const history = await store.repo.log();
+    const previous = history[history.findIndex((c) => c.hash === entry.hash) + 1];
+    const { name, from } = await store.continueFrom(previous.hash);
+    expect(name).not.toBe(from);
+    expect(store.scene(ids[0]).card).toEqual(original);
+    expect(ids.every((id) => !store.scene(id).prose)).toBe(true);
+    await store.repo.switchBranch(from);
+    store.reload();
+    expect(store.scene(ids[0]).prose?.body).toContain(marker);
+    expect(store.order().every((id) => store.scene(id).prose?.body)).toBe(true);
+  }, 60000);
+
+  it('reconsiders once on shared failure and retains the first viable pages if both still fail', async () => {
+    const { store, agents, engine } = await setup('screenplay');
+    const retries: boolean[] = [];
+    const task = agents.adaptive.develop;
+    agents.adaptive.develop = async (p) => { retries.push(!!p.retry); return task(p); };
+    agents.adaptive.compare = async (p) => vote(p, p.purpose === 'sequence' ? 'neither' : 'tie');
+    await engine.screenplay.writeAll();
+    expect(retries).toEqual([false, true]);
+    expect(adaptiveStatus(store).decisions.at(-1)?.result).toBe('neither');
+    expect(store.order().every((id) => !store.scene(id).prose?.body.includes(marker))).toBe(true);
+  });
+
+  it('keeps the first pages if an otherwise winning alternative breaks a commitment', async () => {
+    const { store, agents, engine } = await setup('screenplay');
+    agents.adaptive.compare = preferChange;
+    agents.adaptive.verify = async ({ pages }) => ({ safe: false, passage: pages.slice(0, 50), reason: 'A named act was lost.' });
+    await engine.screenplay.writeAll();
+    expect(adaptiveStatus(store).decisions.at(-1)?.result).toBe('blocked');
+    expect(store.order().every((id) => !store.scene(id).prose?.body.includes(marker))).toBe(true);
+  });
+
+  it('keeps an external edit that lands while the judge is running', async () => {
+    const { store, agents, engine, dir } = await setup('screenplay');
+    await engine.screenplay.plan();
+    const ids = windows(store)[0];
+    const before = store.scene(ids[0]).card.purpose;
+    agents.adaptive.compare = async (p) => {
+      const other = GraphStore.open(dir, { noIndex: true });
+      try { other.saveCard({ ...other.scene(ids[0]).card, purpose: 'Manual edit' }); } finally { other.close(); }
+      return preferChange(p);
+    };
+    await expect(engine.screenplay.writeAll()).rejects.toThrow(/manuscript changed/);
+    store.reload();
+    expect(before).not.toBe('Manual edit');
+    expect(store.scene(ids[0]).card.purpose).toBe('Manual edit');
+    expect(ids.every((id) => !store.scene(id).prose)).toBe(true);
+  });
+
+  it('rejects a changed exit, invented ID, author revision, pin and lock', async () => {
+    const { store, engine, agents } = await setup();
+    await plan(engine);
+    const ids = windows(store)[0];
+    const input = routeInput(store, ids, '');
+    const proposal = await agents.adaptive.develop(input);
+    expect(alternative(store, input, proposal)).toBeDefined();
+    const bad = structuredClone(proposal);
+    bad.changes[1].outcome = 'An incompatible exit.';
+    expect(alternative(store, input, bad)).toBeUndefined();
+    bad.changes[1] = { ...proposal.changes[1], id: 'unplanned' };
+    expect(alternative(store, input, bad)).toBeUndefined();
+    const card = store.scene(ids[0]).card;
+    store.saveCard({ ...card, purpose: 'an author revision' });
+    expect(mayAdapt(store, card.id)).toBe(false);
+    store.saveCard({ ...card, lock: 'card' });
+    expect(mayAdapt(store, card.id)).toBe(false);
+    store.saveCard({ ...card, status: 'approved' });
+    expect(mayAdapt(store, card.id)).toBe(false);
+    const pinned = engine.pipeline.pinPlotPoint({ description: 'The plane lands.' });
+    store.saveCard({ ...card, plot_points: [pinned.id] });
+    markGenerated(store, ids);
+    expect(alternative(store, routeInput(store, ids, ''), proposal)).toBeUndefined();
+  });
+
+  it('uses the default workflow when disabled and restores the earlier project without erasing either version', async () => {
+    const { store, agents, engine } = await setup('screenplay', false);
+    const before = fs.readFileSync(path.join(store.dir, 'book.yaml'), 'utf8');
+    await explore(store, agents);
+    expect(store.readReport('adaptive.json')).toBeNull();
+    const { checkpoint } = await setAdaptive(store, { enabled: true });
+    expect(checkpoint).toMatch(/^before-adaptive-/);
+    await engine.screenplay.plan();
+    await setAdaptive(store, { enabled: false });
+    expect(windows(store)).toEqual([]);
+    await store.repo.switchBranch(checkpoint!);
+    store.reload();
+    expect(store.order()).toEqual([]);
+    expect(fs.readFileSync(path.join(store.dir, 'book.yaml'), 'utf8')).toBe(before);
+    await store.repo.switchBranch('main');
+    store.reload();
+    expect(store.order().length).toBeGreaterThan(0);
+    expect(store.book.adaptive?.enabled).toBe(false);
+  });
+});
+
+describe('guardrails', () => {
+  it('keeps the distinctive span while editing a neighbouring sentence', () => {
+    const line = 'I have a separate laugh for each bus.';
+    const change = (find: string, replace: string): SpanEdit => ({ find, replace, category: 'voice', reason: '' });
+    const out = applySpanEdits(line + ' She sat down.', [change('separate laugh', 'ticket'), change('sat down.', 'sat.')], line);
+    expect(out.text).toBe(line + ' She sat.');
+    expect(out.applied).toHaveLength(1);
+  });
+
+  it('charges each nested allowance, declines an unaffordable dispatch and releases a failed reservation', async () => {
+    const { store } = await setup();
+    let calls = 0;
+    const backend: Backend = { provider: 'openai', async call(req) {
+      calls++;
+      return { text: 'ok', inputTokens: 1000, outputTokens: 200, model: req.config.model };
+    } };
+    const adapter = new ModelAdapter({ openai: backend }, () => ({ ...store.book, models: {} }));
+    const work = () => adapter.completeText({ agent: 'writer.trial', tier: 'frontier', system: 'test', messages: [], maxTokens: 500 });
+    const balances = [0, 0];
+    const budget = (limit: number) => adapter.withBudget(limit, () => adapter.withBudget(1, work, (n) => { balances[1] += n; }), (n) => { balances[0] += n; });
+    await expect(budget(.001)).rejects.toThrow(/budget/);
+    expect(calls).toBe(0);
+    await budget(.1);
+    expect(calls).toBe(1);
+    expect(balances[0]).toBeCloseTo(.004, 8);
+    expect(balances[1]).toBeCloseTo(.004, 8);
+    await expect(adapter.withBudget(1, () => adapter.withBudget(1, work, () => { throw new Error('Busy'); }), (n) => { balances[0] += n; })).rejects.toThrow('Busy');
+    expect(calls).toBe(1);
+    expect(balances[0]).toBeCloseTo(.004, 8);
+  });
+
+  it('persists conservative spend across reopening and refuses a new request above the allowance', async () => {
+    const { store, agents } = await setup();
+    const metered = Object.assign(agents, {
+      withBudget: async <T>(limit: number, work: () => Promise<T>, reserve?: (d: number) => void) => {
+        reserve!(.7);
+        return work();
+      },
+    });
+    await extra(store, metered, async () => true);
+    store.reload();
+    expect(adaptiveStatus(store).spent).toBeCloseTo(.7);
+    await expect(extra(store, metered, async () => true)).rejects.toThrow(/budget/i);
+    await setAdaptive(store, { enabled: false });
+    await setAdaptive(store, { enabled: true });
+    expect(adaptiveStatus(store).remaining).toBeCloseTo(.3);
+  });
+
+  it('keeps primary pages if the second branch hits a cost limit', async () => {
+    const { store, agents, engine } = await setup('screenplay');
+    agents.adaptive.develop = async () => { throw new Error('The next request could exceed the editorial budget.'); };
+    await engine.screenplay.writeAll();
+    expect(store.book.stage).toBe('complete');
+    expect(logOf(store).decisions.find((d) => d.step === 'sequence')?.result).toBe('skipped');
+    expect(store.order().every((id) => store.scene(id).prose?.body)).toBe(true);
+  });
+
+  it('retargets remaining space without loading an entire deficit onto the ending', async () => {
+    const { store, engine } = await setup();
+    await plan(engine);
+    const ids = store.order();
+    const id = ids.at(-1)!;
+    const p = store.project;
+    expect(remainingWords(p, id, 1600)).toBe(1600);
+    store.saveProse(ids[0], 'one '.repeat(800), 'generated');
+    expect(remainingWords(p, id, 1600)).toBe(1760);
+    for (const s of ids.slice(1, -1)) store.saveProse(s, 'two', 'generated');
+    expect(remainingWords(p, id, 1600)).toBe(1920);
+    store.saveProse(ids[0], 'one '.repeat(11000), 'generated');
+    expect(remainingWords(p, id, 1600)).toBe(1280);
+    await setAdaptive(store, { enabled: false });
+    expect(remainingWords(store.project, id, 1600)).toBe(1600);
+  });
+
+  it.each(['life-story', 'memoir'] as const)('uses only attested speech for %s, leaving off-record, sensitive and cut memories out', async (kind) => {
+    const { store, agents } = await setup(kind);
+    const lines = ['They boiled the sheets.', 'Her hands were always cold.', 'Unwanted revelation.', 'Private remark.', 'Discarded quotation.', 'Retracted memory.'];
+    store.saveSession({ id: 'talk', started: new Date().toISOString(), turns: lines.map((text, i) => ({ role: 'author', text, off_record: i === 2, undone: i === 5 })) });
+    const stories = lines.map((text, i) => store.saveStory({
+      id: 's' + i, title: text, quotes: [{ text, from: { session: 'talk', turn: i } }],
+      sensitive: i === 3, status: i === 4 ? 'cut' : 'enough',
+    }));
+    const seen: PairInput[] = [];
+    agents.adaptive.trial = async () => { throw new Error('Fiction trial should not run'); };
+    agents.adaptive.compare = async (p) => { seen.push(p); return vote(p, p.a.startsWith('Her') ? 'a' : 'b'); };
+    await explore(store, agents);
+    const advice = await lifeDirection(store, agents, stories, [], silent);
+    expect(seen).toHaveLength(2);
+    expect(seen[0].a).toBe(lines.slice(0, 2).join('\n\n'));
+    expect(advice[0]).toContain(lines[1]);
+    expect(store.order()).toEqual([]);
+  });
+});
+

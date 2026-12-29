@@ -3,6 +3,7 @@ import { SceneCard, ScreenplaySettings, type Book, type Chapter } from '../schem
 import { cueName, isSlugLine, scriptBlocks } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
 import { hashValue, slugify } from '../util.js';
+import { markGenerated, voiceOf } from './adaptive-state.js';
 import { Proposals } from './pipeline.js';
 import { filmModelVersion } from './film-resume.js';
 import { plannedDirection } from './film-memory.js';
@@ -61,16 +62,17 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
   const { pages, story_check, continuity, character_led } = filmSettings(store.book);
   if (!store.project.intent.premise.trim()) throw new Error('Describe the film before planning it.');
   const { sequences, scenes } = filmScale(pages);
+  const direction = voiceOf(store);
   const key = () => {
     const current = filmSettings(store.book);
-    return hashValue(['film-plan-11', filmModelVersion(store), store.project.intent, store.book.title, store.book.genre, current.pages, current.story_check, current.continuity]);
+    return hashValue(['film-plan-11', filmModelVersion(store), store.project.intent, store.book.title, store.book.genre, current.pages, current.story_check, current.continuity, ...(direction ? [direction] : [])]);
   };
   const signature = key();
   const cache = new Proposals(store.dir);
   const saved = cache.get<{ signature: string; outline: FilmOutline; plans: (FilmSequence | null)[]; challenge?: FilmChallenge; development?: FilmDevelopment }>('film');
   progress('film-outline', 'Developing the cast and the turning points', { safe: true, done: 0, total: sequences });
   const outline = FilmOutline.parse(saved?.signature === signature ? saved.outline :
-    await agents.filmOutline({ pages, sequences, genre: store.book.genre }));
+    await agents.filmOutline({ pages, sequences, genre: store.book.genre, ...(direction ? { direction } : {}) }));
   if (outline.sequences.length !== sequences) throw new Error('The treatment has the wrong sequence count.');
   const spans = character_led && outline.sequences.some((s) => s.span)
     ? sequencePages(pages, outline.sequences) : undefined;
@@ -161,6 +163,9 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
   });
   for (const card of cards) store.saveCard(card);
   saveSequences(store, chapters);
+  markGenerated(store, cards.map((c) => c.id), assigned.map((q, i) => ({
+    scenes: [...new Set([q.setup, q.decision])], issue: q.question, urgent: i === 0,
+  })));
   store.saveIntent({ ...store.project.intent, approved: true });
   const settings = filmSettings(store.book);
   if (challenge) store.writeReport('film-challenge.json', JSON.stringify({ ...challenge, risks }, null, 2) + '\n');

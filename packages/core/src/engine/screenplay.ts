@@ -8,6 +8,9 @@ import { paths } from '../project.js';
 import { canGenerate, proseHash } from '../sync.js';
 import { hashValue } from '../util.js';
 import type { Progress } from './style-passes.js';
+import { draftTogether } from './adaptive-draft.js';
+import { safeToDraftPair } from './adaptive-plan.js';
+import { explore, entering } from './adaptive-reader.js';
 import { filmSettings, importFountain, planFilm } from './film-plan.js';
 import { rehearseFilmScene, type Rehearsal } from './film-rehearsal.js';
 import { polishScene, type PolishReport } from './film-polish.js';
@@ -21,7 +24,10 @@ type CoverageReport = { hash: string; briefHash?: string; at: string; coverage: 
 export class Screenplay {
   constructor(private store: GraphStore, private agents: AgentSuite) {}
 
-  plan(progress: Progress = () => undefined) {
+  async plan(progress: Progress = () => undefined) {
+    if (this.store.book.kind === 'screenplay' && !this.store.project.scenes.size && !this.store.project.structure.acts.length) {
+      await explore(this.store, this.agents, progress);
+    }
     return planFilm(this.store, this.agents, progress);
   }
 
@@ -186,8 +192,9 @@ export class Screenplay {
     const version = this.storyVersion(id);
     const reads = this.reads();
     const progress = opts.progress ?? (() => undefined);
+    const audience = await entering(this.store, this.agents, id, progress);
     const { body, read } = await resumableDraft(this.store, id, this.agents, progress, (a) =>
-      draftFilmScene(this.store, a, id, reads, { progress, onText: opts.onText }));
+      draftFilmScene(this.store, a, id, reads, { progress, onText: opts.onText, audience }));
     if (version !== this.storyVersion(id)) throw new Error('This scene changed during drafting. The newer work has been kept.');
     this.store.saveProse(id, body, 'generated');
     this.store.markInSync(id);
@@ -207,7 +214,20 @@ export class Screenplay {
       if (this.store.scene(id).prose?.body.trim()) continue;
       progress('film-write', this.store.scene(id).card.title, { scene: id, done: i, total: order.length, safe: true });
       try {
-        await this.write(id, { progress, onText: onText && ((text) => onText(id, text)) });
+        const pair = this.agents.adaptive && safeToDraftPair(this.store, id, order);
+        if (pair) {
+          await draftTogether(this.store, this.agents, pair, progress, async (copy, scene, audience, alternate) => {
+            const reads = new Screenplay(copy, this.agents).reads();
+            const opts = { progress, audience };
+            const { body, read } = alternate
+              ? await draftFilmScene(copy, this.agents, scene, reads, opts)
+              : await resumableDraft(copy, scene, this.agents, progress, (a) => draftFilmScene(copy, a, scene, reads, opts));
+            copy.saveProse(scene, body, 'generated');
+            copy.markInSync(scene);
+            copy.writeReport('film-scenes.json', JSON.stringify({ ...reads, [scene]: read }, null, 2) + '\n');
+            if (order.at(-1) === scene) copy.updateBook({ stage: 'complete' });
+          });
+        } else await this.write(id, { progress, onText: onText && ((text) => onText(id, text)) });
       } finally {
         onText?.(id, null);
       }

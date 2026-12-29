@@ -129,11 +129,13 @@ export interface AdapterOptions {
  * call, failed ones included, so the cost report counts what was actually spent.
  */
 export class ModelAdapter {
-  private readonly budget = new AsyncLocalStorage<{ remaining: number; reserve?: (delta: number) => void }>();
+  private readonly budget = new AsyncLocalStorage<{ remaining: number; reserve?: (delta: number) => void }[]>();
 
   withBudget<T>(limit: number, work: () => Promise<T>, reserve?: (delta: number) => void): Promise<T> {
     if (!Number.isFinite(limit) || limit <= 0) throw new Error('No editorial budget remaining');
-    return this.budget.run({ remaining: limit, reserve }, work);
+    // A trial inside a metered writing run spends both allowances. It must
+    // never replace the outer limit, including during a retry or fan-out.
+    return this.budget.run([...(this.budget.getStore() ?? []), { remaining: limit, reserve }], work);
   }
 
   /** Reserve each attempt before dispatch, including parallel calls and retries.
@@ -148,13 +150,29 @@ export class ModelAdapter {
     if (read < 0 || write < 0) throw new Error('Cache prices cannot be negative');
     const bytes = Buffer.byteLength(JSON.stringify(req)) + 1024;
     const hold = (bytes * Math.max(input, read, config.provider === 'anthropic' ? write : 0) + req.maxTokens * output) / 1e6;
-    if (hold > budget.remaining) throw new Error('The next request could exceed the editorial budget. The manuscript is unchanged.');
-    budget.reserve?.(hold);
-    budget.remaining -= hold;
+    if (budget.some((b) => hold > b.remaining)) throw new Error('The next request could exceed the editorial budget. The manuscript is unchanged.');
+    // A persistent reservation may fail (another job, read-only disk).
+    // Undo the holds already made before dispatching anything.
+    const held: typeof budget = [];
+    try {
+      for (const b of budget) {
+        b.reserve?.(hold);
+        b.remaining -= hold;
+        held.push(b);
+      }
+    } catch (error) {
+      for (const b of held.reverse()) {
+        b.remaining += hold;
+        b.reserve?.(-hold);
+      }
+      throw error;
+    }
     const settle = (res: Pick<RawResponse, 'inputTokens' | 'outputTokens' | 'cacheReadTokens' | 'cacheWriteTokens'>) => {
       const actual = (res.inputTokens * input + res.outputTokens * output + (res.cacheReadTokens ?? 0) * read + (res.cacheWriteTokens ?? 0) * write) / 1e6;
-      budget.reserve?.(actual - hold);
-      budget.remaining += hold - actual;
+      for (const b of budget) {
+        b.reserve?.(actual - hold);
+        b.remaining += hold - actual;
+      }
     };
     try {
       const answer = await backend.call({ ...req, metered: true });

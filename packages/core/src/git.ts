@@ -165,6 +165,28 @@ export class Repo {
     return { current: r.current, all: r.all };
   }
 
+  /** Give a saved version a name without changing the working copy or
+   * moving a previous bookmark. Use the normal What-ifs menu to return. */
+  async preserveVersion() {
+    if (!this.isRepo()) return;
+    const head = await this.head();
+    if (!head) return;
+    const name = 'before-adaptive-' + head.slice(0, 10);
+    if (!(await this.branches()).all.includes(name)) await this.git.branch([name, head]);
+    else if ((await this.git.revparse(['refs/heads/' + name])).trim() !== head) throw new Error('A different version already has this name.');
+    return name;
+  }
+
+  /** Branch at an exact ancestor without rewinding or deleting anything.
+   * An arbitrary ref or object supplied by an API client is not history. */
+  async continueFrom(hash: string, name: string) {
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(hash)) throw new InvalidRefError('Choose a saved version.');
+    assertBranch(name);
+    await this.git.raw(['merge-base', '--is-ancestor', hash, 'HEAD']);
+    if ((await this.git.status()).files.some((f) => f.index !== '?')) throw new DirtyTreeError('Save the outstanding edits before switching versions.');
+    await this.git.checkoutBranch(name, hash);
+  }
+
   /** Start a "what if": commit pending work, then branch from here. */
   async createBranch(name: string) {
     assertBranch(name);

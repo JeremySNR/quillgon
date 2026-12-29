@@ -1,0 +1,163 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { AudienceRead, PageVote, type PairInput } from '../agents/adaptive.js';
+import type { AgentSuite } from '../agents/contracts.js';
+import { creativeBrief } from '../discovery.js';
+import { AdaptiveSettings, Id } from '../schemas/index.js';
+import type { GraphStore } from '../store.js';
+import { hashValue } from '../util.js';
+import { cardHash } from '../sync.js';
+import type { Progress } from './style-passes.js';
+
+export const ADAPTIVE_REPORT = 'adaptive.json';
+const Decision = z.object({
+  step: z.enum(['voice', 'reader', 'sequence', 'departure', 'preserve', 'plan']),
+  scenes: z.array(Id), result: z.string(), reasons: z.array(z.string()),
+  protected: z.string().optional(),
+});
+const Reading = AudienceRead.extend({ through: Id, source: z.string() });
+const Log = z.object({
+  version: z.literal(1),
+  checkpoint: z.string().regex(/^before-adaptive-[0-9a-f]{10}$/).optional(),
+  generated: z.record(Id, z.string()),
+  decisions: z.array(Decision),
+  direction: z.object({ source: z.string(), voice: z.string().max(500) }).optional(),
+  readings: z.array(Reading),
+  questions: z.array(z.object({ scenes: z.array(Id), issue: z.string(), urgent: z.boolean() })),
+});
+export type AdaptiveLog = z.infer<typeof Log>;
+
+export function logOf(store: GraphStore): AdaptiveLog {
+  const body = store.readReport(ADAPTIVE_REPORT);
+  return body ? Log.parse(JSON.parse(body)) : { version: 1, generated: {}, decisions: [], readings: [], questions: [] };
+}
+
+export function record(store: GraphStore, step: z.infer<typeof Decision>, change?: (log: AdaptiveLog) => void) {
+  const log = logOf(store);
+  change?.(log);
+  log.decisions.push(step);
+  store.writeReport(ADAPTIVE_REPORT, JSON.stringify(Log.parse(log), null, 2) + '\n');
+}
+
+/** Only call from the generator immediately after creating the cards. A
+ * pre-existing card has no provenance. An author edit revokes permission. */
+export function markGenerated(store: GraphStore, ids: string[], questions: AdaptiveLog['questions'] = []) {
+  if (!store.book.adaptive?.enabled) return;
+  const log = logOf(store);
+  for (const id of ids) log.generated[id] = cardHash(store.scene(id).card);
+  log.questions.push(...questions);
+  store.writeReport(ADAPTIVE_REPORT, JSON.stringify(Log.parse(log), null, 2) + '\n');
+}
+
+export function mayAdapt(store: GraphStore, id: string, log = logOf(store)) {
+  const s = store.scene(id);
+  return !!store.book.adaptive?.enabled && s.card.lock === 'none' && s.card.status === 'draft' &&
+    !s.prose && !s.facts && log.generated[id] === cardHash(s.card);
+}
+
+export function directionSource(store: GraphStore) {
+  const { kind, screenplay, writing, models, agents, efforts } = store.book;
+  const pins = [...store.project.plotPoints.values()].filter((p) => p.locked).sort((a, b) => a.id.localeCompare(b.id));
+  return hashValue([creativeBrief(store.project), kind, screenplay?.pages, writing.voice_direction, pins, models, agents, efforts]);
+}
+
+export function voiceOf(store: GraphStore) {
+  if (!store.book.adaptive?.enabled || !store.book.adaptive.explore) return;
+  const d = logOf(store).direction;
+  return d?.source === directionSource(store) && d.voice ? d.voice : undefined;
+}
+
+// The ledger stays local. Reverting pages in History can't refund API calls.
+// Reserve before every attempt, retaining the hold if usage is unknown.
+const ledger = (store: GraphStore) => path.join(store.dir, '.engine', 'adaptive-spent.json');
+export function adaptiveSpend(store: GraphStore): number {
+  const file = ledger(store);
+  if (!fs.existsSync(file)) return 0;
+  return z.number().nonnegative().parse(JSON.parse(fs.readFileSync(file, 'utf8')));
+}
+function reserve(store: GraphStore, delta: number, limit: number) {
+  const amount = Math.max(0, adaptiveSpend(store) + delta);
+  if (delta > 0 && amount > limit + 1e-9) throw new Error('Adaptive budget exhausted');
+  const file = ledger(store);
+  const temp = file + '.' + randomUUID();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (!fs.lstatSync(path.dirname(file)).isDirectory()) throw new Error('Check the project’s .engine folder.');
+  try {
+    fs.writeFileSync(temp, JSON.stringify(amount), { mode: 0o600, flag: 'wx' });
+    fs.renameSync(temp, file);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
+}
+
+export function adaptiveStatus(store: GraphStore) {
+  const settings = store.book.adaptive ?? AdaptiveSettings.parse({});
+  const spent = adaptiveSpend(store);
+  const log = logOf(store);
+  return {
+    settings, spent, checkpoint: log.checkpoint, remaining: Math.max(0, settings.budget_usd - spent),
+    voice: voiceOf(store), decisions: log.decisions, readings: log.readings,
+  };
+}
+
+export async function setAdaptive(store: GraphStore, patch: Partial<AdaptiveSettings>) {
+  const adaptive = AdaptiveSettings.strict().parse({ ...store.book.adaptive, ...patch });
+  if (adaptive.enabled && !store.book.adaptive?.enabled) {
+    await store.commit('Save work before adaptive writing');
+    const checkpoint = await store.repo.preserveVersion();
+    if (checkpoint) {
+      const log = logOf(store);
+      store.writeReport(ADAPTIVE_REPORT, JSON.stringify({ ...log, checkpoint }, null, 2) + '\n');
+    }
+  }
+  store.updateBook({ adaptive });
+  await store.commit(adaptive.enabled ? 'Set adaptive writing options' : 'Return to standard writing', { files: ['book.yaml', ...(store.uncommitted().includes('reports/' + ADAPTIVE_REPORT) ? ['reports/' + ADAPTIVE_REPORT] : [])] });
+  return adaptiveStatus(store);
+}
+
+export class OptionalBudget extends Error {}
+export function isBudgetError(error: unknown) {
+  return error instanceof OptionalBudget || /editorial budget|Adaptive budget exhausted|Set the model prices/.test(String(error));
+}
+
+/** Bound only the additional calls. A refusal, cancellation or a real
+ * provider error is never a prompt for a fresh unmetered request. */
+export async function extra<T>(store: GraphStore, suite: AgentSuite, work: () => Promise<T>) {
+  const settings = store.book.adaptive;
+  if (!settings?.enabled || !suite.adaptive) throw new OptionalBudget('Adaptive writing is off.');
+  const limit = settings.budget_usd;
+  const left = limit - adaptiveSpend(store);
+  if (left <= 0) throw new OptionalBudget('Adaptive budget exhausted');
+  if (!suite.withBudget) {
+    if (store.book.models.frontier?.provider !== 'offline') throw new OptionalBudget('The provider has no spending guard.');
+    return work();
+  }
+  return suite.withBudget(left, work, (delta) => reserve(store, delta, limit));
+}
+
+export function skipped(store: GraphStore, step: z.infer<typeof Decision>['step'], scenes: string[], progress: Progress, error: unknown) {
+  if (!isBudgetError(error)) throw error;
+  const reason = 'The allowance did not cover this step. Kept the standard version.';
+  record(store, { step, scenes, result: 'skipped', reasons: [reason] });
+  progress('adaptive-budget', reason);
+}
+
+/** Two orderings are a consistency check on one judge. Unsubstantiated
+ * praise, an order effect and shared failure have different meanings. */
+export async function readBoth(suite: AgentSuite, input: PairInput) {
+  const judge = suite.adaptive!;
+  const votes: PageVote[] = [];
+  for (const reversed of [false, true]) {
+    const pair = reversed ? { ...input, a: input.b, b: input.a } : input;
+    const vote = PageVote.parse(await judge.compare(pair));
+    if (!pair.a.includes(vote.a) || !pair.b.includes(vote.b)) {
+      return { winner: 'tie' as const, reasons: ['A quoted passage was absent.'], votes: [] };
+    }
+    votes.push(vote);
+  }
+  const flipped = votes[1].winner === 'a' ? 'b' : votes[1].winner === 'b' ? 'a' : votes[1].winner;
+  const winner = votes[0].winner === flipped ? flipped : 'tie';
+  return { winner, reasons: votes.map((v) => v.reason), votes };
+}

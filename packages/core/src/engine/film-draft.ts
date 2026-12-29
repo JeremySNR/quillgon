@@ -10,6 +10,7 @@ import { filmWriterBrief } from './film-memory.js';
 import { filmCues } from './film-cues.js';
 import { filmSettings } from './film-plan.js';
 import type { DraftAgents } from './film-resume.js';
+import { voiceOf } from './adaptive-state.js';
 import { judgeBothWays } from './judge.js';
 import type { Progress } from './style-passes.js';
 
@@ -264,12 +265,13 @@ export function groupFilmAction(body: string, fits: (text: string) => boolean) {
   return { body, joins: 0 };
 }
 
-type Options = { progress: Progress; onText?: (text: string) => void };
+type Options = { progress: Progress; onText?: (text: string) => void; audience?: string };
 export async function draftFilmScene(store: GraphStore, agents: DraftAgents, id: string, reads: FilmReads, opts: Options) {
   const scenes = filmScenes(store);
   const budget = filmBudget(store, scenes, id);
   const brief = filmBrief(store, id, scenes, reads, budget.rows);
-  const writing = filmWriterBrief(store, brief, scenes, reads);
+  const creative = [voiceOf(store), opts.audience].filter(Boolean).join(' ');
+  const writing = { ...filmWriterBrief(store, brief, scenes, reads), ...(creative ? { creative } : {}) };
   const settings = filmSettings(store.book);
   const { rows, used, pages, last } = budget;
   const distance = (body: string) => {
@@ -465,7 +467,7 @@ export async function draftFilmScene(store: GraphStore, agents: DraftAgents, id:
     // Keep the question as well as the answer. Other exchanges can
     // still compete in the blind read.
     const protectedLines = storyLines(best, proofs, settings.character_led);
-    const moment = settings.character_led && !checked.conflicts.length && !checked.missing.length && keptMoment(best, review.keep);
+    const moment = (settings.character_led || (store.book.adaptive?.enabled && store.book.adaptive.preserve)) && !checked.conflicts.length && !checked.missing.length && keptMoment(best, review.keep);
     if (moment) {
       read.keep = moment.quote;
       protectedLines.add(moment.number);

@@ -15,7 +15,8 @@ export function filmModelVersion(store: GraphStore) {
   });
   // Keep compatible recovery files for the standard writer. A change of
   // writing mode also changes planning prompts, before any cards exist.
-  return hashValue([models, agents, efforts, prompts, ...(store.book.screenplay?.character_led ? ['character-led-2'] : [])]);
+  const adaptive = store.book.adaptive;
+  return hashValue([models, agents, efforts, prompts, ...(adaptive?.enabled ? ['adaptive-1', adaptive] : []), ...(store.book.screenplay?.character_led ? ['character-led-2'] : [])]);
 }
 
 export type DraftAgents = Pick<AgentSuite, 'filmWrite' | 'filmRead' | 'filmEvidence' | 'judge'>;
