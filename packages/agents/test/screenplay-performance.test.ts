@@ -230,6 +230,55 @@ describe('the actual source of a decision', () => {
 });
 
 describe('character-led writing from plan to first delivery', () => {
+  it('connects the last action across a cutaway without assuming an overlap or reading ahead', async () => {
+    const { film, store } = await create(4);
+    await film.plan();
+    const scenes = filmScenes(store);
+    const a = store.scene('s001').card;
+    const b = store.scene('s002').card;
+    const c = store.scene('s003').card;
+    const actual = 'Pat tears off the last label.';
+    const view = () => {
+      const brief = filmBrief(store, 's003', scenes, {}, 34);
+      const copy = structuredClone(brief);
+      const writing = filmWriterBrief(store, brief, scenes, {});
+      expect(brief).toEqual(copy);
+      expect(writing.previous).toBe(scenes[1].body);
+      return writing.story.slice(brief.story.length);
+    };
+    store.saveCharacter({ bio: { id: 'sam', name: 'Sam' } });
+    const cut = { ...b, characters: ['sam'] };
+    scenes[0].body = a.film!.heading + '\n\n' + actual;
+    scenes[1].body = b.film!.heading + '\n\nSam waves.';
+    scenes[2].body = c.film!.heading + '\n\nA future answer.';
+    expect(view()).toEqual([]); // Same people were also in the intervening scene.
+    store.saveCard(cut);
+    const note = view();
+    expect(note).toEqual([expect.stringContaining('Last seen here in s001: ' + actual)]);
+    expect(note[0]).not.toContain('future answer');
+    expect(note[0]).toContain('If continuous');
+    store.saveCard({ ...b, film: { ...b.film!, heard_only: ['pat', 'kit'] } });
+    expect(view()).toEqual(note);
+    store.saveCard({ ...a, film: { ...a.film!, heard_only: ['pat', 'kit'] } });
+    expect(view()).toEqual([]);
+    store.saveCard(a);
+    store.saveCard(cut);
+    const body = scenes[0].body, away = scenes[1].body;
+    for (const s of ['', 'INT. STAIRWELL - NIGHT\n\nFrost.', body + '\n\nPAT\nWait.', body + '\n\nA week later.', body + 'x'.repeat(180)]) {
+      scenes[0].body = s;
+      expect(view()).toEqual([]);
+    }
+    scenes[0].body = body;
+    scenes[1].body = '';
+    expect(view()).toEqual([]);
+    scenes[1].body = away;
+    store.saveCard({ ...c, purpose: 'Replay the label from another angle.' });
+    expect(view()).toEqual([]);
+    store.saveCard(c);
+    store.updateBook({ screenplay: { ...store.book.screenplay!, character_led: false } });
+    expect(view()).toEqual([]);
+  });
+
   it('retains the author’s edits on reopen, including private motives and physical constraints', async () => {
     const { film, store } = await create(4);
     await film.plan();

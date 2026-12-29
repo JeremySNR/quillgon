@@ -1,4 +1,5 @@
 import type { FilmCheck, FilmSceneInput } from '../agents/screenplay.js';
+import { breaksContinuity } from '../film-clock.js';
 import type { SceneCard } from '../schemas/index.js';
 import { cueName, scriptBlocks, type ScriptScene } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
@@ -20,6 +21,38 @@ function canImprovise(store: GraphStore, id: string) {
     const report = JSON.parse(store.readReport('film-development.json') ?? 'null');
     return report?.plannedDirections?.[id] === plannedDirection(store.scene(id).card);
   } catch { return false; }
+}
+
+/** One cutaway can separate an action from its immediate consequence.
+ * Reconnect only the same room, time and visible players. A summary
+ * can say what happened without conveying exactly where the cut fell. */
+function beforeCutaway(store: GraphStore, id: string, previous: ScriptScene[]) {
+  const last = previous.at(-2);
+  const away = previous.at(-1);
+  if (!last?.body.trim() || !away?.body.trim()) return;
+  const here = store.scene(id).card;
+  const then = store.scene(last.id).card;
+  const cut = store.scene(away.id).card;
+  const heading = here.film?.heading;
+  if (!heading || !cut.film?.heading || heading !== then.film?.heading || heading === cut.film.heading ||
+      !here.location || here.location !== then.location || !here.time || here.time !== then.time ||
+      breaksContinuity(heading) || breaksContinuity(cut.film.heading)) return;
+  const visible = (card: SceneCard) => card.characters.filter((person) => {
+    const name = store.project.characters.get(person)?.bio.name;
+    return name && name !== 'ACTION' && !card.film?.heard_only?.includes(person);
+  });
+  const before = visible(then);
+  const returning = visible(here).filter((person) => before.includes(person));
+  if (!returning.length || visible(cut).some((person) => returning.includes(person))) return;
+  const blocks = scriptBlocks(last.body);
+  const ending = blocks.at(-1)?.elements;
+  if (blocks[0]?.elements[0].kind !== 'heading' || blocks[0].elements[0].text !== heading ||
+      away.body.trimStart().split('\n', 1)[0].trim() !== cut.film.heading ||
+      ending?.length !== 1 || ending[0].kind !== 'action') return;
+  const quote = ending[0].text;
+  if (!quote || quote.length > 180 || breaksContinuity(quote)) return;
+  return 'Last seen here in ' + last.id + ': ' + quote +
+    '\nIf continuous, start from what changed. Avoid replaying that action for orientation. Keep an intentional overlap if the beat needs it.';
 }
 
 const words = (text: string): string[] => text.normalize('NFKC').toLowerCase().match(/\p{L}[\p{L}\p{M}]{4,}/gu) ?? [];
@@ -195,9 +228,12 @@ export function filmWriterBrief(store: GraphStore, brief: FilmSceneInput, scenes
   if (index < 0) throw new Error('Place the scene in the film first.');
   const previous = scenes.slice(0, index);
   const linked = brief.checks?.some((c) => c.source);
+  const open = canImprovise(store, brief.id);
+  const cutaway = open && beforeCutaway(store, brief.id, previous);
   return {
     ...brief,
-    ...(canImprovise(store, brief.id) ? { openStaging: true } : {}),
+    ...(open ? { openStaging: true } : {}),
+    ...(cutaway ? { story: [...brief.story, cutaway] } : {}),
     ...(linked ? { checks: brief.checks!.map((c) => linkedExchange(c, previous, reads)) }
       : { voices: returningExchange(previous, brief, reads) }),
   };

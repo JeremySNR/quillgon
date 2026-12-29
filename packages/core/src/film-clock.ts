@@ -9,6 +9,7 @@ const display = /\b(?:clock|watch|wristwatch|smartwatch|phone|tablet|screen|disp
 const timeCheck = /\b(?:clock|watch|wristwatch|smartwatch|checks? (?:the )?time(?: on (?:his|her|their|the|a) (?:phone|tablet|screen))?)\s*:\s*$/i;
 const skip = /\b(?:alarm|schedule|scheduled|deadline|timetable|departure|arrivals?|timestamp|recorded|appointment|due|countdown|timer|score|ticket|message|email)\b/i;
 const cut = /\b(?:flashback|flashforward|montage|intercut|replay|time lapse|time jump|freeze frame|dream|later|earlier|next (?:day|morning|night)|following day|yesterday|tomorrow)\b/i;
+export const breaksContinuity = (text: string) => cut.test(text);
 
 function reading(text: string) {
   const [m, second] = text.matchAll(time);
@@ -40,7 +41,7 @@ export function clockCheck(notes: ScriptNote[]) {
     warning = undefined;
   }
   function observe(scene: string, position: number, line: number, text: string, words: number) {
-    if (cut.test(text)) { reset(); return; }
+    if (breaksContinuity(text)) { reset(); return; }
     if (!text.includes(':')) return;
     const at = reading(text);
     if (!at) return;
@@ -66,7 +67,7 @@ export function clockCheck(notes: ScriptNote[]) {
   }
   function recent(words: number, heading: string) {
     const prior = marks.at(-1);
-    if (!prior || cut.test(heading)) return;
+    if (!prior || breaksContinuity(heading)) return;
     return { scene: prior.scene, display: prior.label, wordsSince: words - prior.words };
   }
   return { observe, reset, recent };
