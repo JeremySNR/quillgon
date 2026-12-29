@@ -28,7 +28,7 @@ export function AdaptiveSettingsView() {
     return () => { current = false; };
   }, [project?.dir, branch, project?.totals.words, jobs.length, fail]);
   if (!status || error) return <p className="muted">{error || 'Reading the project’s writing settings…'}</p>;
-  return <Settings status={status} update={update} />;
+  return <Settings key={JSON.stringify([project?.dir, branch])} status={status} update={update} />;
 }
 
 function Settings({ status, update }: { status: Status; update: (s: Status) => void }) {
@@ -40,7 +40,9 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
   const valid = options.budget_usd.trim() && Number.isFinite(+options.budget_usd) && +options.budget_usd >= 0 && +options.budget_usd <= 100;
   const busy = saving || jobs.length > 0;
   const direct = !!options.form && !p.life && !p.film;
+  const [premise, setPremise] = useState('');
   useUnsavedChanges(dirty, 'adaptive writing settings');
+  useUnsavedChanges(!!premise.trim() && !p.intent.premise.trim(), 'story idea');
   const save = async () => {
     setSaving(true);
     try {
@@ -128,7 +130,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
         </fieldset>
         {!options.enabled && !dirty && <p className="muted">Switch to Adaptive to review the options and set an allowance. The model choices stay the same.</p>}
       </section>
-      {status.settings.enabled && !dirty && !p.life && !status.historyWarning && status.spent !== null && <Draft status={status} />}
+      {status.settings.enabled && !dirty && !p.life && !status.historyWarning && status.spent !== null && <Draft status={status} premise={premise} setPremise={setPremise} />}
       {(status.checkpoint || !!status.decisions.length) && <section className="card stack">
         <div className="row wrap">
           <h3>Writing history</h3>
@@ -182,11 +184,10 @@ const outcome: Record<string, string> = {
   questions: 'Open questions', adapted: 'Changed the plan', repair: 'Kept the correction', changed: 'Changed the plan',
 };
 
-function Draft({ status }: { status: Status }) {
+function Draft({ status, premise, setPremise }: { status: Status; premise: string; setPremise: (value: string) => void }) {
   const { project, job, refresh, jobs, toast, go } = useApp();
   const p = project!;
   const confirm = useConfirm();
-  const [premise, setPremise] = useState('');
   const [starting, setStarting] = useState(false);
   const running = useResumable('/adaptive/draft', undefined, () => void refresh());
   const entered = !p.intent.premise.trim();

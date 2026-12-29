@@ -200,6 +200,7 @@ export interface Snapshot {
   branches: { current: string; all: string[] };
   costs: CostSummary;
   estimate: Estimate;
+  directForm?: import('@quillgon/core').FictionForm | null;
   totals: { words: number; scenes: number; byStatus: Record<string, number>; bySync: Record<string, number> };
 }
 

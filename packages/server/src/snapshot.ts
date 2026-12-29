@@ -123,6 +123,8 @@ export async function projectSnapshot(engine: Engine) {
     branches,
     costs: costSummary(store),
     estimate: engine.estimate(),
+    directForm: p.book.adaptive?.form && (p.book.adaptive.enabled || store.readReport('fiction-draft.json'))
+      ? p.book.adaptive.form : null,
     totals: {
       words: scenes.reduce((n, s) => n + s.words, 0),
       scenes: scenes.length,

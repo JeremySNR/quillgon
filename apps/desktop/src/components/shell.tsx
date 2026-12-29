@@ -126,7 +126,7 @@ export function Sidebar({ rail, onToggle }: { rail: boolean; onToggle: () => voi
       <button className="book-switch" onClick={() => project.film ? go('dashboard') : go('settings', 'book')} title={project.dir}>
         <span className="eyebrow">{project.film ? 'CURRENT SCREENPLAY' : 'CURRENT MANUSCRIPT'}</span><span className="book-title">{project.book.title}</span>
         <span className="faint" style={{ fontSize: 'var(--fs-caption)' }}>
-          {project.film ? plural(project.film.pages, 'page') : plural(project.totals.words, 'word')} · {project.book.genre || (project.film ? 'screenplay' : project.life ? 'life story' : 'novel')}
+          {project.film ? plural(project.film.pages, 'page') : plural(project.totals.words, 'word')} · {project.book.genre || (project.film ? 'screenplay' : project.life ? 'life story' : project.directForm === 'story' ? 'short story' : project.directForm || 'novel')}
         </span>
       </button>
       <button className="sidebar-search" onClick={() => setPalette(true)} title="Search and commands"><Search size={15} /><span>Find anything</span><Kbd>{keys('K')}</Kbd></button>
@@ -582,7 +582,7 @@ function IssuesDrawer({ onClose }: { onClose: () => void }) {
               ))}
             </div>
           ) : (
-            <p className="muted">Every written scene matches its plan.</p>
+            <p className="muted">{p.directForm ? 'Direct drafts have no scene plan to compare against.' : 'Every written scene matches its plan.'}</p>
           )}
         </section>
       </div>
@@ -602,7 +602,7 @@ export function StatusBar() {
   }, [running]);
   if (!project) return null;
   const writing = project.book.kind === 'novel' && project.book.adaptive?.enabled ? project.book.adaptive : undefined;
-  const flexible = writing && (writing.form || !writing.length);
+  const flexible = project.directForm || (writing && !writing.length);
   const sync = project.totals.bySync;
   const out = (sync.card_ahead ?? 0) + (sync.prose_ahead ?? 0) + (sync.conflict ?? 0);
   const issues = project.continuity.mechanical.length + project.continuity.model.length;
@@ -633,7 +633,7 @@ export function StatusBar() {
           <button type="button" className="item" onClick={() => go('outline')}>{project.film.pages} / {project.film.target} pages</button>
         </>
       ) : <>
-      {writing?.form ? <button type="button" className="item" onClick={() => go('settings', 'adaptive')}>Direct draft</button> :
+      {project.directForm && !out ? <button type="button" className="item" onClick={() => go('settings', 'adaptive')}>Direct draft</button> :
       <button type="button" className="item" title="Scenes whose plan and text no longer match" onClick={() => setShowIssues(true)}>
         {out ? <AlertTriangle style={{ color: 'var(--warning)' }} /> : <ShieldCheck style={{ color: 'var(--success)' }} />}
         {out ? (out === 1 ? '1 scene doesn’t match its plan' : `${out} scenes don’t match their plans`) : 'Every scene matches its plan'}

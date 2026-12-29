@@ -111,6 +111,14 @@ try {
   assert.equal(created.settings.form, 'novella');
   assert.equal(created.settings.enabled, true);
   assert.equal(created.spent, 0);
+  await page.getByLabel('Story idea', { exact: true }).fill('An idea survives a settings change.');
+  await page.getByLabel('Writing allowance (USD)', { exact: true }).fill('2');
+  await button('Save changes').click();
+  assert.equal(await page.getByLabel('Story idea', { exact: true }).inputValue(), 'An idea survives a settings change.');
+  await page.getByLabel('Story idea', { exact: true }).fill('');
+  await page.goto(base + '/#/dashboard');
+  await button('Draft from brief').first().click();
+  await page.getByLabel('Story idea', { exact: true }).waitFor();
   assert.match(created.checkpoint, /^before-adaptive-/);
   assert.equal((await api('/project')).totals.words, 0);
   for (const form of ['story', 'novella', 'novel']) {
@@ -138,6 +146,8 @@ try {
     assert(await choice.isDisabled());
     await page.goto(base + '/#/dashboard');
     await page.locator('.manuscript-progress').getByText('Draft complete').waitFor();
+    await page.locator('.notes-clear').getByText(/skips the scene plan/).waitFor();
+    assert.equal(book.directForm, form);
     assert.equal(await page.getByRole('progressbar', { name: 'Manuscript word target' }).count(), 0);
     if (form === 'novel') await capture('direct-finished');
   }

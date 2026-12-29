@@ -66,12 +66,18 @@ export function WritingSettings() {
       setBusy(false);
     }
   };
+  const flexible = p.book.adaptive?.enabled && !p.book.adaptive.length && p.book.kind === 'novel';
   return (
     <div className="stack lg">
-      <div className="card stack">
+      {p.directForm && <div className="card stack">
+        <h3>Direct draft</h3>
+        <p className="muted">The draft uses the brief, any voice chosen before you started and the previous chapters. The scene controls below apply to planned writing.</p>
+      </div>}
+      {!p.directForm && <div className="card stack">
         <h3>Memory and pace</h3>
         <p className="muted">Changes apply the next time you write. They leave existing pages alone.</p>
         <label className="row"><input type="checkbox" checked={!!writing.remember_prose} onChange={(e) => patch({ remember_prose: e.target.checked })} /> Remind the writer what happened on earlier pages</label>
+        {flexible ? <p className="muted">Each scene finds its own length. To set targets, choose “Aim for a word count” in Adaptive writing.</p> : <>
         <label className="row"><input type="checkbox" checked={!!writing.variable_lengths} onChange={(e) => patch({ variable_lengths: e.target.checked })} /> Give turning points and payoffs more room</label>
         {writing.variable_lengths && p.scenes.length > 0 && (
           <details className="advanced">
@@ -85,7 +91,8 @@ export function WritingSettings() {
             </div>
           </details>
         )}
-      </div>
+        </>}
+      </div>}
       <div className="card stack">
         <h3>Voice and scene notes</h3>
         <p className="muted">Read the plan once to suggest how the novel might sound and where each scene could slow down or move quickly. Each writer sees only the note for that scene.</p>
