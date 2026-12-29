@@ -36,6 +36,7 @@ In a small trial one model preferred the added direction on four different short
 | What you want | How to do it |
 | --- | --- |
 | Keep the current pages and turn off the experiment | Choose **Standard → Use standard writing**. |
+| Try the same fiction brief again | After a direct draft, choose **Try another draft → Open original brief**. This opens a new what-if at the original brief and settings, before the first chapter. Your later edits stay on the current branch. Check the model and allowance before starting. |
 | Return to just before enabling | Find the `before-adaptive-…` name in Writing history. Open it in **What-ifs**. |
 | See an earlier take when a different sequence won | Look for `first-take-…` under that decision. Open it in **What-ifs**. |
 | Start from a specific save | Choose **History → Continue from here → Open new what-if**. |
@@ -85,6 +86,8 @@ pnpm quillgon branch --dir example
 For other direct forms use `--form story` or `--form novel`. For a plan use `--form planned` and optionally `--words 9700` to set its scope on creation. Only add `--word-target` if you want the scene requests to aim for that length. Turn it off again with `adaptive on --word-target=false`. For film replace `--form novella` with `--screenplay --pages 100`. Supply `--brief file` or `--premise text`.
 
 For a short story you can add `--character-note` or `--story-note "Your direction"` to `init --adaptive --form story` or `adaptive on --form story`. Use `adaptive on --story-note=` to clear the note before drafting.
+
+After a direct draft, `pnpm quillgon adaptive another --dir example --yes` opens a new what-if from the original brief. It does not start writing or reset the amount spent.
 
 Use the bookmark and full commit ID from your own book in the recovery commands below.
 

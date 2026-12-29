@@ -1,17 +1,17 @@
 import { z } from 'zod';
-import { FictionForm, Id } from '../schemas/index.js';
+import { Book, FictionForm, Id, Intent, PlotPoint, Structure } from '../schemas/index.js';
 import type { GraphStore } from '../store.js';
-import { hashValue, wordCount } from '../util.js';
+import { fromYaml, hashValue, wordCount } from '../util.js';
 import type { Progress } from './style-passes.js';
 import type { Engine } from './engine.js';
 import { sourceCheck } from './adaptive-plan.js';
 import { extra, isBudgetError } from './adaptive-state.js';
 import type { AgentSuite } from '../agents/contracts.js';
-import type { Project } from '../project.js';
+import { parsers, paths, type Project } from '../project.js';
 
 /** The author determines the form. The project's sizing estimate never
  * becomes a word quota, a scene count or a deadline for the ending. */
-export function fictionBrief(p: Project) {
+export function fictionBrief(p: Pick<Project, 'book' | 'intent' | 'plotPoints'>) {
   if (p.book.kind !== 'novel') throw new Error('Choose a fiction project for this kind of draft.');
   const { title, genre, pov_mode, tense, writing } = p.book;
   const { premise, tone, themes, hard_rules, ending_type } = p.intent;
@@ -20,7 +20,11 @@ export function fictionBrief(p: Project) {
   const notes = note && note !== p.intent.notes.trim()
     ? [p.intent.notes, note].filter(Boolean).join('\n\n') : p.intent.notes;
   if (!premise.trim()) throw new Error('Give the writer a story idea first.');
-  const pins = [...p.plotPoints.values()].filter((q) => q.locked).map(({ description, position }) => ({ description, position }));
+  // Match the saved filenames even if the author just pinned two events
+  // in a different order. A reload must not change the brief mid-book.
+  const pins = [...p.plotPoints.values()].filter((q) => q.locked)
+    .sort((a, b) => a.id === b.id ? 0 : paths.plotPoint(a.id) < paths.plotPoint(b.id) ? -1 : 1)
+    .map(({ description, position }) => ({ description, position }));
   const voice = writing.use_voice ? writing.voice_direction : undefined;
   const brief = { title, genre, premise, tone, themes, hard_rules, ending_type, notes, pov_mode, tense, pins, voice };
   return 'Author’s brief\n' + JSON.stringify(Object.fromEntries(Object.entries(brief).filter(([, v]) => Array.isArray(v) ? v.length : !!v)));
@@ -68,6 +72,44 @@ function openManuscript(store: GraphStore, form: FictionForm, brief: string): Ma
     throw new Error('Use an empty fiction project for a direct draft. The existing plan and pages are unchanged.');
   }
   return { version: 1, form, source, chapters: [], complete: false };
+}
+
+/** Start on a new branch at the actual brief, including any premise
+ * entered after enabling the experiment. Find the parent of the first
+ * chapter on this lineage. Never trust a commit ID in a project file. */
+export async function anotherFictionDraft(store: GraphStore) {
+  const raw = store.readReport(report);
+  if (!raw || !store.repo.isRepo() || store.book.kind !== 'novel') {
+    throw new Error('Choose a direct fiction draft with saved chapters.');
+  }
+  const run = Manuscript.parse(JSON.parse(raw));
+  const fail = () => new Error('Could not verify the original brief. Choose a saved version in History.');
+  const git = store.repo.git;
+  const base = (await git.raw([
+    'log', '--first-parent', '--no-renames', '--diff-filter=A', '-1', '--format=%P', '--', 'reports/' + report,
+  ])).trim();
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)) throw fail();
+  const read = async (file: string) => {
+    const text = await store.repo.readAt(base, file);
+    if (text === null) throw fail();
+    return text;
+  };
+  const book = Book.parse(fromYaml(await read(paths.book)));
+  if (book.kind !== 'novel' || !book.adaptive?.enabled || book.adaptive.form !== run.form ||
+      Structure.parse(fromYaml(await read(paths.structure))).acts.length) throw fail();
+  const intent = Intent.parse(parsers.intent(await read(paths.intent)));
+  const plotPoints = new Map<string, PlotPoint>();
+  const files = await git.raw(['ls-tree', '-rz', '--name-only', base, '--', 'plot-points']);
+  for (const file of files.split('\0').filter((f) => f.endsWith('.yaml')).sort()) {
+    const point = PlotPoint.parse(fromYaml(await read(file)));
+    if (file !== paths.plotPoint(point.id) || !point.locked) throw fail();
+    plotPoints.set(point.id, point);
+  }
+  if (hashValue(fictionBrief({ book, intent, plotPoints })) !== run.source ||
+      store.readReport(report) !== raw) throw fail();
+  // continueFrom checkpoints newer edits, verifies ancestry, then opens
+  // a fresh working copy. The local spending ledger is outside history.
+  return store.continueFrom(base);
 }
 
 const partId = (n: number) => 's' + String(n).padStart(3, '0');

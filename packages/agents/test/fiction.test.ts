@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  CHARACTER_NOTE, Engine, GraphStore, adaptiveStatus, draftFromBrief, fictionBrief, initProject, setAdaptive, wholeWorkPair, writeFictionPart,
+  CHARACTER_NOTE, Engine, GraphStore, adaptiveStatus, anotherFictionDraft, draftFromBrief, fictionBrief, initProject, setAdaptive, wholeWorkPair, writeFictionPart,
   type FictionForm, type FictionInput,
 } from '@quillgon/core';
 import { ModelAdapter, ModelSuite, ScriptedSuite, type Backend, type RawRequest } from '../src/index.js';
@@ -140,6 +140,51 @@ describe('direct fiction', () => {
     await expect(setAdaptive(store, { enabled: false, form: null })).rejects.toThrow(/already has a form/);
     await setAdaptive(store, { enabled: false });
     await expect(setAdaptive(store, { enabled: true })).resolves.toMatchObject({ settings: { form, length: false } });
+  });
+
+  it('starts another draft at the actual typed brief, keeping pins, later edits and both versions', async () => {
+    const { store, engine, agents } = await setup();
+    store.saveIntent({ ...store.project.intent, premise: '' });
+    engine.pipeline.pinPlotPoint({ description: 'The bus leaves without its usual driver.' });
+    engine.pipeline.pinPlotPoint({ description: 'At the last stop the driver lets everyone board.' });
+    await setAdaptive(store, { story_note: CHARACTER_NOTE });
+    await expect(anotherFictionDraft(store)).rejects.toThrow(/saved chapters/);
+    agents.adaptive.fiction = async () => first;
+    await draftFromBrief(engine, { premise });
+    const previous = fictionBrief(store.project);
+    expect(previous).toContain('last stop');
+    expect(previous).toContain('usual driver');
+    const edition = await store.repo.head();
+    store.saveProse('s001', first + ' My edit.', 'author');
+    store.saveIntent({ ...store.project.intent, premise: 'This is a later change.' });
+    const { from, name } = await anotherFictionDraft(store);
+    expect(from).toBe('main');
+    expect(name).toMatch(/^version-/);
+    expect(fictionBrief(store.project)).toBe(previous);
+    expect(store.order()).toEqual([]);
+    expect(await store.repo.head()).not.toBe(edition);
+    expect(adaptiveStatus(store).started).toBe(false);
+    await setAdaptive(store, { story_note: '' });
+    agents.adaptive.fiction = async () => second;
+    await draftFromBrief(engine);
+    expect(store.scene('s001').prose?.body).toBe(second);
+    await store.openWhatIf(from);
+    expect(store.scene('s001').prose?.body).toBe(first + ' My edit.');
+    expect(store.project.intent.premise).toBe('This is a later change.');
+    await store.openWhatIf(name);
+    expect(store.scene('s001').prose?.body).toBe(second);
+    expect(store.book.adaptive?.story_note).toBeUndefined();
+  });
+
+  it('refuses an altered record of the brief before changing branches', async () => {
+    const { store, engine } = await setup();
+    await draftFromBrief(engine);
+    const report = 'fiction-draft.json';
+    const before = JSON.parse(store.readReport(report)!);
+    store.writeReport(report, JSON.stringify({ ...before, source: 'no match' }));
+    await expect(anotherFictionDraft(store)).rejects.toThrow(/verify the original brief/);
+    expect(await store.repo.currentBranch()).toBe('main');
+    expect(store.order()).toEqual(['s001']);
   });
 
   it('never invents an ending just because the allowance ran out', async () => {

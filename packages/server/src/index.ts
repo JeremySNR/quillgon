@@ -7,7 +7,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief, FictionForm,
+  adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, FictionForm,
   AgentName,
   Book,
   BookKind,
@@ -632,6 +632,13 @@ export class NovelServer {
     r('GET', '/api/adaptive', ({ engine }) => adaptiveStatus(engine.store));
     r('PUT', '/api/adaptive', ({ engine, server, body }) => server.exclusive('change adaptive writing', () =>
       setAdaptive(engine.store, body)));
+    r('POST', '/api/adaptive/another', ({ engine, body, server }) => server.exclusive('open the original brief', async () => {
+      if (body.confirm !== true) throw new HttpError(400, 'Confirm opening another version of the brief.');
+      const opened = await anotherFictionDraft(engine.store);
+      server.engine = new Engine(engine.store, createSuite(engine.store));
+      server.broadcast('reloaded', { branch: opened.name });
+      return opened;
+    }));
     r('POST', '/api/adaptive/draft', ({ engine, server, body }) => {
       if (body.confirm !== true) throw new HttpError(400, 'Confirm the first draft before continuing.');
       if (!engine.store.book.adaptive?.enabled) throw new HttpError(409, 'Turn on adaptive writing first.');

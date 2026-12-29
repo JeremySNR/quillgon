@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief, compareReadings, ReadingMethod, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm, CHARACTER_NOTE,
+  adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, compareReadings, ReadingMethod, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm, CHARACTER_NOTE,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -258,7 +258,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   adaptive: {
-    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]|off|draft --yes [--premise text]|continue <full-hash> --yes|compare --against <other project> [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
+    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]|off|draft --yes [--premise text]|another --yes|continue <full-hash> --yes|compare --against <other project> [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
     async run() {
       const e = openEngine();
       const { store } = e;
@@ -298,11 +298,14 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           const outcome = await e.agents.withBudget(limit, () => compareReadings(e.agents, pair, method.data));
           result = { first: store.book.title, second: path.basename(path.resolve(other)), ...outcome,
             note: 'A is this project. B is the other project. The second vote for each question reverses A and B. All votes come from one model.' };
+        } else if (action === 'another') {
+          if (!yes) throw new Error('Use adaptive another --yes to open the original brief on a separate branch. No writing will start.');
+          result = await anotherFictionDraft(store);
         } else if (action === 'continue') {
           if (!yes || !hash) throw new Error('Use adaptive continue <full-hash> --yes to work from a saved version on a new branch.');
           result = await store.continueFrom(hash);
         } else throw new Error(commands.adaptive.help);
-        if (flags.json || action === 'draft' || action === 'continue' || action === 'compare') say(JSON.stringify(result, null, 2));
+        if (flags.json || action === 'draft' || action === 'another' || action === 'continue' || action === 'compare') say(JSON.stringify(result, null, 2));
         else {
           const status = adaptiveStatus(store);
           say('Adaptive writing ' + (status.settings.enabled ? 'on' : 'off'));

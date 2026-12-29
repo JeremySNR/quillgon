@@ -4,7 +4,7 @@ import type { AdaptiveSettings, adaptiveStatus } from '@quillgon/core';
 import { Badge, Button, Field, Segmented, Working } from '../components/ui';
 import { useConfirm } from '../components/confirm';
 import { useDraft } from '../hooks/use-draft';
-import { get, put } from '../lib/api';
+import { get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
 import { useResumable } from '../lib/jobs';
 import { useUnsavedChanges } from '../lib/unsaved';
@@ -202,7 +202,7 @@ const outcome: Record<string, string> = {
 };
 
 function Draft({ status, premise, setPremise }: { status: Status; premise: string; setPremise: (value: string) => void }) {
-  const { project, job, refresh, jobs, toast, go } = useApp();
+  const { project, job, refresh, jobs, toast, go, fail } = useApp();
   const p = project!;
   const confirm = useConfirm();
   const [starting, setStarting] = useState(false);
@@ -230,7 +230,23 @@ function Draft({ status, premise, setPremise }: { status: Status; premise: strin
     } catch { /* the job reports its own errors */ }
     finally { setStarting(false); }
   };
-  if (complete) return <Button icon={<BookOpen />} onClick={() => go(p.film ? 'reader' : 'outline')}>Open the draft</Button>;
+  const another = async () => {
+    const ok = await confirm({ title: 'Try the same brief again?',
+      message: 'Your finished draft stays in “' + p.branches.current + '”. A new what-if will open with the original brief and settings. Check the model and allowance before writing. Previous spending still counts. No writing starts yet.',
+      confirmLabel: 'Open original brief' });
+    if (!ok) return;
+    setStarting(true);
+    try {
+      const opened = await post<{ from: string }>('/adaptive/another', { confirm: true });
+      await refresh();
+      toast({ kind: 'success', message: 'Original brief opened', detail: 'Return to “' + opened.from + '” in What-ifs.' });
+    } catch (e) { fail('Could not open the original brief')(e); }
+    finally { setStarting(false); }
+  };
+  if (complete) return <div className="row wrap">
+    <Button icon={<BookOpen />} onClick={() => go(p.film ? 'reader' : 'outline')}>Open the draft</Button>
+    {form && status.direct && <Button onClick={another} disabled={starting || !!jobs.length}>Try another draft</Button>}
+  </div>;
   if (p.film) return <Button onClick={() => go('dashboard')}>Continue with the film brief</Button>;
   if (running) return <Working job={running} />;
   if (!status.started && (p.structure.acts.length || p.characters.length || p.threads.length || p.plotPoints.some((v) => !v.locked))) {

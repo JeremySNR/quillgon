@@ -177,6 +177,26 @@ try {
     assert.equal(book.directForm, form);
     assert.equal(await page.getByRole('progressbar', { name: 'Manuscript word target' }).count(), 0);
     if (form === 'novel') await capture('direct-finished');
+    if (form === 'story') {
+      await settings();
+      await button('Try another draft').click();
+      await button('Open original brief').click();
+      await button('Draft from brief').waitFor();
+      const restored = await api('/project');
+      assert.match(restored.branches.current, /^version-/);
+      assert.equal(restored.intent.premise, book.intent.premise);
+      assert.equal(restored.totals.words, 0);
+      assert.equal(restored.book.adaptive.story_note, book.book.adaptive.story_note);
+      assert.equal((await api('/adaptive')).started, false);
+      assert.equal(await page.getByLabel('Story note (optional)', { exact: true }).inputValue(), book.book.adaptive.story_note);
+      await button('Clear note').click();
+      await button('Save changes').click();
+      await button('Draft from brief').waitFor();
+      await versions.click();
+      await page.getByRole('menuitem', { name: 'Main version', exact: true }).click();
+      await page.locator('.topbar button[aria-haspopup="menu"]').filter({ hasText: 'Main version' }).waitFor();
+      assert.equal((await api('/project')).totals.words, book.totals.words);
+    }
   }
   await open('screenplay');
   await enable();

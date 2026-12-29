@@ -82,6 +82,11 @@ describe('quillgon CLI', () => {
     expect(status.settings).toMatchObject({ form: 'novella', length: false });
     expect(status.checkpoint).toMatch(/^before-adaptive-/);
     expect(run('on', '--form', 'planned').code).not.toBe(0);
+    expect(run('another').code).not.toBe(0);
+    const fork = run('another', '--yes');
+    expect(fork.code, fork.out).toBe(0);
+    expect(JSON.parse(fork.out)).toMatchObject({ from: 'main', name: expect.stringMatching(/^version-/) });
+    expect(JSON.parse(run('status').out).started).toBe(false);
     expect(run('off').code).toBe(0);
   }, 120_000);
 
