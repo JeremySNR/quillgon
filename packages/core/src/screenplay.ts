@@ -1,3 +1,6 @@
+import { clockCheck } from './film-clock.js';
+import { actionRepeats } from './film-repeats.js';
+
 /**
  * One typesetter for the writer's length feedback, desktop proof and PDF.
  * Units are Courier cells (10 per inch) and lines (6 per inch) inside the
@@ -38,6 +41,20 @@ export function cueName(cue: string) {
   return cue.replace(/\s*(?:\([^()]*\)\s*)+$/, '').trim().toUpperCase();
 }
 
+// A poster set in capitals can look exactly like a cue followed by
+// dialogue. Require an explicit introduction in action and an all-caps
+// block. An author's @ cue or a performance direction wins.
+function printedText(prior: ScriptBlock | undefined, lines: string[], start: number) {
+  const intro = prior?.elements.at(-1);
+  if (intro?.kind !== 'action' || !/\b(?:poster|sign|notice|placard|billboard|banner|label|screen|display|inscription|title card)(?:\s+(?:reads|says|shows))?\s*:$/i.test(intro.text)) return false;
+  const first = lines[start];
+  if (first.startsWith('@') || first.includes('(') || !/\s/.test(first)) return false;
+  for (let i = start; lines[i]; i++) {
+    if (lines[i] !== lines[i].toUpperCase() || parenthetical(lines[i]) || isSlugLine(lines[i])) return false;
+  }
+  return true;
+}
+
 /** The Fountain subset Quillgon writes. A dialogue run is a single unbreakable group
  * for short turns. Blank lines are semantic, indentation is not. */
 export function scriptBlocks(body: string): ScriptBlock[] {
@@ -52,7 +69,7 @@ export function scriptBlocks(body: string): ScriptBlock[] {
       elements.push({ kind: 'heading', text: first.replace(/^\./, '').toUpperCase() });
     } else if (first.startsWith('>') || (first === first.toUpperCase() && /(?:\bTO:|^FADE OUT[.:]|^FADE TO BLACK[.:])$/.test(first))) {
       elements.push({ kind: 'transition', text: first.replace(/^>\s*/, '') });
-    } else if (lines[i] && !first.startsWith('!') && character(first)) {
+    } else if (lines[i] && !first.startsWith('!') && character(first) && !printedText(blocks.at(-1), lines, i - 1)) {
       elements.push({ kind: 'character', text: first.replace(/^@/, '').trim() });
       while (lines[i]) {
         const text = lines[i++];
@@ -67,21 +84,52 @@ export function scriptBlocks(body: string): ScriptBlock[] {
   return blocks;
 }
 
+/** Keep the same interpretation in other Fountain editors. Only supply
+ * a missing forced-action marker. The saved source remains untouched. */
+export function fountainScene(body: string) {
+  if (!body.includes(':')) return body;
+  const lines = body.split(/(\r\n?|\n)/);
+  for (const { elements, line } of scriptBlocks(body)) {
+    if (elements.length < 2 || elements[0].kind !== 'action') continue;
+    const index = 2 * (line - 1); // The separators are retained, including mixed CRLF and LF.
+    const first = lines[index].trim();
+    if (!first.startsWith('!') && character(first)) lines[index] = lines[index].replace(/^(\s*)/, '$1!');
+  }
+  return lines.join('');
+}
+
 export function wrapCells(text: string, width: number): string[] {
   const lines: string[] = [];
   let line = '';
   if (!Number.isInteger(width) || width < 1) throw new RangeError('A line needs a positive whole number of cells.');
   for (let word of text.normalize('NFC').trim().split(/\s+/)) {
-    if (line && line.length + 1 + word.length > width) {
-      lines.push(line);
-      line = '';
-    }
-    // Do not lose characters or hang on a very long sign, URL or unspaced word.
+    // Only break a word that cannot fit even on a fresh line. Prefer an
+    // existing hyphen inside a compound. Keep double dashes together
+    // when choosing a break and never add punctuation to a URL or sign.
     if (word.length > width) {
       const chars = Array.from(word);
       let at = 0;
-      for (; at + width < chars.length; at += width) lines.push(chars.slice(at, at + width).join(''));
+      while (at + width < chars.length) {
+        const space = line ? width - line.length - 1 : width;
+        let cut = at + space;
+        while (cut > at + 1 && (chars[cut - 1] !== '-' || chars[cut - 2] === '-' || chars[cut] === '-')) cut--;
+        if (cut <= at + 1) {
+          if (line) {
+            lines.push(line);
+            line = '';
+            continue;
+          }
+          cut = at + width;
+        }
+        lines.push((line ? line + ' ' : '') + chars.slice(at, cut).join(''));
+        line = '';
+        at = cut;
+      }
       word = chars.slice(at).join('');
+    }
+    if (line && line.length + 1 + word.length > width) {
+      lines.push(line);
+      line = '';
     }
     if (word) line = line ? line + ' ' + word : word;
   }
@@ -189,7 +237,7 @@ export interface ScriptNote {
 
 /** Formatting errors are separate from craft observations. A callback, a monologue
  * or a long volley might be the best part of a scene. Never cut one by rule. */
-export function scriptChecks(scenes: readonly ScriptScene[]) {
+export function scriptChecks(scenes: readonly ScriptScene[], { skipUnwritten = false } = {}) {
   const notes: ScriptNote[] = [];
   const voices = new Map<string, { turns: number; words: number; longest: number }>();
   const heard = new Map<string, { cue: string; scene: string }>();
@@ -197,8 +245,15 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
   let dialogueWords = 0;
   let actionWords = 0;
   let headings = 0;
-  for (const { body, id } of scenes) {
+  const clock = clockCheck(notes);
+  const checkReturn = actionRepeats(notes);
+  for (const [position, { body, id }] of scenes.entries()) {
     const blocks = scriptBlocks(body);
+    checkReturn(id, blocks);
+    if (!blocks.length) {
+      clock.reset();
+      if (skipUnwritten) continue;
+    }
     const source = body.split(/\r\n?|\n/);
     let lastSpeaker = '';
     let quick: string[] = [];
@@ -218,6 +273,7 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
       if (kind !== 'character') {
         lastSpeaker = '';
         quick = [];
+        elements.forEach((e, i) => clock.observe(id, position, line + i, e.text, dialogueWords));
         if (kind === 'action') {
           const action = elements.map((e) => e.text).join(' ');
           actionWords += words(action);
@@ -261,6 +317,7 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
       heard.set(key, { cue, scene: id });
     }
   }
+  clock.reset();
   turns.sort((a, b) => a - b);
   const mid = Math.floor(turns.length / 2);
   const rhythm = {
@@ -275,4 +332,22 @@ export function scriptChecks(scenes: readonly ScriptScene[]) {
 
 function words(text: string) {
   return (text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? []).length;
+}
+
+/** Give the next scene a measurement while there is still a choice of
+ * where to put a clock insert. No assumption about real time or overlap. */
+export function recentClock(previous: ScriptScene[], heading: string) {
+  const nearby = previous.slice(-3);
+  if (!nearby.some((s) => /\d:\d\d/.test(s.body))) return;
+  const clock = clockCheck([]);
+  let spoken = 0;
+  for (const [position, { body, id }] of nearby.entries()) {
+    if (!body.trim()) clock.reset();
+    for (const { line, elements } of scriptBlocks(body)) {
+      if (elements[0].kind === 'character') {
+        for (const e of elements) if (e.kind === 'dialogue') spoken += words(e.text);
+      } else elements.forEach((e, i) => clock.observe(id, position, line + i, e.text, spoken));
+    }
+  }
+  return clock.recent(spoken, heading);
 }

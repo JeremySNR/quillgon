@@ -21,6 +21,7 @@
     "fixture": "tsx scripts/build-fixture.ts",
     "e2e": "pnpm build && tsx scripts/e2e-ui.ts",
     "e2e:editor": "pnpm build && tsx scripts/e2e-editor.ts",
+    "e2e:adaptive": "pnpm build && tsx scripts/e2e-adaptive.ts",
     "e2e:novel": "pnpm build && tsx scripts/e2e-novel.ts",
     "e2e:covers": "pnpm build && tsx scripts/e2e-covers.ts",
     "eval:screenplay": "tsx scripts/eval-screenplay.ts",
@@ -31,6 +32,7 @@
     "site:build": "node apps/site/build.mjs",
     "site:check": "node apps/site/check.mjs",
     "site:dev": "node apps/site/serve.mjs",
+    "check:adaptive-lengths": "tsx scripts/check-adaptive-lengths.ts",
     "scale-check": "tsx scripts/scale-check.ts",
     "lint": "eslint ."
   },

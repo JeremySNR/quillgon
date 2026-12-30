@@ -47,6 +47,13 @@ const JOBS: Record<string, { title: string; hint?: string }> = {
 };
 
 const STAGES: Record<string, string> = {
+  'adaptive-trial': 'Trying two voices',
+  'adaptive-read': 'Reading the pages without the plan',
+  'adaptive-plan': 'Exploring another choice',
+  'adaptive-draft': 'Drafting two connected scenes',
+  'adaptive-judge': 'Comparing both readings',
+  'adaptive-departure': 'Checking a discovery in the draft',
+  'adaptive-budget': 'Keeping the first version',
   'film-outline': 'Developing the cast and sequences',
   'film-plan': 'Planning scenes',
   'film-challenge': 'Testing story decisions before drafting',

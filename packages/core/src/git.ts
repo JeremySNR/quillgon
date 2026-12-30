@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { execFile } from 'node:child_process';
+import os from 'node:os';
 import path from 'node:path';
 import { simpleGit, type SimpleGit } from 'simple-git';
 
@@ -163,6 +165,69 @@ export class Repo {
     if (!this.isRepo()) return { current: 'main', all: ['main'] };
     const r = await this.git.branchLocal();
     return { current: r.current, all: r.all };
+  }
+
+  /** Give a saved version a name without changing the working copy or
+   * moving a previous bookmark. Use the normal What-ifs menu to return. */
+  async preserveVersion() {
+    if (!this.isRepo()) return;
+    const head = await this.head();
+    if (!head) return;
+    const name = 'before-adaptive-' + head.slice(0, 10);
+    if (!(await this.branches()).all.includes(name)) await this.git.branch([name, head]);
+    else if ((await this.git.revparse(['refs/heads/' + name])).trim() !== head) throw new Error('A different version already has this name.');
+    return name;
+  }
+
+  /** Keep the original take without checking it out, changing the live
+   * index or temporarily exposing unapproved pages to the UI. This is a
+   * local sibling of the winning edit. The caller supplies validated
+   * relative paths from GraphStore, never filenames from the model. */
+  async saveFirstTake(files: ReadonlyMap<string, string>, name: string) {
+    assertBranch(name);
+    if (!this.isRepo() || !files.size) throw new Error('A first take needs project history and pages.');
+    const parent = await this.head();
+    if (!parent) throw new Error('Save a version before trying another take.');
+    await this.ensureIdentity();
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'quillgon-index-'));
+    try {
+      const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, 'index') };
+      const git = (args: string[], input?: string) => new Promise<string>((resolve, reject) => {
+        const child = execFile('git', args, { cwd: this.dir, env, windowsHide: true, encoding: 'utf8' },
+          (error, stdout) => error ? reject(error) : resolve(stdout.trim()));
+        child.stdin?.on('error', reject);
+        child.stdin?.end(input);
+      });
+      await git(['read-tree', parent]);
+      const changes = [];
+      for (const [rel, contents] of files) {
+        if (!/^[a-z0-9][a-z0-9./_-]*$/i.test(rel) || rel.split('/').some((part) => !part || part.startsWith('.'))) {
+          throw new Error('Unsafe project filename for a first take.');
+        }
+        const blob = await git(['hash-object', '-w', '--stdin'], contents);
+        changes.push('100644 ' + blob + '\t' + rel);
+      }
+      await git(['update-index', '--index-info'], changes.join('\n') + '\n');
+      const tree = await git(['write-tree']);
+      const hash = await git(['commit-tree', tree, '-p', parent, '-m', 'Keep first take of linked scenes']);
+      await git(['branch', name, hash]);
+      return name;
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  }
+
+  /** Branch at an exact ancestor without rewinding or deleting anything.
+   * An arbitrary ref or object supplied by an API client is not history. */
+  async continueFrom(hash: string, name: string) {
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(hash)) throw new InvalidRefError('Choose a saved version.');
+    assertBranch(name);
+    let ancestor: string;
+    try { ancestor = (await this.git.raw(['merge-base', hash, 'HEAD'])).trim(); }
+    catch { throw new InvalidRefError('Choose a version from this branch’s history.'); }
+    if (ancestor !== hash) throw new InvalidRefError('Choose a version from this branch’s history.');
+    if ((await this.git.status()).files.some((f) => f.index !== '?')) throw new DirtyTreeError('Save the outstanding edits before switching versions.');
+    await this.git.checkoutBranch(name, hash);
   }
 
   /** Start a "what if": commit pending work, then branch from here. */

@@ -26,6 +26,39 @@ import { layoutScreenplay, cleanDictation, joinToCursor, EMPTY_LADDER, enoughFor
 const STOP = new Set('nobody somebody someone everyone anyone nothing everything never always about above after again against around because before being below between could every first other their there these thing those through under until where which while whose would should'.split(' '));
 
 export class OfflineSuite implements AgentSuite {
+  adaptive: NonNullable<AgentSuite['adaptive']> = {
+    async fiction({ form, chapters }, onText) {
+      const text = form === 'story' ? 'Someone had left a light on in the station. In the morning I went back and turned it off.'
+        : chapters.length ? 'By the time I got there, the light was out.\n\n[[END OF BOOK]]'
+          : 'I could see the light from the end of the platform.\n\n[[CONTINUE]]';
+      onText?.(text.split('\n\n[[')[0]);
+      return text;
+    },
+    async trial({ approach }) {
+      return approach === 'close'
+        ? 'She saved him a place on the bus.\n\nHe stood all the way home.'
+        : 'The bus was full except for one seat.\n\nAt the depot the driver found two tickets.';
+    },
+    async compare({ a, b }) {
+      return { a: a.slice(0, 42).trim(), b: b.slice(0, 42).trim(), winner: 'tie', reason: 'Offline sample. Both readings are possible.', risk: '', voice: '' };
+    },
+    async observe({ pages }) {
+      return { passage: pages.split(/\n\n/)[0].slice(0, 50).trim(), strength: 'Offline example.', impression: 'A detail returns.', expectation: '', drift: '' };
+    },
+    async develop({ cards }) {
+      return { changes: cards.map((c, i) => ({
+        id: c.id, purpose: c.purpose || c.title || c.id, unsaid: c.unsaid || '',
+        beats: c.beats, outcome: i ? c.outcome : 'She leaves two tickets on the counter.',
+      })), reason: 'Give another person the choice.' };
+    },
+    async verify({ pages }) {
+      return { safe: true, passage: pages.slice(0, 50).trim(), reason: 'Offline sample.' };
+    },
+    async reconcile({ pages }) {
+      return { safe: false, passage: pages.slice(0, 50).trim(), reason: 'Offline sample.', time: '', outcome: '', ending: '' };
+    },
+  };
+
   novel: NonNullable<AgentSuite['novel']> = {
     async trials() {
       return { pages: [
@@ -847,6 +880,7 @@ export class ScriptedSuite extends OfflineSuite {
   readonly calls: { method: string; input: unknown }[] = [];
   constructor(overrides: Partial<AgentSuite> = {}) {
     super();
+    if (overrides.adaptive) this.adaptive = overrides.adaptive;
     if (overrides.editorial) this.editorial = overrides.editorial;
     if (overrides.novel) this.novel = overrides.novel;
     const self = this as unknown as Record<string, (i: unknown) => Promise<unknown>>;

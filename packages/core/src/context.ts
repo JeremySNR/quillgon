@@ -4,7 +4,7 @@ import { sceneOrder, stateBefore } from './project.js';
 import type { ProjectIndex } from './index-db.js';
 import type { WriterInput } from './agents/contracts.js';
 import { obligationsForScene } from './obligations.js';
-import { currentComposition, pastOutcome, pointOfView, proseMemory, sceneBudgets, voiceDirection } from './craft.js';
+import { currentComposition, pastOutcome, pointOfView, proseMemory, remembersProse, sceneBudgets, voiceDirection } from './craft.js';
 import { authorSamples, styleRules } from './style-sheet.js';
 import { pickSamples, storySoFar, tail, wordsPerScene } from './scope.js';
 
@@ -19,7 +19,7 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
   if (!scene) throw new Error(`unknown scene "${sceneId}"`);
   const card = scene.card;
   const prev = idx > 0 ? p.scenes.get(order[idx - 1]) : null;
-  const memory = p.book.kind === 'novel' && p.book.writing.remember_prose;
+  const memory = remembersProse(p);
   const recent = order.slice(Math.max(0, idx - 3), idx).map((id) => {
     const c = p.scenes.get(id)!.card;
     return memory ? { ...c, outcome: pastOutcome(p, id) } : c;
@@ -64,6 +64,7 @@ export function writerContext(p: Project, sceneId: string, index: ProjectIndex |
     style_samples: pickSamples(authorSamples(p.style.samples), query, idx + (opts.variant ?? 0) * 2),
     similar_scenes: similar,
     target_words: sceneBudgets(p).get(sceneId) ?? wordsPerScene(p),
+    ...(p.book.kind === 'novel' && p.book.adaptive?.enabled && !p.book.adaptive.length && { natural_length: true }),
     completed: proseMemory(p, sceneId),
     perspective: pointOfView(p, card.pov),
     direction: voiceDirection(p),

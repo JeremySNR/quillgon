@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  applyExtraction, authorSamples, Book, DEFAULT_SAMPLES, EditorOptions, Engine, extractInput, GraphStore, HYBRID_E, readerPageStatus,
+  AdaptiveSettings, applyExtraction, authorSamples, Book, DEFAULT_SAMPLES, EditorOptions, Engine, extractInput, GraphStore, HYBRID_E, readerPageStatus,
   pointOfView, proseMemory, runExtraction, sceneBudgets, validateLetter, voiceDirection, writerContext,
 } from '@quillgon/core';
 import { BackendError, ModelAdapter, ModelSuite, OfflineSuite, type RawRequest, type UsageRecord, undashAll, writer, type Backend } from '../src/index.js';
@@ -238,6 +238,37 @@ describe('optional drafting tools', () => {
     p.book.writing.use_portraits = p.book.writing.use_voice = false;
     expect(brief().perspective).toBe('');
     expect(brief().direction).toBe('');
+    store.close();
+  });
+
+  it('can recall an earlier action across viewpoints when a planned reveal asks for it again', async () => {
+    const { store } = await fixtureEngine();
+    const p = store.project;
+    const [a, , , , prev, here, later] = store.order();
+    const event = 'The visitor took a slow walk around the building. '.repeat(7) +
+      'Uma surrendered her orchestra seat in writing and collected her violin.';
+    store.updateBook({ adaptive: AdaptiveSettings.parse({ enabled: true }) });
+    store.saveCard({ ...store.scene(a).card, characters: ['other'] });
+    store.saveProse(a, 'Uma surrendered her seat.', 'generated');
+    store.markExtracted(a, { events: [event, event] });
+    store.saveProse(prev, 'The house lights went up.', 'generated');
+    store.markExtracted(prev, { events: ['The house lights went up.'] });
+    store.saveProse(later, 'Uma takes the orchestra seat back.', 'generated');
+    store.markExtracted(later, { events: ['Uma takes the orchestra seat back.'] });
+    store.saveCard({ ...store.scene(here).card, purpose: 'Competition', outcome: 'A place opens.',
+      beats: [], reveals: ['resignation'] });
+    store.saveFactGlossary({ facts: [{ id: 'resignation', statement: 'Uma gives up her orchestra seat and collects her violin.' }] });
+    expect(proseMemory(p, here)).toEqual([a + ': ' + event, prev + ': The house lights went up.']);
+    const input = writerContext(p, here, null);
+    const prompt = writer.render({ ...input, continuing: true });
+    expect(prompt).toContain('Original intentions');
+    expect(prompt).toContain('collected her violin.');
+    expect(prompt).not.toContain('takes the orchestra seat back');
+    expect(writer.render(input)).toContain('What comes out in it');
+    store.saveProse(a, 'Uma kept her place.', 'author');
+    expect(proseMemory(p, here).join(' ')).not.toContain('violin');
+    store.updateBook({ writing: { ...store.book.writing, remember_prose: false } });
+    expect(proseMemory(p, here)).toEqual([]);
     store.close();
   });
 

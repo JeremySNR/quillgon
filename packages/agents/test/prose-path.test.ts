@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Book, Intent, mapLimit, pickSamples, runStylePasses, tail, withoutOrnament, writerContext, type SpanEdit } from '@quillgon/core';
+import { AdaptiveSettings, Book, Intent, mapLimit, pickSamples, runStylePasses, tail, withoutOrnament, writerContext, type SpanEdit } from '@quillgon/core';
 import { ModelAdapter, ModelSuite, ScriptedSuite, parseWriterText, proseStream, QUESTIONS_MARKER, type Backend, type RawRequest, type UsageRecord } from '../src/index.js';
 import { fixtureEngine, fixtureExtractor } from './helpers.js';
 
@@ -38,6 +38,24 @@ describe('the writer answers in plain text', () => {
     expect(seen.at(-1)).toBe('She went down to the quay.\n\nNobody was there.\n');
     s.reset();
     expect(seen.at(-1)).toBe('');
+  });
+
+  it('lets adaptive fiction find its own length unless word targets are explicitly requested', async () => {
+    const { store } = await fixtureEngine();
+    try {
+      const b = backend(() => 'A loose thread snagged on her cuff.');
+      const book = () => ({ ...store.book, models: {} });
+      const writer = new ModelSuite(new ModelAdapter({ openai: b }, book), { book, intent: () => store.project.intent });
+      for (const options of [{}, { enabled: true }, { enabled: true, length: true }]) {
+        store.updateBook({ adaptive: AdaptiveSettings.parse(options) });
+        const context = writerContext(store.project, 's01', store.index);
+        await writer.write({ ...context, target_words: 1739 });
+      }
+      const prompts = b.requests.map((r) => JSON.stringify(r.messages));
+      expect(prompts[0]).toContain('about 1739 words');
+      expect(prompts[1]).not.toContain('1739');
+      expect(prompts[2]).toEqual(prompts[0]);
+    } finally { store.close(); }
   });
 
   it('sends no schema and no format instruction, streams, and logs how long the call took', async () => {
@@ -110,6 +128,37 @@ describe('what the writer is shown', () => {
     expect(a).not.toBe(b);
     expect(a.length).toBeLessThanOrEqual(3010);
     expect(pickSamples('short file', 'anything', 0)).toBe('short file');
+  });
+});
+
+describe('tidying rounds', () => {
+  it('at zero applies spelling and preferred words, reports outstanding issues and makes no model calls', async () => {
+    const { store, agents } = await fixtureEngine();
+    try {
+      store.saveStyleSheet({ spelling: 'uk', prefer: [{ avoid: 'bowl', use: 'dish' }], never: ['penny'], repair_passes: 0 });
+      const { prose, report } = await runStylePasses(store, agents, 's03', 'The color of the bowl was that of a penny.');
+      expect(prose).toBe('The colour of the dish was that of a penny.');
+      expect(report.autoFixes).toBe(2);
+      expect(report.remaining).toContainEqual(expect.objectContaining({ rule: 'never', text: 'penny' }));
+      expect(report.rounds).toEqual([]);
+      expect(agents.calls).toEqual([]);
+    } finally { store.close(); }
+  });
+
+  it('prices only the enabled rounds for a new planned draft, including both orders for each comparison', async () => {
+    const { store, engine } = await fixtureEngine();
+    try {
+      store.saveStructure({ acts: [] });
+      for (const rounds of [0, 1, 2, 4]) {
+        store.saveStyleSheet({ repair_passes: rounds });
+        const { lines, scenes_to_write: scenes } = engine.estimate();
+        expect(scenes).toBeGreaterThan(0);
+        expect(lines.filter((l) => l.calls === 0)).toEqual([]);
+        expect(lines.find((l) => l.stage === 'line edit')?.calls ?? 0).toBe(rounds * scenes);
+        expect(lines.find((l) => l.stage === 'judging the edit')?.calls ?? 0).toBe(2 * rounds * scenes);
+        expect(lines.find((l) => l.stage === 'extraction')?.calls).toBe(scenes);
+      }
+    } finally { store.close(); }
   });
 });
 

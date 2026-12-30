@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, Cpu, Download, Mic, Palette, RotateCcw, ScrollText, Type, Waves, FolderOpen } from 'lucide-react';
+import { BookOpen, Check, PenLine, Cpu, Download, Mic, Palette, RotateCcw, ScrollText, Type, Waves, FolderOpen } from 'lucide-react';
 import { get, put } from '../lib/api';
 import { useApp } from '../lib/app';
 import type { Book } from '../lib/types';
 import { loadPref, money, savePref } from '../lib/util';
 import { Badge, Button, Field, Segmented } from '../components/ui';
+import { AdaptiveSettingsView } from './adaptive';
 import { WritingSettings } from './writing-settings';
 import { StyleSettings } from './style-settings';
 import { ApiKeyCard } from '../components/api-key';
@@ -14,6 +15,7 @@ import { BASE_MODELS, CODEX_MODELS, DEFAULT_AGENT_EFFORT, DEFAULT_AGENT_TIERS, H
 const TABS = [
   { id: 'book', label: 'Book', icon: BookOpen },
   { id: 'models', label: 'AI and cost', icon: Cpu },
+  { id: 'adaptive', label: 'Adaptive writing', icon: PenLine },
   { id: 'writing', label: 'Writing', icon: ScrollText },
   { id: 'style', label: 'Style', icon: Type },
   { id: 'voice', label: 'Dictation', icon: Mic },
@@ -24,7 +26,7 @@ const TABS = [
 export function SettingsView({ tab }: { tab?: string }) {
   const { project: p, go } = useApp();
   const tabs = TABS.filter((t) => p?.film
-    ? ['models', 'prompts', 'appearance'].includes(t.id)
+    ? ['models', 'adaptive', 'prompts', 'appearance'].includes(t.id)
     : t.id !== 'writing' || p?.book.kind === 'novel');
   const current = tabs.some((t) => t.id === tab) ? tab! : tabs[0].id;
   if (!p) return null;
@@ -48,6 +50,7 @@ export function SettingsView({ tab }: { tab?: string }) {
           <div>
             {current === 'book' && <BookSettings />}
             {current === 'models' && <ModelSettings />}
+            {current === 'adaptive' && <AdaptiveSettingsView key={p.dir + p.branches.current} />}
             {current === 'writing' && <WritingSettings key={p.dir} />}
             {current === 'style' && <StyleSettings />}
             {current === 'voice' && <VoiceSettings />}
@@ -89,9 +92,9 @@ function BookSettings() {
           <Field label="Genre">
             <input className="input" value={b.genre} onChange={(e) => setB({ ...b, genre: e.target.value })} />
           </Field>
-          <Field label="Target length (words)">
+          {!(b.adaptive?.enabled && b.adaptive.form) && <Field label={b.kind === 'novel' && b.adaptive?.enabled && !b.adaptive.length ? 'Planning estimate (words)' : 'Target length (words)'}>
             <input className="input num" type="number" step={1000} value={b.target_words} onChange={(e) => setB({ ...b, target_words: Number(e.target.value) })} />
-          </Field>
+          </Field>}
           <Field label="Point of view">
             <select className="select" value={b.pov_mode} onChange={(e) => setB({ ...b, pov_mode: e.target.value as Book['pov_mode'] })}>
               <option value="first">First person</option>
@@ -379,6 +382,10 @@ function ModelSettings() {
           <h3>Cost</h3>
           <Badge kind="accent">{money(p!.costs.total_usd)} spent</Badge>
         </div>
+        {p!.book.adaptive?.enabled && p!.book.adaptive.form ? <p className="muted">
+          Direct writing has {money(p!.estimate.adaptive_remaining_usd ?? 0)} left at your model prices.
+          The number of chapters is open. Codex uses subscription quota.
+        </p> : <>
         <table className="table" style={{ boxShadow: 'none' }}>
           <thead>
             <tr>
@@ -407,6 +414,8 @@ function ModelSettings() {
             </tr>
           </tbody>
         </table>
+        {p!.estimate.adaptive_remaining_usd !== undefined && <p className="muted">The remaining allowance for adaptive writing is {money(p!.estimate.adaptive_remaining_usd)} in addition to this estimate.</p>}
+        </>}
       </div>
     </div>
   );

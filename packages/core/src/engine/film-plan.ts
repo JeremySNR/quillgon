@@ -3,6 +3,7 @@ import { SceneCard, ScreenplaySettings, type Book, type Chapter } from '../schem
 import { cueName, isSlugLine, scriptBlocks } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
 import { hashValue, slugify } from '../util.js';
+import { markGenerated, registerStructure, voiceOf } from './adaptive-state.js';
 import { Proposals } from './pipeline.js';
 import { filmModelVersion } from './film-resume.js';
 import { plannedDirection } from './film-memory.js';
@@ -18,6 +19,20 @@ export function filmScale(pages: number) {
   const sequences = Math.max(1, Math.round(pages / 12));
   const scenes = Math.max(sequences, Math.round(pages * 0.76));
   return { sequences, scenes };
+}
+
+/** A change of pace need not add cuts. Split the exact total at cumulative
+ * boundaries so rounding never steals a page from the end. The planner
+ * labels relative emphasis. Only the typesetter decides what fits. */
+export function sequencePages(pages: number, sequences: FilmOutline['sequences']) {
+  const spans = sequences.map((s) => s.span === 'compact' ? 4 : s.span === 'expansive' ? 6 : 5);
+  const sum = spans.reduce((a, b) => a + b, 0);
+  let used = 0;
+  return spans.map((span) => {
+    const start = Math.round(pages * used / sum);
+    used += span;
+    return Math.round(pages * used / sum) - start;
+  });
 }
 
 const size = { glimpse: 0.32, brief: 0.7, standard: 1.25, extended: 2.3 };
@@ -44,20 +59,23 @@ function empty(store: GraphStore) {
 
 export async function planFilm(store: GraphStore, agents: FilmAgents, progress: Progress) {
   empty(store);
-  const { pages, story_check, continuity } = filmSettings(store.book);
+  const { pages, story_check, continuity, character_led } = filmSettings(store.book);
   if (!store.project.intent.premise.trim()) throw new Error('Describe the film before planning it.');
   const { sequences, scenes } = filmScale(pages);
+  const direction = voiceOf(store);
   const key = () => {
     const current = filmSettings(store.book);
-    return hashValue(['film-plan-11', filmModelVersion(store), store.project.intent, store.book.title, store.book.genre, current.pages, current.story_check, current.continuity]);
+    return hashValue(['film-plan-11', filmModelVersion(store), store.project.intent, store.book.title, store.book.genre, current.pages, current.story_check, current.continuity, ...(direction ? [direction] : [])]);
   };
   const signature = key();
   const cache = new Proposals(store.dir);
   const saved = cache.get<{ signature: string; outline: FilmOutline; plans: (FilmSequence | null)[]; challenge?: FilmChallenge; development?: FilmDevelopment }>('film');
   progress('film-outline', 'Developing the cast and the turning points', { safe: true, done: 0, total: sequences });
   const outline = FilmOutline.parse(saved?.signature === signature ? saved.outline :
-    await agents.filmOutline({ pages, sequences, genre: store.book.genre }));
+    await agents.filmOutline({ pages, sequences, genre: store.book.genre, ...(direction ? { direction } : {}) }));
   if (outline.sequences.length !== sequences) throw new Error('The treatment has the wrong sequence count.');
+  const spans = character_led && outline.sequences.some((s) => s.span)
+    ? sequencePages(pages, outline.sequences) : undefined;
   const plans: (FilmSequence | null)[] = saved?.signature === signature ? saved.plans : Array(sequences).fill(null);
   let challenge = saved?.signature === signature ? saved.challenge : undefined;
   let development = saved?.signature === signature ? saved.development : undefined;
@@ -70,7 +88,7 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
     progress('film-plan', 'Planning scenes and checking handoffs', { safe: true, done: plans.filter(Boolean).length, total: sequences });
     const results = await Promise.allSettled(indices.map(async (index) => {
       const share = (total: number) => Math.round((index + 1) * total / sequences) - Math.round(index * total / sequences);
-      const allotted = share(pages);
+      const allotted = spans?.[index] ?? share(pages);
       // Give each sequence a pace of its own. Keep a continuous scene within
       // the writer's six-page budget and preserve room for each heading.
       const suggested = outline.sequences[index].scene_count ?? share(scenes);
@@ -96,9 +114,10 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
   if (sequences > 1 || risks.length) {
     progress('film-plan', 'Reading across the cuts for story and continuity', { safe: true, done: sequences, total: sequences });
     const input = { ...assembled, brief_quote: challenge?.brief_quote, risks, pace: challenge?.pace };
-    development = developmentContract(input).parse(development ?? await agents.filmDevelop(input));
+    development = developmentContract(input, false, character_led).parse(development ?? await agents.filmDevelop(input));
     save();
   }
+  const assigned = risks.map((q) => ({ ...q, ...development?.placements?.find((p) => p.id === q.id) }));
   progress('film-plan', 'Saving the scene plan', { safe: true, done: sequences, total: sequences });
   empty(store);
   if (key() !== signature) throw new Error('The brief changed during planning. Run the plan again.');
@@ -113,7 +132,7 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
         return { id, kind, beat: link[kind] };
       });
       // Keep each link in one place. The setup writer sees only the part they must play.
-      const story = risks.filter((q) => q.decision === id).map(({ id, kind, setup, question }) => {
+      const story = assigned.filter((q) => q.decision === id).map(({ id, kind, setup, question }) => {
         const resolution = development!.resolutions!.find((r) => r.id === id)!;
         return { ...resolution, kind, setup, question };
       });
@@ -134,7 +153,8 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
     // Never feed the writer two incompatible versions of the same reveal.
     const revised = development?.revisions.some((r) => ids.includes(r.id));
     const summary = revised ? [cards.at(-ids.length)!.purpose, cards.at(-1)!.outcome] : [seq.pressure, seq.turn, seq.handoff];
-    return { id: 'seq-' + (n + 1), title: titleOf(seq.title), summary: summary.filter(Boolean).join(' '), scenes: ids, planned_scenes: ids.length };
+    return { id: 'seq-' + (n + 1), title: titleOf(seq.title), summary: summary.filter(Boolean).join(' '),
+      scenes: ids, planned_scenes: ids.length, ...(spans ? { film_pages: spans[n] } : {}) };
   });
   // Parse and check the entire plan before changing the manuscript.
   for (const c of outline.cast) store.saveCharacter({
@@ -143,6 +163,10 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
   });
   for (const card of cards) store.saveCard(card);
   saveSequences(store, chapters);
+  registerStructure(store);
+  markGenerated(store, cards.map((c) => c.id), assigned.map((q, i) => ({
+    scenes: [...new Set([q.setup, q.decision])], issue: q.question, urgent: i === 0,
+  })));
   store.saveIntent({ ...store.project.intent, approved: true });
   const settings = filmSettings(store.book);
   if (challenge) store.writeReport('film-challenge.json', JSON.stringify({ ...challenge, risks }, null, 2) + '\n');
@@ -151,7 +175,9 @@ export async function planFilm(store: GraphStore, agents: FilmAgents, progress: 
   const plannedSamples = Object.fromEntries(outline.cast.map((c) => [c.id, hashValue(c.sample)]));
   const plannedFacts = !!development?.facts.length && !settings.continuity;
   const plannedDirections = settings.character_led ? Object.fromEntries(cards.map((c) => [c.id, plannedDirection(c)])) : undefined;
-  store.writeReport('film-development.json', JSON.stringify({ ...development, plannedFacts, plannedSamples, plannedDirections }, null, 2) + '\n');
+  store.writeReport('film-development.json', JSON.stringify({
+    ...development, throughline: outline.throughline, plannedFacts, plannedSamples, plannedDirections,
+  }, null, 2) + '\n');
   if (plannedFacts && development) settings.continuity = development.facts.join('\n');
   store.updateBook({ stage: 'prose', screenplay: settings });
   await store.commit('Plan the film and cast');

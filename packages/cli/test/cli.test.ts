@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { GraphStore } from '@quillgon/core';
+import { CHARACTER_NOTE, GraphStore } from '@quillgon/core';
 import { copyFixture } from '../../core/test/helpers.js';
 import { parseArgs } from '../src/args.js';
 
@@ -45,6 +45,71 @@ function cli(dir: string, args: string[], env: Record<string, string> = {}) {
 const commits = (dir: string) => spawnSync('git', ['rev-list', '--count', 'HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
 
 describe('quillgon CLI', () => {
+  it('offers one optional, editable note for fresh short stories', () => {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'notes-cli-')), 'Ice');
+    const init = ['init', dir, '--offline', '--title', 'Ice', '--premise', 'The river freezes.', '--adaptive'];
+    expect(cli(dir, [...init, '--character-note', '--form', 'novel']).code).not.toBe(0);
+    expect(fs.existsSync(dir)).toBe(false);
+    const created = cli(dir, [...init, '--form', 'story', '--character-note']);
+    expect(created.code, created.out).toBe(0);
+    const run = (...args: string[]) => cli(dir, ['adaptive', ...args, '--json']);
+    expect(JSON.parse(run('status').out).settings.story_note).toBe(CHARACTER_NOTE);
+    expect(run('draft', '--yes', '--story-note', 'Another').code).not.toBe(0);
+    expect(run('on', '--character-note', '--story-note', 'Another').code).not.toBe(0);
+    expect(run('on', '--story-note', 'Keep the ice offstage.').code).toBe(0);
+    expect(JSON.parse(run('status').out).settings.story_note).toBe('Keep the ice offstage.');
+    expect(run('on', '--story-note=').code).toBe(0);
+    expect(JSON.parse(run('status').out).settings.story_note).toBeUndefined();
+  }, 120_000);
+
+  it('can draft a direct novella without a word target and resume safely', () => {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'direct-cli-')), 'Birds');
+    const init = ['init', dir, '--offline', '--title', 'Birds', '--premise', 'Two rival sisters retire.', '--adaptive', '--form', 'novella'];
+    expect(cli(dir, [...init, '--word-target']).code).not.toBe(0);
+    expect(fs.existsSync(dir)).toBe(false);
+    const created = cli(dir, init);
+    expect(created.code, created.out).toBe(0);
+    const run = (...args: string[]) => cli(dir, ['adaptive', ...args, '--json']);
+    expect(run('draft').code).not.toBe(0);
+    expect(run('on', '--word-target').code).not.toBe(0);
+    const draft = run('draft', '--yes');
+    expect(draft.code, draft.out).toBe(0);
+    expect(JSON.parse(draft.out)).toMatchObject({ form: 'novella', chapters: 2, complete: true });
+    const saved = commits(dir);
+    expect(JSON.parse(run('draft', '--yes').out)).toMatchObject({ written: 0, complete: true });
+    expect(commits(dir)).toEqual(saved);
+    const status = JSON.parse(run('status').out);
+    expect(status.settings).toMatchObject({ form: 'novella', length: false });
+    expect(status.checkpoint).toMatch(/^before-adaptive-/);
+    expect(run('on', '--form', 'planned').code).not.toBe(0);
+    expect(run('another').code).not.toBe(0);
+    const fork = run('another', '--yes');
+    expect(fork.code, fork.out).toBe(0);
+    expect(JSON.parse(fork.out)).toMatchObject({ from: 'main', name: expect.stringMatching(/^version-/) });
+    expect(JSON.parse(run('status').out).started).toBe(false);
+    expect(run('off').code).toBe(0);
+  }, 120_000);
+
+  it('lists a full saved version and opens it as a new draft while retaining the adaptive branch', async () => {
+    const dir = await book();
+    const run = (...args: string[]) => {
+      const result = cli(dir, [...args, '--json']);
+      expect(result.code, result.out).toBe(0);
+      return JSON.parse(result.out);
+    };
+    const { checkpoint } = run('adaptive', 'on', '--budget', '0');
+    const history = run('log');
+    expect(checkpoint).toBe('before-adaptive-' + history[1].hash.slice(0, 10));
+    const copy = run('adaptive', 'continue', history[1].hash, '--yes');
+    const store = GraphStore.open(dir, { noIndex: true });
+    try {
+      expect(await store.repo.currentBranch()).toBe(copy.name);
+      expect(store.book.adaptive).toBeUndefined();
+      await store.openWhatIf(copy.from);
+      expect(store.book.adaptive?.enabled).toBe(true);
+      expect(await store.repo.head()).toBe(history[0].hash);
+    } finally { store.close(); }
+  }, 90_000);
   it('prepares a choice, revises an alternative, then saves it only after review', async () => {
     const dir = await book();
     const read = (...args: string[]) => {

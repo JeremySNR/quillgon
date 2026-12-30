@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Book, isLifeBook, layoutScreenplay, scriptBlocks, scriptChecks, scriptLength, SCRIPT_ROWS, wrapCells } from '../src/index.js';
+import { Book, fountainScene, isLifeBook, layoutScreenplay, scriptBlocks, scriptChecks, scriptLength, SCRIPT_ROWS, wrapCells } from '../src/index.js';
 
 const opening = 'INT. TOY STORE - NIGHT\n\nA receipt curls out of a toy cash register.\n\nROBIN (O.S.)\n(to the machine)\nI know what I paid.\n\nCUT TO:';
 const layout = (...texts: string[]) => layoutScreenplay(texts.map((body, i) => ({ id: String(i), body })));
@@ -67,6 +67,40 @@ describe('film scripts', () => {
     expect(() => wrapCells('a', 0)).toThrow('cells');
     expect(wrapCells('a'.repeat(147), 35).join('')).toBe('a'.repeat(147));
   });
+  it('breaks oversized compounds at existing hyphens and keeps normal words intact', () => {
+    const words = 'not finish-at-five-and-find-yourself-there-at-nine hours.';
+    const dialogue = layout('JO\n' + words).pages[0].filter((r) => r.kind === 'dialogue');
+    expect(dialogue.map((r) => r.text)).toEqual(['not finish-at-five-and-find-', 'yourself-there-at-nine hours.']);
+    expect(wrapCells('In a walk-up', 9)).toEqual(['In a', 'walk-up']);
+    expect(wrapCells('A a--bcccc', 6)).toEqual(['A', 'a--bcc', 'cc']);
+    for (const width of [1, 2, 4, 10, 20, 35, 60]) {
+      const unspaced = '中-🚪-'.repeat(50) + 'x'.repeat(200);
+      const lines = wrapCells(unspaced, width);
+      expect(lines.join('')).toBe(unspaced);
+      expect(lines.every((s) => Array.from(s).length <= width && s.length > 0)).toBe(true);
+    }
+  });
+  it('keeps a printed notice out of the cast, performance notes and dialogue count', () => {
+    const copy = 'ANNUAL COUNTY FAIR\nGATES OPEN 10:00 AM\nRAIN OR SHINE.';
+    const body = 'INT. TRAIN - NIGHT\n\nBeside her, a poster:\n\n' + copy + '\n\nJO\nWe missed it.';
+    const check = scriptChecks([{ id: 's01', body }]);
+    expect(check.voices).toEqual([{ cue: 'JO', turns: 1, words: 3, longest: 3 }]);
+    expect(check.dialogueWords).toBe(3);
+    expect(check.notes).toEqual([]);
+    expect(layout(body).pages[0].slice(2, 5).map((r) => [r.kind, r.col])).toEqual(Array(3).fill(['action', 0]));
+    const marked = fountainScene(body);
+    expect(marked).toBe(body.replace(copy, '!' + copy));
+    expect(fountainScene(marked)).toBe(marked);
+    expect(fountainScene(body.replaceAll('\n', '\r\n'))).toBe(marked.replaceAll('\n', '\r\n'));
+    expect(scriptBlocks(marked)).toEqual(scriptBlocks(body));
+    expect(layout(marked)).toEqual(layout(body));
+  });
+  it.each(['JO\nKEEP OUT.', '@JO HART\nKEEP OUT.', 'JO HART (V.O.)\nKEEP OUT.', 'JO HART\n(LOUDLY)\nKEEP OUT.', 'JO HART\nKeep out.'])(
+    'keeps explicit or spoken cues after text on a screen (%s)', (speech) => {
+      const body = 'On the screen:\n\n' + speech;
+      expect(scriptBlocks(body)[1].elements[0].kind).toBe('character');
+      expect(fountainScene(body)).toBe(body);
+    });
   it('recognises mistyped speaker labels but allows signs and inserts', () => {
     const test = 'INT. ARCHIVE - DAY\n\nROBIN:\nHello.\n\nSTAFF (V.O.): Hello.\n\nON SCREEN: SOLD.\n\nINSERT: A note.';
     const checks = scriptChecks([{ id: 's', body: test }]);

@@ -33,6 +33,13 @@ describe('screenplay exports', () => {
       expect(fdx).not.toContain('(MORE)');
       const fountain = (await screenplayFile(store, 'fountain')).data.toString();
       expect(fountain).toBe('Title: A & B\nCredit: Written by\nAuthor: A. Writer\n\n' + body + '\n');
+      const sign = 'INT. STATION - DAY\n\nA sign reads:\n\nTRACK CHANGE\nPLATFORM FOUR';
+      store.saveProse('s01', sign, 'author');
+      const notice = (await screenplayFile(store, 'fdx')).data.toString();
+      expect(notice).toContain('Type="Action"><Text>TRACK CHANGE\nPLATFORM FOUR</Text>');
+      expect(notice).not.toContain('Type="Dialogue"');
+      expect((await screenplayFile(store, 'fountain')).data.toString()).toContain('!TRACK CHANGE\nPLATFORM FOUR');
+      expect(store.scene('s01').prose?.body).toBe(sign);
       store.saveProse('s01', 'INT. CAFÉ - DAY\n\nŁUKASZ\nΓεια σου. Доброе утро. →', 'author');
       const multilingual = await screenplayFile(store, 'pdf');
       expect((await PDFDocument.load(multilingual.data)).getPageCount()).toBe(2);

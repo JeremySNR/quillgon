@@ -159,6 +159,27 @@ export const ScreenplaySettings = z.object({
 });
 export type ScreenplaySettings = z.infer<typeof ScreenplaySettings>;
 
+export const FictionForm = z.enum(['story', 'novella', 'novel']);
+export type FictionForm = z.infer<typeof FictionForm>;
+
+/** Project opt-in. The allowance covers direct writing or, with a plan,
+ * the additional readings, trials and competing drafts. */
+export const AdaptiveSettings = z.object({
+  /** Omit or clear for the planned workflow used by earlier projects. */
+  form: FictionForm.nullish(),
+  /** An optional extra direction for a standalone story. The author’s
+   * existing brief is stored separately and never overwritten. */
+  story_note: z.string().trim().optional(),
+  enabled: z.boolean().default(false),
+  budget_usd: z.number().min(0).max(100).default(1),
+  explore: z.boolean().default(true),
+  reader: z.boolean().default(true),
+  sequences: z.boolean().default(true),
+  preserve: z.boolean().default(true),
+  length: z.boolean().default(false),
+});
+export type AdaptiveSettings = z.infer<typeof AdaptiveSettings>;
+
 /** How much of the writing the AI does in a life story. */
 export const Pen = z.enum(['interviewer', 'co-writer', 'ghostwriter']);
 export type Pen = z.infer<typeof Pen>;
@@ -226,6 +247,7 @@ export type TurningLink = z.infer<typeof TurningLink>;
 
 export const Book = z.object({
   title: z.string().min(1),
+  adaptive: AdaptiveSettings.optional(),
   kind: BookKind.default('novel'),
   screenplay: ScreenplaySettings.optional(),
   genre: z.string().default(''),
@@ -466,6 +488,8 @@ export const Chapter = z.object({
   summary: z.string().default(''),
   /** Scenes the planner intends for this chapter, before cards exist. */
   planned_scenes: z.number().int().nonnegative().default(0),
+  /** Relative share of the screenplay chosen before breaking it into scenes. */
+  film_pages: z.number().int().positive().max(180).optional(),
   scenes: z.array(Id).default([]),
   /** Life stories: where this chapter is in the ghostwriter's cycle. */
   stage: z.enum(['gathering', 'ready', 'draft', 'notes', 'revising', 'approved']).optional(),

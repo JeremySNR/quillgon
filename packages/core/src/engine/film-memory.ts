@@ -1,4 +1,5 @@
 import type { FilmCheck, FilmSceneInput } from '../agents/screenplay.js';
+import { breaksContinuity } from '../film-clock.js';
 import type { SceneCard } from '../schemas/index.js';
 import { cueName, scriptBlocks, type ScriptScene } from '../screenplay.js';
 import type { GraphStore } from '../store.js';
@@ -22,11 +23,122 @@ function canImprovise(store: GraphStore, id: string) {
   } catch { return false; }
 }
 
+/** One cutaway can separate an action from its immediate consequence.
+ * Reconnect only the same room, time and visible players. A summary
+ * can say what happened without conveying exactly where the cut fell. */
+function beforeCutaway(store: GraphStore, id: string, previous: ScriptScene[]) {
+  const last = previous.at(-2);
+  const away = previous.at(-1);
+  if (!last?.body.trim() || !away?.body.trim()) return;
+  const here = store.scene(id).card;
+  const then = store.scene(last.id).card;
+  const cut = store.scene(away.id).card;
+  const heading = here.film?.heading;
+  if (!heading || !cut.film?.heading || heading !== then.film?.heading || heading === cut.film.heading ||
+      !here.location || here.location !== then.location || !here.time || here.time !== then.time ||
+      breaksContinuity(heading) || breaksContinuity(cut.film.heading)) return;
+  const visible = (card: SceneCard) => card.characters.filter((person) => {
+    const name = store.project.characters.get(person)?.bio.name;
+    return name && name !== 'ACTION' && !card.film?.heard_only?.includes(person);
+  });
+  const before = visible(then);
+  const returning = visible(here).filter((person) => before.includes(person));
+  if (!returning.length || visible(cut).some((person) => returning.includes(person))) return;
+  const blocks = scriptBlocks(last.body);
+  const ending = blocks.at(-1)?.elements;
+  if (blocks[0]?.elements[0].kind !== 'heading' || blocks[0].elements[0].text !== heading ||
+      away.body.trimStart().split('\n', 1)[0].trim() !== cut.film.heading ||
+      ending?.length !== 1 || ending[0].kind !== 'action') return;
+  const quote = ending[0].text;
+  if (!quote || quote.length > 180 || breaksContinuity(quote)) return;
+  return 'Last seen here in ' + last.id + ': ' + quote +
+    '\nIf continuous, start from what changed. Avoid replaying that action for orientation. Keep an intentional overlap if the beat needs it.';
+}
+
 const words = (text: string): string[] => text.normalize('NFKC').toLowerCase().match(/\p{L}[\p{L}\p{M}]{4,}/gu) ?? [];
 const pairName = (a: string, b: string) => JSON.stringify([a, b].sort());
 const pair = (v: Sample) => v.follows && pairName(v.speaker, v.follows.speaker);
 const common = new Set(('about above after again always another around because before being below between cannot could during every ' +
   'going having never other really should since still their there these thing those through under until where which while whose would yours').split(' '));
+
+/** A recap can remember a disputed object while losing the answer to
+ * a question about it. Look for a single exchange between returning
+ * speakers, bracketed by the same detail on the page and on both cards.
+ * Quote it to the writer only. This is never proof of who heard what. */
+function earlierAnswer(store: GraphStore, brief: FilmSceneInput, previous: ScriptScene[]) {
+  const speakers = new Set(brief.voices?.map((v) => v.speaker));
+  if (speakers.size < 2 || previous.length < 2) return;
+  const topics = new Set(words(brief.pressure + ' ' + brief.turn).filter((w) => !common.has(w)));
+  for (const c of store.project.characters.values()) for (const w of words(c.bio.name)) topics.delete(w);
+  if (!topics.size) return;
+  const counts = new Map<string, number>();
+  for (const { body } of previous) {
+    for (const w of new Set(words(body))) if (topics.has(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
+  for (const w of topics) if ((counts.get(w) ?? Infinity) > Math.max(1, previous.length / 3)) topics.delete(w);
+  if (!topics.size) return;
+  let found: string | undefined;
+  // The immediately preceding page has its own excerpt.
+  for (const { id, body } of previous.slice(0, -1)) {
+    if (!body.trim()) continue;
+    const card = store.scene(id).card;
+    const shared = words(card.purpose + ' ' + card.outcome).filter((w) => topics.has(w));
+    if (!shared.length) continue;
+    const blocks = scriptBlocks(body).map((b) => b.elements);
+    const action = (i: number) => {
+      const b = blocks[i];
+      return b?.length === 1 && b[0].kind === 'action' && b[0].text.length <= 180 ? b[0].text : '';
+    };
+    const speech = (i: number) => {
+      const b = blocks[i];
+      if (b.length === 2 && b[0].kind === 'character' && speakers.has(b[0].text) &&
+          b[1].kind === 'dialogue' && b[1].text.length <= 120) return { who: b[0].text, line: b[1].text };
+    };
+    for (let i = 1; i < blocks.length - 2; i++) {
+      const a = speech(i), b = speech(i + 1);
+      if (!a || !b || a.who === b.who || !/[?？]$/.test(a.line) || /[?？]$/.test(b.line)) continue;
+      const after = words(action(i + 2) + ' ' + action(i + 3));
+      const context = [action(i - 1), action(i - 2)].find((line) =>
+        words(line).some((w) => shared.includes(w) && after.includes(w)));
+      if (!context) continue;
+      if (found) return;
+      found = 'Earlier in ' + id + ', near “' + context + '”:\n[' + a.who + '] ' + a.line + '\n[' + b.who + '] ' + b.line +
+        '\nIf these two have already asked and answered this, play what is new between them. A reason or consequence may still be private. Leave irrelevant history alone. Never assume others heard.';
+    }
+  }
+  return found;
+}
+
+/** Bring a label or a piece of physical business back across a cut. A
+ * callback can point to a useful page even when the reader could not
+ * verify the entire setup. Never use the planned text as the observation. */
+export function returningActions(previous: ScriptScene[], focus: string, names: string[], setups: Set<string>) {
+  const topic = new Set(words(focus).filter((w) => !common.has(w)));
+  for (const name of names) for (const word of words(name)) topic.delete(word);
+  const prior = previous.at(-1)?.body.slice(-1700) ?? '';
+  const candidates: { quote: string; scene: string; score: number }[] = [];
+  for (const { id, body } of previous) {
+    const setup = setups.has(id);
+    for (const { elements } of scriptBlocks(body)) {
+      for (const { kind, text } of elements) {
+        if (kind !== 'action' || text.length > 165 || /\p{N}/u.test(text) || prior.includes(text)) continue;
+        const label = /\p{Lu}{2,}(?:[ -]+\p{Lu}{2,})+|["“«][^"”»]{3,}["”»]/u.test(text);
+        const shared = new Set(words(text).filter((w) => topic.has(w))).size;
+        if (!shared && !(label && setup)) continue;
+        if (!label && !setup && shared < 2) continue;
+        const score = Number(setup) * 4 + Number(label) * 2 + Math.min(3, shared);
+        candidates.push({ quote: text, scene: id, score });
+      }
+    }
+  }
+  // Prefer a later observation on a tie. One line from a page is enough.
+  const found = new Map<string, string>();
+  for (const { scene, quote } of candidates.reverse().sort((a, b) => b.score - a.score)) {
+    if (!found.has(scene) && ![...found.values()].includes(quote)) found.set(scene, quote);
+    if (found.size === 4) break;
+  }
+  return found;
+}
 
 /** Only the second samples can trade places. There are at most four in
  * an eight-sample brief. Keep every voice, every partnership and both
@@ -164,9 +276,12 @@ export function filmWriterBrief(store: GraphStore, brief: FilmSceneInput, scenes
   if (index < 0) throw new Error('Place the scene in the film first.');
   const previous = scenes.slice(0, index);
   const linked = brief.checks?.some((c) => c.source);
+  const open = canImprovise(store, brief.id);
+  const reminder = open && (beforeCutaway(store, brief.id, previous) ?? earlierAnswer(store, brief, previous));
   return {
     ...brief,
-    ...(canImprovise(store, brief.id) ? { openStaging: true } : {}),
+    ...(open ? { openStaging: true } : {}),
+    ...(reminder ? { story: [...brief.story, reminder] } : {}),
     ...(linked ? { checks: brief.checks!.map((c) => linkedExchange(c, previous, reads)) }
       : { voices: returningExchange(previous, brief, reads) }),
   };

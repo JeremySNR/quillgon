@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSlugLine } from '../screenplay.js';
+import { cueName, isSlugLine } from '../screenplay.js';
 import { FilmPace, FilmQuestionKind, Id } from '../schemas/index.js';
 
 /** Film-specific model contracts. The graph assigns scene IDs and budgets, never the model. */
@@ -8,7 +8,7 @@ const returnBeat = z.object({
   id: Id, setup: field, payoff: field,
   plant_in: z.number().int().min(1), return_in: z.number().int().min(2),
 });
-export const FilmOutline = z.object({
+const treatment = z.object({
   cast: z.array(z.object({
     id: Id, name: field, role: field, want: field, private_stake: field, voice: field, sample: field,
   })).min(1).max(24),
@@ -22,15 +22,44 @@ export const FilmOutline = z.object({
   .refine((o) => !o.callbacks || (new Set(o.callbacks.map((c) => c.id)).size === o.callbacks.length &&
     o.callbacks.every((c) => c.plant_in < c.return_in && c.return_in <= o.sequences.length)),
     'Callbacks need unique IDs, planted in an earlier sequence and paid off in a later one. Use 1-based sequence numbers.');
+// An alternative is a possible piece of film, never scripted dialogue or
+// instructions to the actor. Only the selected events can leave the planner.
+const throughline = z.object({ choice: field, consequence: field, return: field });
+const movement = treatment.shape.sequences.element.extend({
+  span: z.enum(['compact', 'regular', 'expansive']),
+});
+export const FilmOutline = treatment.safeExtend({
+  throughline: throughline.optional(),
+  sequences: z.array(movement.partial({ span: true })).min(1).max(24),
+});
 export type FilmOutline = z.infer<typeof FilmOutline>;
-export type FilmPlanInput = { pages: number; sequences: number; genre: string };
+export type FilmPlanInput = { direction?: string; pages: number; sequences: number; genre: string };
+
+/** Keep the tiny, one-to-three-page form light. A single continuous
+ * sequence can still have two very different ways of ending. */
+export function exploreFilmTurn(count: number, pages?: number) {
+  return count > 1 || (pages ?? 0) > 3;
+}
 
 /** Put known cardinalities in the schema as well as the prose. A refinement
  * alone is invisible to structured-output decoders. */
-export function filmOutlineContract(count: number, pages?: number) {
-  const schema = FilmOutline.safeExtend({
-    sequences: z.array(FilmOutline.shape.sequences.element).length(count, 'Return exactly ' + count + ' sequences.'),
-    callbacks: z.array(returnBeat).max(count === 1 ? 0 : 6).optional(),
+export function filmOutlineContract(count: number, pages?: number, characterLed = false): z.ZodType<FilmOutline> {
+  const callbacks = z.array(returnBeat).max(count === 1 ? 0 : 6).optional();
+  if (characterLed && exploreFilmTurn(count, pages)) {
+    // Shapes are decoded in this order. Try the two paths before committing
+    // to the treatment. Discard the unused one even from the recovery file.
+    return z.object({
+      alternatives: z.array(throughline).length(2).refine(([a, b]) => !a || !b ||
+        JSON.stringify(a).toLowerCase() !== JSON.stringify(b).toLowerCase(), 'Try two different progressions.'),
+      select: z.enum(['first', 'second']),
+      ...treatment.shape, sequences: z.array(count > 1 ? movement : treatment.shape.sequences.element).length(count), callbacks,
+    }).transform(({ alternatives, select, ...film }): FilmOutline => ({
+      ...film, throughline: alternatives[select === 'first' ? 0 : 1],
+    })).pipe(FilmOutline);
+  }
+  const schema = treatment.safeExtend({
+    sequences: z.array(treatment.shape.sequences.element).length(count, 'Return exactly ' + count + ' sequences.'),
+    callbacks,
   });
   // A short with no specified cuts should not inherit the feature-film
   // scene density. Keep an explicit montage or change of scene intact.
@@ -153,16 +182,60 @@ export const FilmDevelopment = z.object({
     id: Id, reason: field, pressure: field, unsaid: z.string(), turn: field,
   })).max(16),
 });
-export type FilmDevelopment = z.infer<typeof FilmDevelopment>;
+export type FilmDevelopment = z.infer<typeof FilmDevelopment> & {
+  /** Derived from the final cards. Never take these addresses on trust. */
+  placements?: { id: string; setup: string; decision: string }[];
+};
 
-export function developmentContract(input: FilmDevelopmentInput, forModel = false) {
+/** The first reader suggests *where to look*. Development can solve a
+ * problem elsewhere, even within one scene. Bind each test to its actual
+ * event, using the final visible directions only. A near match, private
+ * motive or deleted turn must never move a check onto somebody's pages. */
+function anchorActions(input: FilmDevelopmentInput, data: FilmDevelopment, ctx: z.RefinementCtx) {
+  const normal = (s: string) => s.normalize('NFC').replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+  // A suffix of "repays the debt" cannot locate "pays the debt".
+  const matches = (line: string, value: string) => {
+    if (line === value) return true;
+    if (value.length < 8) return false;
+    const inside = (a: string, b: string) => /[\p{Script=Latin}\p{N}]$/u.test(a) && /^[\p{Script=Latin}\p{N}]/u.test(b);
+    for (let at = line.indexOf(value); at >= 0; at = line.indexOf(value, at + 1)) {
+      if (!inside(line.slice(0, at), value) && !inside(value, line.slice(at + value.length))) return true;
+    }
+    return false;
+  };
+  const final = input.scenes.map(({ id, pressure, turn }) => {
+    const card = data.revisions.find((r) => r.id === id) ?? { pressure, turn };
+    return { id, fields: [normal(card.pressure), normal(card.turn)] };
+  });
+  return (data.resolutions ?? []).flatMap(({ id, show, consequence }, index) => {
+    function find(part: 'show' | 'consequence', text: string) {
+      const value = normal(text);
+      const hits = final.filter((s) => s.fields.some((line) => matches(line, value)));
+      if (hits.length === 1) return hits[0];
+      ctx.addIssue({ code: 'custom', path: ['resolutions', index, part],
+        message: id + ' matches ' + hits.length + ' final cards. Copy one distinctive action exactly from the final pressure or turn. If needed, revise the card first.' });
+    }
+    const setup = find('show', show);
+    const decision = find('consequence', consequence);
+    if (!setup || !decision) return [];
+    if (final.indexOf(setup) > final.indexOf(decision))
+      ctx.addIssue({ code: 'custom', path: ['resolutions', index], message: id + ' puts the consequence before the cause. Use viewing order.' });
+    if (normal(show) === normal(consequence))
+      ctx.addIssue({ code: 'custom', path: ['resolutions', index], message: id + ' needs a different action for the consequence.' });
+    return [{ id, setup: setup.id, decision: decision.id }];
+  });
+}
+
+export function developmentContract(input: FilmDevelopmentInput, forModel = false, characterLed = false) {
   const ids = new Set(input.scenes.map((s) => s.id));
   const expected = input.risks?.map((r) => r.id) ?? [];
+  const anchor = characterLed && ids.size > 1 && !!expected.length;
   const cast = new Map(input.scenes.map((s) => [s.id, s.cast]));
   const voices = new Map(input.scenes.map((s) => [s.id, s.heard_only ?? []]));
   const message = 'Resolve each question ID exactly once: ' + (expected.join(', ') || 'none') + '.';
   const performer = (part: 'setup' | 'decision') => {
-    const choices = new Set(input.risks?.flatMap((q) => cast.get(q[part]) ?? []));
+    const choices = new Set(anchor ? input.scenes.flatMap((s) => s.cast) : input.risks?.flatMap((q) => cast.get(q[part]) ?? []));
     return (choices.size ? z.enum([...choices]) : Id).optional();
   };
   const resolution = FilmDevelopment.shape.resolutions.unwrap().element.extend({
@@ -170,25 +243,29 @@ export function developmentContract(input: FilmDevelopmentInput, forModel = fals
     show_by: performer('setup'), consequence_by: performer('decision'),
   });
   const revisions = FilmDevelopment.shape.revisions.max(Math.min(16, ids.size));
-  const schema: z.ZodType<FilmDevelopment> = FilmDevelopment.extend({
+  const shape = {
     // There is no continuity between cuts to invent for a single scene.
     // User-entered continuity lives in project settings and is unaffected.
     facts: forModel && input.scenes.length === 1 ? z.array(field).max(0) : FilmDevelopment.shape.facts,
     revisions,
     resolutions: expected.length ? z.array(resolution, { error: message }).length(expected.length, message)
       : z.array(resolution).max(0, message).optional(),
-  });
+  };
+  // In the anchored version decode the revisions before asking the model
+  // to copy anything from them. Keep the original decoder order otherwise.
+  const schema = anchor ? z.object(shape) : FilmDevelopment.extend(shape);
   return schema.refine((d) => d.revisions.every((r) => ids.has(r.id)) &&
     new Set(d.revisions.map((r) => r.id)).size === d.revisions.length, 'Use each supplied scene ID at most once.')
     .refine((d) => (d.resolutions?.length ?? 0) === expected.length && expected.every((id) => d.resolutions?.some((r) => r.id === id)),
       message)
+    .transform((d, ctx): FilmDevelopment => anchor ? { ...d, placements: anchorActions(input, d, ctx) } : d)
     .refine((d) => d.resolutions?.every((r) => {
-      const q = input.risks?.find((q) => q.id === r.id);
+      const q = (d.placements ?? input.risks)?.find((q) => q.id === r.id);
       return q && (!r.show_by || cast.get(q.setup)?.includes(r.show_by)) &&
         (!r.consequence_by || cast.get(q.decision)?.includes(r.consequence_by));
     }) ?? true, 'Use cast IDs present at the relevant moment. Omit the performer for a shared action or event.')
     .refine((d) => d.resolutions?.every((r) => {
-      const q = input.risks?.find((q) => q.id === r.id);
+      const q = (d.placements ?? input.risks)?.find((q) => q.id === r.id);
       return q && !(r.show_action && r.show_by && voices.get(q.setup)?.includes(r.show_by)) &&
         !(r.consequence_action && r.consequence_by && voices.get(q.decision)?.includes(r.consequence_by));
     }) ?? true, 'A heard_only performer cannot be seen doing a physical action. Use an audible response or put the action with someone visible.')
@@ -247,11 +324,18 @@ export type FilmCoverage = z.infer<typeof FilmCoverage>;
 
 export type FilmCheck = {
   id: string; task: string; performer?: string; action_only?: boolean;
+  /** A distinct first name or introduced nickname, also used as the cast ID. */
+  shortCue?: string;
   source?: { scene: string; quote: string; speaker?: string; context?: string }; after?: string;
   /** The writer and scene editor see the reason the consequence matters.
    * The separate evidence lookup must still locate the literal action. */
   question?: string;
 };
+
+export function matchesFilmSpeaker(check: FilmCheck, speaker: string) {
+  const cue = cueName(speaker);
+  return !check.performer || cue === cueName(check.performer) || cue === check.shortCue;
+}
 
 /** Keep this read separate from dialogue notes and private continuity.
  * Each ID is a required property, even if the model found nothing. */
@@ -279,8 +363,11 @@ export function filmEvidenceContract(checks: FilmCheck[], count: number, actions
 }
 
 export type FilmSceneInput = {
+  creative?: string;
   /** The working directions are still the planner's, with no author edits. */
   openStaging?: true;
+  /** Spoken words since an actual recent on-screen clock reading. */
+  clock?: string;
   checks?: FilmCheck[];
   pace?: string;
   id: string;

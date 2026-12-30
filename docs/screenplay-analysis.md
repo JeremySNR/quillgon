@@ -67,6 +67,19 @@ The picture.
 
 The same misunderstanding changes hands. She taught him to drive. He takes time over the bottle opener. By the end he wants her in the picture. Try losing the last three lines and listen to how much work the keys do by themselves. Both versions are examples written for this guide.
 
+## Do the scenes add up to a film?
+
+Try removing the choice that is supposed to matter most. Imagine a harbour pilot who conceals a broken radio to keep a job. If the storm would strand the ferry exactly the same way, the pilot may have little to put right. What if the pilot hears another boat calling, lets the deckhand take the blame for the silence, then has to surrender the wheel to that deckhand in full view of the passengers? The lost opportunity, the injured relationship and the action that repairs it now belong to the same story. A tiny favour between two people can carry as much weight as a rescue.
+
+Four lines of inquiry informed the changes to character-led planning.
+
+* [Trabasso and Sperry](https://www.sciencedirect.com/science/article/pii/0749596X85900488) studied how causal connections relate to the importance readers assign events in short narratives. [John August's scene checklist](https://johnaugust.com/wp-content/uploads/2014/06/how-to-write-a-scene.pdf) asks what would happen if a scene disappeared and how much time it deserves. In [Scriptnotes 647](https://johnaugust.com/2024/scriptnotes-episode-647-crafting-your-ending-transcript), the writers discuss endings that let us see a change in what a character can do. Quillgon asks who would still get the same outcome if the pivotal action went away. This is a diagnostic. A tragedy, an ensemble, an unresolved ending or a deliberate repetition can work on its own terms.
+* [SceneWeave](https://arxiv.org/html/2610.21737v1) tested alternative scenes in adaptations with GPT-6 Luna. Four theatre graduate students made 32 judgements across eight works. The direct comparison of scene exploration and detailed planning was just two works, with five votes for exploration and three for planning. The two works favoured different approaches. Trying two short progressions of events during one outline call is a cheaper hypothesis to test. The study used written scene trials, and its results cannot tell us what a different model will achieve on an original feature.
+* [Li et al.](https://aclanthology.org/2026.findings-acl.410/) found frequent factual and temporal contradictions in long generated stories. Checking the page for an actual inscription or time gives the writer something specific to consult. A planned handoff can still fail during performance. Inspect the action on either side of the cut.
+* [Sathya, Huang and Cheng](https://aclanthology.org/2026.aacl-long.203/) found that the models they tested did not reproduce all three patterns in how people rated creative stories. Separate an anonymous whole-film comparison from a second comparison of the dialogue. Swap the order for each. Keep a disagreement visible. A stable preference from one model is still one model's judgement.
+
+To test this workflow, freeze the brief, models, effort settings, page target and use of second takes before drafting. Keep both first drafts. Read across the opening, middle and ending without the outline, then compare the biggest change with the author's request. Try a silent story as well as a talkative one. A better count of located actions can mean that a check moved to the right scene. It cannot establish that viewers believe the decision. Ask a reader what changed their mind, and where.
+
 ## Reading across genres
 
 The following are observations from selected passages of publicly released drafts. Page references are approximate and versions differ.

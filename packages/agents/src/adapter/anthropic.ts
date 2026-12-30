@@ -73,6 +73,11 @@ export class AnthropicBackend implements Backend {
     const u = msg.usage as Anthropic.Usage & { cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null };
     return {
       text,
+      ...(msg.stop_reason !== 'end_turn' && msg.stop_reason !== 'stop_sequence' && {
+        incomplete: msg.stop_reason === 'max_tokens' ? 'The writer reached the output limit.'
+          : msg.stop_reason === 'model_context_window_exceeded' ? 'The manuscript reached the model’s context limit.'
+          : 'The provider stopped before completing the answer.',
+      }),
       inputTokens: u.input_tokens,
       outputTokens: u.output_tokens,
       cacheWriteTokens: u.cache_creation_input_tokens ?? 0,

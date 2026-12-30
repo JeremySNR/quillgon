@@ -10,6 +10,7 @@ import { styleRules } from '../style-sheet.js';
 import { judgeBothWays } from './judge.js';
 
 export interface StylePassReport {
+  protected?: string;
   voiceFlags: VoiceFlag[];
   bannedBefore: BannedHit[];
   bannedAfter: BannedHit[];
@@ -39,13 +40,15 @@ export interface ProgressAt {
 export type Progress = (stage: string, detail?: string, at?: ProgressAt) => void;
 
 /** Apply span edits whose `find` text occurs exactly once; skip the rest. */
-export function applySpanEdits(text: string, edits: SpanEdit[]): { text: string; applied: SpanEdit[] } {
+export function applySpanEdits(text: string, edits: SpanEdit[], keep?: string): { text: string; applied: SpanEdit[] } {
   let out = text;
   const applied: SpanEdit[] = [];
   for (const e of edits) {
     const at = out.indexOf(e.find);
     if (at < 0 || out.indexOf(e.find, at + 1) >= 0 || e.find === e.replace) continue;
-    out = out.slice(0, at) + e.replace + out.slice(at + e.find.length);
+    const next = out.slice(0, at) + e.replace + out.slice(at + e.find.length);
+    if (keep && (!next.includes(keep) || next.indexOf(keep) !== next.lastIndexOf(keep))) continue;
+    out = next;
     applied.push(e);
   }
   return { text: out, applied };
@@ -102,8 +105,10 @@ export async function runStylePasses(
 
   const voiceFlags: VoiceFlag[] = [];
   const rounds: StylePassReport['rounds'] = [];
+  const protect = p.book.adaptive?.enabled && p.book.adaptive.preserve && p.book.kind === 'novel';
+  let passage: string | undefined;
   if (opts.repair !== false) {
-    for (let round = 1; round <= Math.max(1, sheet.repair_passes); round++) {
+    for (let round = 1; round <= sheet.repair_passes; round++) {
       const before = check(text);
       const habits = habitsOf(text);
       progress('humanise', `Line edit${sheet.repair_passes > 1 ? `, round ${round}` : ''}`);
@@ -126,8 +131,12 @@ export async function runStylePasses(
         voices: lines.length ? voices : [],
         lines,
       });
+      const quote = out.keep?.trim();
+      if (protect && !passage && quote && quote.length >= 8 && quote.length <= 240 &&
+          text.includes(quote) && text.indexOf(quote) === text.lastIndexOf(quote)) passage = quote;
       const plain = withoutOrnament(out.edits);
-      const candidate = applySpanEdits(text, plain);
+      const candidate = applySpanEdits(text, plain, passage);
+      if (passage && !candidate.text.includes(passage)) throw new Error('The line edit lost a protected passage.');
       if (!candidate.applied.length) {
         rounds.push({ edits: out.edits.length, applied: 0, enforcedBefore: before.enforced, enforcedAfter: before.enforced, kept: false, why: out.edits.length ? 'no edit could be applied safely' : 'nothing to change' });
         break;
@@ -146,6 +155,7 @@ export async function runStylePasses(
           task: 'Two versions of the same scene. Which would a good editor keep: the one that is plainer, more exact and closer to the reference voice, without changing what happens?',
           criteria: [
             'Same events and facts',
+            ...(protect ? ['What does the change cost? Preserve telling irregularities, pleasure, specific perception and the music of the paragraph. Plainness alone is no gain.'] : []),
             'Closer to the reference voice',
             'Plainer and more exact: fewer figures of speech, fewer stock phrases, nothing explained that the scene already shows',
             'Specific rather than generic',
@@ -172,6 +182,7 @@ export async function runStylePasses(
   return {
     prose: text.trim(),
     report: {
+      ...(passage ? { protected: passage } : {}),
       voiceFlags,
       bannedBefore,
       bannedAfter: findBannedPatterns(text, p.style.banned),

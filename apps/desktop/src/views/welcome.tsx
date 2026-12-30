@@ -9,7 +9,7 @@ import { ApiKeyCard } from '../components/api-key';
 
 type Kind = 'novel' | 'life-story' | 'memoir' | 'screenplay';
 const KINDS: { value: Kind; label: string; desc: string }[] = [
-  { value: 'novel', label: 'A novel', desc: 'Plan, draft and revise fiction' },
+  { value: 'novel', label: 'Fiction', desc: 'A novel, novella or short story' },
   { value: 'screenplay', label: 'A screenplay', desc: 'Develop a film, scene by scene' },
   { value: 'life-story', label: 'A life story', desc: 'A whole life, gathered by interview' },
   { value: 'memoir', label: 'A memoir', desc: 'One part of a life, told with hindsight' },
@@ -33,6 +33,8 @@ export function Welcome() {
   const [genre, setGenre] = useState('');
   const valid = !!title.trim() && (!film || (Number.isInteger(+pages) && +pages >= 1 && +pages <= 180));
   const [words, setWords] = useState(12000);
+  const [form, setForm] = useState('');
+  const direct = kind === 'novel' && !!form;
   const [lifeWords, setLifeWords] = useState(50000);
   const [provider, setProvider] = useState('openai');
   const [openPath, setOpenPath] = useState('');
@@ -61,7 +63,7 @@ export function Welcome() {
       await post('/init', {
         title,
         dir: dir || `~/${folder}/${title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-')}`,
-        target_words: life ? lifeWords : words,
+        ...(direct ? { adaptive_form: form } : { target_words: life ? lifeWords : words }),
         offline: provider === 'offline',
         codex: provider === 'codex',
         kind,
@@ -71,7 +73,8 @@ export function Welcome() {
       // Load the new project before navigating so the previous project's
       // brief is never mounted against the new project on the server.
       await refresh();
-      go(film ? 'dashboard' : life ? 'sessions' : 'build');
+      if (direct) go('settings', 'adaptive');
+      else go(film ? 'dashboard' : life ? 'sessions' : 'build');
     } catch (e) {
       toast({ kind: 'error', message: film ? 'Could not create the screenplay' : 'Could not create the book', detail: (e as Error).message });
     } finally {
@@ -116,7 +119,7 @@ export function Welcome() {
         <div className="welcome-grid">
           <div className="card">
             <h3>Start a new project</h3>
-            <p className="muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>{film ? 'Start with a film idea or import an existing Fountain script after creating the project.' : 'You only need a title to begin. Quillgon then asks about your idea and plans the story with you, one step at a time.'}</p>
+            <p className="muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>{film ? 'Start with a film idea or import an existing Fountain script after creating the project.' : life ? 'Give the book a working title. You can start the interview when you’re ready.' : 'Give your story a working title. You can develop a plan or write directly from an idea.'}</p>
             <div className="stack">
               <Field label="What are you writing?">
                 <div className="kinds" role="radiogroup" aria-label="Kind of project">
@@ -166,12 +169,23 @@ export function Welcome() {
                   </Field>
                 </>
               ) : kind === 'novel' ? (
-                <Field label="How long should it be?" hint="A guide for planning, not a limit. You can change it later.">
-                  <select className="select" value={words} onChange={(e) => setWords(Number(e.target.value))}>
-                    <option value={12000}>Novella · about 50 pages (12,000 words)</option>
-                    <option value={40000}>Short novel · about 160 pages (40,000 words)</option>
-                    <option value={80000}>Novel · about 320 pages (80,000 words)</option>
-                    <option value={110000}>Long novel · about 440 pages (110,000 words)</option>
+                <Field label="How would you like to start?" hint={direct ? 'Set a writing allowance and enter the idea next. Nothing starts automatically.' : 'These estimates guide the plan. You can change them later.'}>
+                  <select className="select" aria-label="How would you like to start?" value={form || words} onChange={(e) => {
+                    const value = e.target.value;
+                    if (Number(value)) { setWords(Number(value)); setForm(''); }
+                    else setForm(value);
+                  }}>
+                    <optgroup label="Write from an idea · experimental">
+                      <option value="story">Short story · flexible length</option>
+                      <option value="novella">Novella · flexible length</option>
+                      <option value="novel">Novel · flexible length</option>
+                    </optgroup>
+                    <optgroup label="Start with a plan">
+                      <option value={12000}>Novella · about 50 pages (12,000 words)</option>
+                      <option value={40000}>Short novel · about 160 pages (40,000 words)</option>
+                      <option value={80000}>Novel · about 320 pages (80,000 words)</option>
+                      <option value={110000}>Long novel · about 440 pages (110,000 words)</option>
+                    </optgroup>
                   </select>
                 </Field>
               ) : (

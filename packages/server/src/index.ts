@@ -7,6 +7,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
+  adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, FictionForm,
+  assertBranch, previewReading, compareDrafts, exportDraftPanel,
   AgentName,
   Book,
   BookKind,
@@ -240,9 +242,21 @@ export class NovelServer {
     this.broadcast('reloaded', { file });
   }
 
+  private changingVersion = false;
+
+  private async exclusive<T>(why: string, change: () => Promise<T>) {
+    this.assertIdle(why);
+    this.changingVersion = true;
+    try {
+      return await change();
+    } finally {
+      this.changingVersion = false;
+    }
+  }
+
   /** Refuse operations that replace the whole project (branch switch, revert) while a job runs. */
   assertIdle(what: string) {
-    if (this.active) throw new HttpError(409, `wait for the running job to finish before you ${what}`);
+    if (this.active || this.changingVersion) throw new HttpError(409, `wait for the running job to finish before you ${what}`);
   }
 
   // ------------------------------------------------------------------ events and jobs
@@ -429,6 +443,7 @@ export class NovelServer {
       if (!m) continue;
       try {
         const body = req.method === 'GET' ? {} : await readBody(req);
+        if (this.changingVersion && req.method !== 'GET') throw new HttpError(409, 'Wait for the version change to finish.');
         if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'request body must be a JSON object');
         if (!r.open && !this.engine) throw new HttpError(409, 'no project is open');
         // An old client, hotkey or bookmark must not send script pages through novel
@@ -524,6 +539,8 @@ export class NovelServer {
         const dir = path.resolve(expandHome(body.dir));
         server.assertIdle('start another project');
         const kind = BookKind.parse(body.kind ?? 'novel');
+        const direct = body.adaptive_form === undefined ? null : FictionForm.safeParse(body.adaptive_form);
+        if (direct && (!direct.success || kind !== 'novel')) throw new HttpError(400, 'Choose a short story, novella or novel for direct fiction.');
         const store = await initProject(dir, {
           title: body.title,
           genre: body.genre,
@@ -539,7 +556,11 @@ export class NovelServer {
             ...(typeof body.born === 'string' ? { born: body.born } : {}),
           },
         });
-        store.close();
+        try {
+          if (direct?.success) await setAdaptive(store, { enabled: true, form: direct.data });
+        } finally {
+          store.close();
+        }
         server.open(dir);
         return { ok: true, dir };
       },
@@ -607,6 +628,39 @@ export class NovelServer {
       if (!keep || !out.raw) return out;
       const file = engine.store.saveAudio(keep, `a-${Date.now()}.wav`, Buffer.from(parsed.data.audio, 'base64'));
       return { ...out, audio: path.basename(file) };
+    });
+
+    r('GET', '/api/adaptive', ({ engine }) => adaptiveStatus(engine.store));
+    r('PUT', '/api/adaptive', ({ engine, server, body }) => server.exclusive('change adaptive writing', () =>
+      setAdaptive(engine.store, body)));
+    r('POST', '/api/adaptive/panel', ({ engine, body, server }) => server.exclusive('export anonymous copies', () =>
+      exportDraftPanel(engine.store, assertBranch(body.branch))));
+    r('POST', '/api/adaptive/reading', ({ engine, body, server }) => server.exclusive('prepare a comparison', () =>
+      previewReading(engine.store, assertBranch(body.branch))));
+    r('POST', '/api/adaptive/compare', ({ engine, body, server }) => {
+      if (body.confirm !== true || typeof body.version !== 'string' || !body.version) {
+        throw new HttpError(400, 'Confirm both reading orders for these versions first.');
+      }
+      if (suiteMode(engine.store) !== 'live') throw new HttpError(409, 'Use blind reader copies in practice mode.');
+      if (!Number.isFinite(body.budget) || body.budget <= 0 || body.budget > 100) {
+        throw new HttpError(400, 'Set a comparison budget of more than $0 and at most $100.');
+      }
+      const branch = assertBranch(body.branch);
+      return server.job('compare', (progress) => compareDrafts(engine, branch, body.version, body.budget, progress));
+    });
+    r('POST', '/api/adaptive/another', ({ engine, body, server }) => server.exclusive('open the original brief', async () => {
+      if (body.confirm !== true) throw new HttpError(400, 'Confirm opening another version of the brief.');
+      const opened = await anotherFictionDraft(engine.store);
+      server.engine = new Engine(engine.store, createSuite(engine.store));
+      server.broadcast('reloaded', { branch: opened.name });
+      return opened;
+    }));
+    r('POST', '/api/adaptive/draft', ({ engine, server, body }) => {
+      if (body.confirm !== true) throw new HttpError(400, 'Confirm the first draft before continuing.');
+      if (!engine.store.book.adaptive?.enabled) throw new HttpError(409, 'Turn on adaptive writing first.');
+      if (engine.store.book.kind !== 'novel' && engine.store.book.kind !== 'screenplay') throw new HttpError(400, 'Use the interviews and chapter approvals.');
+      return server.job(engine.store.book.kind === 'screenplay' ? 'film-write' : 'write', (progress) =>
+        draftFromBrief(engine, { premise: typeof body.premise === 'string' ? body.premise : undefined, progress, onText: server.streamer() }));
     });
 
     // --- screenplay. Draft jobs share the existing queue, progress stream and safe stops.
@@ -915,7 +969,10 @@ export class NovelServer {
       const film = store.book.kind === 'screenplay';
       if (film) server.assertIdle('change screenplay settings');
       const mode = suiteMode(store);
-      store.saveBook({ ...store.book, ...body.book });
+      if (body.book?.adaptive !== undefined && JSON.stringify(body.book.adaptive) !== JSON.stringify(store.book.adaptive)) {
+        throw new HttpError(409, 'Use Adaptive writing to change these options and save a return point.');
+      }
+      store.saveBook({ ...store.book, ...body.book, adaptive: store.book.adaptive });
       // ModelSuite looks up tiers dynamically. OfflineSuite is a separate implementation.
       if (film && mode !== suiteMode(store)) server.engine = new Engine(store, createSuite(store));
       await store.commit('Edit book settings');
@@ -1239,6 +1296,12 @@ export class NovelServer {
     // --- history & branches
     r('GET', '/api/history', async ({ engine, query }) => engine.store.repo.log(Number(query.get('limit')) || 100));
     r('GET', '/api/history/:hash', async ({ engine, params }) => engine.store.repo.show(params.hash));
+    r('POST', '/api/history/continue', ({ engine, body, server }) => server.exclusive('open a saved version', async () => {
+      const opened = await engine.store.continueFrom(assertRef(body.hash, 'commit'));
+      server.engine = new Engine(engine.store, createSuite(engine.store));
+      server.broadcast('reloaded', { branch: opened.name });
+      return opened;
+    }));
     r('POST', '/api/history/revert', ({ engine, body, server }) => server.job('revert', async () => {
       const hash = assertRef(body.hash, 'commit');
       const subject = (await engine.store.repo.git.raw(['log', '-1', '--format=%s', hash])).trim();
@@ -1248,7 +1311,12 @@ export class NovelServer {
     }));
     r('GET', '/api/branches', async ({ engine }) => engine.store.repo.branches());
     r('POST', '/api/branches', async ({ engine, body, server }) => (server.assertIdle('start a what-if'), await engine.store.repo.createBranch(body.name), engine.store.reload(), { ok: true }));
-    r('POST', '/api/branches/switch', async ({ engine, body, server }) => (server.assertIdle('switch what-ifs'), await engine.store.repo.switchBranch(body.name), engine.store.reload(), { ok: true }));
+    r('POST', '/api/branches/switch', ({ engine, body, server }) => server.exclusive('switch what-ifs', async () => {
+      const opened = await engine.store.openWhatIf(body.name);
+      server.engine = new Engine(engine.store, createSuite(engine.store));
+      server.broadcast('reloaded', { branch: opened.current });
+      return { ok: true, ...opened };
+    }));
     r('POST', '/api/branches/merge', async ({ engine, body, server }) => {
       server.assertIdle('merge a what-if');
       const out = await engine.store.repo.merge(body.from);

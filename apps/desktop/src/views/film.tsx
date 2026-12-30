@@ -134,6 +134,7 @@ function FilmDesk() {
             <p>{planned ? film.written + ' of ' + p.scenes.length + ' scenes drafted' : 'Ready to plan'}{film.complete && film.delta !== 0 && ' · ' + plural(Math.abs(film.delta), 'page') + (film.delta < 0 ? ' under' : ' over')}</p>
             <p className="muted">Measured on US Letter in 12-point Courier. The title page is separate. Running time depends on performance and editing.</p>
             <FilmActions disabled={dirty || busy} />
+            <Button size="sm" disabled={dirty || busy} onClick={() => go('settings', 'adaptive')}>{p.book.adaptive?.enabled ? 'Adaptive writing · On' : 'Try adaptive writing'}</Button>
             {dirty && <span className="muted">Save your brief before drafting.</span>}
             {planned && <Button icon={<ScrollText />} onClick={() => go('build')}>Open scene plan</Button>}
           </div>
@@ -183,7 +184,7 @@ function FilmActions({ disabled }: { disabled?: boolean }) {
         {planned ? film.written ? 'Write remaining scenes' : 'Write screenplay' : 'Plan and write'}
       </Button>
       {!planned && !p.intent.premise.trim() && <p className="muted">Add a film idea to start planning.</p>}
-      <p className="muted">{p.mode === 'offline' ? 'Practice mode creates placeholder scenes. No AI calls.' : 'Estimated cost to finish drafting ' + money(p.estimate.total_usd) + '. Actual usage varies.'}</p>
+      <p className="muted">{p.mode === 'offline' ? 'Practice mode creates placeholder scenes. No AI calls.' : 'Estimated cost to finish drafting ' + money(p.estimate.total_usd) + (p.estimate.adaptive_remaining_usd === undefined ? '' : ' plus up to ' + money(p.estimate.adaptive_remaining_usd) + ' for adaptive writing') + '. Actual usage varies.'}</p>
     </div>
   );
 }

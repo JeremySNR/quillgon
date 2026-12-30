@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, type PDFPage } from 'pdf-lib';
-import { layoutScreenplay, scriptBlocks, wrapCells, type GraphStore, type ScriptScene, type ScriptElement } from '@quillgon/core';
+import { fountainScene, layoutScreenplay, scriptBlocks, wrapCells, type GraphStore, type ScriptScene, type ScriptElement } from '@quillgon/core';
 
 const mime = {
   pdf: 'application/pdf',
@@ -118,7 +118,7 @@ export async function screenplayFile(store: GraphStore, format: FilmFormat) {
     data = await pdf(layout.pages, title, author);
   } else if (format === 'fountain') {
     const front = ['Title: ' + title, ...(author ? ['Credit: Written by', 'Author: ' + author] : [])].join('\n');
-    data = Buffer.from([front, ...scenes.map((s) => s.body)].join('\n\n') + '\n');
+    data = Buffer.from([front, ...scenes.map((s) => fountainScene(s.body))].join('\n\n') + '\n');
   } else data = Buffer.from(finalDraft(scenes, title, author));
   return { name: stem + '.' + format, type: mime[format], data, pages: layout.pages.length };
 }

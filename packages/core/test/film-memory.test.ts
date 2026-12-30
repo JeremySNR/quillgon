@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { filmReadContract, keptMoment, proseHash, type FilmReads, type FilmSceneInput, type ScriptScene } from '../src/index.js';
-import { returningExchange } from '../src/engine/film-memory.js';
+import { returningActions, returningExchange } from '../src/engine/film-memory.js';
 
 const names = ['KAI', 'JO', 'WES'];
 // Three speakers have examples, but the returning siblings have none together.
@@ -25,6 +25,29 @@ const marked = (body: string, keep: string): FilmReads[string] => ({
 });
 
 describe('character-led memory', () => {
+  it('recovers only observed actions and exact labels from the relevant earlier pages', () => {
+    const setup = 'She lays out two files. One is marked CLOSED FOR WINTER.';
+    const old = prior(setup + '\n\nKAI\nCall it SPRING FLING.\n\nA faded receipt.');
+    const cut = { id: 's002', body: 'INT. OFFICE - DAY\n\nA red folder lies beside the shutter.' };
+    const scene = { id: 's003', body: 'INT. HALL - DAY\n\nHe drops the folder by the shutter.' };
+    const recall = () => returningActions([...old, cut, scene], 'Kai opens the folder by the shutter.', ['KAI'], new Set(['s001']));
+    expect([...recall()]).toEqual([['s001', setup], ['s002', 'A red folder lies beside the shutter.']]);
+    old[0].body = old[0].body.replace(setup, 'The files say “Fermé pour la saison”.');
+    expect(recall().get('s001')).toBe('The files say “Fermé pour la saison”.');
+    old[0].body = '';
+    expect(recall().has('s001')).toBe(false);
+  });
+
+  it('limits action excerpts, never fills them with names, and leaves room for amounts and addresses', () => {
+    const previous = Array.from({ length: 15 }, (_, i) => ({
+      id: String(i), body: 'INT. BOOTH - DAY\n\nA folder marked FROZEN ' + String.fromCharCode(65 + i) + ' lies on the counter.',
+    }));
+    const focus = 'Gemma carries the folder to the counter.';
+    expect([...returningActions(previous, focus, ['Gemma'], new Set()).keys()]).toEqual(['13', '12', '11', '10']);
+    previous[1].body = 'Gemma holds a folder.\n\nThe folder on the counter costs £40.';
+    expect(returningActions([previous[1], previous[2]], focus, ['GEMMA'], new Set())).toEqual(new Map());
+  });
+
   it('recovers a distinctive exchange with the partners, text and source intact', () => {
     const before = structuredClone(scene);
     const result = returningExchange(prior(exchange), scene)!;

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import {
   Book,
@@ -41,7 +42,7 @@ import {
   type ProseFile,
 } from './project.js';
 import { ProjectIndex } from './index-db.js';
-import { DirtyTreeError, Repo } from './git.js';
+import { assertBranch, DirtyTreeError, Repo } from './git.js';
 import { cardHash, proseHash, projectSync, sceneSync } from './sync.js';
 import { parseBannedPatterns } from './style.js';
 import { timestamp, toYaml, wordCount } from './util.js';
@@ -512,6 +513,8 @@ export class GraphStore {
   }
 
   readReport(name: string): string | null {
+    const staged = this.staged?.get(`${paths.reports}/${name}`);
+    if (staged !== undefined) return staged;
     const abs = path.join(this.dir, paths.reports, name);
     return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
   }
@@ -526,7 +529,14 @@ export class GraphStore {
   }
 
   appendReport(name: string, line: string) {
-    if (this.staged) return;
+    if (this.staged) {
+      // Only the chosen version's repairs belong in the health log.
+      // API usage is always recorded on the real project, for both takes.
+      if (name === 'health.jsonl' && this.book.adaptive?.enabled) {
+        this.writeReport(name, (this.readReport(name) ?? '') + (line.endsWith('\n') ? line : line + '\n'));
+      }
+      return;
+    }
     const abs = path.join(this.dir, paths.reports, name);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.appendFileSync(abs, line.endsWith('\n') ? line : line + '\n');
@@ -544,6 +554,15 @@ export class GraphStore {
     scratch.issues = [...this.issues];
     scratch.staged = new Map();
     return scratch;
+  }
+
+  /** Snapshot only the completed part of a first draft. A later failed
+   * extraction or a partial second scene must not escape the preview. */
+  completedDraft() {
+    if (!this.staged || this.archives.size) throw new Error('Expected a writing preview');
+    const copy = this.preview();
+    copy.staged = new Map(this.staged);
+    return copy;
   }
 
   /** A cut leaves the manuscript but remains available, even without git.
@@ -594,15 +613,27 @@ export class GraphStore {
     }
   }
 
+  /** Keep the completed first take on its own branch, including the
+   * preceding scenes and their facts if the chapter is still in progress. */
+  async keepFirstTake(scratch: GraphStore, check: () => void) {
+    if (this.staged || !scratch.staged || scratch.dir !== this.dir || scratch.archives.size) throw new Error('Invalid first take');
+    check();
+    scratch.checkPreviewFiles();
+    await this.saveEdition('Save the manuscript before a linked choice');
+    check();
+    const name = 'first-take-' + randomUUID().slice(0, 10);
+    return this.repo.saveFirstTake(scratch.staged, name);
+  }
+
   /** Publish only graph files produced by the validated store methods. A linked edit
    * is one history entry. Keep a preceding uncommitted version independently undoable. */
-  async acceptPreview(scratch: GraphStore, message: string, check: () => void) {
+  async acceptPreview(scratch: GraphStore, message: string, check: () => void, checkpoint = 'Checkpoint before second draft') {
     if (!scratch.staged || scratch.dir !== this.dir || this.staged) throw new Error('Invalid preview');
     const files = [...scratch.staged.keys(), ...scratch.archives.keys(), ...scratch.archives.values()];
     if (!files.length) throw new Error('Empty preview');
     scratch.checkPreviewFiles();
     check();
-    await this.commit('Checkpoint before second draft', { files });
+    await this.commit(checkpoint, { files });
     scratch.checkPreviewFiles();
     check();
     const previous = new Map<string, string | null>();
@@ -622,6 +653,11 @@ export class GraphStore {
         previous.set(rel, fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
         this.write(rel, text);
       }
+      // Usage is appended to the real project while the pages are written
+      // in a preview. Include only the log the app actually wrote. Never
+      // stage the whole reports folder or restore the spending balance.
+      const usage = paths.reports + '/costs.jsonl';
+      if (this.book.adaptive?.enabled && this.dirty.has(usage) && !files.includes(usage)) files.push(usage);
       hash = await this.commit(message, { files });
     } catch (err) {
       for (const [rel, value] of previous) {
@@ -673,6 +709,55 @@ export class GraphStore {
     this.settle([...this.dirty.keys()].filter((f) => !ex.has(f)), seq);
     if (hash) this.emit({ type: 'committed', hash, message });
     return hash;
+  }
+
+  /** Preserve manuscript files edited outside the desktop as well as
+   * autosaves. Never sweep unrelated untracked files into the book. */
+  async saveEdition(message: string) {
+    if (!this.repo.isRepo() || !await this.repo.head()) throw new Error('This project needs a saved version in History.');
+    const owned = /^(?:(?:book|structure|timeline|locations|facts|idea)\.yaml|intent\.md|(?:plot-points|threads|obligations|stories|sessions)\/[a-z0-9-]+\.yaml|characters\/[a-z0-9-]+\/(?:bio\.md|voice\.md|state\.yaml)|scenes\/[a-z0-9-]+\/(?:card\.yaml|facts\.yaml|notes\.yaml|prose\.md)|ghostwriter\/(?:questions|notebook)\.yaml|style\/(?:style\.yaml|samples\.md|banned-patterns\.md))$/;
+    const external = (await this.repo.git.status(['--untracked-files=all'])).files
+      .flatMap(({ path: file, from, index }) => (from ? [from, file] : [file])
+        .filter((rel) => owned.test(rel) || (index !== '?' && rel.startsWith('reports/'))))
+      .filter((file) => !this.dirty.has(file));
+    await this.commit(message, { files: [...new Set([...this.dirty.keys(), ...external])] });
+    if (external.length) this.reload();
+  }
+
+  /** An automatic bookmark is a return point, not a working draft.
+   * Open an editable copy, so opening it again always recovers the same
+   * pages. An ordinary user-created what-if is still opened in place. */
+  async openWhatIf(name: string) {
+    assertBranch(name);
+    const { all, current } = await this.repo.branches();
+    if (!all.includes(name)) throw new Error('This what-if no longer exists.');
+    const saved = /^(?:before-adaptive-[0-9a-f]{10}|first-take-[0-9a-f]{8}-[0-9a-f])$/.test(name);
+    if (saved || this.book.adaptive || current.startsWith('version-')) {
+      await this.saveEdition('Save work before opening a what-if');
+      if ((await this.repo.git.status()).files.some((f) => f.index !== '?')) throw new DirtyTreeError('Save the outstanding edits before switching versions.');
+      if (saved) {
+        const hash = (await this.repo.git.revparse(['refs/heads/' + name])).trim();
+        const copy = 'version-' + hash.slice(0, 8) + '-' + randomUUID().slice(0, 6);
+        await this.repo.git.checkoutBranch(copy, hash);
+      } else await this.repo.git.checkout(name);
+    } else {
+      await this.repo.switchBranch(name);
+    }
+    this.reload();
+    return { current: await this.repo.currentBranch(), copied: saved };
+  }
+
+  /** Continue at a whole saved edition without asking git to invert
+   * overlapping edits to the same file. The current edition stays named. */
+  async continueFrom(hash: string) {
+    if (!this.repo.isRepo()) throw new Error('This project has no saved versions.');
+    const from = await this.repo.currentBranch();
+    if (!from || from === 'HEAD') throw new Error('Choose a project branch before starting another version.');
+    await this.saveEdition('Save work before continuing from history');
+    const name = 'version-' + hash.slice(0, 8) + '-' + randomUUID().slice(0, 6);
+    await this.repo.continueFrom(hash, name);
+    this.reload();
+    return { from, name };
   }
 
   /**

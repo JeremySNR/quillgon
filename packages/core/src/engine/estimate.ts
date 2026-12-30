@@ -21,6 +21,8 @@ export interface EstimateLine {
 export interface Estimate {
   lines: EstimateLine[];
   total_usd: number;
+  /** Extra calls in the planned workflow. In direct fiction this covers writing too. */
+  adaptive_remaining_usd?: number;
   scenes_to_write: number;
   words_to_write: number;
 }
@@ -82,7 +84,7 @@ export function estimate(p: Project): Estimate {
   const planned = chapters.reduce((n, c) => n + (c.scenes.length || c.planned_scenes || 0), 0) || Math.max(1, Math.round(p.book.target_words / 1500));
   const wordsPerScene = p.book.target_words / planned;
   const sceneOut = Math.round(wordsPerScene * TOKENS_PER_WORD);
-  const unwritten = order.filter((s) => !p.scenes.get(s)!.prose).length + chapters.filter((c) => !c.scenes.length).reduce((n, c) => n + (c.planned_scenes || 2), 0);
+  const unwritten = !chapters.length ? planned : order.filter((s) => !p.scenes.get(s)!.prose).length + chapters.filter((c) => !c.scenes.length).reduce((n, c) => n + (c.planned_scenes || 2), 0);
   const lines: EstimateLine[] = [];
   const chaptersWithoutCards = chapters.filter((c) => !c.scenes.length).length;
   if (!chapters.length) {
@@ -101,10 +103,12 @@ export function estimate(p: Project): Estimate {
     const ctx = measured.length ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length) + sceneOut : 6000 + sceneOut * 2 + 3000;
     const factsCtx = Math.min(p.factGlossary.facts.length, BUDGET.facts) * 25;
     lines.push(line('prose', 'writer', unwritten, ctx, sceneOut));
-    // Span-level line edits (style, habits, voice): the scene in, a list of edits out.
-    lines.push(line('line edit', 'humaniser', unwritten, sceneOut + 3000, 900));
-    // The edit is judged against the draft, in both orders.
-    lines.push(line('judging the edit', 'judge', unwritten * 2, sceneOut * 2 + 2500, 150));
+    // Price the configured maximum. Repairs can finish early and skip comparisons.
+    const rounds = unwritten * p.style.sheet.repair_passes;
+    if (rounds) {
+      lines.push(line('line edit', 'humaniser', rounds, sceneOut + 3000, 900));
+      lines.push(line('judging the edit', 'judge', rounds * 2, sceneOut * 2 + 2500, 150));
+    }
     lines.push(line('extraction', 'extractor', unwritten, sceneOut + 3500 + factsCtx, 1500));
   }
   // The reader sees one scene plus a fixed window of its log, so this is linear in scenes.

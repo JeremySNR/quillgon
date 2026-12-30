@@ -182,6 +182,7 @@ export type CastVoicesOutput = z.infer<typeof CastVoicesOutput>;
 // ------------------------------------------------------------------ writer
 
 export const WriterInput = z.object({
+  audience: z.string().optional(),
   preparation: z.array(z.string()).optional(),
   artistic_voice: z.string().optional(),
   intent: Intent,
@@ -199,11 +200,15 @@ export const WriterInput = z.object({
   /** A few of the author's samples, chosen to differ from this scene in subject and rotated between scenes. */
   style_samples: z.string(),
   completed: z.array(z.string()).optional(),
+  /** Unchanged machine direction for unwritten pages. The earlier action may already be complete. */
+  continuing: z.boolean().optional(),
   perspective: z.string().optional(),
   direction: z.string().optional(),
   /** Scenes that resemble this one, as one-line summaries: what has already been done. */
   similar_scenes: z.array(z.object({ id: Id, summary: z.string() })),
   target_words: z.number(),
+  /** Omit the word target from the live writing prompt. */
+  natural_length: z.boolean().optional(),
   /** Whether the writer finds its own way to the outcome or follows the beats (book.writing.plan_use). */
   plan_use: z.enum(['freely', 'closely']).default('freely'),
   /** The scene's place and the people in it, by name. */
@@ -321,7 +326,10 @@ export const SpanEdit = z.object({
 export type SpanEdit = z.infer<typeof SpanEdit>;
 
 export const LineEditOutput = z.object({ edits: z.array(SpanEdit).max(40).default([]) });
-export type LineEditOutput = z.infer<typeof LineEditOutput>;
+export const ProtectiveEdit = z.object({
+  keep: z.string().max(240), edits: LineEditOutput.shape.edits,
+});
+export type LineEditOutput = z.infer<typeof LineEditOutput> & { keep?: string };
 
 // ------------------------------------------------------------------ extractor
 
@@ -939,6 +947,7 @@ export interface CallInfo {
  * model adapter; tests implement it with recorded or scripted responses.
  */
 export interface AgentSuite extends FilmAgents {
+  adaptive?: import('./adaptive.js').AdaptiveAgents;
   novel?: NovelAgents;
   editorial?: EditorialAgents;
   /** Local spending guard shared by all calls in a review, including parallel judges. */

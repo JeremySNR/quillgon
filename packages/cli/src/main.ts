@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
+  adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, compareReadings, ReadingMethod, savedReading, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm, CHARACTER_NOTE,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -111,9 +112,33 @@ function projectDir(): string {
   return d;
 }
 
+function fictionOptions(kind: string, saved?: string | null) {
+  const form = flags.form;
+  const note = flags['story-note'];
+  const preset = flags['character-note'];
+  if (form === undefined && flags['word-target'] === undefined && note === undefined && preset === undefined) return {};
+  if (kind !== 'novel') throw new Error('Use fiction forms, story notes or word targets only with fiction.');
+  if (form !== undefined && form !== 'planned' && !FictionForm.safeParse(form).success) {
+    throw new Error('Use --form planned, story, novella or novel.');
+  }
+  const method = form ?? saved;
+  if (note !== undefined || preset !== undefined) {
+    if (method !== 'story') throw new Error('Use a story note only with --form story.');
+    if (note !== undefined && (typeof note !== 'string' || preset !== undefined)) {
+      throw new Error('Use --story-note "text" or --character-note.');
+    }
+  }
+  if (method && method !== 'planned' && flags['word-target']) throw new Error('Only planned drafts use word targets.');
+  return {
+    ...(form === undefined ? {} : { form: form === 'planned' ? null : FictionForm.parse(form) }),
+    ...(typeof note === 'string' ? { story_note: note } : preset === undefined ? {} : { story_note: preset ? CHARACTER_NOTE : '' }),
+    ...(flags['word-target'] === undefined ? {} : { length: !!flags['word-target'] }),
+  };
+}
+
 function openEngine(): Engine {
   const store = GraphStore.open(projectDir());
-  if (store.book.kind === 'screenplay' && !['screenplay', 'plan', 'write', 'estimate', 'impact'].includes(cmd)) {
+  if (store.book.kind === 'screenplay' && !['screenplay', 'plan', 'write', 'estimate', 'impact', 'adaptive'].includes(cmd)) {
     store.close();
     throw new Error('For scripts use quillgon screenplay plan, write, check, verify, read, rehearse, polish or import.');
   }
@@ -191,12 +216,14 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   init: {
-    help: 'init <dir> [--title T] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
+    help: 'init <dir> [--title T] [--premise text | --brief file] [--adaptive [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]] [--words 12000] [--offline | --codex] [--life | --memoir | --screenplay --pages 100 --brief file [--character-led] [--two-takes] [--no-story-check] [--no-dialogue-pass]] [--about "Name"] [--born 1948]   Create a new book (OpenAI API by default); --life or --memoir for a true story, --about for someone else\'s life',
     async run() {
       const dir = args[0] ?? (await ask('Folder for the new book:', 'my-book'));
       const title = (flags.title as string) ?? (await ask('Title:', path.basename(dir)));
       if ([flags.screenplay, flags.life, flags.memoir].filter(Boolean).length > 1) throw new Error('Choose one kind of project.');
       const kind = flags.screenplay ? 'screenplay' : flags.memoir ? 'memoir' : flags.life ? 'life-story' : 'novel';
+      const adaptive = fictionOptions(kind);
+      if (!flags.adaptive && Object.keys(adaptive).length) throw new Error('Add --adaptive to choose a writing form or word target.');
       const store = await initProject(dir, {
         title,
         target_words: Number(flags.words) || undefined,
@@ -210,6 +237,8 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
             dialogue_pass: !flags['no-dialogue-pass'],
             two_takes: !!flags['two-takes'],
           },
+        } : {}),
+        ...(kind === 'screenplay' || kind === 'novel' ? {
           premise: typeof flags.brief === 'string' ? fs.readFileSync(flags.brief, 'utf8') : typeof flags.premise === 'string' ? flags.premise : '',
         } : {}),
         offline: !!flags.offline,
@@ -218,11 +247,87 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
         subject_name: typeof flags.about === 'string' ? flags.about : undefined,
         life: typeof flags.born === 'string' ? { born: flags.born } : {},
       });
+      if (flags.adaptive) await setAdaptive(store, { enabled: true, ...adaptive });
       say(green(`Created ${store.dir}`));
-      if (kind === 'novel') say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
+      if (flags.adaptive && !isLifeBook(store.book)) say('To draft from your idea, run quillgon adaptive draft --dir ' + dir + ' --yes');
+      else if (kind === 'novel') say(`Next: ${cyan(`quillgon spark --dir ${dir}`)} to develop an idea, or ${cyan(`quillgon intent --dir ${dir}`)} if you have a premise.`);
       else if (kind === 'screenplay') say('Next: quillgon screenplay write --dir ' + dir + ' [--brief file]');
       else say(`Next: ${cyan(`quillgon session --dir ${dir}`)} to start the first interview with your ghostwriter.`);
       store.close();
+    },
+  },
+
+  adaptive: {
+    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]|off|draft --yes [--premise text]|another --yes|continue <full-hash> --yes|compare (--against <other project> | --against-branch <name>) [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
+    async run() {
+      const e = openEngine();
+      const { store } = e;
+      try {
+        const [action = 'status', hash] = args;
+        let result: unknown;
+        if (flags['against-branch'] !== undefined && action !== 'compare') throw new Error('Use --against-branch with adaptive compare.');
+        if (flags.reading !== undefined && action !== 'compare') throw new Error('Use --reading with adaptive compare.');
+        if (action !== 'on' && (flags.form !== undefined || flags['word-target'] !== undefined ||
+          flags['character-note'] !== undefined || flags['story-note'] !== undefined)) {
+          throw new Error('Set your writing options with adaptive on before drafting.');
+        }
+        if (action === 'on' || action === 'off') {
+          const budget = flags.budget;
+          if (budget !== undefined && (typeof budget !== 'string' || !budget.trim() || action !== 'on')) throw new Error('Use adaptive on --budget <amount in USD>.');
+          result = await setAdaptive(store, { enabled: action === 'on', ...fictionOptions(store.book.kind, store.book.adaptive?.form), ...(budget === undefined ? {} : { budget_usd: Number(budget) }) });
+        } else if (action === 'status') result = adaptiveStatus(store);
+        else if (action === 'draft') {
+          if (!yes) throw new Error(store.book.adaptive?.form ? 'Add --yes to write from the brief using the adaptive allowance.'
+            : 'Add --yes to let Quillgon choose a plan and write a first draft. Normal model charges apply in addition to the adaptive allowance.');
+          result = await draftFromBrief(e, { premise: typeof flags.premise === 'string' ? flags.premise : undefined,
+            progress: flags.quiet || flags.json ? undefined : progress });
+        } else if (action === 'compare') {
+          const method = ReadingMethod.safeParse(flags.reading ?? 'craft');
+          if (!method.success) throw new Error('Choose --reading open, craft or both.');
+          const other = flags.against;
+          const branch = flags['against-branch'];
+          if (branch !== undefined && (typeof branch !== 'string' || !branch || other !== undefined)) {
+            throw new Error('Choose either --against <other project> or --against-branch <name>.');
+          }
+          if (!branch && (typeof other !== 'string' || !fs.existsSync(path.join(other, paths.book)))) throw new Error('Set --against to another project folder.');
+          const limit = Number(flags.budget);
+          if (!yes || typeof flags.budget !== 'string' || !Number.isFinite(limit) || limit <= 0 || limit > 100) {
+            throw new Error('Use --yes and a positive --budget in USD to send both complete works to this project’s judge in both orders.');
+          }
+          const judge = modelForTier(store.book.models, store.book.agents.judge ?? DEFAULT_AGENT_TIERS.judge);
+          if (suiteMode(store) !== 'live' || judge.provider === 'offline' || !e.agents.adaptive || !e.agents.withBudget) {
+            throw new Error('Choose a live judge for this comparison. Use edit panel for an offline human reading.');
+          }
+          if (judge.provider === 'codex') process.stderr.write('This comparison uses Codex subscription quota. The USD budget applies only to metered calls.\n');
+          const alternative = branch ? await savedReading(store, branch) : loadProject(String(other)).project;
+          const pair = wholeWorkPair(store.project, alternative);
+          const outcome = await e.agents.withBudget(limit, () => compareReadings(e.agents, pair, method.data));
+          result = { first: branch ? await store.repo.currentBranch() : store.book.title, second: branch || path.basename(path.resolve(String(other))), ...outcome,
+            note: 'A is the current work. B is the other version. The second vote for each question reverses A and B. All votes come from one model.' };
+        } else if (action === 'another') {
+          if (!yes) throw new Error('Use adaptive another --yes to open the original brief on a separate branch. No writing will start.');
+          result = await anotherFictionDraft(store);
+        } else if (action === 'continue') {
+          if (!yes || !hash) throw new Error('Use adaptive continue <full-hash> --yes to work from a saved version on a new branch.');
+          result = await store.continueFrom(hash);
+        } else throw new Error(commands.adaptive.help);
+        if (flags.json || action === 'draft' || action === 'another' || action === 'continue' || action === 'compare') say(JSON.stringify(result, null, 2));
+        else {
+          const status = adaptiveStatus(store);
+          say('Adaptive writing ' + (status.settings.enabled ? 'on' : 'off'));
+          if (status.historyWarning) say(status.historyWarning);
+          if (status.spent === null) say('The local spending record is unreadable. Extra calls are paused.');
+          else if (status.settings.form) say(`Direct ${status.settings.form} · $${status.spent.toFixed(4)} used · $${status.remaining.toFixed(4)} left for writing.`);
+          else say(`Extra calls · $${status.spent.toFixed(4)} used · $${status.remaining.toFixed(4)} left. Standard drafting is separate.`);
+          if (suiteMode(store) === 'live' && Object.values(store.book.models).some((m) => m?.provider === 'codex')) {
+            say('Codex consumes subscription quota. The USD allowance tracks metered calls only.');
+          }
+          if (status.checkpoint) say('Saved version · ' + status.checkpoint);
+          if (status.settings.enabled && status.settings.form === 'story' && status.settings.story_note) say('Story note · ' + status.settings.story_note);
+          if (status.voice) say(status.voice);
+          for (const d of status.decisions) say([d.step, d.scenes.join(', '), d.result, ...d.reasons].filter(Boolean).join(' · '));
+        }
+      } finally { store.close(); }
     },
   },
 
@@ -859,7 +964,7 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   edit: {
-    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".\n        edit panel --against <second book> --out <new folder> [--focus "…"]   Compare two complete books offline.',
+    help: 'edit plan|preview|status|panel|score|accept|discard   Review a linked second draft. Plan with --scenes 5 --budget 1 --focus "…" [--relationships|--resistance], preview with --choose 1,2 --notes "…".\n        edit panel --against <second book> --out <new folder> [--focus "…"]   Compare two complete books or two screenplays offline.',
     async run() {
       const action = args[0] ?? 'status';
       if (action === 'score') {
@@ -1028,8 +1133,15 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
     run() {
       const e = openEngine();
       const r = e.estimate();
+      if (r.adaptive_remaining_usd !== undefined && e.store.book.adaptive?.form) {
+        say('Direct ' + e.store.book.adaptive.form + ' · no word target. The writer decides when the work ends.');
+        say('Remaining writing allowance · $' + r.adaptive_remaining_usd.toFixed(2) + '. Subscription calls use their own quota.');
+        e.store.close();
+        return;
+      }
       for (const l of r.lines) say(`  ${l.stage.padEnd(40)} ${dim(l.model.padEnd(20))} ${String(l.calls).padStart(4)} calls  $${l.cost_usd.toFixed(2)}`);
-      say(bold(`  Total ≈ $${r.total_usd.toFixed(2)}`) + dim(e.store.book.kind === 'screenplay' ? ` for ${r.scenes_to_write} scenes` : ` for ${r.scenes_to_write} scenes (~${r.words_to_write.toLocaleString('en')} words)`));
+      if (r.adaptive_remaining_usd !== undefined) say(`  Additional adaptive allowance remaining (separate) · $${r.adaptive_remaining_usd.toFixed(2)}`);
+      say(bold(`  Draft ≈ $${r.total_usd.toFixed(2)}`) + dim(e.store.book.kind === 'screenplay' ? ` for ${r.scenes_to_write} scenes` : ` for ${r.scenes_to_write} scenes (~${r.words_to_write.toLocaleString('en')} words)`));
     },
   },
 
@@ -1064,10 +1176,14 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   log: {
-    help: 'log   History (every accepted change is a commit)',
+    help: 'log [--json]   History. JSON includes full hashes for adaptive continue.',
     async run() {
       const store = GraphStore.open(projectDir(), { noIndex: true });
-      for (const c of await store.repo.log(Number(flags.n) || 30)) say(`${dim(c.hash.slice(0, 7))} ${c.date.slice(0, 16).replace('T', ' ')}  ${c.message}`);
+      try {
+        const history = await store.repo.log(Number(flags.n) || 30);
+        if (flags.json) return say(JSON.stringify(history, null, 2));
+        for (const c of history) say(`${dim(c.hash.slice(0, 7))} ${c.date.slice(0, 16).replace('T', ' ')}  ${c.message}`);
+      } finally { store.close(); }
     },
   },
 
@@ -1079,8 +1195,10 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
       if (!a) {
         const r = await store.repo.branches();
         for (const x of r.all) say(`${x === r.current ? green('* ') : '  '}${x}`);
-      } else if (a === 'switch') await store.repo.switchBranch(b);
-      else if (a === 'merge') say(await store.repo.merge(b));
+      } else if (a === 'switch') {
+        const opened = await store.openWhatIf(b);
+        if (opened.copied) say('Opened a working copy on ' + opened.current + '. The saved version remains under ' + b + '.');
+      } else if (a === 'merge') say(await store.repo.merge(b));
       else if (a === 'delete') await store.repo.deleteBranch(b);
       else (await store.repo.createBranch(a), say(green(`✓ On new what-if "${a}"`)));
     },

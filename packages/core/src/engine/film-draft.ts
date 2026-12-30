@@ -7,8 +7,10 @@ import { proseHash } from '../sync.js';
 import { filmBrief, filmReference, filmScenes, type FilmConflict, type FilmReads } from './film-context.js';
 import { filmProofs, keptMoment, keepsMoment, storyLines } from './film-story.js';
 import { filmWriterBrief } from './film-memory.js';
+import { filmCues } from './film-cues.js';
 import { filmSettings } from './film-plan.js';
 import type { DraftAgents } from './film-resume.js';
+import { voiceOf } from './adaptive-state.js';
 import { judgeBothWays } from './judge.js';
 import type { Progress } from './style-passes.js';
 
@@ -20,12 +22,14 @@ export function filmBudget(store: GraphStore, scenes: ScriptScene[], id: string)
   const used = layoutScreenplay(without).rows;
   const pending = scenes.filter((s) => s.id === id || !s.body.trim());
   const weight = (key: string) => store.scene(key).card.film?.weight ?? 1;
-  // The planner gives each sequence a similar span of the film. A sequence
-  // with seven quick cuts must not steal the space of a three-scene reckoning.
+  // Divide a sequence's planned time among its scenes. A sequence with
+  // seven quick cuts must not steal the space of a three-scene reckoning.
   const shares = new Map<string, number>();
-  for (const sequence of store.project.structure.acts.flatMap((a) => a.chapters)) {
+  const sequences = store.project.structure.acts.flatMap((a) => a.chapters);
+  const weighted = sequences.every((s) => s.film_pages);
+  for (const sequence of sequences) {
     const size = sequence.scenes.reduce((n, s) => n + weight(s), 0);
-    for (const s of sequence.scenes) shares.set(s, weight(s) / size);
+    for (const s of sequence.scenes) shares.set(s, weight(s) / size * (weighted ? sequence.film_pages! : 1));
   }
   // Move a bounded share of screen time between beats, even across
   // sequences. The reader cannot add pages or starve a scene.
@@ -106,7 +110,9 @@ export function filmFormatErrors(id: string, body: string, heading: string) {
  * incidentals, and never make up an identity for an unfamiliar cue. */
 export function filmCastErrors(store: GraphStore, id: string, body: string) {
   const card = store.scene(id).card;
-  const known = new Map([...store.project.characters].map(([key, c]) => [cueName(c.bio.name), key]));
+  const scenes = filmScenes(store);
+  const index = scenes.findIndex((s) => s.id === id);
+  const { known } = filmCues(store, scenes.slice(0, Math.max(0, index)));
   const errors = new Set<string>();
   for (const { elements } of scriptBlocks(body)) {
     const first = elements[0];
@@ -161,8 +167,10 @@ export async function readFilmTake(agents: Pick<AgentSuite, 'filmRead' | 'filmEv
   // Two independent contexts. The observer cannot see the plan, dialogue
   // suggestions, later events or editorial judgements.
   const evidence: FilmEvidence[] = brief.checks?.length ? await agents.filmEvidence({ id: brief.id, checks: brief.checks, body }) : [];
-  const checks = scriptChecks(scenes.map((s) => s.id === brief.id ? { id: s.id, body } : s).filter((s) => s.body.trim()));
-  const flags = checks.notes.filter((n) => n.scene === brief.id).slice(0, 6).map((n) => n.message + ' ' + n.quote);
+  const checks = scriptChecks(scenes.map((s) => s.id === brief.id ? { id: s.id, body } : s), { skipUnwritten: true });
+  const flags = checks.notes.filter((n) => n.scene === brief.id)
+    .sort((a, b) => Number(b.kind === 'continuity') - Number(a.kind === 'continuity'))
+    .slice(0, 6).map((n) => n.message + ' ' + n.quote);
   const review = await agents.filmRead({ scene: brief, body, flags });
   const conflicts: FilmConflict[] = [...copiedNotes(brief, body), ...verifiedConflicts(review, brief, body, author)];
   const proofs = filmProofs(brief.checks ?? [], body, evidence, scenes, review.assessment);
@@ -257,12 +265,13 @@ export function groupFilmAction(body: string, fits: (text: string) => boolean) {
   return { body, joins: 0 };
 }
 
-type Options = { progress: Progress; onText?: (text: string) => void };
+type Options = { progress: Progress; onText?: (text: string) => void; audience?: string };
 export async function draftFilmScene(store: GraphStore, agents: DraftAgents, id: string, reads: FilmReads, opts: Options) {
   const scenes = filmScenes(store);
   const budget = filmBudget(store, scenes, id);
   const brief = filmBrief(store, id, scenes, reads, budget.rows);
-  const writing = filmWriterBrief(store, brief, scenes, reads);
+  const creative = [voiceOf(store), opts.audience].filter(Boolean).join(' ');
+  const writing = { ...filmWriterBrief(store, brief, scenes, reads), ...(creative ? { creative } : {}) };
   const settings = filmSettings(store.book);
   const { rows, used, pages, last } = budget;
   const distance = (body: string) => {
@@ -458,7 +467,7 @@ export async function draftFilmScene(store: GraphStore, agents: DraftAgents, id:
     // Keep the question as well as the answer. Other exchanges can
     // still compete in the blind read.
     const protectedLines = storyLines(best, proofs, settings.character_led);
-    const moment = settings.character_led && !checked.conflicts.length && !checked.missing.length && keptMoment(best, review.keep);
+    const moment = (settings.character_led || (store.book.adaptive?.enabled && store.book.adaptive.preserve)) && !checked.conflicts.length && !checked.missing.length && keptMoment(best, review.keep);
     if (moment) {
       read.keep = moment.quote;
       protectedLines.add(moment.number);

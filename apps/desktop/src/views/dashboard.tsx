@@ -82,6 +82,9 @@ function nextStep(p: Snapshot): { label: string; view: Parameters<ReturnType<typ
   if (p.ripple) return { label: 'Review the knock-on changes', view: 'ripple' };
   const conflict = p.scenes.find((s) => s.sync === 'conflict');
   if (conflict) return { label: `Resolve scene ${conflict.index + 1}`, view: 'scene', id: conflict.id };
+  if (p.directForm && p.book.stage !== 'complete') {
+    return { label: !p.book.adaptive?.enabled ? 'Writing settings' : p.scenes.length ? 'Resume first draft' : 'Draft from brief', view: 'settings', id: 'adaptive' };
+  }
   switch (p.book.stage) {
     case 'idea':
       return { label: 'Find your story', view: 'build', id: 'idea' };
@@ -143,6 +146,10 @@ export function Dashboard() {
   const lastScene = loadPref<string>(`lastScene:${p.dir}`, '');
   const resume = p.scenes.find((s) => s.id === lastScene) ?? p.scenes.find((s) => s.sync !== 'unwritten') ?? p.scenes[0];
   const progress = Math.min(100, Math.round(t.words / Math.max(1, p.book.target_words) * 100));
+  const mode = p.book.adaptive;
+  const direct = p.directForm;
+  const flexible = direct || (p.book.kind === 'novel' && mode?.enabled && !mode.length);
+  const bookType = direct === 'story' ? 'A short story' : direct === 'novella' ? 'A novella' : p.life ? 'A life story' : 'A novel';
   const chapters = p.structure.acts.flatMap((a) => a.chapters);
 
   return (
@@ -150,7 +157,7 @@ export function Dashboard() {
       <div className="page-inner desk-inner">
         <div className="desk-heading"><span className="eyebrow">YOUR WRITING DESK</span><span className="desk-edition">{p.book.genre || 'A work in progress'}</span></div>
         <section className="book-intro">
-          <div className="book-cover" aria-hidden="true"><span>QUILLGON / MANUSCRIPT</span><div className="cover-rule" /><strong>{p.book.title}</strong><div className="cover-ornament">Q</div><small>{p.book.genre || (p.life ? 'A life story' : 'A novel')}</small></div>
+          <div className="book-cover" aria-hidden="true"><span>QUILLGON / MANUSCRIPT</span><div className="cover-rule" /><strong>{p.book.title}</strong><div className="cover-ornament">Q</div><small>{p.book.genre || bookType}</small></div>
           <div className="book-intro-copy">
             <span className="eyebrow">{p.book.stage === 'complete' ? 'IN REVIEW' : 'WORK IN PROGRESS'}</span>
             <h1>{p.book.title}</h1>
@@ -160,17 +167,28 @@ export function Dashboard() {
             ) : (
               <div className="book-metadata"><span>{plural(chapters.length, 'chapter')}</span><span>{plural(t.scenes, 'scene')}</span><span>{p.book.pov_mode.replaceAll('-', ' ')} · {p.book.tense} tense</span></div>
             )}
+            {!p.life && !direct && !chapters.length &&
+              <div className="btn-row"><Button size="sm" onClick={() => go('settings', 'adaptive')}>
+                {mode?.enabled ? 'Draft from brief' : 'Try adaptive writing'}
+              </Button></div>}
             <div className="btn-row">
-              <Button variant="primary" size="lg" icon={<PenLine />} onClick={() => resume ? go('scene', resume.id) : go(next.view, next.id)}>{resume ? 'Continue writing' : next.label}</Button>
-              <Button variant="ghost" size="lg" icon={<ArrowRight />} onClick={() => go('outline')}>View manuscript</Button>
+              {direct && p.book.stage !== 'complete' ?
+                <Button variant="primary" size="lg" icon={<PenLine />} onClick={() => go(next.view, next.id)}>{next.label}</Button> :
+                <Button variant="primary" size="lg" icon={<PenLine />} onClick={() => resume ? go('scene', resume.id) : go(next.view, next.id)}>{resume ? 'Continue writing' : next.label}</Button>}
+              {(!direct || !!chapters.length) && <Button variant="ghost" size="lg" icon={<ArrowRight />} onClick={() => go('outline')}>View manuscript</Button>}
             </div>
           </div>
         </section>
         <div className="manuscript-progress">
+          {flexible ? <>
+            <div><strong>{t.words.toLocaleString('en')}</strong><span> words</span></div>
+            <span>{p.book.stage === 'complete' ? 'Draft complete' : 'Flexible length'}</span>
+          </> : <>
           <div><strong>{t.words.toLocaleString('en')}</strong><span> of {p.book.target_words.toLocaleString('en')} words</span></div>
           <div className="progress-track" role="progressbar" aria-label="Manuscript word target" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div>
           <span>{progress}% of your goal</span>
-          <span className="progress-scenes">{p.life ? `${p.life.stories.filter((s) => s.status === 'enough').length} of ${p.life.stories.length} stories ready to write` : `${written} of ${t.scenes} scenes written`}</span>
+          </>}
+          <span className="progress-scenes">{direct ? plural(chapters.length, 'chapter') + ' saved' : p.life ? `${p.life.stories.filter((s) => s.status === 'enough').length} of ${p.life.stories.length} stories ready to write` : `${written} of ${t.scenes} scenes written`}</span>
         </div>
         <div className="desk-columns">
           <section className="desk-manuscript">
@@ -190,7 +208,7 @@ export function Dashboard() {
                   <span className="chapter-dots" aria-label={`${scenes.filter(s => s.sync !== 'unwritten').length} scenes written`}>{scenes.map(s => <i key={s.id} className={s.sync !== 'unwritten' ? 'written' : ''} />)}</span><ArrowRight size={15} />
                 </button>;
               })}
-              {!chapters.length && (p.life ? <div className="desk-empty"><p>Your book starts with a conversation.</p><Button onClick={() => go('sessions')}>Start a session</Button></div> : <div className="desk-empty"><p>Give your story a shape.</p><Button onClick={() => go('build', 'structure')}>Plan your chapters</Button></div>)}
+              {!chapters.length && (direct ? <div className="desk-empty"><p>Start with an idea. The writer will decide where the story ends.</p></div> : p.life ? <div className="desk-empty"><p>Your book starts with a conversation.</p><Button onClick={() => go('sessions')}>Start a session</Button></div> : <div className="desk-empty"><p>Give your story a shape.</p><Button onClick={() => go('build', 'structure')}>Plan your chapters</Button></div>)}
             </div>
             <div className="section-heading activity-heading"><h2>Recent activity</h2><Button variant="ghost" size="sm" onClick={() => go('history')}>View history</Button></div>
             <div className="activity-list">{history.slice(0, 3).map(c => <button key={c.hash} onClick={() => go('history', c.hash)}><GitCommitHorizontal size={15} /><span>{c.message}</span><time>{ago(c.date)}</time></button>)}{!history.length && <p className="muted">Your saved changes will appear here.</p>}</div>
@@ -198,7 +216,7 @@ export function Dashboard() {
           <aside className="desk-notes">
             <div className="section-heading"><h2>Editor's notes</h2><span className="note-count">{attention.length}</span></div>
             <p className="section-description">A little care for the details.</p>
-            <div className="editor-notes">{attention.length ? attention.slice(0, 4).map((a, i) => <button key={i} onClick={a.onClick}>{a.icon}<span><strong>{a.title}</strong><small>{a.sub}</small></span><ArrowRight size={14} /></button>) : <div className="notes-clear"><ShieldCheck size={20} /><strong>Everything is in harmony.</strong><p>No conflicts or continuity issues to review.</p></div>}</div>
+            <div className="editor-notes">{attention.length ? attention.slice(0, 4).map((a, i) => <button key={i} onClick={a.onClick}>{a.icon}<span><strong>{a.title}</strong><small>{a.sub}</small></span><ArrowRight size={14} /></button>) : direct ? <div className="notes-clear"><BookText size={20} /><strong>Direct draft</strong><p>The writer uses your idea and the pages so far. Direct drafting skips the scene plan and automatic continuity checks.</p></div> : <div className="notes-clear"><ShieldCheck size={20} /><strong>Everything is in harmony.</strong><p>No conflicts or continuity issues to review.</p></div>}</div>
             {attention.length > 4 && <details className="more-notes"><summary>Show {attention.length - 4} more notes</summary>{attention.slice(4).map((a, i) => <button key={i} onClick={a.onClick}>{a.title}<ArrowRight size={14} /></button>)}</details>}
             <div className="next-step"><span className="eyebrow">NEXT IN YOUR PROCESS</span><h3>{p.life ? lifeNext(p).stage : STAGES.find(s => s.id === p.book.stage)?.name || 'Review'}</h3><p>Move your story one step closer to its final draft.</p><Button variant="ghost" onClick={() => go(next.view, next.id)}>{next.label}<ArrowRight size={14} /></Button></div>
             <div className="desk-tools"><button onClick={() => go('reader')}><Activity size={16} /><span>Reader report</span><strong>{p.reader?.pageStatus === 'changed' ? 'Earlier draft' : p.reader ? `${p.reader.mean.toFixed(1)} / 5` : 'Not run'}</strong></button>{p.life ? <button onClick={() => go('share')}><ShieldCheck size={16} /><span>Before you share</span><ArrowRight size={14} /></button> : <button onClick={() => go('threads', 'ledger')}><Link2 size={16} /><span>Setups & payoffs</span><strong>{p.obligations.filter(o => o.payoff_scene).length} / {p.obligations.length}</strong></button>}<button onClick={() => go('settings', 'style')}><SpellCheck size={16} /><span>Writing style</span><ArrowRight size={14} /></button><button onClick={() => go('settings', 'models')}><Coins size={16} /><span>AI cost so far</span><strong>{money(p.costs.total_usd)}</strong></button></div>

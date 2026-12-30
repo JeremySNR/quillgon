@@ -89,8 +89,10 @@ try {
     risks: [{ kind: 'motive', quote: scenes.at(-1)!.turn, setup: scenes[1].id, decision: scenes.at(-1)!.id,
       question: 'What makes them stay for another delivery?' }], pace: [],
   });
-  testAgents.filmDevelop = async () => ({ facts: [], revisions: [], resolutions: [
-    { id: 'q1', show: 'One more parcel reaches the pair.', consequence: 'They take it home together.' },
+  testAgents.filmDevelop = async ({ scenes }) => ({ facts: [], revisions: [
+    { id: scenes[1].id, pressure: keep, turn: scenes[1].turn, unsaid: '', reason: 'Place the parcel.' },
+  ], resolutions: [
+    { id: 'q1', show: keep, consequence: 'They carry it home together.' },
   ] });
   testAgents.filmEvidence = async ({ checks }) => checks.map(({ id }) => ({
       id, verdict: 'shown', quote: id.endsWith('-setup') ? 'A parcel slides to the end of the belt.' : 'They carry it home together.',

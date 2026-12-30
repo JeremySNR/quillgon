@@ -24,6 +24,8 @@ export interface RawRequest {
 
 export interface RawResponse {
   text: string;
+  /** A provider may return a plausible paragraph even when it cut the answer short. */
+  incomplete?: string;
   inputTokens: number;
   outputTokens: number;
   /** Prompt-cache tokens (priced differently: writes ~1.25×, reads ~0.1× input). */
