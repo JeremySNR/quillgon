@@ -2,8 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { hashValue } from '../util.js';
-import type { Project } from '../project.js';
+import { fromYaml, hashValue } from '../util.js';
+import { parsers, paths } from '../project.js';
+import { Book, Structure } from '../schemas/index.js';
+import { assertBranch } from '../git.js';
+import type { GraphStore } from '../store.js';
 import type { PairInput } from '../agents/adaptive.js';
 import { layoutScreenplay, type ScriptScene } from '../screenplay.js';
 
@@ -130,9 +133,44 @@ export function saveReadingPanel(dir: string, pages: ReadingPair[], objectives: 
   writePanel(dir, makeReadingPanel(pages), hashValue(pages), objectives);
 }
 
+/** Enough of a work to print or compare it. A saved branch is never
+ * checked out, nor do we read its private notes, style or other reports. */
+export interface ReadingWork {
+  book: Pick<Book, 'kind' | 'stage' | 'adaptive'>;
+  structure: Structure;
+  scenes: ReadonlyMap<string, { prose: { body: string } | null }>;
+}
+
+export async function savedReading(store: GraphStore, branch: string) {
+  assertBranch(branch);
+  const { all, current } = await store.repo.branches();
+  if (!all.includes(branch) || branch === current) throw new Error('Choose another local version of this work.');
+  const hash = (await store.repo.git.revparse(['refs/heads/' + branch])).trim();
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash)) throw new Error('This saved version is unavailable.');
+  const read = async (file: string) => {
+    const contents = await store.repo.readAt(hash, file);
+    if (contents === null) throw new Error('Missing ' + file + ' in the saved version.');
+    return contents;
+  };
+  const { kind, stage, adaptive } = Book.parse(fromYaml(await read(paths.book)));
+  if (kind !== store.book.kind || (kind !== 'novel' && kind !== 'screenplay')) {
+    throw new Error('Choose two works of fiction or two screenplays.');
+  }
+  const structure = Structure.parse(fromYaml(await read(paths.structure)));
+  const scenes = new Map<string, { prose: { body: string } }>();
+  const ids = structure.acts.flatMap((a) => a.chapters.flatMap((c) => c.scenes));
+  for (const id of ids) {
+    const { body } = parsers.prose(await read(paths.prose(id)));
+    scenes.set(id, { prose: { body } });
+  }
+  const work = { hash, book: { kind, stage, adaptive }, structure, scenes };
+  completeSections(work, 'saved');
+  return work;
+}
+
 /** Anonymous copies contain only the printed work. Plan labels, cast
  * notes, source metadata and branch names stay out of both readings. */
-function completeSections(project: Project, side: string): ReadingSection[] {
+function completeSections(project: ReadingWork, side: string): ReadingSection[] {
   // Direct books only add a chapter to the graph once it is written. A
   // paused book can therefore have text in every scene without an ending.
   if (project.book.adaptive?.form && project.book.stage !== 'complete') {
@@ -169,7 +207,7 @@ function completeSections(project: Project, side: string): ReadingSection[] {
   });
 }
 
-function wholeCopies(original: Project, revision: Project) {
+function wholeCopies(original: ReadingWork, revision: ReadingWork) {
   if (original.book.kind !== revision.book.kind) throw new Error('Compare two works in the same form.');
   const copies = { original: completeSections(original, 'original'), revision: completeSections(revision, 'second') };
   const fingerprint = (s: ReadingSection[]) => hashValue(s.map(({ text }) => text.replace(/\r\n?/g, '\n')));
@@ -179,7 +217,7 @@ function wholeCopies(original: Project, revision: Project) {
 
 /** The machine judge gets the same complete pages a human sees. There
  * is no fallback to excerpts if the pair exceeds a model context. */
-export function wholeWorkPair(original: Project, revision: Project): PairInput {
+export function wholeWorkPair(original: ReadingWork, revision: ReadingWork): PairInput {
   if (original.book.kind !== 'novel' && original.book.kind !== 'screenplay') {
     throw new Error('Automatic whole-work comparisons are limited to fiction and screenplays.');
   }
@@ -188,7 +226,7 @@ export function wholeWorkPair(original: Project, revision: Project): PairInput {
   return { kind: original.book.kind, purpose: 'benchmark', before: '', a: text(copies.original), b: text(copies.revision) };
 }
 
-export function saveWholeBookPanel(dir: string, original: Project, revision: Project, objectives: string[]) {
+export function saveWholeBookPanel(dir: string, original: ReadingWork, revision: ReadingWork, objectives: string[]) {
   const copies = wholeCopies(original, revision);
   writePanel(dir, assignReaders(copies), hashValue(copies), objectives);
 }

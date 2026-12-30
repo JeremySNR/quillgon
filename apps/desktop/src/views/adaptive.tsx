@@ -3,6 +3,7 @@ import { BookOpen, Check, History, PenLine } from 'lucide-react';
 import type { AdaptiveSettings, adaptiveStatus } from '@quillgon/core';
 import { Badge, Button, Field, Segmented, Working } from '../components/ui';
 import { useConfirm } from '../components/confirm';
+import { DraftReading } from './draft-reading';
 import { useDraft } from '../hooks/use-draft';
 import { get, post, put } from '../lib/api';
 import { useApp } from '../lib/app';
@@ -148,6 +149,7 @@ function Settings({ status, update }: { status: Status; update: (s: Status) => v
         {!options.enabled && !dirty && <p className="muted">Switch to Adaptive to review the options and set an allowance. The model choices stay the same.</p>}
       </section>
       {status.settings.enabled && !dirty && !p.life && !status.historyWarning && status.spent !== null && <Draft status={status} premise={premise} setPremise={setPremise} />}
+      {!dirty && !p.life && (p.film ? p.film.complete : p.book.stage === 'complete') && <DraftReading />}
       {(status.checkpoint || !!status.decisions.length) && <section className="card stack">
         <div className="row wrap">
           <h3>Writing history</h3>

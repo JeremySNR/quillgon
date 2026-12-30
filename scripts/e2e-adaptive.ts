@@ -191,11 +191,33 @@ try {
       assert.equal(await page.getByLabel('Story note (optional)', { exact: true }).inputValue(), book.book.adaptive.story_note);
       await button('Clear note').click();
       await button('Save changes').click();
-      await button('Draft from brief').waitFor();
+      await button('Draft from brief').click();
+      await button('Start writing').click();
+      await button('Open the draft').waitFor();
+      // Practice mode intentionally returns the same placeholder. Add a
+      // different author page in the new version to compare the two.
+      const line = 'At midnight she came back with a lamp and a clean sheet.';
+      const edited = await fetch(base + '/api/scenes/s001/prose', {
+        method: 'PUT', headers: { 'content-type': 'application/json', 'x-quillgon-token': server.token },
+        body: JSON.stringify({ body: line }),
+      });
+      assert.equal(edited.status, 200);
       await versions.click();
       await page.getByRole('menuitem', { name: 'Main version', exact: true }).click();
       await page.locator('.topbar button[aria-haspopup="menu"]').filter({ hasText: 'Main version' }).waitFor();
       assert.equal((await api('/project')).totals.words, book.totals.words);
+      await settings();
+      await page.getByLabel('Other version', { exact: true }).selectOption(restored.branches.current);
+      assert.equal(await button('Ask the AI reader').count(), 0);
+      const response = page.waitForResponse((r) => r.url().endsWith('/api/adaptive/panel'));
+      await button('Export blind reader copies').click();
+      const copies = (await (await response).json()).dir;
+      const pageText = fs.readFileSync(path.join(copies, 'readers', 'reader-1.html'), 'utf8');
+      assert(pageText.includes(line) && pageText.includes('light on in the station'));
+      assert(!pageText.includes(book.book.adaptive.story_note) && !pageText.includes(restored.branches.current));
+      assert.equal((await api('/project')).branches.current, 'main');
+      await page.getByText(/Share only individual files/).waitFor();
+      await capture('branch-panel');
     }
   }
   await open('screenplay');

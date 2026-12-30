@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
-  adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, compareReadings, ReadingMethod, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm, CHARACTER_NOTE,
+  adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, compareReadings, ReadingMethod, savedReading, wholeWorkPair, modelForTier, DEFAULT_AGENT_TIERS, FictionForm, CHARACTER_NOTE,
   analyseImpact,
   CharacterBio,
   CharacterVoice,
@@ -258,13 +258,14 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
   },
 
   adaptive: {
-    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]|off|draft --yes [--premise text]|another --yes|continue <full-hash> --yes|compare --against <other project> [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
+    help: 'adaptive status|on [--budget USD] [--form planned|story|novella|novel] [--word-target] [--character-note | --story-note text]|off|draft --yes [--premise text]|another --yes|continue <full-hash> --yes|compare (--against <other project> | --against-branch <name>) [--reading open|craft|both] --budget USD --yes   Save a return point and try adaptive writing. The allowance covers direct fiction writing or the extra calls in a planned draft.',
     async run() {
       const e = openEngine();
       const { store } = e;
       try {
         const [action = 'status', hash] = args;
         let result: unknown;
+        if (flags['against-branch'] !== undefined && action !== 'compare') throw new Error('Use --against-branch with adaptive compare.');
         if (flags.reading !== undefined && action !== 'compare') throw new Error('Use --reading with adaptive compare.');
         if (action !== 'on' && (flags.form !== undefined || flags['word-target'] !== undefined ||
           flags['character-note'] !== undefined || flags['story-note'] !== undefined)) {
@@ -284,7 +285,11 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
           const method = ReadingMethod.safeParse(flags.reading ?? 'craft');
           if (!method.success) throw new Error('Choose --reading open, craft or both.');
           const other = flags.against;
-          if (typeof other !== 'string' || !fs.existsSync(path.join(other, paths.book))) throw new Error('Set --against to another project folder.');
+          const branch = flags['against-branch'];
+          if (branch !== undefined && (typeof branch !== 'string' || !branch || other !== undefined)) {
+            throw new Error('Choose either --against <other project> or --against-branch <name>.');
+          }
+          if (!branch && (typeof other !== 'string' || !fs.existsSync(path.join(other, paths.book)))) throw new Error('Set --against to another project folder.');
           const limit = Number(flags.budget);
           if (!yes || typeof flags.budget !== 'string' || !Number.isFinite(limit) || limit <= 0 || limit > 100) {
             throw new Error('Use --yes and a positive --budget in USD to send both complete works to this project’s judge in both orders.');
@@ -294,10 +299,11 @@ const commands: Record<string, { help: string; run: () => Promise<void> | void }
             throw new Error('Choose a live judge for this comparison. Use edit panel for an offline human reading.');
           }
           if (judge.provider === 'codex') process.stderr.write('This comparison uses Codex subscription quota. The USD budget applies only to metered calls.\n');
-          const pair = wholeWorkPair(store.project, loadProject(other).project);
+          const alternative = branch ? await savedReading(store, branch) : loadProject(String(other)).project;
+          const pair = wholeWorkPair(store.project, alternative);
           const outcome = await e.agents.withBudget(limit, () => compareReadings(e.agents, pair, method.data));
-          result = { first: store.book.title, second: path.basename(path.resolve(other)), ...outcome,
-            note: 'A is this project. B is the other project. The second vote for each question reverses A and B. All votes come from one model.' };
+          result = { first: branch ? await store.repo.currentBranch() : store.book.title, second: branch || path.basename(path.resolve(String(other))), ...outcome,
+            note: 'A is the current work. B is the other version. The second vote for each question reverses A and B. All votes come from one model.' };
         } else if (action === 'another') {
           if (!yes) throw new Error('Use adaptive another --yes to open the original brief on a separate branch. No writing will start.');
           result = await anotherFictionDraft(store);

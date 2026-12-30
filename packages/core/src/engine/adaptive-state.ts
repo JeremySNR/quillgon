@@ -243,13 +243,14 @@ export function skipped(store: GraphStore, step: z.infer<typeof Decision>['step'
 
 /** Two orderings are a consistency check on one judge. Unsubstantiated
  * praise, an order effect and shared failure have different meanings. */
-export async function readBoth(suite: AgentSuite, input: PairInput, check?: () => void) {
+export async function readBoth(suite: AgentSuite, input: PairInput, check?: () => void, beforeVote?: () => void) {
   const judge = suite.adaptive!;
   const votes: PageVote[] = [];
   const missing: { order: number; letter: 'a' | 'b'; project: 'first' | 'second'; claimed: string }[] = [];
   for (const reversed of [false, true]) {
     const pair = reversed ? { ...input, a: input.b, b: input.a } : input;
     check?.();
+    beforeVote?.();
     const vote = PageVote.parse(await judge.compare(pair));
     check?.();
     for (const letter of ['a', 'b'] as const) {
@@ -286,12 +287,13 @@ export const ReadingMethod = z.enum(['open', 'craft', 'both']);
 
 /** External comparison only. A second question tests sensitivity to the prompt.
  * It is still the same judge reading the same pages and can share the same bias. */
-export async function compareReadings(suite: AgentSuite, pair: PairInput, method: z.infer<typeof ReadingMethod> = 'craft') {
+export async function compareReadings(suite: AgentSuite, pair: PairInput, method: z.infer<typeof ReadingMethod> = 'craft', beforeVote?: () => void) {
   if (pair.purpose !== 'benchmark' || pair.before) throw new Error('Compare complete anonymous works without planning context.');
   ReadingMethod.parse(method);
-  if (method !== 'both') return { method, ...await readBoth(suite, { ...pair, question: method }) };
-  const open = await readBoth(suite, { ...pair, question: 'open' });
-  const craft = await readBoth(suite, { ...pair, question: 'craft' });
+  const read = (question: 'open' | 'craft') => readBoth(suite, { ...pair, question }, undefined, beforeVote);
+  if (method !== 'both') return { method, ...await read(method) };
+  const open = await read('open');
+  const craft = await read('craft');
   const agreement = [open, craft].some((v) => v.agreement === 'unverified') ? 'unverified'
     : [open, craft].some((v) => v.agreement === 'split') ? 'split'
     : open.winner !== craft.winner ? 'different preferences' : 'consistent';

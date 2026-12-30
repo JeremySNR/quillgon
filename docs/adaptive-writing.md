@@ -101,7 +101,12 @@ The commit must belong to the current branch’s history. Each recovery opens a 
 
 ## Compare complete works
 
-Make a separate folder for each version, with the same form, brief, targets, provider settings and cost limits. Keep the prompts and results separate. The following command creates a private, offline reading panel. It does not contact anyone.
+For two versions in one project, open **Settings → Adaptive writing → Compare drafts**. Choose another finished version. Both should use the same form. The current version is A and the saved version is B in the combined AI result. The second reading for each question swaps those letters. The branch stays where it is.
+
+- **Export blind reader copies** creates five offline copies under `export`. The reader order varies. Keep the file in `private/versions.json` with the key. It lists the current version as the original and the selected version as the revision.
+- **Ask the AI reader** sends both works in full for four readings to the current project’s judge. Check the provider and separate comparison budget before confirming. Changes to either version or the judge during confirmation invalidate that request. The report stays in `export` and includes the reasons, order and quoted evidence. No text is changed. Practice mode only offers the offline copies.
+
+For a controlled experiment, keep the same form, brief, provider settings, optional targets and cost limits. Keep writing inputs separate from the assessments. For versions in **different project folders**, the following command creates a private, offline reading panel. It does not contact anyone.
 
 ```sh
 pnpm quillgon edit panel --dir first --against second --out new-panel
@@ -115,6 +120,8 @@ The next command sends both complete novels or screenplays to the first project�
 ```sh
 pnpm quillgon adaptive compare --dir first --against second --budget 1 --yes
 ```
+
+Instead of `--against second` you can use `--against-branch other-name` for an AI comparison with a different local branch.
 
 The default `--reading craft` considers a crucial moment and what follows. Try `--reading open` to ask which work the judge wants to give another reader. `--reading both` runs both questions separately under one budget. It sends each work four times, once per order and question. All four votes must agree to name a winner. The output distinguishes a consistent tie, an order split, a change between questions and a missing quotation. These comparisons cannot edit the manuscript.
 

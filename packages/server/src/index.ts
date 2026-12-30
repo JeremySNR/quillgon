@@ -8,6 +8,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   adaptiveStatus, setAdaptive, draftFromBrief, anotherFictionDraft, FictionForm,
+  assertBranch, previewReading, compareDrafts, exportDraftPanel,
   AgentName,
   Book,
   BookKind,
@@ -632,6 +633,21 @@ export class NovelServer {
     r('GET', '/api/adaptive', ({ engine }) => adaptiveStatus(engine.store));
     r('PUT', '/api/adaptive', ({ engine, server, body }) => server.exclusive('change adaptive writing', () =>
       setAdaptive(engine.store, body)));
+    r('POST', '/api/adaptive/panel', ({ engine, body, server }) => server.exclusive('export anonymous copies', () =>
+      exportDraftPanel(engine.store, assertBranch(body.branch))));
+    r('POST', '/api/adaptive/reading', ({ engine, body, server }) => server.exclusive('prepare a comparison', () =>
+      previewReading(engine.store, assertBranch(body.branch))));
+    r('POST', '/api/adaptive/compare', ({ engine, body, server }) => {
+      if (body.confirm !== true || typeof body.version !== 'string' || !body.version) {
+        throw new HttpError(400, 'Confirm both reading orders for these versions first.');
+      }
+      if (suiteMode(engine.store) !== 'live') throw new HttpError(409, 'Use blind reader copies in practice mode.');
+      if (!Number.isFinite(body.budget) || body.budget <= 0 || body.budget > 100) {
+        throw new HttpError(400, 'Set a comparison budget of more than $0 and at most $100.');
+      }
+      const branch = assertBranch(body.branch);
+      return server.job('compare', (progress) => compareDrafts(engine, branch, body.version, body.budget, progress));
+    });
     r('POST', '/api/adaptive/another', ({ engine, body, server }) => server.exclusive('open the original brief', async () => {
       if (body.confirm !== true) throw new HttpError(400, 'Confirm opening another version of the brief.');
       const opened = await anotherFictionDraft(engine.store);

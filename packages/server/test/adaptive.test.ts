@@ -41,6 +41,11 @@ describe('desktop version controls', () => {
     expect(patched.settings).toMatchObject({ enabled: true, budget_usd: 2.25, preserve: false });
     expect(patched.checkpoint).toBe(enabled.checkpoint);
     await expect(api('POST', '/adaptive/draft', {})).rejects.toMatchObject({ status: 400 });
+    await expect(api('POST', '/adaptive/another', {})).rejects.toMatchObject({ status: 400 });
+    await expect(api('POST', '/adaptive/compare', { branch: 'another', budget: 1 })).rejects.toMatchObject({ status: 400 });
+    await expect(api('POST', '/adaptive/compare', { branch: 'another', budget: 1, version: 'x', confirm: true })).rejects.toMatchObject({ status: 409 });
+    await expect(api('POST', '/adaptive/reading', { branch: 'main' })).rejects.toMatchObject({ status: 400 });
+    await expect(api('POST', '/adaptive/panel', { branch: '--help' })).rejects.toMatchObject({ status: 400 });
     expect((await api('GET', '/jobs')).length).toBe(0);
     expect((await api('GET', '/project')).estimate.adaptive_remaining_usd).toBe(2.25);
     expect((await api('GET', '/branches')).all).toContain(enabled.checkpoint);
@@ -55,6 +60,8 @@ describe('desktop version controls', () => {
       await expect(api('PUT', '/adaptive', { enabled: false })).rejects.toMatchObject({ status: 409 });
       await expect(api('POST', '/history/continue', { hash: 'a'.repeat(40) })).rejects.toMatchObject({ status: 409 });
       await expect(api('POST', '/branches/switch', { name: 'main' })).rejects.toMatchObject({ status: 409 });
+      await expect(api('POST', '/adaptive/another', { confirm: true })).rejects.toMatchObject({ status: 409 });
+      await expect(api('POST', '/adaptive/panel', { branch: 'main' })).rejects.toMatchObject({ status: 409 });
     } finally {
       done();
       await work;
