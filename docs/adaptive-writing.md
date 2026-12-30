@@ -23,6 +23,8 @@ In **Settings → Adaptive writing** choose **Short story**. **Try a character n
 
 You can edit the note, write your own, or clear it before saving. It is off by default. The writer receives it alongside your existing notes in the same call. The original brief stays intact. A saved story note only applies to the short story method. It has no effect on a novella, novel, film, life story or planned draft.
 
+![Adaptive writing in Practice mode with a short story selected, the optional character note filled in and a one-dollar writing allowance](screenshots/adaptive-writing.png)
+
 In a small trial one model preferred the added direction on four different short stories under two questions in both reading orders. These were four pairs of first drafts. Repeated readings by the same model do not measure human preference. There is no evidence here for applying that direction to every story or genre.
 
 ## Write with a plan
