@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PDFDocument } from 'pdf-lib';
+import { createRequire } from 'node:module';
+import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { initProject, layoutScreenplay } from '@quillgon/core';
 import { exportScreenplay, screenplayFile } from '../src/screenplay-export.js';
@@ -42,7 +43,18 @@ describe('screenplay exports', () => {
       expect(store.scene('s01').prose?.body).toBe(sign);
       store.saveProse('s01', 'INT. CAFÉ - DAY\n\nŁUKASZ\nΓεια σου. Доброе утро. →', 'author');
       const multilingual = await screenplayFile(store, 'pdf');
-      expect((await PDFDocument.load(multilingual.data)).getPageCount()).toBe(2);
+      const proof = await PDFDocument.load(multilingual.data);
+      expect(proof.getPageCount()).toBe(2);
+      // A broken subset still has searchable text. Verify the actual font
+      // programs, including the outlines referenced by composite glyphs.
+      const streams = proof.context.enumerateIndirectObjects().flatMap(([, object]) =>
+        object instanceof PDFRawStream ? [Buffer.from(decodePDFRawStream(object).decode())] : []
+      );
+      const resolve = createRequire(import.meta.url).resolve;
+      for (const font of ['courier-prime/400Regular/CourierPrime_400Regular', 'noto-sans-mono/400Regular/NotoSansMono_400Regular']) {
+        const ttf = fs.readFileSync(resolve('@expo-google-fonts/' + font + '.ttf'));
+        expect(streams.some((stream) => stream.equals(ttf)), font).toBe(true);
+      }
       store.saveProse('s01', 'INT. CAFÉ - DAY\n\nThe sign reads 桥.', 'author');
       await expect(screenplayFile(store, 'pdf')).rejects.toThrow(/桥.*Fountain/);
       expect((await screenplayFile(store, 'fountain')).data.toString()).toContain('桥');
