@@ -108,7 +108,7 @@ export async function runStylePasses(
   const protect = p.book.adaptive?.enabled && p.book.adaptive.preserve && p.book.kind === 'novel';
   let passage: string | undefined;
   if (opts.repair !== false) {
-    for (let round = 1; round <= Math.max(1, sheet.repair_passes); round++) {
+    for (let round = 1; round <= sheet.repair_passes; round++) {
       const before = check(text);
       const habits = habitsOf(text);
       progress('humanise', `Line edit${sheet.repair_passes > 1 ? `, round ${round}` : ''}`);

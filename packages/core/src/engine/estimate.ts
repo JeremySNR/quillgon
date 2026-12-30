@@ -103,10 +103,12 @@ export function estimate(p: Project): Estimate {
     const ctx = measured.length ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length) + sceneOut : 6000 + sceneOut * 2 + 3000;
     const factsCtx = Math.min(p.factGlossary.facts.length, BUDGET.facts) * 25;
     lines.push(line('prose', 'writer', unwritten, ctx, sceneOut));
-    // Span-level line edits (style, habits, voice): the scene in, a list of edits out.
-    lines.push(line('line edit', 'humaniser', unwritten, sceneOut + 3000, 900));
-    // The edit is judged against the draft, in both orders.
-    lines.push(line('judging the edit', 'judge', unwritten * 2, sceneOut * 2 + 2500, 150));
+    // Price the configured maximum. Repairs can finish early and skip comparisons.
+    const rounds = unwritten * p.style.sheet.repair_passes;
+    if (rounds) {
+      lines.push(line('line edit', 'humaniser', rounds, sceneOut + 3000, 900));
+      lines.push(line('judging the edit', 'judge', rounds * 2, sceneOut * 2 + 2500, 150));
+    }
     lines.push(line('extraction', 'extractor', unwritten, sceneOut + 3500 + factsCtx, 1500));
   }
   // The reader sees one scene plus a fixed window of its log, so this is linear in scenes.

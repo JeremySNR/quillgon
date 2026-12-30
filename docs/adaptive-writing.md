@@ -11,6 +11,8 @@
 
 The writer sees the title, genre, premise, point of view, tense and any author directions in the brief, including locked plot points and a chosen voice. The usual automatic outline, scene cards, style passes, continuity extraction and rewrites are skipped. The manuscript still needs an ordinary reading for contradictions. A narrator and a scene per chapter let you edit and export it. For a project with an existing plan, start from a saved version before planning or use a planned draft.
 
+For a spelling or style check, save your settings and choose **Settings → Style → Check the whole book**. This runs locally and leaves the text unchanged. Put any style instructions essential to a direct draft in your brief.
+
 You can change the saved pages between chapters. To change the brief or form after writing starts, open the earlier version in **History**. Direct writing takes no numerical word target. A rich brief is welcome, including any personal constraints you do want observed.
 
 ### A note for a short story
@@ -57,6 +59,8 @@ Opening an automatic bookmark creates a new editable branch. The bookmark stays 
 **Protect distinctive writing.** The novel line editor can set aside a verified passage. If a new scene departs from a machine-generated direction, the system can compare it with the usual correction before adopting either. A disputed claim can trigger a separate reading for a possible guess or bluff. The reviser gets evidence from two distinct passages. This reading cannot grant knowledge, resolve a warning, override a planned reveal or skip the repair. In scripts the dialogue edit can keep a line or silent action. The usual continuity and format checks remain in place.
 
 **Aim for a word count.** This starts off for new adaptive fiction. With it off, the size you chose helps plan the scope. The writer gets no scene quota and an alternative cannot lose for changing the word count. An explicit choice saved on an earlier project stays in place. With it on, the novel writer remeasures finished pages and divides the balance across unwritten scenes. A consistent difference between requested and actual length can affect future requests. A manual edit still counts toward the total, but drops that sample from the prediction. Each request stays within roughly 20% of its original allocation. These are targets, never a reason to pad a final paragraph. Film length uses the screenplay layout shared with PDF export. Exclude the title sheet when counting story pages.
+
+A planned novel still uses the style sheet when the word count is off. To skip AI line editing, set **Settings → Style → Tidying rounds** to **0**. Local checks and automatic fixes such as spelling and preferred replacements still run. The estimate covers the selected maximum number of editing rounds. The editor can stop early.
 
 Life writing uses a narrower set of choices. It compares arrangements of traceable words from interviews with the narrator. It keeps another witness’s account distinct from the narrator’s voice. Sensitive, withdrawn and off-record statements are ineligible. Conflicting versions and uncertain details can remain in the source material without being auditioned. Earlier chapters must be approved and their sources eligible to contribute a reading. The existing interview, pen and approval controls still apply.
 

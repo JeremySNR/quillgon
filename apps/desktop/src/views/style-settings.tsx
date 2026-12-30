@@ -8,12 +8,11 @@ import { Badge, Button, Field, ListEditor, Segmented } from '../components/ui';
 import { useDraft } from '../hooks/use-draft';
 import { useUnsavedChanges } from '../lib/unsaved';
 
-/**
- * The style sheet as dials. Enforced rules are checked by code on every word after every
- * write and repaired before the draft reaches you; guided ones are measured and nudged.
- */
+/** Direct drafting bypasses these dials. Saved pages can still be checked locally. */
 export function StyleSettings() {
   const { project: p, toast, refresh, markSaved, fail } = useApp();
+  const direct = !!p?.directForm;
+  const enforcedLabel = direct ? 'Check' : 'Enforced';
   // Drafts follow the server copy only while untouched, so a refresh never wipes edits.
   const sheetDraft = useDraft<StyleSheet>(p!.style.sheet);
   const samplesDraft = useDraft(p!.style.samples);
@@ -39,7 +38,7 @@ export function StyleSettings() {
       return;
     }
     markSaved();
-    toast({ kind: 'success', message: msg, detail: 'Every scene written from now on is checked against them.' });
+    toast({ kind: 'success', message: msg, detail: direct ? 'Use “Check the whole book” to review your saved pages.' : 'New planned scenes will use these settings.' });
     refresh();
   };
   const fitSamples = () => post('/style/fingerprint', { text: samples }).then(setFit, fail('Could not measure the samples'));
@@ -48,7 +47,7 @@ export function StyleSettings() {
       const r = await post<Record<string, { enforced: number; guided: number }>>('/style/check-all');
       const scenes = Object.values(r);
       const bad = scenes.filter((s) => s.enforced).length;
-      toast({ kind: bad ? 'warning' : 'success', message: bad ? `${plural(bad, 'scene')} break a rule` : `All ${plural(scenes.length, 'scene')} follow your style settings`, detail: bad ? 'They are flagged on the dashboard and underlined in the editor.' : undefined });
+      toast({ kind: bad ? 'warning' : 'success', message: bad ? `Style flags in ${plural(bad, 'scene')}` : `No required changes in ${plural(scenes.length, 'scene')}`, detail: 'The check leaves your writing untouched.' });
       refresh();
     } catch (e) {
       fail('Could not check the book')(e);
@@ -65,11 +64,15 @@ export function StyleSettings() {
       <div className="card">
         <div className="card-head">
           <h3>Style settings</h3>
-          <span className="muted grow">Enforced rules are fixed for you. Guided ones are aimed for.</span>
-          <Button size="sm" variant="ghost" icon={<ScanText />} onClick={checkAll}>
+          <span className="muted grow">{direct ? 'Review your saved pages.' : 'Quillgon fixes what it can and flags the rest.'}</span>
+          <Button size="sm" variant="ghost" icon={<ScanText />} onClick={checkAll} disabled={dirty || bannedDraft.dirty || !p?.totals.words}
+            tip={dirty || bannedDraft.dirty ? 'Save changes before checking' : !p?.totals.words ? 'Write some pages first' : 'Check saved pages locally without editing them'}>
             Check the whole book
           </Button>
         </div>
+        {direct && <p className="muted" style={{ marginBottom: 16 }}>
+          Direct drafting uses your brief and any chosen voice. It skips the style sheet, writing samples and tidying rounds. Include any essential directions in the brief.
+        </p>}
         <div className="dials">
           <Dial label="Spelling" enforced>
             <Segmented value={sheet.spelling} onChange={(v) => set('spelling', v)} options={[{ value: 'any', label: 'Any' }, { value: 'uk', label: 'British' }, { value: 'us', label: 'American' }]} />
@@ -77,7 +80,7 @@ export function StyleSettings() {
           <Dial label="Dialogue quotes" enforced>
             <Segmented value={sheet.quotes} onChange={(v) => set('quotes', v)} options={[{ value: 'any', label: 'Any' }, { value: 'single', label: '‘Single’' }, { value: 'double', label: '“Double”' }]} />
           </Dial>
-          <Dial label="Dialogue tags" enforced hint="Fancy tags (hissed, exclaimed) are replaced with said.">
+          <Dial label="Dialogue tags" enforced hint={direct ? 'Check tags such as hissed or exclaimed.' : 'Replace tags such as hissed or exclaimed with said.'}>
             <Segmented value={sheet.dialogue_tags} onChange={(v) => set('dialogue_tags', v)} options={[{ value: 'any', label: 'Any' }, { value: 'simple', label: 'Plain' }, { value: 'said-only', label: 'Said only' }]} />
           </Dial>
           <Dial label="Em dashes" enforced>
@@ -121,20 +124,20 @@ export function StyleSettings() {
           <Dial label="Filter words" hint="“She saw”, “he felt”, “she noticed”.">
             <Num value={sheet.filter_words_per_1000_max} onChange={(v) => set('filter_words_per_1000_max', v)} suffix="per 1,000 words at most" />
           </Dial>
-          <Dial label="Tidying rounds" hint="How many times the wording is tidied after each draft. A round is kept only if it fixes something without breaking anything.">
+          <Dial label="Tidying rounds" hint={direct ? 'These rounds only apply when editing or writing with a plan.' : 'Zero skips AI line edits. Local checks, spelling and preferred replacements still run.'}>
             <Segmented value={String(sheet.repair_passes) as '0'} onChange={(v) => set('repair_passes', Number(v))} options={['0', '1', '2', '3', '4'].map((n) => ({ value: n as '0', label: n }))} />
           </Dial>
         </div>
         <div className="grid-2" style={{ marginTop: 18 }}>
-          <Field label={<span className="row" style={{ gap: 6 }}>Never use <Badge kind="accent">Enforced</Badge></span>} hint="Words and phrases that must not appear anywhere.">
+          <Field label={<span className="row" style={{ gap: 6 }}>Never use <Badge kind="accent">{enforcedLabel}</Badge></span>} hint="Words and phrases that must not appear anywhere.">
             <ListEditor items={sheet.never} onChange={(v) => set('never', v)} numbered={false} placeholder="Add a word or phrase" />
           </Field>
-          <Field label={<span className="row" style={{ gap: 6 }}>Always write <Badge kind="accent">Enforced</Badge></span>} hint="Replaced automatically wherever they appear.">
+          <Field label={<span className="row" style={{ gap: 6 }}>Always write <Badge kind="accent">{enforcedLabel}</Badge></span>} hint={direct ? 'Flag words you prefer to replace.' : 'Replaced automatically in planned drafts.'}>
             <PreferEditor items={sheet.prefer} onChange={(v) => set('prefer', v)} />
           </Field>
         </div>
         <div style={{ marginTop: 14 }}>
-          <Field label="Guidance" hint="Rules only a reader can judge. The AI is told to follow them when writing and tidying, and a separate check reports on them.">
+          <Field label="Guidance" hint="Directions for planned writing and editing. Only a reader can judge these.">
             <ListEditor items={sheet.guidance} onChange={(v) => set('guidance', v)} numbered={false} placeholder="Feeling carried in objects and gestures, never named" />
           </Field>
         </div>
@@ -187,14 +190,14 @@ export function StyleSettings() {
             Set the style from these
           </Button>
         </div>
-        <p className="muted">A few paragraphs written the way the book should sound. Your own writing works best. The AI matches them, and the style settings can be measured from them.</p>
+        <p className="muted">Use a few paragraphs of your own work to set the style dials. Planned writing also uses these samples as a reference.</p>
         <textarea className="textarea prose" rows={12} value={samples} onChange={(e) => setSamples(e.target.value)} />
         {fit && <FitResult fit={fit} current={sheet} onUse={() => (setSheet(fit.suggested), setFit(null), saveSheet(fit.suggested, 'Style set from your samples'))} onClose={() => setFit(null)} />}
       </div>
       <div className="card stack">
         <h3>Banned phrases</h3>
         <p className="muted">
-          One per list item. Plain phrases match whole words. Add <span className="mono">(max 2 per scene)</span> to allow a few. Advanced: write <span className="mono">/a pattern/</span> between slashes (a regular expression). Checked automatically each time a scene is written, and underlined in the editor.
+          One per list item. Plain phrases match whole words. Add <span className="mono">(max 2 per scene)</span> to allow a few. For a regular expression, write <span className="mono">/a pattern/</span> between slashes. {direct ? 'Check the whole book to find matches.' : 'Quillgon checks for matches in each new scene.'}
         </p>
         <textarea className="textarea mono" rows={14} value={banned} onChange={(e) => setBanned(e.target.value)} style={{ fontSize: 12.5 }} />
       </div>
@@ -222,12 +225,13 @@ export function StyleSettings() {
 }
 
 function Dial({ label, enforced, hint, children }: { label: string; enforced?: boolean; hint?: string; children: ReactNode }) {
+  const direct = !!useApp().project?.directForm;
   return (
     <div className={cx('dial', enforced && 'enforced')}>
       <div className="dial-label">
         <span>{label}</span>
-        <span className={cx('dial-kind', enforced ? 'enforced' : 'guided')} title={enforced ? 'Checked automatically and fixed before you see the draft' : 'Aimed for and reported, but never forced'}>
-          {enforced ? 'Enforced' : 'Guided'}
+        <span className={cx('dial-kind', enforced ? 'enforced' : 'guided')} title={enforced ? 'Checked locally against the style sheet' : 'A preference for planned writing or review'}>
+          {enforced ? direct ? 'Check' : 'Enforced' : 'Guided'}
         </span>
         {hint && <div className="faint dial-hint">{hint}</div>}
       </div>

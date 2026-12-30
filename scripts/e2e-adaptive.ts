@@ -54,6 +54,18 @@ const open = async (kind: 'novel' | 'screenplay' | 'memoir', name: string = kind
 };
 try {
   await open('novel');
+  await page.goto(base + '/#/settings/style');
+  const rounds = page.locator('.dial').filter({ hasText: 'Tidying rounds' });
+  await rounds.getByRole('button', { name: '0', exact: true }).click();
+  const savedStyle = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/api/style/sheet'));
+  await button('Save style settings').click();
+  assert.equal((await (await savedStyle).json()).repair_passes, 0);
+  await button('Discard').waitFor({ state: 'hidden' });
+  const planned = await api('/project');
+  assert.equal(planned.style.sheet.repair_passes, 0);
+  assert(planned.estimate.lines.some((l: any) => l.stage === 'prose'));
+  assert(!planned.estimate.lines.some((l: any) => l.agent === 'humaniser' || l.stage === 'judging the edit'));
+  await settings();
   await enable();
   await page.getByLabel('Story idea', { exact: true }).fill('A baker must teach her oldest rival how to open her shop.');
   await button('Draft from brief').click();
@@ -178,6 +190,21 @@ try {
     assert.equal(await page.getByRole('progressbar', { name: 'Manuscript word target' }).count(), 0);
     if (form === 'novel') await capture('direct-finished');
     if (form === 'story') {
+      await page.goto(base + '/#/settings/style');
+      await page.getByText(/Direct drafting uses your brief/).waitFor();
+      assert.equal(await page.locator('.dial-kind').filter({ hasText: 'Enforced' }).count(), 0);
+      assert(await page.locator('.dial-kind').filter({ hasText: 'Check' }).count() > 0);
+      const pages = () => [...loadProject(path.join(home, 'direct-' + form)).project.scenes.values()].map((s) => s.prose?.body);
+      const original = pages();
+      assert(original[0]?.trim());
+      const localCheck = page.waitForResponse((r) => r.url().endsWith('/api/style/check-all'));
+      await button('Check the whole book').click();
+      assert.equal(Object.keys(await (await localCheck).json()).length, 1);
+      const checked = await api('/project');
+      assert.equal(checked.totals.words, book.totals.words);
+      assert.deepEqual(checked.costs, book.costs);
+      assert.deepEqual(pages(), original);
+      await capture('direct-style');
       await settings();
       await button('Try another draft').click();
       await button('Open original brief').click();

@@ -131,6 +131,37 @@ describe('what the writer is shown', () => {
   });
 });
 
+describe('tidying rounds', () => {
+  it('at zero applies spelling and preferred words, reports outstanding issues and makes no model calls', async () => {
+    const { store, agents } = await fixtureEngine();
+    try {
+      store.saveStyleSheet({ spelling: 'uk', prefer: [{ avoid: 'bowl', use: 'dish' }], never: ['penny'], repair_passes: 0 });
+      const { prose, report } = await runStylePasses(store, agents, 's03', 'The color of the bowl was that of a penny.');
+      expect(prose).toBe('The colour of the dish was that of a penny.');
+      expect(report.autoFixes).toBe(2);
+      expect(report.remaining).toContainEqual(expect.objectContaining({ rule: 'never', text: 'penny' }));
+      expect(report.rounds).toEqual([]);
+      expect(agents.calls).toEqual([]);
+    } finally { store.close(); }
+  });
+
+  it('prices only the enabled rounds for a new planned draft, including both orders for each comparison', async () => {
+    const { store, engine } = await fixtureEngine();
+    try {
+      store.saveStructure({ acts: [] });
+      for (const rounds of [0, 1, 2, 4]) {
+        store.saveStyleSheet({ repair_passes: rounds });
+        const { lines, scenes_to_write: scenes } = engine.estimate();
+        expect(scenes).toBeGreaterThan(0);
+        expect(lines.filter((l) => l.calls === 0)).toEqual([]);
+        expect(lines.find((l) => l.stage === 'line edit')?.calls ?? 0).toBe(rounds * scenes);
+        expect(lines.find((l) => l.stage === 'judging the edit')?.calls ?? 0).toBe(2 * rounds * scenes);
+        expect(lines.find((l) => l.stage === 'extraction')?.calls).toBe(scenes);
+      }
+    } finally { store.close(); }
+  });
+});
+
 describe('one line-edit pass: style, habits and voice together', () => {
   it('records voice edits and makes no separate voice or rewrite call', async () => {
     const { store } = await fixtureEngine();
