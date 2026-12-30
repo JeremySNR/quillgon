@@ -42,15 +42,15 @@ function finalDraft(scenes: ScriptScene[], title: string, author: string) {
 }
 
 // Resolve the same licensed fonts in the source tree and the packaged server.
-// Only load the fallback when the text needs it. PDF-lib otherwise silently
-// substitutes .notdef for an unavailable character in an embedded font.
+// Embed each font in full. Subsetting can leave searchable Greek and Cyrillic
+// text on the page with no visible outlines. Load the fallback only when used.
 const resolveFont = createRequire(import.meta.url).resolve;
 async function typesetter(doc: PDFDocument) {
   doc.registerFontkit(fontkit);
-  const primary = await doc.embedFont(fs.readFileSync(resolveFont('@expo-google-fonts/courier-prime/400Regular/CourierPrime_400Regular.ttf')), { subset: true });
+  const primary = await doc.embedFont(fs.readFileSync(resolveFont('@expo-google-fonts/courier-prime/400Regular/CourierPrime_400Regular.ttf')));
   const supported = new Set(primary.getCharacterSet());
   const loadFallback = async () => {
-    const font = await doc.embedFont(fs.readFileSync(resolveFont('@expo-google-fonts/noto-sans-mono/400Regular/NotoSansMono_400Regular.ttf')), { subset: true });
+    const font = await doc.embedFont(fs.readFileSync(resolveFont('@expo-google-fonts/noto-sans-mono/400Regular/NotoSansMono_400Regular.ttf')));
     return { font, characters: new Set(font.getCharacterSet()) };
   };
   let fallback: Awaited<ReturnType<typeof loadFallback>> | undefined;
