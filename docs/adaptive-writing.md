@@ -135,4 +135,4 @@ The combined verdict uses `a` for the first project and `b` for the second. The 
 
 - `pnpm test` exercises drafting, recovery, interruptions, source permissions, spending and the existing writing modes.
 - `pnpm e2e:adaptive` runs the desktop renderer against a temporary offline project.
-- `pnpm check:adaptive-lengths --film` checks printed film lengths, exports and reimport. `pnpm check:adaptive-lengths --prose` uses controlled word-count errors with the optional target switched on to test the forecast. Neither measures literary quality.
+- `pnpm check:adaptive-lengths --film` checks printed film lengths from 1 to 180 pages. After reimporting Fountain it compares both Fountain and Final Draft files byte for byte. `pnpm check:adaptive-lengths --prose` uses controlled word-count errors with the optional target switched on to test the forecast. Neither measures literary quality.

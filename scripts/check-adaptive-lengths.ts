@@ -47,13 +47,19 @@ async function film(pages: number) {
     const headings = scripts[2].data.toString().match(/Type="Scene Heading"/g)?.length;
     assert.equal(headings, store.order().length);
     const reloaded = await initProject(path.join(root, 'reopen-' + pages), {
-      kind: 'screenplay', title: 'Import', offline: true, screenplay: settings,
+      kind: 'screenplay', title: store.book.title, offline: true, screenplay: settings,
     });
     try {
       const imported = new Engine(reloaded, new OfflineSuite()).screenplay;
       await imported.import(scripts[1].data.toString());
       const roundTrip = imported.summary();
-      log({ mode: 'screenplay', target: pages, printed, imported: roundTrip.pages, headings });
+      // A dropped line or a changed character cue can leave the number of pages unchanged.
+      const editable = ['fountain', 'fdx'] as const;
+      for (const [i, format] of editable.entries()) {
+        const again = await screenplayFile(reloaded, format);
+        assert.ok(again.data.equals(scripts[i + 1].data), format + ' changed after importing the ' + pages + '-page script');
+      }
+      log({ mode: 'screenplay', target: pages, printed, imported: roundTrip.pages, headings, identicalFormats: editable });
       assert.equal(printed, pages);
       assert.equal(roundTrip.pages, printed);
       assert.equal(reloaded.order().length, headings);
